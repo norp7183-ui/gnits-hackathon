@@ -177,3 +177,15 @@ The following decisions must be made before development begins:
 
 *Add a new entry whenever the team makes a technology, architecture, or workflow decision.*
 *Never delete entries — decisions build context over time.*
+
+## [2026-11-29] — Data Persistence Strategy (Database on Hold)
+
+| Field | Detail |
+|-------|--------|
+| **Decision** | Defer permanent database implementation. Use in‑memory data structures for MVP Phase 3‑8. SQLite via SQLAlchemy may be introduced in Phase 9 if needed. |
+| **Why** | Hackathon timeline constraints; focus on UI, simulation, and AI pipeline first. In‑memory state keeps the system simple, avoids schema migrations, and eliminates secret handling. |
+| **Alternatives** | Immediate SQLite (rejected – adds I/O, migrations), external DBaaS (rejected – network, credentials). |
+| **Impact** | All modules must remain stateless across restarts; any persisted state will be lost when the process restarts. Ensure clear `[SIM]` labelling for simulated data. |
+| **Made by** | Vamsi (project owner) |
+
+---

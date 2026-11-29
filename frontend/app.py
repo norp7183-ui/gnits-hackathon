@@ -42,6 +42,42 @@ def fetch_api(endpoint: str, timeout: float = 3.0) -> Tuple[Optional[Dict[str, A
 
 
 def render_sidebar(health_data: Optional[Dict[str, Any]], health_err: Optional[str]) -> str:
+    """Render sidebar navigation and live backend connection status.
+    Added "Dashboard" as primary navigation entry.
+    """
+    st.sidebar.title("🛸 AURORA")
+    st.sidebar.caption(
+        "AI-Powered Autonomous UAV Mission Planning, Coordination & Geospatial Intelligence"
+    )
+    st.sidebar.info("🧪 **Software Simulation Only**\\nNo physical drones connected. Simulated values are labelled `[SIM]`.")
+
+    page = st.sidebar.radio(
+        "Navigation",
+        options=[
+            "Dashboard",
+            "Video Analysis",
+            "UAV Simulation",
+            "Geospatial Intelligence",
+            "Mission Management",
+        ],
+        index=0,
+    )
+
+    st.sidebar.divider()
+    st.sidebar.subheader("Backend Connection")
+    if health_data:
+        st.sidebar.success(f"Connected (`{health_data.get('status', 'ok')}`)")
+        st.sidebar.caption(f"Phase: {health_data.get('phase', 'Phase 3')}")
+        st.sidebar.caption(f"Version: {health_data.get('version', '0.3.0')}")
+    else:
+        st.sidebar.error("Backend Offline")
+        if health_err:
+            st.sidebar.caption(health_err)
+
+    if st.sidebar.button("Refresh Connection", use_container_width=True):
+        st.rerun()
+
+    return page
     """Render sidebar navigation and live backend connection status."""
     st.sidebar.title("🛸 AURORA")
     st.sidebar.caption(
@@ -77,7 +113,73 @@ def render_sidebar(health_data: Optional[Dict[str, Any]], health_err: Optional[s
     return page
 
 
-def render_video_analysis() -> None:
+def render_dashboard(health_data: Optional[Dict[str, Any]]) -> None:
+    """Render the main dashboard overview.
+    Uses a dark navy theme with blue accents. All data shown is placeholder or [SIM].
+    """
+    # Apply dark navy theme via custom CSS (Streamlit limited, but we can set background colors)
+    st.markdown("""
+    <style>
+    .stApp {
+        background-color: #0a1a2a;
+        color: #e0e7ff;
+    }
+    .sidebar .sidebar-content {
+        background-color: #081822;
+    }
+    .card {
+        background-color: #11233d;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 12px;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+    st.title("🛸 AURORA Dashboard")
+    st.caption("Software‑only simulation platform – all telemetry labelled `[SIM]`.")
+
+    # System health indicators
+    if health_data:
+        col1, col2, col3 = st.columns(3)
+        col1.metric("Backend", health_data.get('status', 'unknown').upper())
+        col2.metric("Phase", health_data.get('phase', 'Phase 3'))
+        col3.metric("Version", health_data.get('version', '0.3.0'))
+    else:
+        st.error("Unable to fetch backend health data.")
+
+    st.subheader("Mission Summary")
+    # Placeholder mission cards (4 scenarios)
+    mission_scenarios = ["Search & Rescue", "Disaster Assessment", "Geospatial Mapping", "Aerial Recon"]
+    cols = st.columns(4)
+    for idx, name in enumerate(mission_scenarios):
+        with cols[idx]:
+            st.markdown(f"""
+            <div class='card'>
+            <strong>{name}</strong><br/>
+            Status: <em>[SIM] idle</em><br/>
+            UAVs Assigned: <em>[SIM] 0</em>
+            </div>
+            """, unsafe_allow_html=True)
+
+    st.subheader("UAV Status Overview")
+    # Placeholder UAV metrics
+    uav_metrics = {
+        "Active UAVs": 0,
+        "Battery Avg": "N/A",
+        "Altitude Avg": "N/A",
+        "Speed Avg": "N/A",
+    }
+    cols = st.columns(len(uav_metrics))
+    for (col, (label, value)) in zip(cols, uav_metrics.items()):
+        col.metric(label, f"{value} [SIM]")
+
+    st.subheader("Recent Activity")
+    st.info("No activity yet – simulated data will appear here once the UAV simulation runs.")
+    
+    # Keep a visual separator
+    st.markdown("---")
+ -> None:
     """Mode A — Pre-recorded Video & Image Analysis view."""
     st.header("🎥 Video Analysis (Mode A — Pre-recorded)")
     st.caption("Upload pre-recorded drone videos or images for frame-by-frame AI object detection.")
@@ -220,6 +322,25 @@ def render_mission_management() -> None:
 
 
 def main() -> None:
+    """Render the AURORA dashboard.
+    Updated to include a dedicated "Dashboard" overview page.
+    """
+    with st.spinner("Connecting to AURORA backend..."):
+        health_data, health_err = fetch_api("/api/health")
+
+    page = render_sidebar(health_data, health_err)
+
+    if page == "Dashboard":
+        render_dashboard(health_data)
+    elif page == "Video Analysis":
+        render_video_analysis()
+    elif page == "UAV Simulation":
+        render_uav_simulation()
+    elif page == "Geospatial Intelligence":
+        render_geospatial_intelligence(health_data)
+    elif page == "Mission Management":
+        render_mission_management()
+
     """Render the AURORA dashboard."""
     with st.spinner("Connecting to AURORA backend..."):
         health_data, health_err = fetch_api("/api/health")
