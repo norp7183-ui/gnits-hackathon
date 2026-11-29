@@ -21,6 +21,22 @@
 
 **Status:** Waiting for Git installation to complete setup.
 
+## [2026-11-29] — Project Guardian Live & Verified
+
+**What changed:**
+- Installed GitHub CLI v2.106.0 (`gh`) and verified authentication for account `norp7183-ui`
+- Configured Git identity (`Vamsi`, GitHub noreply email) and `gh auth setup-git` credential helper
+- Initialized local Git repository on `main` and created private GitHub repository `https://github.com/norp7183-ui/gnits-hackathon`
+- Pushed initial commit (`48d1e78`) with all 17 Project Guardian files
+- Registered Windows Task Scheduler job `ProjectGuardian-Backup` (runs every 15 minutes)
+- Improved `scripts/backup.ps1` with explicit Git/gh PATH fallback and refined secret scanner
+- Fixed `.gitignore` to track `logs/.gitkeep` while ignoring `logs/*.log`
+- Verified backup workflow: no-change skip, `.gitignore` exclusion, secret-scan abort, and live commit+push
+
+**Status:** Project Guardian is 100% operational. Ready for Phase 3 (Basic Working Dashboard).
+
+---
+
 ## [2026-11-29] — Complete Project Vision Received and Documented
 
 **What changed:**
