@@ -62,14 +62,14 @@ Each decision includes:
 
 ---
 
-## [2026-11-29] — Project Name: SkyMind
+## [2026-11-29] — Project Name: AURORA (formerly SkyMind)
 
 | Field | Detail |
 |-------|--------|
-| **Decision** | Name the project "SkyMind" |
-| **Why** | Reflects the AI-powered intelligence layer over UAV operations; memorable for hackathon presentations |
-| **Alternatives** | AerialAI, DroneNet, FleetMind, SkyOps |
-| **Made by** | Vamsi + Antigravity AI |
+| **Decision** | Official project name is **AURORA** (*AI-Powered Autonomous UAV Mission Planning, Coordination and Geospatial Intelligence Platform*) |
+| **Why** | Confirmed by project owner at the start of Phase 3 |
+| **Alternatives** | SkyMind (early working codename) |
+| **Made by** | Vamsi (project owner) |
 
 ---
 
@@ -145,14 +145,17 @@ The following decisions must be made before development begins:
 
 ---
 
-## [2026-11-29] — Decisions Still Open (Must Resolve Before Phase 3)
+## [2026-11-29] — Phase 3 Tech Stack Confirmed (FastAPI + Streamlit)
 
-| Decision | Options | Leaning |
-|----------|---------|---------|
-| Backend framework | Flask vs **FastAPI** | FastAPI — async support, auto API docs at /docs, better for real-time |
-| Dashboard | **Streamlit** vs React | Streamlit for MVP — Python-only, fastest to build, easy to demo |
-| Data store (MVP) | **In-memory** vs SQLite | In-memory first, add SQLite in Phase 9 |
-| Live updates | Polling vs WebSocket | Polling (1s interval) for MVP — simpler |
+| Field | Detail |
+|-------|--------|
+| **Backend** | **FastAPI** + Uvicorn (Python) |
+| **Frontend** | **Streamlit** + `streamlit-folium` / Folium (Leaflet.js) |
+| **Data Store (MVP)** | **In-memory** state for Phase 3–8, SQLite via SQLAlchemy in Phase 9 |
+| **Live Updates (MVP)** | **REST Polling** |
+| **Why** | 100% Python stack — beginner-friendly, fast to iterate during a hackathon, zero Node.js build overhead, automatic API docs at `/docs`, and clean separation between frontend UI and backend API |
+| **Alternatives** | Flask + React (more boilerplate and two runtimes to manage) |
+| **Made by** | Antigravity AI (per Phase 3 autonomous mandate & prior DECISIONS.md leaning) |
 
 ---
 

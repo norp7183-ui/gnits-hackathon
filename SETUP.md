@@ -78,14 +78,9 @@ Open `.env` and fill in real values for each variable. **Never share this file o
 
 ### Step 7 — Install Project Dependencies
 
-> [This section will be updated once the tech stack is decided]
-
 ```powershell
-# Example for Python projects:
-# pip install -r requirements.txt
-
-# Example for Node.js projects:
-# npm install
+python -m venv .venv
+.\.venv\Scripts\pip install -r requirements.txt
 ```
 
 ---
@@ -108,20 +103,28 @@ Before ending a session:
 
 ## 🛠️ Running the Project
 
-> [Fill in once the project is started]
+Start both the FastAPI backend (`http://127.0.0.1:8000`) and Streamlit dashboard (`http://127.0.0.1:8501`) with one command:
 
 ```powershell
-# [Add your run command here]
+.\scripts\start-aurora.ps1
+```
+
+Or run them separately in two terminals:
+
+```powershell
+# Terminal 1 — FastAPI Backend
+.\.venv\Scripts\python.exe -m uvicorn src.app:app --host 127.0.0.1 --port 8000 --reload
+
+# Terminal 2 — Streamlit Dashboard
+.\.venv\Scripts\python.exe -m streamlit run frontend\app.py --server.port 8501
 ```
 
 ---
 
 ## 🧪 Running Tests
 
-> [Fill in once tests exist]
-
 ```powershell
-# [Add your test command here]
+.\.venv\Scripts\python.exe -m pytest -v
 ```
 
 ---
