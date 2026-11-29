@@ -17,6 +17,7 @@
 - [x] Create `scripts/setup-scheduler.ps1` for 15-min Windows Task Scheduler job
 - [x] Create `scripts/remove-scheduler.ps1`
 - [x] Create `RECOVERY_GUIDE.md` with 8 failure scenarios
+- [x] Create `HANDOVER.md` as single-source-of-truth AI handover & add AI recovery guide to `README.md`
 - [x] Verify Git 2.56.1 and configure Git identity
 - [x] Install GitHub CLI v2.106.0 and verify authentication (`norp7183-ui`)
 - [x] Initialize local Git repository (`main` branch)

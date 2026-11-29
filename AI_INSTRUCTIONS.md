@@ -14,12 +14,13 @@ This file exists to help AI coding assistants (Claude, Gemini, ChatGPT, Copilot,
 
 Before writing a single line of code, read these files **in order**:
 
-1. **[`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md)** — Understand what this project is, what it does, and why.
-2. **[`CURRENT_STATUS.md`](CURRENT_STATUS.md)** — Know exactly what is working right now and what is not.
-3. **[`TASKS.md`](TASKS.md)** — See what has been done and what is pending.
-4. **[`ARCHITECTURE.md`](ARCHITECTURE.md)** — Understand how the system is structured.
-5. **[`DECISIONS.md`](DECISIONS.md)** — See which technology choices have already been made and why.
-6. **[`CHANGELOG.md`](CHANGELOG.md)** — Review recent changes.
+1. **[`HANDOVER.md`](HANDOVER.md)** — Complete single-source-of-truth handover, latest commit, and exact next task.
+2. **[`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md)** — Understand what this project is, what it does, and why.
+3. **[`CURRENT_STATUS.md`](CURRENT_STATUS.md)** — Know exactly what is working right now and what is not.
+4. **[`TASKS.md`](TASKS.md)** — See what has been done and what is pending.
+5. **[`ARCHITECTURE.md`](ARCHITECTURE.md)** — Understand how the system is structured.
+6. **[`DECISIONS.md`](DECISIONS.md)** — See which technology choices have already been made and why.
+7. **[`CHANGELOG.md`](CHANGELOG.md)** — Review recent changes.
 
 **Do not start working until you have read all of the above.**
 
@@ -46,10 +47,8 @@ Before creating or modifying any file:
 - ✅ Make the **minimum change** necessary to complete the requested task.
 - ✅ Keep consistent code style with existing files.
 - ✅ Check whether a function or feature already exists before creating a new one.
-- ✅ Update `CURRENT_STATUS.md` after completing any significant task.
-- ✅ Update `CHANGELOG.md` with a brief description of your changes.
-- ✅ Update `TASKS.md` to mark completed tasks and add new ones.
-- ✅ Run the backup script after completing a task: `.\scripts\backup.ps1`
+- ✅ Update `HANDOVER.md`, `CURRENT_STATUS.md`, `TASKS.md`, and `CHANGELOG.md` after completing any significant development milestone.
+- ✅ Run the backup script after completing a task: `.\scripts\backup.ps1 -Message "<milestone>"`
 
 ### NEVER:
 - ❌ Rewrite the entire codebase unless explicitly instructed.
@@ -78,6 +77,9 @@ After making changes:
 ## 💾 Step 5 — Update Project Memory
 
 After completing any task:
+
+Update **`HANDOVER.md`** after every significant milestone with:
+- Updated status, completed modules, exact next task, blockers, and latest commit/timestamp.
 
 Update **`CURRENT_STATUS.md`** with:
 - What is now working.

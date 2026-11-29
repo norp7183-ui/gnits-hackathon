@@ -67,7 +67,7 @@ SkyMind simulates a fleet of autonomous UAVs operating in coordinated missions. 
 
 ```bash
 # Clone the repository
-git clone https://github.com/[your-username]/gnits-hackathon.git
+git clone https://github.com/norp7183-ui/gnits-hackathon.git
 cd gnits-hackathon
 
 # Create virtual environment
@@ -98,6 +98,7 @@ npm start
 
 ```
 gnits-hackathon/
+├── HANDOVER.md             # Single-source-of-truth AI handover (START HERE)
 ├── README.md               # This file
 ├── AI_INSTRUCTIONS.md      # Instructions for AI assistants
 ├── PROJECT_CONTEXT.md      # Full project context and goals
@@ -135,16 +136,36 @@ gnits-hackathon/
 
 ---
 
+## 🤖 For New AI Coding Agents — Instant Recovery
+
+If you are a new AI coding agent starting from **only** this GitHub repository link (`https://github.com/norp7183-ui/gnits-hackathon`):
+
+1. **Clone or open the repository** (`git clone https://github.com/norp7183-ui/gnits-hackathon.git`) and verify Git state with `git status` and `git log --oneline -10`.
+2. **Read [`HANDOVER.md`](HANDOVER.md) FIRST** — it contains the full project state, architecture summary, completed work, exact next task, known blockers, and latest commit reference.
+3. **Read the core project memory files in order:**
+   - [`AI_INSTRUCTIONS.md`](AI_INSTRUCTIONS.md)
+   - [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md)
+   - [`CURRENT_STATUS.md`](CURRENT_STATUS.md)
+   - [`TASKS.md`](TASKS.md)
+   - [`ARCHITECTURE.md`](ARCHITECTURE.md)
+   - [`DECISIONS.md`](DECISIONS.md)
+4. **Summarize what you found** to the user and confirm the next task before modifying any code.
+5. **After every milestone**, update `HANDOVER.md`, `CURRENT_STATUS.md`, `TASKS.md`, and `CHANGELOG.md`, then run `.\scripts\backup.ps1 -Message "<milestone>"` to commit and push to `origin/main`.
+
+---
+
 ## 📖 Documentation
 
 For AI assistants and new team members, start here **in this order**:
 
-1. [`AI_INSTRUCTIONS.md`](AI_INSTRUCTIONS.md) — How to work on this project with AI tools
-2. [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) — Full project background and scope
-3. [`CURRENT_STATUS.md`](CURRENT_STATUS.md) — What is working right now
-4. [`TASKS.md`](TASKS.md) — What needs to be done
-5. [`ARCHITECTURE.md`](ARCHITECTURE.md) — How the system is designed
-6. [`RECOVERY_GUIDE.md`](RECOVERY_GUIDE.md) — Recovery from failures
+1. [`HANDOVER.md`](HANDOVER.md) — Complete single-source-of-truth handover
+2. [`AI_INSTRUCTIONS.md`](AI_INSTRUCTIONS.md) — How to work on this project with AI tools
+3. [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) — Full project background and scope
+4. [`CURRENT_STATUS.md`](CURRENT_STATUS.md) — What is working right now
+5. [`TASKS.md`](TASKS.md) — What needs to be done
+6. [`ARCHITECTURE.md`](ARCHITECTURE.md) — How the system is designed
+7. [`DECISIONS.md`](DECISIONS.md) — Technical decisions & reasons
+8. [`RECOVERY_GUIDE.md`](RECOVERY_GUIDE.md) — Recovery from failures
 
 ---
 

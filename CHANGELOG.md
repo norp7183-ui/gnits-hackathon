@@ -21,6 +21,19 @@
 
 **Status:** Waiting for Git installation to complete setup.
 
+## [2026-11-29] — Added Single-Source-of-Truth AI Handover (`HANDOVER.md`)
+
+**What changed:**
+- Created `HANDOVER.md` with complete project identity, architecture, completed features, status, exact next task, decisions, blockers, setup/test instructions, Git state, and safe continuation rules
+- Added "For New AI Coding Agents — Instant Recovery" section to `README.md` with the exact GitHub repository URL (`https://github.com/norp7183-ui/gnits-hackathon`)
+- Updated `AI_INSTRUCTIONS.md` to require reading `HANDOVER.md` first and updating `HANDOVER.md` after every significant milestone
+- Synchronized `CURRENT_STATUS.md` and `TASKS.md`
+- Tested recovery workflow from a fresh clone of the GitHub repository
+
+**Status:** Single-source-of-truth GitHub handover complete and verified. Ready for Phase 3.
+
+---
+
 ## [2026-11-29] — Project Guardian Live & Verified
 
 **What changed:**

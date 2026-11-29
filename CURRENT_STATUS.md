@@ -22,7 +22,7 @@
 - GitHub CLI 2.106.0 installed and authenticated (`norp7183-ui`)
 - Private GitHub repository created: `https://github.com/norp7183-ui/gnits-hackathon`
 - Initial commit pushed to `main`
-- All project memory files created and populated (`README.md`, `AI_INSTRUCTIONS.md`, `PROJECT_CONTEXT.md`, `CURRENT_STATUS.md`, `TASKS.md`, `CHANGELOG.md`, `DECISIONS.md`, `ARCHITECTURE.md`, `SETUP.md`, `RECOVERY_GUIDE.md`)
+- Project memory & handover files created and populated (`HANDOVER.md`, `README.md`, `AI_INSTRUCTIONS.md`, `PROJECT_CONTEXT.md`, `CURRENT_STATUS.md`, `TASKS.md`, `CHANGELOG.md`, `DECISIONS.md`, `ARCHITECTURE.md`, `SETUP.md`, `RECOVERY_GUIDE.md`)
 - `.gitignore` and `.env.example` configured and verified
 - `scripts/backup.ps1` tested:
   - No-change skip verified (avoids empty commits)
