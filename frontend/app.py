@@ -8,6 +8,7 @@ import requests
 import streamlit as st
 from dotenv import load_dotenv
 from streamlit_folium import st_folium
+from frontend.map_component import draw_interactive_map
 
 load_dotenv()
 
@@ -186,22 +187,19 @@ def render_geospatial_intelligence(health_data: Optional[Dict[str, Any]]) -> Non
     """Interactive Geospatial Map view."""
     st.header("🗺️ Geospatial Intelligence `[SIM]`")
     st.caption("Interactive OpenStreetMap / Leaflet view for search grids, `[SIM]` UAV positions, and detections.")
+    # Determine map centre – backend may provide, otherwise defaults.
     center = (health_data or {}).get("map_center", {"lat": DEFAULT_LAT, "lon": DEFAULT_LON})
     lat = center.get("lat", DEFAULT_LAT)
     lon = center.get("lon", DEFAULT_LON)
+    # Load dynamic layers.
     with st.spinner("Loading geospatial layers..."):
         drones_data, drones_err = fetch_api("/api/drones")
         det_data, det_err = fetch_api("/api/detections")
     if drones_err or det_err:
         st.warning("Backend offline — displaying base map centered on default coordinates.")
-    fmap = folium.Map(location=[lat, lon], zoom_start=14, tiles="OpenStreetMap")
-    folium.Marker(
-        [lat, lon],
-        popup="AURORA Base Operations Center [SIM Reference]",
-        tooltip="Operations Base [SIM]",
-        icon=folium.Icon(color="blue", icon="info-sign"),
-    ).add_to(fmap)
-    st_folium(fmap, width=None, height=480, returned_objects=[])
+    # Use reusable map component – it handles drawing and marker state.
+    draw_interactive_map(center=[lat, lon], zoom=14)
+    # Show simple status panels using fetched data.
     col1, col2 = st.columns(2)
     col1.info(f"**[SIM] UAV Markers:** {(drones_data or {}).get('count', 0)} active")
     col2.info(f"**Detection Pins:** {(det_data or {}).get('count', 0)} recorded")
