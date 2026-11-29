@@ -142,7 +142,7 @@ def draw_interactive_map(
         folium_map,
         width=width,
         height=height,
-        returned_objects=True,
+        returned_objects=["all_drawings"],
     )
     # Process any drawing updates.
     _draw_polygon_callback(returned)
