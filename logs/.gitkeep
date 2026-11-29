@@ -1,0 +1,11 @@
+This directory stores backup and scheduler logs.
+
+Files in this directory:
+- backup.log     — Output from every backup.ps1 run
+- scheduler.log  — Output from setup-scheduler.ps1
+
+These log files are intentionally NOT tracked by Git 
+(Git only tracks .gitkeep itself to preserve this folder).
+
+To view the latest backup status:
+  Get-Content logs\backup.log -Tail 20

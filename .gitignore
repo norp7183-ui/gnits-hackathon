@@ -1,0 +1,274 @@
+# Git Ignore Rules — GNITS Hackathon Project
+
+# ============================================================
+# SECRETS AND CREDENTIALS — NEVER COMMIT THESE
+# ============================================================
+.env
+.env.local
+.env.development
+.env.production
+.env.test
+.env.staging
+*.pem
+*.key
+*.p12
+*.pfx
+*.cert
+*.cer
+secrets.json
+secrets.yaml
+secrets.yml
+credentials.json
+service_account.json
+*_credentials.json
+*secret*
+*password*
+*token*
+*apikey*
+*api_key*
+
+# ============================================================
+# PYTHON
+# ============================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-link
+MANIFEST
+
+# Virtual environments
+.env/
+.venv/
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+pythonenv*
+.python-version
+
+# Jupyter Notebooks
+.ipynb_checkpoints
+*/.ipynb_checkpoints/*
+*.ipynb_checkpoints
+
+# PyInstaller
+*.manifest
+*.spec
+
+# pytest / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+
+# mypy / type checkers
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+
+# ============================================================
+# NODE / JAVASCRIPT / TYPESCRIPT
+# ============================================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+.npm
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+*.lock
+package-lock.json
+
+# Build output
+.next/
+.nuxt/
+dist/
+out/
+build/
+.cache/
+.parcel-cache/
+.turbo/
+
+# TypeScript
+*.tsbuildinfo
+
+# ============================================================
+# IDEs AND EDITORS
+# ============================================================
+# VS Code
+.vscode/settings.json
+.vscode/launch.json
+.vscode/tasks.json
+.vscode/*.code-snippets
+# Allow .vscode/extensions.json to be shared
+
+# JetBrains (PyCharm, IntelliJ, etc.)
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# Vim / Neovim
+*.swp
+*.swo
+*~
+Session.vim
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# Sublime Text
+*.tmlanguage.cache
+*.tmPreferences.cache
+*.stTheme.cache
+*.sublime-workspace
+
+# ============================================================
+# OPERATING SYSTEM
+# ============================================================
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# Linux
+*~
+
+# ============================================================
+# LOGS
+# ============================================================
+logs/*
+!logs/.gitkeep
+*.log
+npm-debug.log*
+yarn-debug.log*
+
+# Allow backup log tracking for debugging (comment out if too noisy)
+# !logs/*
+!logs/.gitkeepbackup.log
+
+# ============================================================
+# DATABASES (LOCAL)
+# ============================================================
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-shm
+*.db-wal
+
+# ============================================================
+# MACHINE LEARNING / DATA SCIENCE
+# ============================================================
+# Large model files
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+*.joblib
+*.pt
+*.pth
+*.onnx
+*.pb
+*.tflite
+*.bin
+
+# Large datasets (commit only small sample data)
+data/raw/
+data/processed/
+*.csv
+*.tsv
+*.parquet
+*.arrow
+
+# Allow small example CSVs
+!data/examples/*.csv
+!data/sample/*.csv
+
+# ============================================================
+# DOCKER
+# ============================================================
+docker-compose.override.yml
+.dockerenv
+
+# ============================================================
+# TEMPORARY AND CACHE
+# ============================================================
+tmp/
+temp/
+.tmp/
+.temp/
+*.tmp
+*.temp
+*.bak
+*.backup
+*.old
+
+# ============================================================
+# BACKUP LOGS (keep the log directory, not the archive)
+# ============================================================
+# Uncomment below if you want to exclude all logs from git:
+# logs/*
+!logs/.gitkeep
+
+# ============================================================
+# LARGE BINARY / MEDIA FILES
+# ============================================================
+# Uncomment if you have large media to exclude:
+# *.mp4
+# *.avi
+# *.mov
+# *.mkv
+# *.zip
+# *.tar.gz
+# *.rar

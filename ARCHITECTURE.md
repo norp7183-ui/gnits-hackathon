@@ -1,0 +1,445 @@
+# Architecture — SkyMind UAV Intelligence Platform
+
+> **CANONICAL ARCHITECTURE DOCUMENT**
+> AI assistants: Read this before making any structural changes.
+> Last Updated: 2026-11-29 18:33 IST
+
+---
+
+## 📐 Guiding Principle
+
+**Modularity first.** Every major component is separated by a clean interface so that:
+- Mode A (pre-recorded) and Mode B (simulated live) share the same AI pipeline.
+- Mode C (future real hardware) can be added by swapping only the input adapters.
+- No module is rewritten when inputs change — only adapters change.
+
+---
+
+## 🏛️ Top-Level System Architecture
+
+```
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                     SKYMIND — SYSTEM ARCHITECTURE                          ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                              ║
+║  ┌──────────────────────────────────────────────────────────────────────┐   ║
+║  │                    WEB DASHBOARD (Frontend)                          │   ║
+║  │  ┌─────────┐  ┌──────────────┐  ┌─────────────┐  ┌──────────────┐  │   ║
+║  │  │  Map    │  │ Video / Feed │  │  Telemetry  │  │  Mission     │  │   ║
+║  │  │ View    │  │   Panel      │  │   Panel     │  │  Controls    │  │   ║
+║  │  └────┬────┘  └──────┬───────┘  └──────┬──────┘  └──────┬───────┘  │   ║
+║  └───────┼──────────────┼─────────────────┼────────────────┼──────────┘   ║
+║          │   REST API / WebSocket          │                │              ║
+║  ┌───────▼──────────────▼─────────────────▼────────────────▼──────────┐   ║
+║  │                    BACKEND API SERVER (FastAPI)                     │   ║
+║  └───┬───────────┬──────────────┬────────────────┬────────────────┬───┘   ║
+║      │           │              │                │                │        ║
+║  ┌───▼───┐  ┌────▼────┐  ┌─────▼─────┐  ┌──────▼──────┐  ┌──────▼──┐   ║
+║  │Mission│  │  UAV    │  │  Video &  │  │  Detection  │  │Database │   ║
+║  │Planner│  │  Fleet  │  │  AI       │  │  & Alerts   │  │& Reports│   ║
+║  │       │  │  Sim    │  │  Pipeline │  │             │  │         │   ║
+║  └───────┘  └─────────┘  └─────┬─────┘  └─────────────┘  └─────────┘   ║
+║                                 │                                          ║
+║  ┌──────────────────────────────▼──────────────────────────────────────┐   ║
+║  │                    INPUT ADAPTER LAYER                              │   ║
+║  │  ┌───────────────────┐    ┌────────────────────┐                   │   ║
+║  │  │ VideoInputAdapter │    │TelemetryInputAdapter│                   │   ║
+║  │  │                   │    │                     │                   │   ║
+║  │  │ ┌─────────────┐   │    │ ┌───────────────┐  │                   │   ║
+║  │  │ │ Uploaded    │   │    │ │ Simulated     │  │                   │   ║
+║  │  │ │ File (Mode A│   │    │ │ Telemetry     │  │                   │   ║
+║  │  │ ├─────────────┤   │    │ │ (Mode B)      │  │                   │   ║
+║  │  │ │ Simulated   │   │    │ ├───────────────┤  │                   │   ║
+║  │  │ │ Playback    │   │    │ │ [FUTURE]      │  │                   │   ║
+║  │  │ │ (Mode B)    │   │    │ │ Real Sensor   │  │                   │   ║
+║  │  │ ├─────────────┤   │    │ │ (Mode C)      │  │                   │   ║
+║  │  │ │ [FUTURE]    │   │    │ └───────────────┘  │                   │   ║
+║  │  │ │ Live Stream │   │    └────────────────────┘                   │   ║
+║  │  │ │ (Mode C)    │   │                                              │   ║
+║  │  │ └─────────────┘   │                                              │   ║
+║  │  └───────────────────┘                                              │   ║
+║  └──────────────────────────────────────────────────────────────────────┘   ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+```
+
+---
+
+## 📦 Module Specifications
+
+### Module 1 — Web Dashboard (Frontend)
+
+**Technology:** Streamlit (MVP) or React + Leaflet.js  
+**Responsibility:** All UI rendering. Zero business logic.  
+**Panels:**
+- **Map View:** Interactive Leaflet map — UAV markers, zone grid, detection pins
+- **Video / Feed Panel:** Uploaded video player or simulated live feed with annotation overlay
+- **Telemetry Panel:** Per-UAV status cards showing `[SIM]` altitude, speed, battery, heading, status
+- **Mission Controls:** Start / Pause / Resume / Stop buttons, scenario selector, UAV count slider
+- **Detection Feed:** Real-time scrolling list of detections with class, confidence, timestamp, GPS
+- **Mission Log:** Timestamped event feed — launched, zone complete, detection found, mission ended
+
+**Interface:** Communicates only through the backend REST API. No direct access to modules below.
+
+---
+
+### Module 2 — Backend API Server
+
+**Technology:** FastAPI (recommended) or Flask  
+**Responsibility:** Routes requests from frontend to backend modules; serves simulation state.  
+**Key endpoints:**
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/api/mission/start` | Start mission with scenario, area and UAV count |
+| `GET` | `/api/mission/status` | Current mission state, zone coverage % |
+| `POST` | `/api/mission/pause` | Pause the simulation |
+| `POST` | `/api/mission/resume` | Resume the simulation |
+| `POST` | `/api/mission/stop` | Stop and finalise the mission |
+| `GET` | `/api/drones` | All UAVs with live `[SIM]` position, telemetry, status |
+| `POST` | `/api/video/upload` | Upload video or image for Mode A analysis |
+| `POST` | `/api/video/analyse` | Trigger AI analysis on uploaded file |
+| `GET` | `/api/detections` | All detections for the current mission |
+| `GET` | `/api/detections/{id}` | Single detection detail with annotated frame |
+| `GET` | `/api/logs` | Full mission event log |
+| `GET` | `/api/report/{mission_id}` | Generate or retrieve mission report |
+| `GET` | `/api/map/zones` | Zone grid GeoJSON for current mission |
+
+---
+
+### Module 3 — Mission Planning & Allocation Engine
+
+**File:** `src/mission/planner.py`  
+**Responsibility:** Accepts a geographic bounding box and UAV count. Divides the area into a grid. Assigns one UAV per zone. Tracks completion percentage per zone and overall.  
+**Inputs:** Bounding box (lat/lon), UAV count, scenario type  
+**Outputs:** Zone list (bounds + status + assigned drone), overall coverage %
+
+---
+
+### Module 4 — Search-Grid Generator
+
+**File:** `src/mission/grid.py`  
+**Responsibility:** Divides a geographic area into coverage cells.  
+**Patterns:**
+- **Lawnmower** — back-and-forth rows (default)
+- **Spiral** — expanding outward from centre
+- **Custom** — manual zone definition  
+
+**Output:** List of `Zone` objects with bounds, waypoints and estimated coverage time.
+
+---
+
+### Module 5 — UAV Fleet Simulator
+
+**File:** `src/simulation/fleet.py`, `src/simulation/uav.py`  
+**Responsibility:** Maintains the state of all simulated UAVs. Updates position on each tick. Handles status transitions.
+
+**UAV state machine:**
+```
+IDLE → EN_ROUTE → SURVEYING → RETURNING → LANDED
+                                   ↑
+                            LOW_BATTERY (triggers early return)
+```
+
+**Simulated telemetry fields (all `[SIM]`):**
+- `lat`, `lon` — position (interpolated along waypoint path)
+- `altitude_m` — simulated altitude in metres
+- `heading_deg` — compass heading (0–360)
+- `speed_kmh` — ground speed
+- `battery_pct` — drain at configurable rate per tick
+- `status` — enum above
+- `assigned_zone` — current zone ID
+
+---
+
+### Module 6 — Video Ingestion & Playback Engine
+
+**File:** `src/video/ingestion.py`, `src/video/playback.py`  
+**Responsibility:** Loads video and image files. Extracts frames at a configurable rate. In Mode B, plays frames progressively in sync with the simulation clock.
+
+**VideoInputAdapter interface:**
+```python
+class VideoInputAdapter:
+    def get_next_frame(self) -> Frame | None: ...
+    def seek(self, timestamp_ms: int) -> None: ...
+    def is_live(self) -> bool: ...  # False for file, True for future stream
+```
+
+Both Mode A (file upload) and Mode B (simulated playback) implement this interface. Mode C will implement it with a real RTSP stream reader.
+
+---
+
+### Module 7 — AI Object Detection Engine
+
+**File:** `src/vision/detector.py`  
+**Technology:** YOLOv8 (Ultralytics) — `yolov8n.pt` for speed, `yolov8s.pt` for accuracy  
+**Responsibility:** Receives a frame → returns a list of `Detection` objects.  
+**Completely decoupled from video source and simulation.**
+
+```python
+class Detection:
+    class_name: str        # "person", "car", "building", etc.
+    confidence: float      # 0.0 – 1.0
+    bbox: [x, y, w, h]    # pixel coordinates in source frame
+    frame_id: int
+    timestamp_ms: int
+```
+
+**Detection categories by scenario:**
+- Search & Rescue: person, backpack, boat, tent
+- Disaster Assessment: car, truck, building, fire (smoke detection if model allows)
+- Reconnaissance: person, car, truck, motorcycle, bicycle
+- Mapping: building, road, vegetation (may require fine-tuned model)
+
+---
+
+### Module 8 — Geospatial Processing
+
+**File:** `src/geo/mapper.py`, `src/geo/grid.py`  
+**Technology:** Leaflet.js (frontend rendering) + Python geo math (backend)  
+**Responsibility:**
+- Map pixel bounding boxes to GPS coordinates using drone telemetry + camera FOV
+- Generate GeoJSON for zones, drone paths and detection markers
+- Calculate area covered and coverage percentage
+
+**Geo-mapping formula (simplified):**
+```
+Given: drone GPS (lat, lon), altitude (m), camera FOV, image size (px)
+→ Compute ground footprint width/height
+→ Map detection bbox pixel offset to GPS offset
+→ Output: detection GPS coordinate
+```
+
+---
+
+### Module 9 — Telemetry Simulation + Future Interface
+
+**File:** `src/telemetry/simulator.py`, `src/telemetry/adapter.py`  
+**Responsibility:** Generates simulated telemetry per tick. Separated from video and AI.
+
+**TelemetryInputAdapter interface:**
+```python
+class TelemetryInputAdapter:
+    def get_telemetry(self, drone_id: str) -> Telemetry: ...
+    def is_simulated(self) -> bool: ...  # Always True for now
+```
+
+All UI rendering checks `is_simulated()` → shows `[SIM]` label if True.
+
+---
+
+### Module 10 — Detection & Alert Management
+
+**File:** `src/alerts/manager.py`  
+**Responsibility:**
+- Receives detections from the AI engine
+- Applies confidence threshold filter
+- Categorises by priority (person = HIGH, vehicle = MEDIUM, structure = LOW)
+- Triggers visual alerts on the dashboard for high-priority detections
+- Stores all detections in the database
+
+---
+
+### Module 11 — Database & Mission History
+
+**File:** `src/data/database.py`, `src/data/models.py`  
+**Technology:** SQLite via SQLAlchemy (MVP); easily swappable  
+**Tables:** `missions`, `uav_states`, `zones`, `detections`, `events`, `reports`
+
+---
+
+### Module 12 — Report Generation
+
+**File:** `src/reports/generator.py`  
+**Responsibility:** Generates a mission summary report on demand or at mission end.  
+**Output formats:** JSON (always), PDF (if time allows via ReportLab or Jinja2 + HTML)  
+**Contents:**
+- Mission metadata (scenario, date, duration, area, UAV count)
+- Coverage statistics (% covered, zones completed)
+- Detection summary table (class, count, confidence range, GPS)
+- Key annotated frames (top 5 highest-confidence detections)
+- Mission event timeline
+
+---
+
+## 📁 Final Folder Structure
+
+```
+gnits-hackathon/
+│
+├── src/                              # All backend Python code
+│   ├── app.py                        # FastAPI/Flask entry point
+│   ├── config.py                     # Loads .env, shared settings
+│   │
+│   ├── mission/
+│   │   ├── planner.py                # Zone division, UAV assignment
+│   │   ├── grid.py                   # Search-grid generation
+│   │   ├── coordinator.py            # Mission state machine, event emitter
+│   │   └── models.py                 # Mission, Zone dataclasses
+│   │
+│   ├── simulation/
+│   │   ├── uav.py                    # UAV agent (state, movement, battery)
+│   │   ├── fleet.py                  # Fleet manager
+│   │   └── clock.py                  # Simulation clock (tick rate, pause/resume)
+│   │
+│   ├── video/
+│   │   ├── adapter.py                # VideoInputAdapter base class
+│   │   ├── file_source.py            # Adapter: local file (Mode A)
+│   │   ├── playback.py               # Adapter: simulated-live playback (Mode B)
+│   │   └── ingestion.py              # Frame extraction, preprocessing
+│   │
+│   ├── vision/
+│   │   ├── detector.py               # YOLOv8 wrapper
+│   │   ├── annotator.py              # Draws bounding boxes on frames
+│   │   └── pipeline.py               # Orchestrates detection on frame stream
+│   │
+│   ├── telemetry/
+│   │   ├── adapter.py                # TelemetryInputAdapter base class
+│   │   └── simulator.py              # Simulated telemetry generator
+│   │
+│   ├── geo/
+│   │   ├── mapper.py                 # Pixel-to-GPS coordinate mapping
+│   │   └── geojson.py                # Build GeoJSON for Leaflet
+│   │
+│   ├── alerts/
+│   │   └── manager.py                # Detection filtering, priority, alert dispatch
+│   │
+│   ├── data/
+│   │   ├── database.py               # SQLAlchemy setup
+│   │   └── models.py                 # ORM models
+│   │
+│   ├── reports/
+│   │   └── generator.py              # Mission report builder
+│   │
+│   └── api/
+│       ├── routes_mission.py
+│       ├── routes_drones.py
+│       ├── routes_video.py
+│       ├── routes_detections.py
+│       └── routes_reports.py
+│
+├── frontend/                         # Dashboard UI
+│   ├── app.py                        # Streamlit app (MVP option)
+│   │  — OR —
+│   ├── index.html                    # React entry (alternative)
+│   ├── map.js                        # Leaflet map component
+│   ├── dashboard.js                  # Mission controls and panels
+│   └── detections.js                 # Detection feed component
+│
+├── data/
+│   ├── sample/
+│   │   ├── images/                   # Sample aerial .jpg / .png
+│   │   └── videos/                   # Sample drone .mp4 footage
+│   └── models/
+│       └── .gitkeep                  # Model weights not committed (too large)
+│
+├── tests/
+│   ├── test_uav.py
+│   ├── test_mission.py
+│   ├── test_detector.py
+│   ├── test_geo.py
+│   └── test_api.py
+│
+├── scripts/
+│   ├── backup.ps1                    # Automated Git backup
+│   ├── setup-git.ps1                 # First-time Git + GitHub setup
+│   ├── setup-scheduler.ps1           # 15-min scheduled backup
+│   └── remove-scheduler.ps1
+│
+├── requirements.txt                  # Python dependencies
+├── .env                              # Local secrets — NEVER COMMITTED
+├── .env.example                      # Safe template — committed
+├── .gitignore
+├── README.md
+├── AI_INSTRUCTIONS.md
+├── PROJECT_CONTEXT.md
+├── CURRENT_STATUS.md
+├── TASKS.md
+├── CHANGELOG.md
+├── DECISIONS.md
+├── ARCHITECTURE.md
+├── SETUP.md
+└── RECOVERY_GUIDE.md
+```
+
+---
+
+## 🔄 Data Flow — Mode A (Pre-recorded Analysis)
+
+```
+User uploads file
+       │
+       ▼
+VideoInputAdapter (file_source.py)
+       │  yields Frame objects
+       ▼
+AI Detection Pipeline (pipeline.py)
+       │  calls YOLOv8 detector per frame
+       ▼
+Detection objects (class, confidence, bbox, frame_id)
+       │
+       ├──► Geo Mapper → GPS coordinates attached
+       │
+       ├──► Alert Manager → priority assigned, stored in DB
+       │
+       └──► API → Dashboard receives detection list + annotated frame URLs
+```
+
+## 🔄 Data Flow — Mode B (Simulated Live)
+
+```
+Mission Start triggered
+       │
+       ├──► Fleet Simulator starts (tick loop)
+       │       │  per tick: update UAV positions, battery, status
+       │       └──► Telemetry Adapter emits [SIM] telemetry
+       │
+       ├──► Simulation Clock drives playback
+       │       │
+       │       └──► VideoInputAdapter (playback.py)
+       │                │  emits next frame(s) per tick
+       │                ▼
+       │           AI Detection Pipeline
+       │                │  detections returned
+       │                └──► Geo Mapper, Alert Manager, DB, API
+       │
+       └──► Mission Coordinator tracks zone progress
+                │  zone complete → reassign or close mission
+                └──► API → Dashboard receives all updates
+```
+
+---
+
+## 🔮 Mode C Interface Contracts (Future)
+
+To add real drone hardware, only implement these two adapters:
+
+```python
+# Replace file_source.py / playback.py with:
+class RTSPStreamAdapter(VideoInputAdapter):
+    def get_next_frame(self) -> Frame | None: ...  # reads from RTSP URL
+    def is_live(self) -> bool: return True
+
+# Replace simulator.py with:
+class MavlinkTelemetryAdapter(TelemetryInputAdapter):
+    def get_telemetry(self, drone_id: str) -> Telemetry: ...  # reads MAVLink
+    def is_simulated(self) -> bool: return False
+```
+
+No other module changes. The AI pipeline, dashboard, mission manager, database and reports all continue working unchanged.
+
+---
+
+## 🧪 Testing Strategy
+
+| Layer | Test Type | Tool |
+|-------|-----------|------|
+| UAV simulation | Unit test | pytest |
+| Mission planner | Unit test | pytest |
+| AI detector | Unit test with sample image | pytest |
+| Geo mapper | Unit test with known coordinates | pytest |
+| API endpoints | Integration test | pytest + httpx |
+| Full system | Manual demo run | — |
+
+---
+
+*This document is the canonical architecture. Update it when modules are added, renamed or redesigned.*

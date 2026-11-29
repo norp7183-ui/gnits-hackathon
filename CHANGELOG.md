@@ -1,0 +1,87 @@
+# Changelog — GNITS Hackathon Project
+
+> Record all significant changes here in reverse chronological order (newest first).
+> Format: `## [Date] — [Short Description]`
+
+---
+
+## [2026-11-29] — Project Guardian Setup
+
+**What changed:**
+- Project workspace created at `c:\Users\vamsi\Downloads\GNITS Hackathon\`
+- All project memory files created: README, AI_INSTRUCTIONS, PROJECT_CONTEXT, CURRENT_STATUS, TASKS, CHANGELOG, DECISIONS, ARCHITECTURE, SETUP
+- `.gitignore` created with comprehensive exclusion rules
+- `.env.example` created as template for environment variables
+- `scripts/backup.ps1` created — automated Git checkpoint and push script
+
+**Why:**
+- Project Guardian system is required before any application development begins
+- Ensures the project can survive AI token limits, conversation loss, computer restarts, and team handoffs
+- Sets up automated backup to GitHub for safety
+
+**Status:** Waiting for Git installation to complete setup.
+
+## [2026-11-29] — Complete Project Vision Received and Documented
+
+**What changed:**
+- Full 3-mode architecture vision received from Vamsi (project owner directive)
+- `PROJECT_CONTEXT.md` completely rewritten as canonical vision document:
+  - 3 operating modes (A: Pre-recorded, B: Simulated Live, C: Future Hardware) with full specifications
+  - 4 application scenarios with detection categories and visualisation requirements
+  - 12 required software modules listed with descriptions
+  - 9 modular architecture boundaries defined
+  - 10-phase development priority order locked in
+  - 6 non-negotiable development rules recorded
+- `ARCHITECTURE.md` completely rewritten:
+  - Full ASCII system architecture diagram
+  - 12 module specifications with file paths, technologies and responsibilities
+  - All API endpoints defined
+  - 3 data models specified (UAV, Zone, Detection)
+  - Mode A and Mode B data flow diagrams
+  - Mode C interface contracts (VideoInputAdapter, TelemetryInputAdapter)
+  - Final folder structure for entire codebase
+  - Testing strategy
+- `TASKS.md` completely rewritten into 10 phased sections with ~80 specific tasks
+- `DECISIONS.md` updated with 3-mode architecture decision and simulated data labelling policy
+- `CURRENT_STATUS.md` updated to reflect Phase 2 completion
+
+**Why:**
+- Project vision was ambiguous (placeholders). Now fully specified before any code is written.
+- Architecture decisions made now prevent rewrites later.
+- Mode C interface contracts defined now cost nothing but protect future extensibility.
+
+**Status:** Phases 1 and 2 complete. Git/GitHub setup in progress (user action required). Phase 3 begins once Git is configured and architecture decisions are locked.
+
+---
+
+**What changed:**
+- Project identity established: **SkyMind — AI-Powered Autonomous UAV Mission Planning, Coordination and Geospatial Intelligence Platform**
+- All project memory files updated with real project details (not placeholders)
+- `README.md` rewritten with full project overview, tech stack, applications
+- `PROJECT_CONTEXT.md` populated with problem statement, MVP scope, team roles, constraints
+- `ARCHITECTURE.md` populated with full system design: component diagram, folder structure, API endpoints, data models
+- `TASKS.md` expanded with full development task list covering all subsystems
+- `DECISIONS.md` updated with YOLOv8, Leaflet.js, software-simulation decisions
+- `CURRENT_STATUS.md` updated with accurate status and next steps
+
+**Status:** Project memory complete. Waiting for Git installation to proceed.
+
+---
+
+---
+
+## Template for future entries
+
+```
+## [YYYY-MM-DD] — [Short Description]
+
+**What changed:**
+- [List specific files or systems changed]
+
+**Why:**
+- [Reason for the change]
+
+**Breaking changes:** [Yes/No — describe if Yes]
+
+**Status:** [Complete / In Progress / Rolled Back]
+```
