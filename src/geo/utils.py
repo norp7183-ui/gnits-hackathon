@@ -170,9 +170,10 @@ def is_self_intersecting(coords: List[List[float]]) -> bool:
 
 
 def validate_geojson_polygon(geom: Dict[str, Any]) -> bool:
-    """Validate a GeoJSON Polygon geometry.
+    """Validate a GeoJSON Polygon geometry or a GeoJSON Feature containing a Polygon.
 
     Checks performed:
+    * Unwraps Feature geometry if a GeoJSON Feature is passed
     * ``type`` equals ``"Polygon"``
     * ``coordinates`` is a list containing at least one linear ring
     * the outer ring has at least four points (including closure)
@@ -182,6 +183,11 @@ def validate_geojson_polygon(geom: Dict[str, Any]) -> bool:
     """
     if not isinstance(geom, dict):
         return False
+    # If passed a GeoJSON Feature, inspect its geometry
+    if geom.get("type") == "Feature":
+        geom = geom.get("geometry")
+        if not isinstance(geom, dict):
+            return False
     if geom.get("type") != "Polygon":
         return False
     coords = geom.get("coordinates")

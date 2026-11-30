@@ -73,6 +73,49 @@ def test_validate_geojson_polygon_valid():
     }
     assert validate_geojson_polygon(poly) is True
 
+def test_validate_geojson_feature_polygon_valid():
+    feature = {
+        "type": "Feature",
+        "properties": {},
+        "geometry": {
+            "type": "Polygon",
+            "coordinates": [make_square(78.39, 17.41, 0.05)],
+        },
+    }
+    assert validate_geojson_polygon(feature) is True
+
+def test_validate_geojson_feature_polygon_invalid_geometry():
+    feature_invalid = {
+        "type": "Feature",
+        "properties": {},
+        "geometry": {
+            "type": "LineString",
+            "coordinates": [[0, 0], [1, 1]],
+        },
+    }
+    assert not validate_geojson_polygon(feature_invalid)
+
+def test_validate_geojson_feature_polygon_self_intersecting():
+    feature_bowtie = {
+        "type": "Feature",
+        "properties": {},
+        "geometry": {
+            "type": "Polygon",
+            "coordinates": [[
+                [0, 0], [1, 1], [0, 1], [1, 0], [0, 0]
+            ]],
+        },
+    }
+    assert not validate_geojson_polygon(feature_bowtie)
+
+def test_validate_geojson_feature_not_dict_geometry():
+    feature_bad = {
+        "type": "Feature",
+        "properties": {},
+        "geometry": "not-a-dict",
+    }
+    assert not validate_geojson_polygon(feature_bad)
+
 def test_validate_geojson_polygon_invalid_type():
     poly = {"type": "LineString", "coordinates": []}
     assert not validate_geojson_polygon(poly)
