@@ -144,12 +144,17 @@ def draw_interactive_map(
     draw.add_to(folium_map)
 
     # Render the map and capture interaction objects.
-    returned = st_folium(
-        folium_map,
-        width=width,
-        height=height,
-        returned_objects=["all_drawings"],
-    )
+    st_folium_kwargs = {
+        "fig": folium_map,
+        "returned_objects": ["all_drawings"],
+        "key": "geo_map",
+    }
+    if width is not None:
+        st_folium_kwargs["width"] = width
+    if height is not None:
+        st_folium_kwargs["height"] = height
+    returned = st_folium(**st_folium_kwargs)
+
     # Process any drawing updates.
     _draw_polygon_callback(returned)
 
