@@ -131,9 +131,28 @@ def draw_interactive_map(
             icon=folium.Icon(color="red", icon=meta.get("icon", "info-sign")),
         ).add_to(folium_map)
 
-    # Enable Leaflet‑draw (polygon only)
+    # FeatureGroup to hold editable shapes (including existing stored polygon)
+    draw_feature_group = folium.FeatureGroup(name="search_area_layer")
+
+    if st.session_state["search_area"]:
+        # Render existing search area into feature group so Leaflet.Draw can select/edit it
+        folium.GeoJson(
+            st.session_state["search_area"],
+            name="search_area_polygon",
+            style_function=lambda x: {
+                "color": "#9700ff",
+                "fillColor": "#9700ff",
+                "fillOpacity": 0.2,
+                "weight": 3,
+            },
+        ).add_to(draw_feature_group)
+
+    draw_feature_group.add_to(folium_map)
+
+    # Enable Leaflet‑draw (polygon only) linked to the editable feature group
     draw = plugins.Draw(
         export=False,
+        feature_group=draw_feature_group,
         position="topleft",
         draw_options={
             "polyline": False,

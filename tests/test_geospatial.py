@@ -139,3 +139,34 @@ def test_validate_geojson_polygon_missing_closure():
     }
     # missing closing point – should be rejected
     assert not validate_geojson_polygon(poly)
+
+def test_polygon_editing_geometry_update():
+    """Verify that editing vertices updates area, perimeter, and centroid correctly."""
+    # Original 1x1 degree square at (0, 0)
+    orig_coords = make_square(0, 0, 1)
+    orig_area = area_km2(orig_coords)
+    orig_perim = perimeter_km(orig_coords)
+    orig_cent = centroid(orig_coords)
+
+    # Operator edits the boundary: expands north by 1 degree (1x2 degrees)
+    edited_coords = [
+        [0, 0],
+        [1, 0],
+        [1, 2],
+        [0, 2],
+        [0, 0]
+    ]
+    edited_poly = {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [edited_coords]}}
+    assert validate_geojson_polygon(edited_poly) is True
+
+    edited_area = area_km2(edited_coords)
+    edited_perim = perimeter_km(edited_coords)
+    edited_cent = centroid(edited_coords)
+
+    # Area should approximately double
+    assert edited_area == pytest.approx(2 * orig_area, rel=0.01)
+    # Perimeter should increase from 4 sides to 6 sides (1 + 2 + 1 + 2)
+    assert edited_perim > orig_perim
+    # Centroid latitude should move from 0.5 to 1.0
+    assert orig_cent[1] == pytest.approx(0.5)
+    assert edited_cent[1] == pytest.approx(1.0)
