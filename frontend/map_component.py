@@ -17,6 +17,7 @@ import folium
 from folium import plugins
 import streamlit as st
 from streamlit_folium import st_folium
+import math
 
 # ---------------------------------------------------------------------------
 # Session‑state helpers
@@ -29,6 +30,8 @@ def _init_state() -> None:
         st.session_state["search_area"] = None  # GeoJSON of drawn polygon
     if "map_markers" not in st.session_state:
         st.session_state["map_markers"] = {}  # id -> {lat, lon, label, icon}
+    if "geo_map_key" not in st.session_state:
+        st.session_state["geo_map_key"] = 0
 
 # ---------------------------------------------------------------------------
 # Marker management API
@@ -64,6 +67,35 @@ def clear_markers() -> None:
     st.session_state["map_markers"].clear()
 
 # ---------------------------------------------------------------------------
+# Helper: approximate area in km² for a polygon (simple planar approx)
+# ---------------------------------------------------------------------------
+
+def _approx_area_km2(coords: List[List[float]]) -> float:
+    """Return an approximate area in square kilometres.
+
+    ``coords`` are a list of ``[lon, lat]`` points (the first and last points may be equal).
+    The calculation uses a cheap planar approximation with degree‑to‑metre conversion based
+    on the average latitude. This is sufficient for a UI preview; it is **not** survey‑grade.
+    """
+    if not coords:
+        return 0.0
+    # Ensure closed polygon (first point == last point)
+    if coords[0] != coords[-1]:
+        coords = coords + [coords[0]]
+    if len(coords) < 4:  # need at least 3 distinct vertices + closure
+        return 0.0
+    avg_lat = sum(pt[1] for pt in coords) / len(coords)
+    m_per_deg_lat = 111_320.0
+    m_per_deg_lon = 40_075_000.0 * math.cos(math.radians(avg_lat)) / 360.0
+    xs = [pt[0] * m_per_deg_lon for pt in coords]
+    ys = [pt[1] * m_per_deg_lat for pt in coords]
+    area = 0.0
+    n = len(xs)
+    for i in range(n - 1):
+        area += xs[i] * ys[i + 1] - xs[i + 1] * ys[i]
+    return abs(area) / 2 / 1_000_000  # km²
+
+# ---------------------------------------------------------------------------
 # Map rendering with drawing support
 # ---------------------------------------------------------------------------
 
@@ -74,18 +106,14 @@ def _draw_polygon_callback(returned_objects: Dict[str, Any]) -> None:
     We keep only the most recent polygon (if any) and store its GeoJSON in
     ``st.session_state['search_area']``. Handles missing or ``None`` data gracefully.
     """
-    # Ensure we have a dict; otherwise treat as empty.
     if not isinstance(returned_objects, dict):
         drawings = []
     else:
-        drawings = returned_objects.get("all_drawings", [])
-        if drawings is None:
-            drawings = []
+        drawings = returned_objects.get("all_drawings", []) or []
     polygon_geojson: Optional[Dict[str, Any]] = None
     for d in drawings:
         if isinstance(d, dict) and d.get("geometry", {}).get("type") == "Polygon":
             polygon_geojson = d
-            # Keep the last polygon – break after finding the most recent.
             break
     st.session_state["search_area"] = polygon_geojson
 
@@ -100,18 +128,14 @@ def draw_interactive_map(
 
     The function updates ``st.session_state`` with drawn polygon and current
     markers. It also displays the stored polygon coordinates and a simple area
-    estimate (approximate planar area in square degrees).
+    estimate (approximate planar area in square kilometres).
     """
     _init_state()
-    # Default map centre – use the backend centre if provided, otherwise the
-    # project defaults.
     if center is None:
         center = [st.session_state.get("DEFAULT_LAT", 17.4126), st.session_state.get("DEFAULT_LON", 78.3977)]
     folium_map = folium.Map(location=center, zoom_start=zoom, tiles="OpenStreetMap")
 
-    # ---------------------------------------------------
     # Add existing markers from session state
-    # ---------------------------------------------------
     for mid, meta in st.session_state["map_markers"].items():
         folium.Marker(
             [meta["lat"], meta["lon"]],
@@ -120,9 +144,7 @@ def draw_interactive_map(
             icon=folium.Icon(color="red", icon=meta.get("icon", "info-sign")),
         ).add_to(folium_map)
 
-    # ---------------------------------------------------
-    # Enable Leaflet‑draw (polygon only – can be extended)
-    # ---------------------------------------------------
+    # Enable Leaflet‑draw (polygon only)
     draw = plugins.Draw(
         export=False,
         position="topleft",
@@ -143,11 +165,12 @@ def draw_interactive_map(
     )
     draw.add_to(folium_map)
 
-    # Render the map and capture interaction objects.
+    # Build kwargs for st_folium – include a stable key that changes when we want a full reset
+    map_key = f"geo_map_{st.session_state['geo_map_key']}"
     st_folium_kwargs = {
         "fig": folium_map,
         "returned_objects": ["all_drawings"],
-        "key": "geo_map",
+        "key": map_key,
     }
     if width is not None:
         st_folium_kwargs["width"] = width
@@ -158,32 +181,30 @@ def draw_interactive_map(
     # Process any drawing updates.
     _draw_polygon_callback(returned)
 
-    # ---------------------------------------------------
-    # UI – show current polygon info and control buttons
-    # ---------------------------------------------------
+    # UI – show current polygon info and control buttons.
     col1, col2 = st.columns([3, 1])
     with col1:
         if st.session_state["search_area"]:
             st.subheader("🔷 Selected Search Area")
             st.json(st.session_state["search_area"]["geometry"])  # pretty‑print GeoJSON
-            # Very rough area estimate – using planar approximation.
             try:
                 coords = st.session_state["search_area"]["geometry"]["coordinates"][0]
-                # Compute bounding‑box area in degrees (just illustrative).
-                lats = [pt[1] for pt in coords]
-                lons = [pt[0] for pt in coords]
-                area_deg = (max(lats) - min(lats)) * (max(lons) - min(lons))
-                st.caption(f"Approx. area: {area_deg:.6f} deg² (planar estimate)")
+                vertex_count = len(coords) - 1  # last point repeats first
+                area_km2 = _approx_area_km2(coords)
+                st.caption(f"Vertices: {vertex_count}")
+                st.caption(f"Approx. area: {area_km2:.3f} km² (rough estimate)")
             except Exception:
-                st.caption("Area estimate unavailable.")
+                st.caption("Area/vertex info unavailable.")
         else:
             st.info("Draw a polygon on the map to define a search area.")
     with col2:
         if st.button("Clear Polygon"):
             st.session_state["search_area"] = None
-            st.experimental_rerun()
+            st.session_state["geo_map_key"] += 1  # force map reset
+            st.rerun()
         if st.button("Clear All Markers"):
             clear_markers()
-            st.experimental_rerun()
+            st.session_state["geo_map_key"] += 1  # reset map to remove markers
+            st.rerun()
 
 # End of map_component.py
