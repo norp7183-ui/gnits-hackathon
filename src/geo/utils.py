@@ -94,14 +94,24 @@ def area_km2(coords: List[List[float]]) -> float:
 def centroid(coords: List[List[float]]) -> Tuple[float, float]:
     """Arithmetic centroid (lon, lat) of the polygon vertices.
 
-    This is a simple average of all vertices; it is sufficient for UI
-    display and matches the previous behaviour.
+    The first/last point may be duplicated for closure; it is ignored to avoid
+    skewing the average.
     """
     if not coords:
         return (0.0, 0.0)
-    lons = [p[0] for p in coords]
-    lats = [p[1] for p in coords]
+    # Remove duplicate closing point if present
+    pts = coords[:-1] if coords[0] == coords[-1] else coords
+    lons = [p[0] for p in pts]
+    lats = [p[1] for p in pts]
     return (sum(lons) / len(lons), sum(lats) / len(lats))
+    return (sum(lons) / len(lons), sum(lats) / len(lats))
+
+    """Arithmetic centroid (lon, lat) of the polygon vertices.
+
+    This is a simple average of all vertices; it is sufficient for UI
+    display and matches the previous behaviour.
+    """
+
 
 
 def bounding_box(coords: List[List[float]]) -> Tuple[float, float, float, float]:
