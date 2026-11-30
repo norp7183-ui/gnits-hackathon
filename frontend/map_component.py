@@ -68,24 +68,36 @@ def _validate_polygon(geom: Dict[str, Any]) -> bool:
 # ---------------------------------------------------------------------------
 
 def _draw_polygon_callback(returned_objects: Any) -> None:
-    """Process drawing callback data from ``st_folium``.
-
-    Extracts the first drawn ``Polygon`` (if any) and stores it in
-    ``st.session_state['search_area']`` after validation.  Handles ``None``
-    and empty data gracefully, preserving any existing valid polygon.
-    """
+    """Safely process polygon drawing data returned by st_folium."""
     _init_state()
-    drawings = returned_objects.get("all_drawings", []) if isinstance(returned_objects, dict) else []
+
+    drawings: List[Dict[str, Any]] = []
+
+    if isinstance(returned_objects, dict):
+        candidate_drawings = returned_objects.get("all_drawings")
+        if isinstance(candidate_drawings, list):
+            drawings = candidate_drawings
+
     polygon_geojson: Optional[Dict[str, Any]] = None
-    for d in drawings:
-        if isinstance(d, dict) and d.get("geometry", {}).get("type") == "Polygon":
-            polygon_geojson = d
+
+    for drawing in drawings:
+        if not isinstance(drawing, dict):
+            continue
+
+        geometry = drawing.get("geometry")
+
+        if not isinstance(geometry, dict):
+            continue
+
+        if geometry.get("type") == "Polygon":
+            polygon_geojson = drawing
             break
-    if polygon_geojson is not None and _validate_polygon(polygon_geojson):
-        st.session_state["search_area"] = polygon_geojson
-    elif polygon_geojson is not None:
-        st.warning("Drawn geometry is invalid and was ignored.")
-    # If no polygon is returned we keep the existing ``search_area`` unchanged.
+
+    if polygon_geojson is not None:
+        if _validate_polygon(polygon_geojson):
+            st.session_state["search_area"] = polygon_geojson
+        else:
+            st.warning("Drawn geometry is invalid and was ignored.")
 
 # ---------------------------------------------------------------------------
 # Map rendering with drawing support
