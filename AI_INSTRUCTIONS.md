@@ -118,7 +118,17 @@ If this conversation is new and you are picking up from where another session le
 
 ---
 
-## 🏷️ Repository
+
+## 📐 Development Policy – Separation of Concerns
+
+- **Core functionality** (backend logic, APIs, data models, algorithms) must be developed and tested **independently** of any UI code.
+- **UI/UX design** (Streamlit/React components, layout, styling) is a separate track and should only consume the stable APIs exported by the core layer.
+- **Integration** (wiring UI to backend) must happen **after** the core and UI tracks reach a stable state; avoid mixing UI widgets inside business‑logic functions.
+- When adding new features, first implement the **backend** (functions, classes, endpoints) and unit‑test them, then create or adjust UI components that call those APIs.
+- Do **not** redesign the UI or change the framework (Streamlit ↔ React) without an explicit approval entry in `DECISIONS.md`.
+- Preserve existing session‑state handling and API contracts; UI changes must remain compatible with the current backend.
+
+*These rules supplement the existing AI_INSTRUCTIONS and must be followed for all future work.*
 
 - **GitHub Repository:** `gnits-hackathon` (private)
 - **Main branch:** `main`

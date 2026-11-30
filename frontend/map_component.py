@@ -37,39 +37,7 @@ def _init_state() -> None:
 # Marker management API
 # ---------------------------------------------------------------------------
 
-def add_marker(marker_id: str, lat: float, lon: float, label: str = "", icon: str = "info-sign") -> None:
-    """Add or update a marker in the session state.
 
-    Args:
-        marker_id: Unique identifier for the marker.
-        lat, lon: Geographic coordinates.
-        label: Optional popup text.
-        icon: Folium ``Icon`` name (default ``info-sign``).
-    """
-    _init_state()
-    if isinstance(returned_objects, dict):
-        drawings = returned_objects.get("all_drawings", []) or []
-    else:
-        drawings = []
-    polygon_geojson: Optional[Dict[str, Any]] = None
-    for d in drawings:
-        if isinstance(d, dict) and d.get("geometry", {}).get("type") == "Polygon":
-            polygon_geojson = d
-            break
-    # Update only when a polygon is present and valid.
-    if polygon_geojson is not None:
-        if _validate_polygon(polygon_geojson):
-            st.session_state["search_area"] = polygon_geojson
-        else:
-            st.warning("Drawn geometry is invalid and was ignored.")
-    # If no polygon is returned we keep the existing ``search_area`` unchanged.
-
-    st.session_state["map_markers"][marker_id] = {
-        "lat": lat,
-        "lon": lon,
-        "label": label,
-        "icon": icon,
-    }
 
 
 def remove_marker(marker_id: str) -> None:
@@ -299,25 +267,11 @@ def draw_interactive_map(
     estimate (approximate planar area in square kilometres).
     """
     _init_state()
-    if isinstance(returned_objects, dict):
-        drawings = returned_objects.get("all_drawings", []) or []
-    else:
-        drawings = []
-    polygon_geojson: Optional[Dict[str, Any]] = None
-    for d in drawings:
-        if isinstance(d, dict) and d.get("geometry", {}).get("type") == "Polygon":
-            polygon_geojson = d
-            break
-    # Update only when a polygon is present and valid.
-    if polygon_geojson is not None:
-        if _validate_polygon(polygon_geojson):
-            st.session_state["search_area"] = polygon_geojson
-        else:
-            st.warning("Drawn geometry is invalid and was ignored.")
-    # If no polygon is returned we keep the existing ``search_area`` unchanged.
-
     if center is None:
-        center = [st.session_state.get("DEFAULT_LAT", 17.4126), st.session_state.get("DEFAULT_LON", 78.3977)]
+        center = [
+            st.session_state.get("DEFAULT_LAT", 17.4126),
+            st.session_state.get("DEFAULT_LON", 78.3977),
+        ]
     folium_map = folium.Map(location=center, zoom_start=zoom, tiles="OpenStreetMap")
 
     # Add existing markers from session state
