@@ -72,14 +72,20 @@ def _draw_polygon_callback(returned_objects: Dict[str, Any]) -> None:
 
     The Leaflet‑draw plugin stores drawn objects under ``"all_drawings"``.
     We keep only the most recent polygon (if any) and store its GeoJSON in
-    ``st.session_state['search_area']``.
+    ``st.session_state['search_area']``. Handles missing or ``None`` data gracefully.
     """
-    drawings = returned_objects.get("all_drawings", [])
+    # Ensure we have a dict; otherwise treat as empty.
+    if not isinstance(returned_objects, dict):
+        drawings = []
+    else:
+        drawings = returned_objects.get("all_drawings", [])
+        if drawings is None:
+            drawings = []
     polygon_geojson: Optional[Dict[str, Any]] = None
     for d in drawings:
-        if d.get("geometry", {}).get("type") == "Polygon":
+        if isinstance(d, dict) and d.get("geometry", {}).get("type") == "Polygon":
             polygon_geojson = d
-            # We keep the last polygon – break after finding the most recent.
+            # Keep the last polygon – break after finding the most recent.
             break
     st.session_state["search_area"] = polygon_geojson
 
