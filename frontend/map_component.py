@@ -47,6 +47,23 @@ def add_marker(marker_id: str, lat: float, lon: float, label: str = "", icon: st
         icon: Folium ``Icon`` name (default ``info-sign``).
     """
     _init_state()
+    if isinstance(returned_objects, dict):
+        drawings = returned_objects.get("all_drawings", []) or []
+    else:
+        drawings = []
+    polygon_geojson: Optional[Dict[str, Any]] = None
+    for d in drawings:
+        if isinstance(d, dict) and d.get("geometry", {}).get("type") == "Polygon":
+            polygon_geojson = d
+            break
+    # Update only when a polygon is present and valid.
+    if polygon_geojson is not None:
+        if _validate_polygon(polygon_geojson):
+            st.session_state["search_area"] = polygon_geojson
+        else:
+            st.warning("Drawn geometry is invalid and was ignored.")
+    # If no polygon is returned we keep the existing ``search_area`` unchanged.
+
     st.session_state["map_markers"][marker_id] = {
         "lat": lat,
         "lon": lon,
@@ -58,20 +75,103 @@ def add_marker(marker_id: str, lat: float, lon: float, label: str = "", icon: st
 def remove_marker(marker_id: str) -> None:
     """Remove a marker from the session state if it exists."""
     _init_state()
+    if isinstance(returned_objects, dict):
+        drawings = returned_objects.get("all_drawings", []) or []
+    else:
+        drawings = []
+    polygon_geojson: Optional[Dict[str, Any]] = None
+    for d in drawings:
+        if isinstance(d, dict) and d.get("geometry", {}).get("type") == "Polygon":
+            polygon_geojson = d
+            break
+    # Update only when a polygon is present and valid.
+    if polygon_geojson is not None:
+        if _validate_polygon(polygon_geojson):
+            st.session_state["search_area"] = polygon_geojson
+        else:
+            st.warning("Drawn geometry is invalid and was ignored.")
+    # If no polygon is returned we keep the existing ``search_area`` unchanged.
+
     st.session_state["map_markers"].pop(marker_id, None)
 
 
 def clear_markers() -> None:
     """Remove all markers from the session state."""
     _init_state()
+    if isinstance(returned_objects, dict):
+        drawings = returned_objects.get("all_drawings", []) or []
+    else:
+        drawings = []
+    polygon_geojson: Optional[Dict[str, Any]] = None
+    for d in drawings:
+        if isinstance(d, dict) and d.get("geometry", {}).get("type") == "Polygon":
+            polygon_geojson = d
+            break
+    # Update only when a polygon is present and valid.
+    if polygon_geojson is not None:
+        if _validate_polygon(polygon_geojson):
+            st.session_state["search_area"] = polygon_geojson
+        else:
+            st.warning("Drawn geometry is invalid and was ignored.")
+    # If no polygon is returned we keep the existing ``search_area`` unchanged.
+
     st.session_state["map_markers"].clear()
+
+# ---------------------------------------------------------------------------
+# Helper: geodesic calculations for polygons
+# ---------------------------------------------------------------------------
+import math
+from typing import List, Tuple
+
+EARTH_RADIUS_KM = 6371.0088  # mean Earth radius
+
+def _haversine(lon1: float, lat1: float, lon2: float, lat2: float) -> float:
+    """Return distance in kilometres between two lon/lat points using haversine."""
+    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    dphi = math.radians(lat2 - lat1)
+    dlambda = math.radians(lon2 - lon1)
+    a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
+    return 2 * EARTH_RADIUS_KM * math.asin(math.sqrt(a))
+
+def _perimeter_km(coords: List[List[float]]) -> float:
+    """Return the perimeter of a polygon (lon/lat list) in kilometres.
+    Assumes the polygon is closed (first point may equal last)."""
+    if not coords:
+        return 0.0
+    # Ensure closed loop
+    if coords[0] != coords[-1]:
+        coords = coords + [coords[0]]
+    perim = 0.0
+    for i in range(len(coords) - 1):
+        lon1, lat1 = coords[i]
+        lon2, lat2 = coords[i + 1]
+        perim += _haversine(lon1, lat1, lon2, lat2)
+    return perim
+
+def _centroid(coords: List[List[float]]) -> Tuple[float, float]:
+    """Return approximate centroid (lon, lat) as arithmetic mean of vertices.
+    This is a simple average, not a true geographic centroid, but sufficient for UI.
+    """
+    if not coords:
+        return (0.0, 0.0)
+    lons = [pt[0] for pt in coords]
+    lats = [pt[1] for pt in coords]
+    return (sum(lons) / len(lons), sum(lats) / len(lats))
+
+def _bbox(coords: List[List[float]]) -> Tuple[float, float, float, float]:
+    """Return (min_lon, min_lat, max_lon, max_lat)."""
+    if not coords:
+        return (0.0, 0.0, 0.0, 0.0)
+    lons = [pt[0] for pt in coords]
+    lats = [pt[1] for pt in coords]
+    return (min(lons), min(lats), max(lons), max(lats))
 
 # ---------------------------------------------------------------------------
 # Helper: approximate area in km² for a polygon (simple planar approx)
 # ---------------------------------------------------------------------------
 
 def _approx_area_km2(coords: List[List[float]]) -> float:
-    """Return an approximate area in square kilometres.
+    """Return an approximate area in square kilometres using a planar conversion.
 
     ``coords`` are a list of ``[lon, lat]`` points (the first and last points may be equal).
     The calculation uses a cheap planar approximation with degree‑to‑metre conversion based
@@ -99,15 +199,83 @@ def _approx_area_km2(coords: List[List[float]]) -> float:
 # Map rendering with drawing support
 # ---------------------------------------------------------------------------
 
-def _draw_polygon_callback(returned_objects: Dict[str, Any]) -> None:
-    """Callback executed after ``st_folium`` returns interaction data.
-
-    The Leaflet‑draw plugin stores drawn objects under ``"all_drawings"``.
-    We keep only the most recent polygon (if any) and store its GeoJSON in
-    ``st.session_state['search_area']``. Handles missing or ``None`` data gracefully.
+def _validate_polygon(geom: Dict[str, Any]) -> bool:
+    """Return True if the geometry looks like a valid closed Polygon.
+    Checks:
+    * type is "Polygon"
+    * coordinates is a list with at least 4 points (first = last)
+    * each coordinate is a list/tuple of two numbers.
     """
-    if not isinstance(returned_objects, dict):
+    if not isinstance(geom, dict):
+        return False
+    if geom.get("type") != "Polygon":
+        return False
+    coords = geom.get("coordinates")
+    if not isinstance(coords, list) or not coords:
+        return False
+    # Leaflet-draw returns a list of linear rings; we use the outer ring (first).
+    outer = coords[0]
+    if not isinstance(outer, list) or len(outer) < 4:
+        return False
+    # Ensure first and last points are equal (within a tiny tolerance).
+    first = outer[0]
+    last = outer[-1]
+    if not (isinstance(first, (list, tuple)) and isinstance(last, (list, tuple))):
+        return False
+    if abs(first[0] - last[0]) > 1e-9 or abs(first[1] - last[1]) > 1e-9:
+        return False
+    # Ensure all points have two numeric entries.
+    for pt in outer:
+        if not (isinstance(pt, (list, tuple)) and len(pt) == 2):
+            return False
+        if not all(isinstance(v, (int, float)) for v in pt):
+            return False
+    return True
+
+def _draw_polygon_callback(returned_objects: Any) -> None:
+    """Process drawing callback data from ``st_folium``.
+
+    The function extracts the first drawn ``Polygon`` from ``returned_objects``
+    (if any) and stores it in ``st.session_state['search_area']`` after
+    validation.  It safely handles ``None``, missing keys, empty data and
+    invalid geometry without clearing an existing valid polygon.
+    """
+    _init_state()
+    if isinstance(returned_objects, dict):
+        drawings = returned_objects.get("all_drawings", []) or []
+    else:
         drawings = []
+    polygon_geojson: Optional[Dict[str, Any]] = None
+    for d in drawings:
+        if isinstance(d, dict) and d.get("geometry", {}).get("type") == "Polygon":
+            polygon_geojson = d
+            break
+    # Update only when a polygon is present and valid.
+    if polygon_geojson is not None:
+        if _validate_polygon(polygon_geojson):
+            st.session_state["search_area"] = polygon_geojson
+        else:
+            st.warning("Drawn geometry is invalid and was ignored.")
+    # If no polygon is returned we keep the existing ``search_area`` unchanged.
+
+
+
+    else:
+        drawings = returned_objects.get("all_drawings", []) or []
+    polygon_geojson: Optional[Dict[str, Any]] = None
+    for d in drawings:
+        if isinstance(d, dict) and d.get("geometry", {}).get("type") == "Polygon":
+            polygon_geojson = d
+            break
+    # Update only when a polygon is present and valid.
+    if polygon_geojson is not None:
+        if _validate_polygon(polygon_geojson):
+            st.session_state["search_area"] = polygon_geojson
+        else:
+            st.warning("Drawn geometry is invalid and was ignored.")
+    # If no polygon is returned we keep the existing ``search_area`` unchanged.
+
+
     else:
         drawings = returned_objects.get("all_drawings", []) or []
     polygon_geojson: Optional[Dict[str, Any]] = None
@@ -131,6 +299,23 @@ def draw_interactive_map(
     estimate (approximate planar area in square kilometres).
     """
     _init_state()
+    if isinstance(returned_objects, dict):
+        drawings = returned_objects.get("all_drawings", []) or []
+    else:
+        drawings = []
+    polygon_geojson: Optional[Dict[str, Any]] = None
+    for d in drawings:
+        if isinstance(d, dict) and d.get("geometry", {}).get("type") == "Polygon":
+            polygon_geojson = d
+            break
+    # Update only when a polygon is present and valid.
+    if polygon_geojson is not None:
+        if _validate_polygon(polygon_geojson):
+            st.session_state["search_area"] = polygon_geojson
+        else:
+            st.warning("Drawn geometry is invalid and was ignored.")
+    # If no polygon is returned we keep the existing ``search_area`` unchanged.
+
     if center is None:
         center = [st.session_state.get("DEFAULT_LAT", 17.4126), st.session_state.get("DEFAULT_LON", 78.3977)]
     folium_map = folium.Map(location=center, zoom_start=zoom, tiles="OpenStreetMap")
