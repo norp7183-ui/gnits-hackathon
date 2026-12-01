@@ -16,6 +16,7 @@
 - **Scheduled Backup:** ✅ Active (`ProjectGuardian-Backup` every 15 minutes)
 - **Phase 6A — Dynamic Virtual Fleet Management:** Complete. The operator confirmed all nine browser checks passed.
 - **Phase 6B — Multi-Mission Coordination:** Implemented. Operator browser verification pending.
+  - Assignment targets start blank and reset after success. The mission page shows available UAVs and identifies those already associated with another mission.
 
 ---
 

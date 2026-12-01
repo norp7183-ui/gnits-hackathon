@@ -98,6 +98,7 @@
 ### Phase 6B — Multi-Mission Coordination (Operator Verification Pending)
 
 - Both pages read the same FastAPI snapshot. One virtual UAV can belong to one fictional mission at a time, and several missions can have associations simultaneously. Manual assignment and the fictional briefing and report-review examples leave planning lifecycle status untouched.
+- Assignment targets start blank. Select a UAV on Mission Management or a mission on Virtual UAV Fleet to enable Assign. Mission Management shows available UAVs and separates UAVs with existing associations. Assign distinct UAVs to the same mission one at a time. Confirmed success resets the target and restores the manual example.
 - Cancellation, completion, mission deletion, and UAV removal release associations and record UTC events. Restarting FastAPI clears records and history. Run a single backend worker for this in-memory milestone.
 - All 36 Python files compiled. The maintained suite passed 72 tests and repository-wide discovery passed 73, including the repaired geometry check. Run the repository-wide suite with `.\.venv\Scripts\python.exe -m pytest -q`.
 

@@ -84,6 +84,7 @@
 - [x] Show associated UAVs and mission type, current simulated activity, available and assigned counts, and timestamped assignment history on the mission and fleet pages.
 - [x] Release associations on mission cancellation or completion, mission deletion, or UAV removal. Preserve history.
 - [x] Restore repository-wide pytest discovery and keep a small equatorial polygon regression.
+- [x] Require explicit assignment target selection, explain active associations, and reset the assignment controls after confirmed success.
 - [ ] Operator verifies Phase 6B before starting Phase 6C.
 
 ### Phase 6C — Geospatial Coverage Visualization

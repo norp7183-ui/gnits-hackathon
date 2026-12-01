@@ -156,12 +156,17 @@ def test_frontend_assignment_available_from_both_pages(client, monkeypatch):
     import frontend.coordination_component as component
 
     mission = create_mission(client, "Fictional survey")
-    (uav,) = create_uavs(client, 1)
+    other = create_mission(client, "Other fictional mission")
+    uav, second, busy = create_uavs(client, 3)
+    assert assign(client, busy, other).status_code == 201
     connected = True
+    reject_assignment = False
 
     def fetch(path, *, method="GET", payload=None):
         if not connected:
             return None, "Backend unavailable"
+        if reject_assignment and method == "POST":
+            return None, "Assignment rejected"
         response = client.request(method, path, json=payload)
         assert response.is_success
         return (response.json() if response.content else {}), None
@@ -173,11 +178,36 @@ snapshot = fetch_coordination(test_fetch)
 if snapshot is not None:
     render_assignment_controls(test_fetch, snapshot, mission_id={mission!r})
 """).run()
-    next(box for box in mission_page.selectbox if box.label == "Assignment example").select("Fictional report review")
-    next(button for button in mission_page.button if button.label == "Assign Virtual UAV").click().run()
+    assignment_key = f"coord_assign_{mission}"
+    target_key = f"coord_target_{mission}"
+    example_key = f"coord_example_{mission}"
+    assert mission_page.selectbox(key=target_key).value is None
+    assert mission_page.button(key=assignment_key).disabled
+    assert not any(busy in option for option in mission_page.selectbox(key=target_key).options)
+    assert any("only one active association" in item.value for item in mission_page.caption)
+    assert any("Other fictional mission" in item.value for item in mission_page.text)
+
+    mission_page.selectbox(key=target_key).select(uav)
+    mission_page.selectbox(key=example_key).select("Fictional report review").run()
+    assert not mission_page.button(key=assignment_key).disabled
+    reject_assignment = True
+    mission_page.button(key=assignment_key).click().run()
+    assert mission_page.error[0].value == "Assignment rejected"
+    assert mission_page.selectbox(key=target_key).value == uav
+    assert mission_page.selectbox(key=example_key).value == "Fictional report review"
+    reject_assignment = False
+    mission_page.button(key=assignment_key).click().run()
     assert not mission_page.exception
     assert "assigned" in mission_page.success[0].value
     assert "Fictional report review" in mission_page.caption[0].value
+    assert mission_page.selectbox(key=target_key).value is None
+    assert mission_page.selectbox(key=example_key).value == "Manual assignment"
+    assert mission_page.button(key=assignment_key).disabled
+
+    mission_page.selectbox(key=target_key).select(second).run()
+    mission_page.button(key=assignment_key).click().run()
+    records = client.get(PATH).json()["assignments"]
+    assert {record["uav_id"] for record in records if record["mission_id"] == mission} == {uav, second}
 
     fleet_page = AppTest.from_string("""
 from frontend.coordination_component import test_fetch
@@ -191,7 +221,12 @@ draw_virtual_fleet(test_fetch)
     next(button for button in fleet_page.button if button.label == "Unassign Virtual UAV").click().run()
     assert not fleet_page.exception
     assert "unassigned" in fleet_page.success[0].value
-    assert client.get(PATH).json()["assignments"] == []
+    records = client.get(PATH).json()["assignments"]
+    assert {record["uav_id"] for record in records} == {second, busy}
+    assert fleet_page.selectbox(key=f"coord_target_{uav}").value is None
+    assert fleet_page.button(key=f"coord_assign_{uav}").disabled
+    fleet_page.selectbox(key=f"coord_target_{uav}").select(mission).run()
+    assert not fleet_page.button(key=f"coord_assign_{uav}").disabled
 
     connected = False
     mission_page.run()
