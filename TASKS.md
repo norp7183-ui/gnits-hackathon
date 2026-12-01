@@ -1,7 +1,7 @@
-# Task Tracker — SkyMind UAV Intelligence Platform
+# Task Tracker — AURORA UAV Intelligence Platform
 
 > Canonical task list in development priority order.
-> Last Updated: 2026-11-29 18:33 IST
+> Last Updated: 2026-12-01 19:52 IST
 
 ---
 
@@ -11,7 +11,7 @@
 - [x] Create project workspace folder
 - [x] Create all project memory files (README, AI_INSTRUCTIONS, PROJECT_CONTEXT, etc.)
 - [x] Create `.gitignore` with comprehensive exclusion rules
-- [x] Create `.env.example` for SkyMind environment variables
+- [x] Create `.env.example` for AURORA environment variables
 - [x] Create `scripts/backup.ps1` with secret scanning and push verification
 - [x] Create `scripts/setup-git.ps1` interactive first-time setup
 - [x] Create `scripts/setup-scheduler.ps1` for 15-min Windows Task Scheduler job
@@ -35,157 +35,74 @@
 - [x] Define Mode C interface contracts (VideoInputAdapter, TelemetryInputAdapter)
 - [x] Define folder structure for entire codebase
 - [x] Define testing strategy
-- [x] Define development priority order (Steps 1–10)
+- [x] Confirm stack choices in `DECISIONS.md` (FastAPI + Streamlit + In-memory MVP + AURORA branding)
+
+### Phase 3 — Initial Dashboard & API Foundation
+- [x] Create `requirements.txt` and Python `.venv`
+- [x] Implement `src/config.py`, `src/app.py`, and API stubs (`src/api/routes_mission.py`, `routes_drones.py`, `routes_video.py`, `routes_detections.py`)
+- [x] Implement Streamlit dashboard shell (`frontend/app.py`) with Sidebar navigation and honest `[SIM]` / empty states
+- [x] Verify API endpoints via `tests/test_api.py` (6/6 tests passing)
+
+### Phase 4 — Geospatial Intelligence Core Functionality (Verified Complete; Browser Vertex Editing Deferred)
+- [x] Extract pure-Python geographic utilities into `src/geo/utils.py` (`haversine`, `perimeter_km`, `area_km2`, `centroid`, `bounding_box`, `vertex_count`, `validate_geojson_polygon`, `normalize_polygon_feature`, `summarize_polygon`)
+- [x] Implement reusable Folium + Leaflet.Draw component (`frontend/map_component.py`) with single-active-polygon state, marker helpers, and clean separation from core business logic
+- [x] Fix GeoJSON Feature unwrapping & validation (accepts valid GeoJSON Polygon / Feature; rejects self-intersections, non-finite/out-of-bounds values, missing closure, and zero-area polygons)
+- [x] Replace fragmented `st.json` output with structured metrics (`Geometry Type`, `Vertices`, `Approx. Area`, `Perimeter`, `Centroid`, `Bounding Box`) and collapsible copy-friendly GeoJSON (`st.expander("View Polygon Coordinates (GeoJSON)")` + `st.code(..., language="json")`)
+- [x] Stabilize `st_folium` map component hashing and `Clear Polygon` / page-switch synchronization so clearing does not revert and normal interactions do not reload the map
+- [x] Add automated regression suite `tests/test_geospatial.py` (26/26 tests passing)
+- [x] Manual browser verification completed on local Windows laptop:
+  - [x] Map stability without unexpected reloads during normal interactions
+  - [x] Polygon drawing
+  - [x] Selected-area metrics and GeoJSON display
+  - [x] Clearing the polygon with one click
+  - [x] Cleared polygons do not reappear during tested interactions
+  - [x] Drawing a new polygon after clearing
+  - [x] New polygon metrics and GeoJSON update correctly
+  - [x] Navigating to Dashboard and back to Geospatial Intelligence preserves and correctly displays the selected polygon
 
 ---
 
-## 🔄 In Progress — Ready for Phase 3
+## 📋 Pending — Active Development Roadmap (Phase 5 Onward)
 
-- [ ] Confirm architecture stack decisions (FastAPI vs Flask, Streamlit vs React) before starting Phase 3
+### Phase 5 — Mission Management *(Next Phase)*
+- [ ] Design & implement mission planning models (`Mission`, `Zone`, search-grid generation)
+- [ ] Connect Geospatial Intelligence `search_area` selection cleanly to mission creation
+- [ ] Implement mission scenario configuration & backend API endpoints
+- [ ] Wire Mission Management dashboard controls to genuine backend mission state
+- [ ] Write automated tests for mission planning & API routes
 
----
+### Phase 6 — UAV Fleet & Simulation
+- [ ] Implement `src/simulation/clock.py`, `uav.py`, `fleet.py`
+- [ ] Implement `src/telemetry/simulator.py` adhering to `TelemetryInputAdapter` (`[SIM]` labelled)
+- [ ] Connect `/api/drones` and UAV Simulation dashboard controls (`Start`, `Pause`, `Resume`, `Stop`)
+- [ ] Render simulated UAV positions and coverage status on Geospatial Intelligence map
+- [ ] Write automated unit & integration tests for fleet simulation
 
-## 📋 Pending — Architecture Decisions (Must Decide Before Phase 3)
+### Phase 7 — Simulation Scenarios & Safety Response Engine
+- [ ] Implement scenario presets (Search & Rescue, Disaster Assessment, Aerial Reconnaissance, Geospatial Mapping)
+- [ ] Implement priority target filtering, alert generation, and safety response rules (`src/alerts/manager.py`)
+- [ ] Track zone coverage, mission progress, and safety/alert events
 
-- [ ] **Backend framework:** FastAPI vs Flask → Record in DECISIONS.md
-- [ ] **Frontend / Dashboard:** Streamlit vs React → Record in DECISIONS.md
-- [ ] **Data store (MVP):** In-memory dict vs SQLite → Record in DECISIONS.md
-- [ ] **Frontend ↔ Backend comms:** REST polling vs WebSocket → Record in DECISIONS.md
-- [ ] **Obtain sample drone footage** for testing (Mode A and Mode B)
+### Phase 8 — Video/Image Analysis
+- [ ] Implement `src/video/file_source.py`, `playback.py`, and frame extraction (`OpenCV`)
+- [ ] Integrate YOLOv8 (`src/vision/detector.py`, `annotator.py`, `pipeline.py`) for Mode A & Mode B
+- [ ] Enable `/api/video/upload`, `/api/video/analyse`, and `/api/detections` endpoints and frontend panels
+- [ ] Map detections to GPS coordinates and plot detection markers cleanly
 
----
+### Phase 9 — Module Integration
+- [ ] End-to-end integration of Geospatial Search Area, Mission Management, Fleet Simulation, Telemetry, Video/AI Pipeline, and Alerts/Reports
+- [ ] Optional SQLite persistence (`src/data/database.py`, `models.py`) and mission history/report export (`src/reports/generator.py`)
 
-## 📋 Pending — Phase 3: Basic Working Dashboard
+### Phase 10 — Reliability, Testing & Demo Preparation
+- [ ] Comprehensive end-to-end automated & manual testing (Mode A and Mode B)
+- [ ] Performance, error-handling, and state-consistency hardening
+- [ ] Prepare sample aerial footage and hackathon demonstration flow
 
-- [ ] Create `requirements.txt` with initial dependencies
-- [ ] Set up Python virtual environment and document in SETUP.md
-- [ ] Scaffold `src/app.py` backend entry point
-- [ ] Scaffold `src/config.py` loading from `.env`
-- [ ] Create `src/api/` route stubs (all return mock data)
-- [ ] Create basic frontend shell (Streamlit page or React skeleton)
-- [ ] Display static Leaflet.js map centred on configurable location
-- [ ] Connect frontend to backend API health check endpoint
-- [ ] Verify frontend displays map in browser
-- [ ] Run backup after milestone
+### Phase 11 — Full UI/UX Overhaul
+- [ ] Apply dedicated UI/UX design system across all dashboard pages while preserving modular core functionality and `[SIM]` integrity
 
----
-
-## 📋 Pending — Phase 4: Mode A — Pre-recorded Video/Image Analysis
-
-- [ ] Create `src/video/adapter.py` — VideoInputAdapter base class
-- [ ] Create `src/video/file_source.py` — file upload adapter
-- [ ] Create `src/video/ingestion.py` — frame extraction with OpenCV
-- [ ] Add `/api/video/upload` endpoint (accept multipart file)
-- [ ] Add file storage to `data/uploads/` (gitignored)
-- [ ] Display uploaded video/image in dashboard panel
-- [ ] Extract and display individual frames
-- [ ] Test with sample aerial imagery
-
----
-
-## 📋 Pending — Phase 5: AI Object Detection (Mode A)
-
-- [ ] Install Ultralytics YOLOv8: `pip install ultralytics`
-- [ ] Download YOLOv8n weights (auto on first run)
-- [ ] Create `src/vision/detector.py` — YOLOv8 wrapper returning Detection objects
-- [ ] Create `src/vision/annotator.py` — draws bounding boxes on frames
-- [ ] Create `src/vision/pipeline.py` — orchestrates frame→detect→annotate flow
-- [ ] Run detection on uploaded images and videos
-- [ ] Return annotated frames to frontend via API
-- [ ] Display detections: class label, confidence score, bounding box
-- [ ] Store detections in memory or SQLite
-- [ ] Display detection feed list in dashboard
-- [ ] Test on at least 3 different aerial sample images
-- [ ] Run backup after milestone
-
----
-
-## 📋 Pending — Phase 6: Interactive Geospatial Map
-
-- [ ] Create `src/geo/mapper.py` — pixel-to-GPS coordinate mapping
-- [ ] Create `src/geo/geojson.py` — build GeoJSON for zones and detections
-- [ ] Add Leaflet.js to frontend
-- [ ] Display configurable map centre and zoom
-- [ ] Add static UAV marker (placeholder)
-- [ ] Add detection pins with popup (class, confidence, GPS)
-- [ ] Add zone grid overlay (colour-coded: unassigned, in-progress, complete)
-- [ ] Test map renders correctly in browser with sample data
-
----
-
-## 📋 Pending — Phase 7: UAV Fleet Simulation Engine
-
-- [ ] Create `src/simulation/clock.py` — simulation clock with tick rate, pause/resume
-- [ ] Create `src/simulation/uav.py` — UAV class with full state machine
-- [ ] Create `src/simulation/fleet.py` — fleet manager
-- [ ] Create `src/mission/models.py` — Mission, Zone dataclasses
-- [ ] Create `src/mission/grid.py` — search-grid generator (lawnmower pattern)
-- [ ] Create `src/mission/planner.py` — zone division and UAV assignment
-- [ ] Create `src/mission/coordinator.py` — tracks progress, handles reassignment
-- [ ] Create `src/telemetry/adapter.py` — TelemetryInputAdapter base class
-- [ ] Create `src/telemetry/simulator.py` — simulated telemetry generator
-- [ ] Add `/api/drones` endpoint serving live [SIM] telemetry
-- [ ] Display UAV markers on Leaflet map, updating position each poll
-- [ ] Display [SIM] telemetry cards per UAV in dashboard
-- [ ] Write unit tests for UAV state machine
-- [ ] Write unit tests for mission planner
-- [ ] Run backup after milestone
-
----
-
-## 📋 Pending — Phase 8: Mode B — Simulated Live Operation
-
-- [ ] Create `src/video/playback.py` — simulated-live playback adapter
-- [ ] Synchronise simulation clock with video playback frame rate
-- [ ] Feed video frames to AI pipeline in real time during simulation
-- [ ] Display live-annotated frames in dashboard video panel
-- [ ] Add Start / Pause / Resume / Stop mission controls to dashboard
-- [ ] Confirm all [SIM] labels visible on telemetry and position data
-- [ ] Synchronise: UAV map position + telemetry + video frame + detection feed
-- [ ] Test full Mode B demo with sample drone footage
-- [ ] Verify no data loss or crash during full mission run
-- [ ] Run backup after milestone
-
----
-
-## 📋 Pending — Phase 9: Mission Management, Alerts & Reports
-
-- [ ] Create `src/alerts/manager.py` — detection priority and alert dispatch
-- [ ] Add visual alert in dashboard for high-priority detections (person found)
-- [ ] Create `src/data/database.py` — SQLite + SQLAlchemy setup
-- [ ] Create ORM models for Mission, Zone, UAV, Detection, Event
-- [ ] Persist all detections and events to database
-- [ ] Add `/api/report/{mission_id}` endpoint
-- [ ] Create `src/reports/generator.py` — JSON mission summary
-- [ ] Display mission report in dashboard (or as downloadable JSON)
-- [ ] Implement mission history (list past missions from DB)
-- [ ] Add all 4 application scenario presets (Search & Rescue, Disaster, Recon, Mapping)
-- [ ] Run backup after milestone
-
----
-
-## 📋 Pending — Phase 10: Testing, Refinement & Demo
-
-- [ ] Write full pytest suite for all modules
-- [ ] Run full system test (Mode A end-to-end)
-- [ ] Run full system test (Mode B end-to-end)
-- [ ] Fix any bugs discovered
-- [ ] Polish dashboard UI for presentation
-- [ ] Prepare sample footage and demonstration script
-- [ ] Practice 2-minute demo (Mode B simulated mission)
-- [ ] Create final Git tag: `v1.0-hackathon`
-- [ ] Confirm GitHub repository is clean and up to date
-- [ ] Final backup push
-
----
-
-## 🚫 Blocked
-
-| Task | Blocked By |
-|------|-----------|
-| All Phase 3+ work | Architecture decisions (backend/frontend) pending |
-| All Phase 3+ work | Git + GitHub not yet configured |
-| Scheduled backup | Git not yet set up |
+### Final Outstanding Task (Deferred from Phase 4)
+- [ ] **Resolve Geospatial Intelligence browser-level polygon vertex editing** (investigate Leaflet.Draw edit-mode behavior in `streamlit-folium` iframe and verify interactive vertex dragging/saving end-to-end in browser) and perform **final regression verification** across the full system.
 
 ---
 

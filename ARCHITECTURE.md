@@ -12,6 +12,7 @@
 - Mode A (pre-recorded) and Mode B (simulated live) share the same AI pipeline.
 - Mode C (future real hardware) can be added by swapping only the input adapters.
 - No module is rewritten when inputs change — only adapters change.
+- **Separation of Concerns:** Core business logic, geospatial math, and data validation (`src/`) stay independent from Streamlit presentation (`frontend/`) so UI/UX overhauls (Phase 11) do not require rewriting core logic.
 
 ---
 
@@ -297,6 +298,7 @@ gnits-hackathon/
 │   │   └── simulator.py              # Simulated telemetry generator
 │   │
 │   ├── geo/
+│   │   ├── utils.py                  # Geodesic metrics, validation & GeoJSON helpers
 │   │   ├── mapper.py                 # Pixel-to-GPS coordinate mapping
 │   │   └── geojson.py                # Build GeoJSON for Leaflet
 │   │
@@ -319,6 +321,7 @@ gnits-hackathon/
 │
 ├── frontend/                         # Dashboard UI
 │   ├── app.py                        # Streamlit app (MVP option)
+│   ├── map_component.py              # Reusable Folium + Leaflet.Draw map component
 │   │  — OR —
 │   ├── index.html                    # React entry (alternative)
 │   ├── map.js                        # Leaflet map component
@@ -333,6 +336,7 @@ gnits-hackathon/
 │       └── .gitkeep                  # Model weights not committed (too large)
 │
 ├── tests/
+│   ├── test_geospatial.py            # Phase 4 geospatial & map component tests
 │   ├── test_uav.py
 │   ├── test_mission.py
 │   ├── test_detector.py

@@ -5,6 +5,26 @@
 
 ---
 
+## [2026-12-01] — Phase 4 Geospatial Intelligence Core Finalized
+
+**What changed:**
+- Extracted pure-Python geodesic utilities (`haversine`, `perimeter_km`, `area_km2`, `centroid`, `bounding_box`, `vertex_count`, `validate_geojson_polygon`, `normalize_polygon_feature`, `summarize_polygon`) into `src/geo/utils.py`.
+- Updated `frontend/map_component.py` and `frontend/app.py`:
+  - Fixed GeoJSON `Feature` unwrapping during polygon validation while preserving closure, bounds, positive-area, and self-intersection checks.
+  - Replaced `st.json` SVG-heavy rendering with structured metrics (`Geometry Type`, `Vertices`, `Approx. Area`, `Perimeter`, `Centroid`, `Bounding Box`) and a collapsible copy-friendly GeoJSON block (`st.expander("View Polygon Coordinates (GeoJSON)")` + `st.code(..., language="json")`).
+  - Stabilized `st_folium` map hashing (`geo_map_seed_area`), `Clear Polygon` pre-run `on_click` callback, Leaflet.Draw delete sync, and Dashboard ↔ Geospatial page-switch synchronization.
+- Added comprehensive regression tests in `tests/test_geospatial.py` (`26` tests passing) and verified full test suite (`32/32` passing across `tests/test_api.py` and `tests/test_geospatial.py`).
+- Updated `HANDOVER.md`, `CURRENT_STATUS.md`, and `TASKS.md` with browser verification results, the Phase 5–11 roadmap, and the deferred browser-level polygon vertex editing item.
+
+**Why:**
+- Complete and stabilize Phase 4 Geospatial Intelligence core functionality before starting Phase 5 Mission Management.
+
+**Breaking changes:** No
+
+**Status:** Phase 4 core verified complete (browser-level polygon vertex editing explicitly deferred to final integration/reliability stage).
+
+---
+
 ## [2026-11-29] — Project Guardian Setup
 
 **What changed:**

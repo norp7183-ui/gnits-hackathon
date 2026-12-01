@@ -1,96 +1,82 @@
-# Current Status — SkyMind UAV Intelligence Platform
+# Current Status — AURORA UAV Intelligence Platform
 
 > **AI assistants: Always read this file first. Update it after every significant task.**
-> Last Updated: 2026-11-29 19:27 IST
+> Last Updated: 2026-12-01 19:52 IST
 
 ---
 
 ## 📍 Current Stage
 
-**Phase 1 — Project Guardian:** ✅ Complete & Verified
-**Phase 2 — Architecture & Documentation:** ✅ Complete
-**Git / GitHub Continuity:** ✅ Live (`https://github.com/norp7183-ui/gnits-hackathon`, private)
-**Scheduled Backup:** ✅ Active (`ProjectGuardian-Backup` every 15 minutes)
-**Main Application:** ⏸️ Ready to begin Phase 3 (awaiting architecture stack confirmation)
+- **Phase 1 — Project Guardian:** ✅ Complete & Verified
+- **Phase 2 — Architecture & Documentation:** ✅ Complete
+- **Phase 3 — Initial Dashboard & API Foundation:** ✅ Complete (`6/6` API tests passing)
+- **Phase 4 — Geospatial Intelligence Core Functionality:** ✅ Core Complete & Browser-Verified *(browser-level polygon vertex editing deferred to final integration/reliability stage)*
+- **Git / GitHub Continuity:** ✅ Live (`https://github.com/norp7183-ui/gnits-hackathon`, private)
+- **Scheduled Backup:** ✅ Active (`ProjectGuardian-Backup` every 15 minutes)
+- **Next Phase:** 🔜 **Phase 5 — Mission Management**
 
 ---
 
 ## ✅ Working / Complete
 
-**Phase 1 — Project Guardian:**
-- Git 2.56.1 configured (`user.name`: `Vamsi`, `user.email`: GitHub noreply)
-- GitHub CLI 2.106.0 installed and authenticated (`norp7183-ui`)
-- Private GitHub repository created: `https://github.com/norp7183-ui/gnits-hackathon`
-- Initial commit pushed to `main`
-- Project memory & handover files created and populated (`HANDOVER.md`, `README.md`, `AI_INSTRUCTIONS.md`, `PROJECT_CONTEXT.md`, `CURRENT_STATUS.md`, `TASKS.md`, `CHANGELOG.md`, `DECISIONS.md`, `ARCHITECTURE.md`, `SETUP.md`, `RECOVERY_GUIDE.md`)
-- `.gitignore` and `.env.example` configured and verified
-- `scripts/backup.ps1` tested:
-  - No-change skip verified (avoids empty commits)
-  - `.gitignore` exclusion verified (`.env` ignored)
-  - Secret scanner verified (aborts on detected secrets)
-  - Checkpoint commit + push to GitHub + `logs/backup.log` verified
-- `ProjectGuardian-Backup` Windows Task Scheduler job active (`PT15M` — every 15 minutes)
+### Phase 1–3 Foundations
+- FastAPI backend (`src/app.py`, `src/config.py`, `src/api/routes_*.py`) serving `/api/health`, `/api/mission/*`, `/api/drones`, `/api/video/status`, `/api/detections`.
+- Streamlit frontend shell (`frontend/app.py`) with sidebar navigation across Dashboard, Video Analysis, UAV Simulation, Geospatial Intelligence, and Mission Management, with `[SIM]` / honest empty states.
 
-**Phase 2 — Architecture:**
-- Full canonical project vision recorded in `PROJECT_CONTEXT.md`
-- Complete modular architecture in `ARCHITECTURE.md`
-- Full phased task list in `TASKS.md` (Phases 3–10)
-- Key decisions recorded in `DECISIONS.md`
-
----
-
-## 🚧 Not Yet Started (Application)
-
-| Phase | Description | Status |
-|-------|-------------|--------|
-| 3 | Basic working dashboard (backend + frontend shell + map) | 🔜 Next |
-| 4 | Mode A: Pre-recorded video/image analysis | ❌ Not started |
-| 5 | AI object detection (YOLOv8) | ❌ Not started |
-| 6 | Interactive Leaflet.js geospatial map | ❌ Not started |
-| 7 | UAV fleet simulation engine | ❌ Not started |
-| 8 | Mode B: Simulated live operation | ❌ Not started |
-| 9 | Mission management, alerts, reports | ❌ Not started |
-| 10 | Testing, demo preparation | ❌ Not started |
+### Phase 4 — Geospatial Intelligence Core (`src/geo/utils.py`, `frontend/map_component.py`, `frontend/app.py`)
+- **Pure-Python Geospatial Engine (`src/geo/utils.py`):**
+  - Geodesic Haversine perimeter, latitude-aware area (`area_km2`), arithmetic centroid (excluding duplicate closing point), bounding box, and distinct vertex count.
+  - Strict GeoJSON `Polygon` & `Feature` validation (numeric finite WGS-84 checks, closure check, self-intersection detection, positive-area enforcement).
+  - Normalized GeoJSON `Feature` extraction and `summarize_polygon()` display-data builder.
+- **Interactive Map Component (`frontend/map_component.py`) — Verified in Local Browser:**
+  - Map renders reliably without unexpected reloads during normal interactions.
+  - Polygon drawing works and validates drawn GeoJSON cleanly.
+  - Selected Search Area displays structured metrics (`Geometry Type`, `Vertices`, `Approx. Area`, `Perimeter`, `Centroid`, `Bounding Box`) plus a collapsible `st.expander("View Polygon Coordinates (GeoJSON)")` with copy-friendly `st.code(..., language="json")` formatting.
+  - Clearing the polygon works in one click and cleared polygons do not reappear during tested interactions.
+  - Drawing a new polygon after clearing works cleanly and updates metrics and GeoJSON immediately.
+  - Navigating to Dashboard and back to Geospatial Intelligence preserves and displays the active selected polygon.
+- **Automated Test Suite (`tests/`):**
+  - `.\.venv\Scripts\python.exe -m py_compile ...` passes across all source and test files.
+  - `.\.venv\Scripts\python.exe -m pytest -v tests` passes **32 / 32 tests** (`6` API tests + `26` geospatial/component tests). *(Note: running `tests/test_api.py` requires host loopback socket creation allowed outside restricted network sandboxes due to Python 3.14 Windows `ProactorEventLoop` self-pipe fallback.)*
 
 ---
 
-## 🔴 Current Blockers
+## ⚠️ Deferred / Known Outstanding Items
 
-| Blocker | Resolution |
-|---------|-----------|
-| Architecture stack decisions | Confirm FastAPI vs Flask and Streamlit vs React before Phase 3 |
+| Item | Status | Target Stage |
+|------|--------|--------------|
+| **Browser-level polygon vertex editing** | Unresolved in live browser (Leaflet.Draw edit toolbar vertex interaction). Intentionally deferred per project owner directive. | Final Integration / Reliability stage (with final regression verification) |
+
+---
+
+## 🗺️ Remaining Development Roadmap
+
+1. **Phase 5:** Mission Management *(Next)*
+2. **Phase 6:** UAV Fleet & Simulation
+3. **Phase 7:** Simulation Scenarios & Safety Response Engine
+4. **Phase 8:** Video/Image Analysis
+5. **Phase 9:** Module Integration
+6. **Phase 10:** Reliability, testing and demo preparation
+7. **Phase 11:** Full UI/UX overhaul
+8. **Final Outstanding Task:** Resolve Geospatial Intelligence browser-level polygon editing and perform final regression verification.
 
 ---
 
 ## ✔️ Last Completed Task
 
-- Completed and verified entire Project Guardian setup: Git, GitHub CLI, private repo `norp7183-ui/gnits-hackathon`, automated backup script, secret protection, and 15-minute Windows Task Scheduler job.
+- Finalized Phase 4 Geospatial Intelligence core stabilization: fixed GeoJSON `Feature` validation, replaced `st.json` SVG/fragmented rendering with structured metrics and collapsible copy-friendly GeoJSON, stabilized `st_folium` hashing and `Clear Polygon` / page-switch state synchronization, verified core workflows in local browser, and confirmed `32/32` automated tests pass.
 
 ---
 
-## 🔄 Current Task
-
-- Ready to start Phase 3 (Basic Working Dashboard) once user confirms stack choices.
-
----
-
-## ➡️ Immediate Next Steps (In Order)
-
-1. **Decide stack:** FastAPI vs Flask, Streamlit vs React (record in `DECISIONS.md`)
-2. **Begin Phase 3:** Scaffold `requirements.txt`, `src/app.py`, and basic dashboard shell
-
----
-
-## 📊 Session Log
+## 📊 Session Log (Recent)
 
 | Date/Time | Action | By |
 |-----------|--------|-----|
-| 2026-11-29 18:17 IST | Project Guardian setup started | Antigravity AI |
-| 2026-11-29 18:28 IST | Project description: SkyMind UAV Platform | Vamsi |
-| 2026-11-29 18:33 IST | Full canonical vision + architecture documented | Antigravity AI |
-| 2026-11-29 19:20 IST | GitHub CLI v2.106.0 installed via winget | Antigravity AI |
-| 2026-11-29 19:24 IST | Local Git repo initialized, initial commit created, private GitHub repo pushed | Antigravity AI |
-| 2026-11-29 19:27 IST | 15-min scheduled task registered; backup, .gitignore, and secret scan verified | Antigravity AI |
+| 2026-11-29 19:27 IST | Project Guardian & Phase 2 Architecture complete | Antigravity AI |
+| 2026-11-29–30 | Phase 3 FastAPI + Streamlit foundation implemented | Antigravity AI |
+| 2026-12-01 19:15 IST | Extracted `src/geo/utils.py`, fixed Feature validation & clean GeoJSON expander display | Antigravity AI |
+| 2026-12-01 19:37 IST | Fixed intermittent map reload and polygon reappearing after clear; added 26 automated geospatial tests | Antigravity AI |
+| 2026-12-01 19:52 IST | Local browser verification recorded; full `32/32` pytest suite verified; Phase 4 core finalized with vertex editing deferred | Vamsi + Antigravity AI |
 
 ---
 
