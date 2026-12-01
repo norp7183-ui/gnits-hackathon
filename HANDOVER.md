@@ -127,6 +127,8 @@ Future simulation milestones use fictional scenarios and synthetic data. See TAS
 
 Project Guardian verifies the live branch, retries unpublished commits from a clean checkout, and stops on divergence or a security finding. See `SETUP.md` and `RECOVERY_GUIDE.md`. Feature development is paused for operator review of these repairs. Phase 6A is operator verified. Phase 6B's assignment selection correction is implemented and remains pending operator verification. Phase 6C must wait.
 
+**Guardian audit complete.** On 2026-12-02 the first unattended run started at 00:42:02 IST and returned `0`. At 00:42:05 IST, Guardian verified that live GitHub `main` matched repair checkpoint `35876c76263afdf9ab9234c193fa453a60663621`. The run correctly skipped an unnecessary push. The task stayed Ready on its existing 15-minute schedule.
+
 1. **Deferred — Browser-level Polygon Vertex Editing:**
    - Interactive vertex dragging/editing via Leaflet.Draw in the browser remains unresolved.
    - **Do NOT work on this before Phase 5–10.** It is explicitly scheduled in the final integration/reliability stage.
