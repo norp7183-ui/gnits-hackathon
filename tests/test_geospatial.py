@@ -354,5 +354,183 @@ def test_draw_interactive_map_binds_editable_polygon_and_clears():
         assert "L.polygon(" in map_js
         assert "options.edit.featureGroup = drawnItems;" in map_js
         assert fake_state["search_area"] is None
+        assert fake_state["geo_map_seed_area"] is None
         assert fake_state["geo_map_key"] == 1
         mock_st.rerun.assert_called_once()
+
+
+def test_small_polygon_area_and_perimeter_lat17():
+    coords = make_square(78.39, 17.41, 0.01)
+    area = area_km2(coords)
+    perim = perimeter_km(coords)
+    # 0.01° lat ~ 1.113 km, 0.01° lon at 17.41° ~ 1.062 km -> area ~ 1.18 km², perimeter ~ 4.35 km
+    expected_area = (111_320 * 0.01) * (40_075_000 * math.cos(math.radians(17.415)) / 360.0 * 0.01) / 1_000_000
+    assert area == pytest.approx(expected_area, rel=0.01)
+    assert perim == pytest.approx(4.35, rel=0.02)
+
+
+def test_clear_polygon_prevents_reappearance_and_allows_redraw():
+    import frontend.map_component as mc
+
+    poly_1 = {
+        "type": "Feature",
+        "properties": {},
+        "geometry": {"type": "Polygon", "coordinates": [make_square(78.39, 17.41, 0.05)]},
+    }
+    poly_2 = {
+        "type": "Feature",
+        "properties": {},
+        "geometry": {"type": "Polygon", "coordinates": [make_square(78.45, 17.45, 0.02)]},
+    }
+    fake_state = {}
+    with patch.object(mc, "st") as mock_st:
+        mock_st.session_state = fake_state
+
+        # 1. Draw polygon on geo_map_0
+        assert mc._draw_polygon_callback({"all_drawings": [poly_1]}, map_key="geo_map_0") is False
+        assert fake_state["search_area"] is not None
+
+        # 2. Clear polygon -> resets search_area, seed, seen key and bumps geo_map_key
+        mc._clear_polygon_callback()
+        assert fake_state["search_area"] is None
+        assert fake_state["geo_map_seed_area"] is None
+        assert fake_state["geo_map_seen_drawings_key"] is None
+        assert fake_state["geo_map_key"] == 1
+
+        # 3. Subsequent empty/default callback on geo_map_1 must not bring old polygon back
+        assert mc._draw_polygon_callback({"all_drawings": None}, map_key="geo_map_1") is False
+        assert mc._draw_polygon_callback({"all_drawings": []}, map_key="geo_map_1") is False
+        assert fake_state["search_area"] is None
+
+        # 4. Drawing a new polygon after clearing works cleanly
+        assert mc._draw_polygon_callback({"all_drawings": [poly_2]}, map_key="geo_map_1") is False
+        assert fake_state["search_area"]["geometry"]["coordinates"][0] == make_square(78.45, 17.45, 0.02)
+
+
+def test_leaflet_draw_delete_clears_active_polygon_without_reappearing():
+    import frontend.map_component as mc
+
+    poly_1 = {
+        "type": "Feature",
+        "properties": {},
+        "geometry": {"type": "Polygon", "coordinates": [make_square(78.39, 17.41, 0.05)]},
+    }
+    fake_state = {}
+    with patch.object(mc, "st") as mock_st:
+        mock_st.session_state = fake_state
+
+        mc._draw_polygon_callback({"all_drawings": [poly_1]}, map_key="geo_map_0")
+        assert fake_state["search_area"] is not None
+        assert fake_state["geo_map_seen_drawings_key"] == "geo_map_0"
+
+        # Simulated Leaflet.Draw draw:deleted on geo_map_0 sends explicit []
+        mc._draw_polygon_callback({"all_drawings": []}, map_key="geo_map_0")
+        assert fake_state["search_area"] is None
+        assert fake_state["geo_map_seed_area"] is None
+        assert fake_state["geo_map_seen_drawings_key"] is None
+
+
+def test_stable_map_hash_across_draw_and_edit_reruns():
+    import streamlit_folium
+    import frontend.map_component as mc
+
+    poly_1 = {
+        "type": "Feature",
+        "properties": {},
+        "geometry": {"type": "Polygon", "coordinates": [make_square(78.39, 17.41, 0.05)]},
+    }
+    poly_1_edited = {
+        "type": "Feature",
+        "properties": {},
+        "geometry": {"type": "Polygon", "coordinates": [make_square(78.39, 17.41, 0.08)]},
+    }
+    fake_state = {}
+    hashes = []
+
+    def make_fake_st_folium(payload):
+        def _runner(**kwargs):
+            js = streamlit_folium._get_map_string(kwargs["fig"])
+            hashes.append(streamlit_folium.generate_js_hash(js, kwargs["key"], False))
+            return payload
+        return _runner
+
+    with patch.object(mc, "st") as mock_st:
+        mock_st.session_state = fake_state
+        mock_st.button.return_value = False
+
+        # Render 1: empty map
+        mock_st.columns.side_effect = [[MagicMock(), MagicMock()]]
+        with patch.object(mc, "st_folium", side_effect=make_fake_st_folium(None)):
+            mc.draw_interactive_map(center=[17.4126, 78.3977], zoom=14)
+
+        # Render 2: user draws poly_1
+        mock_st.columns.side_effect = [
+            [MagicMock(), MagicMock()],
+            [MagicMock(), MagicMock(), MagicMock(), MagicMock()],
+            [MagicMock(), MagicMock()],
+        ]
+        with patch.object(mc, "st_folium", side_effect=make_fake_st_folium({"all_drawings": [poly_1]})):
+            mc.draw_interactive_map(center=[17.4126, 78.3977], zoom=14)
+
+        # Render 3: user edits poly_1 -> poly_1_edited (map hash must remain identical!)
+        mock_st.columns.side_effect = [
+            [MagicMock(), MagicMock()],
+            [MagicMock(), MagicMock(), MagicMock(), MagicMock()],
+            [MagicMock(), MagicMock()],
+        ]
+        with patch.object(mc, "st_folium", side_effect=make_fake_st_folium({"all_drawings": [poly_1_edited]})):
+            mc.draw_interactive_map(center=[17.4126, 78.3977], zoom=14)
+
+        assert len(hashes) == 3
+        assert hashes[0] == hashes[1] == hashes[2]
+        assert fake_state["search_area"]["geometry"]["coordinates"][0] == make_square(78.39, 17.41, 0.08)
+
+
+def test_page_switch_sync_and_second_polygon_replacement():
+    import streamlit_folium
+    import frontend.map_component as mc
+
+    poly_1 = {
+        "type": "Feature",
+        "properties": {},
+        "geometry": {"type": "Polygon", "coordinates": [make_square(78.39, 17.41, 0.05)]},
+    }
+    poly_2 = {
+        "type": "Feature",
+        "properties": {},
+        "geometry": {"type": "Polygon", "coordinates": [make_square(78.41, 17.42, 0.03)]},
+    }
+    fake_state = {
+        "search_area": poly_1,
+        "map_markers": {},
+        "geo_map_key": 0,
+        "geo_map_seed_area": None,
+        "geo_map_needs_sync": True,
+    }
+    captured = {}
+
+    def fake_st_folium(**kwargs):
+        captured["fig"] = kwargs["fig"]
+        captured["key"] = kwargs["key"]
+        return None
+
+    with patch.object(mc, "st") as mock_st, patch.object(mc, "st_folium", side_effect=fake_st_folium):
+        mock_st.session_state = fake_state
+        mock_st.button.return_value = False
+        mock_st.columns.side_effect = [
+            [MagicMock(), MagicMock()],
+            [MagicMock(), MagicMock(), MagicMock(), MagicMock()],
+            [MagicMock(), MagicMock()],
+        ]
+        mc.draw_interactive_map(center=[17.4126, 78.3977], zoom=14)
+        assert fake_state["geo_map_needs_sync"] is False
+        assert fake_state["geo_map_key"] == 1
+        map_js = streamlit_folium._get_map_string(captured["fig"])
+        assert "L.polygon(" in map_js
+
+        # Drawing a 2nd polygon on canvas triggers single-active-polygon replacement sync
+        needs_rerun = mc._draw_polygon_callback({"all_drawings": [poly_1, poly_2]}, map_key="geo_map_1")
+        assert needs_rerun is True
+        assert fake_state["search_area"]["geometry"]["coordinates"][0] == make_square(78.41, 17.42, 0.03)
+        assert fake_state["geo_map_seed_area"]["geometry"]["coordinates"][0] == make_square(78.41, 17.42, 0.03)
+        assert fake_state["geo_map_key"] == 2

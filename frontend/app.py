@@ -241,6 +241,8 @@ def main() -> None:
     with st.spinner("Connecting to AURORA backend..."):
         health_data, health_err = fetch_api("/api/health")
     page = render_sidebar(health_data, health_err)
+    if page != "Geospatial Intelligence" and st.session_state.get("search_area") is not None:
+        st.session_state["geo_map_needs_sync"] = True
     if page == "Dashboard":
         render_dashboard(health_data)
     elif page == "Video Analysis":

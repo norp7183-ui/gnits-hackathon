@@ -9,6 +9,7 @@ All geographic calculations are delegated to ``src.geo.utils`` to keep the UI
 layer thin and reusable.
 """
 
+import copy
 import json
 from typing import Any, Dict, List, Optional
 import streamlit as st
@@ -28,6 +29,31 @@ def _init_state() -> None:
         st.session_state["map_markers"] = {}  # id -> {lat, lon, label, icon}
     if "geo_map_key" not in st.session_state:
         st.session_state["geo_map_key"] = 0
+    if "geo_map_seed_area" not in st.session_state:
+        st.session_state["geo_map_seed_area"] = copy.deepcopy(st.session_state["search_area"])
+    if "geo_map_needs_sync" not in st.session_state:
+        st.session_state["geo_map_needs_sync"] = False
+    if "geo_map_seen_drawings_key" not in st.session_state:
+        st.session_state["geo_map_seen_drawings_key"] = None
+
+
+def _clear_polygon_callback() -> None:
+    """Clear active search polygon and force a clean map component remount."""
+    _init_state()
+    st.session_state["search_area"] = None
+    st.session_state["geo_map_seed_area"] = None
+    st.session_state["geo_map_needs_sync"] = False
+    st.session_state["geo_map_seen_drawings_key"] = None
+    st.session_state["geo_map_key"] += 1
+
+
+def _clear_markers_callback() -> None:
+    """Clear all markers while preserving any active search polygon on remount."""
+    clear_markers()
+    st.session_state["geo_map_seed_area"] = copy.deepcopy(st.session_state["search_area"])
+    st.session_state["geo_map_needs_sync"] = False
+    st.session_state["geo_map_seen_drawings_key"] = None
+    st.session_state["geo_map_key"] += 1
 
 # ---------------------------------------------------------------------------
 # Marker management API
@@ -71,37 +97,68 @@ def _validate_polygon(geom: Dict[str, Any]) -> bool:
 # Callback handling for drawing updates
 # ---------------------------------------------------------------------------
 
-def _draw_polygon_callback(returned_objects: Any) -> None:
-    """Safely process polygon drawing data returned by st_folium."""
+def _draw_polygon_callback(returned_objects: Any, map_key: Optional[str] = None) -> bool:
+    """Safely process polygon drawing data returned by ``st_folium``.
+
+    Returns ``True`` when the frontend map canvas must remount to stay
+    synchronized with single-active-polygon state (for example, replacing an
+    older polygon when a second polygon is drawn, or after deleting a seeded
+    polygon via Leaflet.Draw's delete control).
+    """
     _init_state()
 
-    drawings: List[Dict[str, Any]] = []
+    if not isinstance(returned_objects, dict) or "all_drawings" not in returned_objects:
+        return False
 
-    if isinstance(returned_objects, dict):
-        candidate_drawings = returned_objects.get("all_drawings")
-        if isinstance(candidate_drawings, list):
-            drawings = candidate_drawings
+    candidate_drawings = returned_objects.get("all_drawings")
+    if not isinstance(candidate_drawings, list):
+        return False
 
-    polygon_geojson: Optional[Dict[str, Any]] = None
-
-    for drawing in drawings:
+    polygon_drawings: List[Dict[str, Any]] = []
+    for drawing in candidate_drawings:
         if not isinstance(drawing, dict):
             continue
-
         if drawing.get("type") == "Polygon":
-            polygon_geojson = drawing
+            polygon_drawings.append(drawing)
             continue
-
         geometry = drawing.get("geometry")
         if isinstance(geometry, dict) and geometry.get("type") == "Polygon":
-            polygon_geojson = drawing
+            polygon_drawings.append(drawing)
 
-    if polygon_geojson is not None:
-        normalized = normalize_polygon_feature(polygon_geojson)
-        if normalized is not None:
-            st.session_state["search_area"] = normalized
-        else:
-            st.warning("Drawn geometry is invalid and was ignored.")
+    # An explicit empty list on an active map instance means Leaflet.Draw deleted the polygon.
+    if len(candidate_drawings) == 0:
+        if map_key is not None and st.session_state.get("geo_map_seen_drawings_key") == map_key:
+            had_seed = st.session_state.get("geo_map_seed_area") is not None
+            st.session_state["search_area"] = None
+            st.session_state["geo_map_seed_area"] = None
+            st.session_state["geo_map_seen_drawings_key"] = None
+            if had_seed:
+                st.session_state["geo_map_key"] += 1
+                return True
+        return False
+
+    if not polygon_drawings:
+        return False
+
+    polygon_geojson = polygon_drawings[-1]
+    normalized = normalize_polygon_feature(polygon_geojson)
+    if normalized is None:
+        st.warning("Drawn geometry is invalid and was ignored.")
+        return False
+
+    st.session_state["search_area"] = normalized
+    if map_key is not None:
+        st.session_state["geo_map_seen_drawings_key"] = map_key
+
+    # Single-active-area mode: if user drew an additional polygon over an existing one,
+    # remount the map seeded with only the new active polygon.
+    if len(polygon_drawings) > 1:
+        st.session_state["geo_map_seed_area"] = copy.deepcopy(normalized)
+        st.session_state["geo_map_key"] += 1
+        st.session_state["geo_map_seen_drawings_key"] = f"geo_map_{st.session_state['geo_map_key']}"
+        return True
+
+    return False
 
 def _render_selected_search_area(search_area: Optional[Dict[str, Any]]) -> None:
     """Render structured metrics and collapsible GeoJSON for the active search area."""
@@ -154,6 +211,14 @@ def draw_interactive_map(
     provides buttons to clear the polygon or all markers.
     """
     _init_state()
+    if st.session_state.get("geo_map_needs_sync"):
+        st.session_state["geo_map_seed_area"] = copy.deepcopy(st.session_state["search_area"])
+        st.session_state["geo_map_needs_sync"] = False
+        st.session_state["geo_map_seen_drawings_key"] = None
+        st.session_state["geo_map_key"] += 1
+
+    map_key = f"geo_map_{st.session_state['geo_map_key']}"
+
     if center is None:
         center = [
             st.session_state.get("DEFAULT_LAT", 17.4126),
@@ -170,12 +235,13 @@ def draw_interactive_map(
             icon=folium.Icon(color="red", icon=meta.get("icon", "info-sign")),
         ).add_to(folium_map)
 
-    # FeatureGroup to hold editable shapes (including existing stored polygon)
+    # FeatureGroup to hold editable shapes (seeded only when mounting/syncing a map instance)
     draw_feature_group = folium.FeatureGroup(name="search_area_layer")
 
-    if st.session_state["search_area"]:
+    seed_area = st.session_state.get("geo_map_seed_area")
+    if seed_area:
         # Render existing search area as an editable Leaflet Polygon directly inside draw_feature_group
-        coords = extract_polygon_coordinates(st.session_state["search_area"])
+        coords = extract_polygon_coordinates(seed_area)
         if coords:
             ring = coords[:-1] if len(coords) > 1 and coords[0] == coords[-1] else coords
             folium.Polygon(
@@ -186,6 +252,7 @@ def draw_interactive_map(
                 fill_opacity=0.2,
                 weight=3,
             ).add_to(draw_feature_group)
+            st.session_state["geo_map_seen_drawings_key"] = map_key
 
     draw_feature_group.add_to(folium_map)
 
@@ -211,8 +278,7 @@ def draw_interactive_map(
     )
     draw.add_to(folium_map)
 
-    # Build kwargs for st_folium – include a stable key that changes when we want a full reset
-    map_key = f"geo_map_{st.session_state['geo_map_key']}"
+    # Build kwargs for st_folium – include a stable key that changes only on explicit reset/sync
     st_folium_kwargs = {
         "fig": folium_map,
         "returned_objects": ["all_drawings"],
@@ -225,20 +291,21 @@ def draw_interactive_map(
     returned = st_folium(**st_folium_kwargs)
 
     # Process any drawing updates.
-    _draw_polygon_callback(returned)
+    if _draw_polygon_callback(returned, map_key=map_key):
+        st.rerun()
 
     # UI – show current polygon info and control buttons.
     col1, col2 = st.columns([3, 1])
     with col1:
         _render_selected_search_area(st.session_state["search_area"])
     with col2:
-        if st.button("Clear Polygon"):
-            st.session_state["search_area"] = None
-            st.session_state["geo_map_key"] += 1  # force map reset
+        clear_poly_clicked = st.button("Clear Polygon", on_click=_clear_polygon_callback)
+        if clear_poly_clicked and st.session_state["search_area"] is not None:
+            _clear_polygon_callback()
             st.rerun()
-        if st.button("Clear All Markers"):
-            clear_markers()
-            st.session_state["geo_map_key"] += 1  # reset map to remove markers
+        clear_markers_clicked = st.button("Clear All Markers", on_click=_clear_markers_callback)
+        if clear_markers_clicked and st.session_state["map_markers"]:
+            _clear_markers_callback()
             st.rerun()
 
 # End of map_component.py
