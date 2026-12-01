@@ -320,3 +320,39 @@ def test_marker_management_helpers():
         mc.add_marker("uav-2", 17.42, 78.40, label="UAV 2")
         mc.clear_markers()
         assert fake_state["map_markers"] == {}
+
+
+def test_draw_interactive_map_binds_editable_polygon_and_clears():
+    import streamlit_folium
+    import frontend.map_component as mc
+
+    poly_feature = {
+        "type": "Feature",
+        "properties": {},
+        "geometry": {"type": "Polygon", "coordinates": [make_square(78.39, 17.41, 0.05)]},
+    }
+    fake_state = {"search_area": poly_feature, "map_markers": {}, "geo_map_key": 0}
+    captured = {}
+
+    def fake_st_folium(**kwargs):
+        captured["fig"] = kwargs["fig"]
+        captured["key"] = kwargs["key"]
+        return None
+
+    with patch.object(mc, "st") as mock_st, patch.object(mc, "st_folium", side_effect=fake_st_folium):
+        mock_st.session_state = fake_state
+        mock_st.columns.side_effect = [
+            [MagicMock(), MagicMock()],  # main [3, 1] layout
+            [MagicMock(), MagicMock(), MagicMock(), MagicMock()],  # metrics
+            [MagicMock(), MagicMock()],  # centroid/bbox
+        ]
+        # Simulate Clear Polygon button clicked on col2
+        mock_st.button.side_effect = [True, False]
+        mc.draw_interactive_map(center=[17.4126, 78.3977], zoom=14)
+
+        map_js = streamlit_folium._get_map_string(captured["fig"])
+        assert "L.polygon(" in map_js
+        assert "options.edit.featureGroup = drawnItems;" in map_js
+        assert fake_state["search_area"] is None
+        assert fake_state["geo_map_key"] == 1
+        mock_st.rerun.assert_called_once()
