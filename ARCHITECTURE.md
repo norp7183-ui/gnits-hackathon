@@ -272,10 +272,11 @@ gnits-hackathon/
 │   ├── config.py                     # Loads .env, shared settings
 │   │
 │   ├── mission/
-│   │   ├── planner.py                # Zone division, UAV assignment
-│   │   ├── grid.py                   # Search-grid generation
-│   │   ├── coordinator.py            # Mission state machine, event emitter
-│   │   └── models.py                 # Mission, Zone dataclasses
+│   │   ├── models.py                 # Phase 5 Mission, MissionType, MissionStatus, MissionReadiness
+│   │   ├── service.py                # MissionManager lifecycle engine & InMemoryMissionStore
+│   │   ├── planner.py                # Zone division, UAV assignment (Phase 6+)
+│   │   ├── grid.py                   # Search-grid generation (Phase 6+)
+│   │   └── coordinator.py            # Mission execution coordinator (Phase 6+)
 │   │
 │   ├── simulation/
 │   │   ├── uav.py                    # UAV agent (state, movement, battery)
@@ -322,6 +323,7 @@ gnits-hackathon/
 ├── frontend/                         # Dashboard UI
 │   ├── app.py                        # Streamlit app (MVP option)
 │   ├── map_component.py              # Reusable Folium + Leaflet.Draw map component
+│   ├── mission_component.py          # Phase 5 Mission Management UI component
 │   │  — OR —
 │   ├── index.html                    # React entry (alternative)
 │   ├── map.js                        # Leaflet map component
@@ -337,6 +339,7 @@ gnits-hackathon/
 │
 ├── tests/
 │   ├── test_geospatial.py            # Phase 4 geospatial & map component tests
+│   ├── test_mission.py               # Phase 5 mission core, API & UI adapter tests
 │   ├── test_uav.py
 │   ├── test_mission.py
 │   ├── test_detector.py

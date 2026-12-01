@@ -13,8 +13,8 @@
 | **Repository URL** | `https://github.com/norp7183-ui/gnits-hackathon` (Private) |
 | **Local Workspace** | `c:\Users\vamsi\Downloads\GNITS Hackathon` |
 | **Active Branch** | `main` |
-| **Phase Checkpoint** | Phase 4 Geospatial Intelligence Core Complete *(checkpoint pushed after this handover update)* |
-| **Last Updated** | `2026-12-01 19:52 IST` |
+| **Phase Checkpoint** | Phase 5 Mission Management Implemented *(checkpoint pushed after this handover update)* |
+| **Last Updated** | `2026-12-01 20:10 IST` |
 
 > Run `git log --oneline -10` and `git status` to confirm the exact current `HEAD` and working tree state before making any edits.
 
@@ -47,6 +47,7 @@
 | **Backend Framework** | FastAPI + Uvicorn (`src/app.py`, `src/api/`) | Active (Phase 3) |
 | **Frontend Dashboard** | Streamlit + `streamlit-folium` / Folium (`frontend/app.py`, `frontend/map_component.py`) | Active (Phase 3–4) |
 | **Geospatial Core** | Pure-Python utilities (`src/geo/utils.py`) | Active (Phase 4) |
+| **Mission Management** | Modular domain models, lifecycle service & REST/UI adapters (`src/mission/`, `frontend/mission_component.py`) | Active (Phase 5) |
 | **Maps** | Leaflet.js + OpenStreetMap + Leaflet.Draw | Active (Phase 4) |
 | **Computer Vision** | Ultralytics YOLOv8 (`yolov8n.pt`) + OpenCV | Planned (Phase 8) |
 | **Database** | In-memory / `st.session_state` for MVP; SQLite optional in Phase 9 | Active |
@@ -75,17 +76,25 @@
   - Drawing a new polygon after clearing.
   - New polygon metrics and GeoJSON update correctly.
   - Navigating to Dashboard and back to Geospatial Intelligence preserves and correctly displays the selected polygon.
+### Phase 5 — Mission Management (Implemented; Browser Verification Pending)
+- **`src/mission/models.py` & `src/mission/service.py`**:
+  - Validated `Mission` model (unique `MSN-*` IDs, 5 civilian mission types, priorities, UTC timestamps, read-only search-area summaries, honest planning-only execution metadata).
+  - `MissionManager` backed by `MissionStore` / `InMemoryMissionStore` (temporary in-memory storage; no database) enforcing lifecycle transitions (`Draft`, `Planned`, `Ready`, `In Progress`, `Completed`, `Cancelled`) and readiness validation before `Ready`.
+- **`src/api/routes_mission.py` & `src/app.py`**:
+  - Preserves `/api/mission/scenarios` and `/api/mission/status`; adds `/api/missions` CRUD, query filtering, and `POST /api/missions/{mission_id}/status`.
+- **`frontend/mission_component.py` & `frontend/app.py`**:
+  - Mission creation, registry filtering/search, detail inspection, editing, two-step delete confirmation, lifecycle transitions, Geospatial Search Area association (non-mutating), and offline session fallback.
 - **Automated Test Verification (2026-12-01):**
-  - `.\.venv\Scripts\python.exe -m pytest -v tests` → **32 passed** (`6` in `tests/test_api.py`, `26` in `tests/test_geospatial.py`).
+  - `.\.venv\Scripts\python.exe -m pytest -v tests` → **42 passed** (`6` in `tests/test_api.py`, `26` in `tests/test_geospatial.py`, `10` in `tests/test_mission.py`).
 
 ---
 
 ## 5. Development Roadmap & Exact Next Task
 
-- **Current Stage:** Phase 4 core complete and browser-verified. Ready to begin **Phase 5 — Mission Management**.
+- **Current Stage:** Phase 5 implemented and unit/API tested (live browser QA for Mission Management page still pending). Ready to begin **Phase 6 — UAV Fleet & Simulation** once reviewed.
 - **Official Roadmap:**
-  - **Phase 5:** Mission Management *(Next)*
-  - **Phase 6:** UAV Fleet & Simulation
+  - **Phase 5:** Mission Management *(Implemented)*
+  - **Phase 6:** UAV Fleet & Simulation *(Next)*
   - **Phase 7:** Simulation Scenarios & Safety Response Engine
   - **Phase 8:** Video/Image Analysis
   - **Phase 9:** Module Integration

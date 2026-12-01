@@ -1,7 +1,7 @@
 # Task Tracker — AURORA UAV Intelligence Platform
 
 > Canonical task list in development priority order.
-> Last Updated: 2026-12-01 19:52 IST
+> Last Updated: 2026-12-01 20:10 IST
 
 ---
 
@@ -60,18 +60,19 @@
   - [x] New polygon metrics and GeoJSON update correctly
   - [x] Navigating to Dashboard and back to Geospatial Intelligence preserves and correctly displays the selected polygon
 
+### Phase 5 — Mission Management (Complete — Core & UI Implemented; Browser Testing Pending)
+- [x] Implement modular mission data models (`src/mission/models.py`: `Mission`, `MissionCreate`, `MissionUpdate`, `MissionType`, `MissionPriority`, `MissionStatus`, `MissionReadiness`)
+- [x] Implement `MissionManager`, `MissionStore` abstraction, and `InMemoryMissionStore` (`src/mission/service.py`) with lifecycle state machine, readiness checks, and search-area immutability
+- [x] Integrate Phase 4 Geospatial Intelligence search areas via `src.geo.utils` without mutating original geometry
+- [x] Extend FastAPI mission endpoints (`src/api/routes_mission.py`, `src/app.py`: CRUD, filtering, and lifecycle status transitions under `/api/missions`)
+- [x] Implement functional Mission Management Streamlit interface (`frontend/mission_component.py`, `frontend/app.py`) with creation, listing/filtering, detail view, editing, two-step delete confirmation, lifecycle transitions, empty states, and offline session fallback
+- [x] Add automated unit, API, and frontend-adapter tests (`tests/test_mission.py`) and verify full test suite
+
 ---
 
-## 📋 Pending — Active Development Roadmap (Phase 5 Onward)
+## 📋 Pending — Active Development Roadmap (Phase 6 Onward)
 
-### Phase 5 — Mission Management *(Next Phase)*
-- [ ] Design & implement mission planning models (`Mission`, `Zone`, search-grid generation)
-- [ ] Connect Geospatial Intelligence `search_area` selection cleanly to mission creation
-- [ ] Implement mission scenario configuration & backend API endpoints
-- [ ] Wire Mission Management dashboard controls to genuine backend mission state
-- [ ] Write automated tests for mission planning & API routes
-
-### Phase 6 — UAV Fleet & Simulation
+### Phase 6 — UAV Fleet & Simulation *(Next Phase)*
 - [ ] Implement `src/simulation/clock.py`, `uav.py`, `fleet.py`
 - [ ] Implement `src/telemetry/simulator.py` adhering to `TelemetryInputAdapter` (`[SIM]` labelled)
 - [ ] Connect `/api/drones` and UAV Simulation dashboard controls (`Start`, `Pause`, `Resume`, `Stop`)

@@ -9,6 +9,7 @@ import streamlit as st
 from dotenv import load_dotenv
 from streamlit_folium import st_folium
 from frontend.map_component import draw_interactive_map
+from frontend.mission_component import draw_mission_management
 
 load_dotenv()
 
@@ -204,37 +205,33 @@ def render_geospatial_intelligence(health_data: Optional[Dict[str, Any]]) -> Non
     col1.info(f"**[SIM] UAV Markers:** {(drones_data or {}).get('count', 0)} active")
     col2.info(f"**Detection Pins:** {(det_data or {}).get('count', 0)} recorded")
 
-def render_mission_management() -> None:
+def render_mission_management(backend_online: bool) -> None:
     """Mission Management & Application Scenarios view."""
     st.header("📋 Mission Management")
-    st.caption("Configure application scenarios, inspect mission status, and view mission history.")
-    with st.spinner("Loading mission scenarios and status..."):
+    st.caption(
+        "Create, plan, validate, and manage civilian UAV missions. "
+        "Connects to Geospatial Intelligence search areas (temporary in-memory storage)."
+    )
+    draw_mission_management(api_base_url=API_BASE_URL, backend_online=backend_online)
+
+    st.divider()
+    with st.expander("Supported Application Scenarios Reference", expanded=False):
         scenarios_data, scenarios_err = fetch_api("/api/mission/scenarios")
-        status_data, status_err = fetch_api("/api/mission/status")
-    if scenarios_err:
-        st.error(scenarios_err)
-        return
-    scenarios = scenarios_data.get("scenarios", [])
-    if not scenarios:
-        st.info("📭 No mission scenarios returned by backend.")
-    else:
-        st.subheader("Supported Application Scenarios")
-        cols = st.columns(2)
-        for idx, sc in enumerate(scenarios):
-            with cols[idx % 2]:
-                with st.container(border=True):
-                    st.markdown(f"**{sc['name']}**")
-                    st.caption(sc["description"])
-                    targets = ", ".join(sc.get("priority_targets", []))
-                    st.markdown(f"*Priority targets:* `{targets}`")
-    st.subheader("Active Mission & History")
-    if status_err:
-        st.error(status_err)
-    else:
-        st.info(
-            f"📭 **Mission State:** `{status_data.get('status', 'idle').upper()}` — "
-            f"{status_data.get('message', '')}"
-        )
+        if scenarios_err:
+            st.caption(scenarios_err)
+            return
+        scenarios = (scenarios_data or {}).get("scenarios", [])
+        if not scenarios:
+            st.info("📭 No mission scenarios returned by backend.")
+        else:
+            cols = st.columns(2)
+            for idx, sc in enumerate(scenarios):
+                with cols[idx % 2]:
+                    with st.container(border=True):
+                        st.markdown(f"**{sc['name']}**")
+                        st.caption(sc["description"])
+                        targets = ", ".join(sc.get("priority_targets", []))
+                        st.markdown(f"*Priority targets:* `{targets}`")
 
 def main() -> None:
     """Render the AURORA dashboard."""
@@ -252,7 +249,7 @@ def main() -> None:
     elif page == "Geospatial Intelligence":
         render_geospatial_intelligence(health_data)
     elif page == "Mission Management":
-        render_mission_management()
+        render_mission_management(backend_online=health_data is not None)
 
 if __name__ == "__main__":
     main()

@@ -1,7 +1,7 @@
 # Current Status — AURORA UAV Intelligence Platform
 
 > **AI assistants: Always read this file first. Update it after every significant task.**
-> Last Updated: 2026-12-01 19:52 IST
+> Last Updated: 2026-12-01 20:10 IST
 
 ---
 
@@ -11,9 +11,10 @@
 - **Phase 2 — Architecture & Documentation:** ✅ Complete
 - **Phase 3 — Initial Dashboard & API Foundation:** ✅ Complete (`6/6` API tests passing)
 - **Phase 4 — Geospatial Intelligence Core Functionality:** ✅ Core Complete & Browser-Verified *(browser-level polygon vertex editing deferred to final integration/reliability stage)*
+- **Phase 5 — Mission Management:** ✅ Implemented & Automated Tests Passing *(manual browser verification recommended before Phase 6 UI workflow)*
 - **Git / GitHub Continuity:** ✅ Live (`https://github.com/norp7183-ui/gnits-hackathon`, private)
 - **Scheduled Backup:** ✅ Active (`ProjectGuardian-Backup` every 15 minutes)
-- **Next Phase:** 🔜 **Phase 5 — Mission Management**
+- **Next Phase:** 🔜 **Phase 6 — UAV Fleet & Simulation**
 
 ---
 
@@ -35,9 +36,21 @@
   - Clearing the polygon works in one click and cleared polygons do not reappear during tested interactions.
   - Drawing a new polygon after clearing works cleanly and updates metrics and GeoJSON immediately.
   - Navigating to Dashboard and back to Geospatial Intelligence preserves and displays the active selected polygon.
+### Phase 5 — Mission Management (`src/mission/`, `src/api/routes_mission.py`, `frontend/mission_component.py`, `frontend/app.py`)
+- **Modular Domain & Service Layer (`src/mission/models.py`, `src/mission/service.py`):**
+  - Civilian mission types (`Search & Rescue`, `Disaster Assessment`, `Infrastructure Inspection`, `Aerial Mapping`, `Situational Awareness`), priorities (`Low`, `Medium`, `HIGH`/`CRITICAL`), unique `MSN-*` IDs, UTC creation/update timestamps.
+  - Lifecycle transitions (`Draft`, `Planned`, `Ready`, `In Progress`, `Completed`, `Cancelled`) with readiness gating (`name`, `description`, `objective`, and valid `search_area` required before `Ready`).
+  - Honest planning-only metadata on `In Progress`/`Completed` (no fake UAV flight or hardware control).
+  - Storage-abstracted via `MissionStore` + `InMemoryMissionStore` (temporary in-memory state; no database).
+- **REST API (`src/api/routes_mission.py`, `src/app.py`):**
+  - Preserves `/api/mission/scenarios` and `/api/mission/status`.
+  - Adds `/api/missions` CRUD, filtering, and `POST /api/missions/{mission_id}/status`.
+- **Frontend UI & Geospatial Integration (`frontend/mission_component.py`, `frontend/app.py`):**
+  - Create, list, filter/search, inspect details, edit, transition status, and two-step delete missions.
+  - Associates active Phase 4 `st.session_state["search_area"]` read-only via deep copy and `summarize_polygon`, while allowing creation without an area and clearly reporting missing readiness requirements.
+  - Works with FastAPI backend online or via temporary Streamlit session fallback when backend is offline.
 - **Automated Test Suite (`tests/`):**
-  - `.\.venv\Scripts\python.exe -m py_compile ...` passes across all source and test files.
-  - `.\.venv\Scripts\python.exe -m pytest -v tests` passes **32 / 32 tests** (`6` API tests + `26` geospatial/component tests). *(Note: running `tests/test_api.py` requires host loopback socket creation allowed outside restricted network sandboxes due to Python 3.14 Windows `ProactorEventLoop` self-pipe fallback.)*
+  - `42/42` automated tests across `tests/test_api.py`, `tests/test_geospatial.py`, and `tests/test_mission.py` verified passing.
 
 ---
 
@@ -46,13 +59,14 @@
 | Item | Status | Target Stage |
 |------|--------|--------------|
 | **Browser-level polygon vertex editing** | Unresolved in live browser (Leaflet.Draw edit toolbar vertex interaction). Intentionally deferred per project owner directive. | Final Integration / Reliability stage (with final regression verification) |
+| **Temporary persistence (no DB)** | Missions live in backend process memory (`InMemoryMissionStore`) or Streamlit `st.session_state`; data clears on restart. | Optional persistence in Phase 9 (`Module Integration`) |
 
 ---
 
 ## 🗺️ Remaining Development Roadmap
 
-1. **Phase 5:** Mission Management *(Next)*
-2. **Phase 6:** UAV Fleet & Simulation
+1. **Phase 5:** Mission Management *(Implemented; browser QA pending)*
+2. **Phase 6:** UAV Fleet & Simulation *(Next)*
 3. **Phase 7:** Simulation Scenarios & Safety Response Engine
 4. **Phase 8:** Video/Image Analysis
 5. **Phase 9:** Module Integration
@@ -64,7 +78,7 @@
 
 ## ✔️ Last Completed Task
 
-- Finalized Phase 4 Geospatial Intelligence core stabilization: fixed GeoJSON `Feature` validation, replaced `st.json` SVG/fragmented rendering with structured metrics and collapsible copy-friendly GeoJSON, stabilized `st_folium` hashing and `Clear Polygon` / page-switch state synchronization, verified core workflows in local browser, and confirmed `32/32` automated tests pass.
+- Implemented Phase 5 Mission Management (`src/mission/`, `/api/missions` endpoints, and `frontend/mission_component.py`) integrated with Phase 4 Geospatial search areas and verified all `42/42` tests across Phases 3–5.
 
 ---
 
@@ -76,7 +90,8 @@
 | 2026-11-29–30 | Phase 3 FastAPI + Streamlit foundation implemented | Antigravity AI |
 | 2026-12-01 19:15 IST | Extracted `src/geo/utils.py`, fixed Feature validation & clean GeoJSON expander display | Antigravity AI |
 | 2026-12-01 19:37 IST | Fixed intermittent map reload and polygon reappearing after clear; added 26 automated geospatial tests | Antigravity AI |
-| 2026-12-01 19:52 IST | Local browser verification recorded; full `32/32` pytest suite verified; Phase 4 core finalized with vertex editing deferred | Vamsi + Antigravity AI |
+| 2026-12-01 19:52 IST | Local browser verification recorded; Phase 4 core finalized with vertex editing deferred | Vamsi + Antigravity AI |
+| 2026-12-01 20:10 IST | Phase 5 Mission Management implemented and verified across full test suite (`42/42` tests) | Antigravity AI |
 
 ---
 

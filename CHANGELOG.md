@@ -5,6 +5,24 @@
 
 ---
 
+## [2026-12-01] — Phase 5 Mission Management Implemented
+
+**What changed:**
+- Added `src/mission/` (`__init__.py`, `models.py`, `service.py`) with civilian mission types, priority levels, unique `MSN-*` IDs, lifecycle state machine (`Draft`, `Planned`, `Ready`, `In Progress`, `Completed`, `Cancelled`), readiness gating, temporary `InMemoryMissionStore`, and safe Phase 4 search-area integration.
+- Extended `src/api/routes_mission.py` and `src/app.py` with `/api/missions` CRUD, filtering, and lifecycle transition endpoints while preserving existing `/api/mission/scenarios` and `/api/mission/status`.
+- Added `frontend/mission_component.py` and wired `frontend/app.py` to provide mission creation, listing/filtering, detail inspection, editing, two-step deletion confirmation, lifecycle transitions, Geospatial Search Area association, and offline session fallback.
+- Added `tests/test_mission.py` and verified full test suite (`42/42` passing).
+- Updated `TASKS.md`, `CURRENT_STATUS.md`, `HANDOVER.md`, and `ARCHITECTURE.md`.
+
+**Why:**
+- Establish the modular Mission Management foundation required for Phase 6 UAV Fleet & Simulation without introducing a database or simulated flight logic prematurely.
+
+**Breaking changes:** No
+
+**Status:** Phase 5 implemented and verified via automated tests; manual browser walkthrough pending.
+
+---
+
 ## [2026-12-01] — Phase 4 Geospatial Intelligence Core Finalized
 
 **What changed:**

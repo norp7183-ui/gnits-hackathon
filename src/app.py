@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.config import settings
-from src.api.routes_mission import router as mission_router
+from src.api.routes_mission import missions_router, router as mission_router
 from src.api.routes_drones import router as drones_router
 from src.api.routes_video import router as video_router
 from src.api.routes_detections import router as detections_router
@@ -46,6 +46,7 @@ def create_app() -> FastAPI:
         }
 
     app.include_router(mission_router)
+    app.include_router(missions_router)
     app.include_router(drones_router)
     app.include_router(video_router)
     app.include_router(detections_router)
