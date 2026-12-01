@@ -1,18 +1,11 @@
-"""Reusable Mission Management UI component for the AURORA frontend (Phase 5).
-
-Separates UI rendering from mission business logic:
-- Delegates validation, lifecycle state transitions, and storage to
-  the FastAPI `/api/missions` endpoints when the backend is reachable, with
-  an automatic in-memory `MissionManager` session fallback when offline.
-- Integrates read-only with Phase 4's `st.session_state['search_area']` via
-  `src.geo.utils.summarize_polygon`.
-"""
+"""Streamlit presentation and HTTP client for AURORA Mission Management."""
 
 from __future__ import annotations
 
 import copy
 import json
 from typing import Any, Dict, List, Optional, Tuple
+from uuid import uuid4
 import requests
 import streamlit as st
 
@@ -24,34 +17,15 @@ from src.mission.models import (
     MissionType,
     MissionUpdate,
 )
-from src.mission.service import (
-    MissionLifecycleError,
-    MissionManager,
-    MissionNotFoundError,
-    MissionValidationError,
-)
 
 
 def _init_mission_ui_state() -> None:
-    """Initialize UI-only session keys for Mission Management."""
-    if "local_mission_manager" not in st.session_state:
-        st.session_state["local_mission_manager"] = MissionManager()
     if "selected_mission_id" not in st.session_state:
         st.session_state["selected_mission_id"] = None
     if "confirm_delete_mission_id" not in st.session_state:
         st.session_state["confirm_delete_mission_id"] = None
     if "mission_flash_success" not in st.session_state:
         st.session_state["mission_flash_success"] = None
-
-
-def _serialize_local_mission(manager: MissionManager, mission: Any) -> Dict[str, Any]:
-    """Serialize a local Mission model to match the REST API response schema."""
-    data = mission.model_dump(mode="json")
-    readiness = manager.evaluate_readiness(mission)
-    allowed = [s.value for s in manager.get_valid_transitions(mission.status)]
-    data["readiness"] = readiness.model_dump()
-    data["allowed_transitions"] = allowed
-    return data
 
 
 def _extract_error_detail(response: requests.Response) -> str:
@@ -61,151 +35,106 @@ def _extract_error_detail(response: requests.Response) -> str:
         if isinstance(payload, dict) and "detail" in payload:
             detail = payload["detail"]
             return detail if isinstance(detail, str) else json.dumps(detail)
-    except Exception:
+    except ValueError:
         pass
     return f"HTTP {response.status_code}: {response.text or 'Request failed'}"
 
 
 class MissionClient:
-    """Thin client talking to FastAPI `/api/missions` with offline session fallback."""
+    """Use the FastAPI registry and retain only unresolved create requests across reruns."""
 
-    def __init__(self, api_base_url: str, backend_online: bool, timeout: float = 3.0) -> None:
+    def __init__(self, api_base_url: str, session_state, timeout: float = 3.0) -> None:
         self.api_base_url = api_base_url.rstrip("/")
-        self.backend_online = backend_online
+        self.session_state = session_state
         self.timeout = timeout
+        self.available = False
 
-    def _local_manager(self) -> MissionManager:
-        _init_mission_ui_state()
-        return st.session_state["local_mission_manager"]
+    def _request(self, send, path: str = "", **kwargs) -> Tuple[Optional[dict], Optional[str]]:
+        try:
+            response = send(f"{self.api_base_url}/api/missions{path}", timeout=self.timeout, **kwargs)
+        except requests.Timeout:
+            self.available = False
+            return None, "Mission API request timed out."
+        except requests.ConnectionError:
+            self.available = False
+            return None, "Mission backend unavailable. Check that FastAPI is running."
+        except requests.RequestException:
+            self.available = False
+            return None, "Could not complete the mission API request."
 
-    def list_missions(
-        self,
-        status: Optional[str] = None,
-        mission_type: Optional[str] = None,
-        priority: Optional[str] = None,
-        search_query: Optional[str] = None,
-    ) -> Tuple[List[Dict[str, Any]], bool, Optional[str]]:
-        """Return ``(missions, using_backend, error_message)``."""
-        if self.backend_online:
-            params: Dict[str, str] = {}
-            if status:
-                params["status"] = status
-            if mission_type:
-                params["mission_type"] = mission_type
-            if priority:
-                params["priority"] = priority
-            if search_query and search_query.strip():
-                params["q"] = search_query.strip()
-            try:
-                resp = requests.get(
-                    f"{self.api_base_url}/api/missions",
-                    params=params,
-                    timeout=self.timeout,
-                )
-                resp.raise_for_status()
-                return resp.json().get("missions", []), True, None
-            except requests.RequestException:
-                pass
+        if response.status_code >= 400:
+            detail = _extract_error_detail(response)
+            if response.status_code in (400, 422):
+                return None, f"Mission validation error: {detail}"
+            if response.status_code == 408 or response.status_code >= 500:
+                self.available = False
+            return None, f"Mission API error (HTTP {response.status_code}): {detail}"
 
-        mgr = self._local_manager()
-        missions = mgr.list_missions(
-            status=MissionStatus(status) if status else None,
-            mission_type=MissionType(mission_type) if mission_type else None,
-            priority=MissionPriority(priority) if priority else None,
-            search_query=search_query,
+        try:
+            data = response.json()
+        except ValueError:
+            data = None
+        if not isinstance(data, dict):
+            self.available = False
+            return None, "Mission API returned an invalid response."
+        return data, None
+
+    def list_missions(self, params: dict) -> Tuple[Optional[List[dict]], Optional[str]]:
+        data, error = self._request(requests.get, params=params)
+        self.available = data is not None and isinstance(data.get("missions"), list)
+        if self.available:
+            return data["missions"], None
+        return None, error or "Mission API returned an invalid registry response."
+
+    @property
+    def has_pending_create(self) -> bool:
+        return self.session_state.get("pending_mission_create") is not None
+
+    def create_mission(self, payload: MissionCreate) -> Tuple[Optional[dict], Optional[str]]:
+        if not self.available:
+            return None, "Mission writes are unavailable until the registry reconnects."
+        if self.has_pending_create:
+            return None, "Retry the unresolved creation before creating another mission."
+        self.session_state["pending_mission_create"] = {
+            "key": str(uuid4()),
+            "payload": payload.model_dump(mode="json"),
+        }
+        return self.retry_create()
+
+    def retry_create(self) -> Tuple[Optional[dict], Optional[str]]:
+        if not self.available:
+            return None, "Mission writes are unavailable until the registry reconnects."
+        pending = self.session_state.get("pending_mission_create")
+        if pending is None:
+            return None, "There is no unresolved creation to retry."
+        data, error = self._request(
+            requests.post, json=pending["payload"], headers={"Idempotency-Key": pending["key"]}
         )
-        return [_serialize_local_mission(mgr, m) for m in missions], False, None
+        if data is not None and not isinstance(data.get("mission_id"), str):
+            self.available = False
+            error = "Mission API returned an invalid creation response."
+            data = None
+        if self.available:
+            self.session_state.pop("pending_mission_create", None)
+        else:
+            error = f"{error} The creation outcome is unknown. Retry the same request after reconnecting."
+        return data, error
 
-    def create_mission(self, payload: MissionCreate) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
-        """Create a mission via API or offline fallback; return ``(mission_dict, error)``."""
-        if self.backend_online:
-            try:
-                resp = requests.post(
-                    f"{self.api_base_url}/api/missions",
-                    json=payload.model_dump(mode="json"),
-                    timeout=self.timeout,
-                )
-                if resp.status_code >= 400:
-                    return None, _extract_error_detail(resp)
-                return resp.json(), None
-            except requests.RequestException:
-                pass
+    def update_mission(self, mission_id: str, payload: MissionUpdate) -> Tuple[Optional[dict], Optional[str]]:
+        if not self.available:
+            return None, "Mission writes are unavailable until the registry reconnects."
+        return self._request(requests.put, f"/{mission_id}", json=payload.model_dump(mode="json"))
 
-        mgr = self._local_manager()
-        try:
-            created = mgr.create_mission(payload)
-            return _serialize_local_mission(mgr, created), None
-        except MissionValidationError as exc:
-            return None, str(exc)
-
-    def update_mission(
-        self, mission_id: str, payload: MissionUpdate
-    ) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
-        """Update an existing mission; return ``(mission_dict, error)``."""
-        if self.backend_online:
-            try:
-                resp = requests.put(
-                    f"{self.api_base_url}/api/missions/{mission_id}",
-                    json=payload.model_dump(mode="json"),
-                    timeout=self.timeout,
-                )
-                if resp.status_code >= 400:
-                    return None, _extract_error_detail(resp)
-                return resp.json(), None
-            except requests.RequestException:
-                pass
-
-        mgr = self._local_manager()
-        try:
-            updated = mgr.update_mission(mission_id, payload)
-            return _serialize_local_mission(mgr, updated), None
-        except (MissionNotFoundError, MissionValidationError, MissionLifecycleError) as exc:
-            return None, str(exc)
-
-    def transition_status(
-        self, mission_id: str, target_status: MissionStatus
-    ) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
-        """Transition mission lifecycle status; return ``(mission_dict, error)``."""
-        if self.backend_online:
-            try:
-                resp = requests.post(
-                    f"{self.api_base_url}/api/missions/{mission_id}/status",
-                    json={"status": target_status.value},
-                    timeout=self.timeout,
-                )
-                if resp.status_code >= 400:
-                    return None, _extract_error_detail(resp)
-                return resp.json(), None
-            except requests.RequestException:
-                pass
-
-        mgr = self._local_manager()
-        try:
-            updated = mgr.transition_status(mission_id, target_status)
-            return _serialize_local_mission(mgr, updated), None
-        except (MissionNotFoundError, MissionValidationError, MissionLifecycleError) as exc:
-            return None, str(exc)
+    def transition_status(self, mission_id: str, target_status: MissionStatus) -> Tuple[Optional[dict], Optional[str]]:
+        if not self.available:
+            return None, "Mission writes are unavailable until the registry reconnects."
+        return self._request(requests.post, f"/{mission_id}/status", json={"status": target_status.value})
 
     def delete_mission(self, mission_id: str) -> Tuple[bool, Optional[str]]:
-        """Delete a mission by ID; return ``(deleted, error)``."""
-        if self.backend_online:
-            try:
-                resp = requests.delete(
-                    f"{self.api_base_url}/api/missions/{mission_id}",
-                    timeout=self.timeout,
-                )
-                if resp.status_code >= 400:
-                    return False, _extract_error_detail(resp)
-                return True, None
-            except requests.RequestException:
-                pass
-
-        mgr = self._local_manager()
-        try:
-            mgr.delete_mission(mission_id)
-            return True, None
-        except MissionNotFoundError as exc:
-            return False, str(exc)
+        if not self.available:
+            return False, "Mission writes are unavailable until the registry reconnects."
+        data, error = self._request(requests.delete, f"/{mission_id}")
+        return bool(data and data.get("deleted")), error
 
 
 def _render_active_geospatial_status(active_search_area: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
@@ -234,6 +163,10 @@ def _render_create_mission_form(
 ) -> None:
     """Render the Mission Creation form and handle submission."""
     with st.expander("➕ Create New Mission", expanded=True):
+        if client.has_pending_create:
+            st.warning("The previous creation is unresolved. Retry the saved request to avoid creating a duplicate.")
+            if st.button("Retry Mission Creation", disabled=not client.available):
+                _handle_create_result(*client.retry_create())
         with st.form("create_mission_form", clear_on_submit=False):
             c1, c2, c3 = st.columns([2, 1, 1])
             name = c1.text_input("Mission Name *", placeholder="e.g., Flood Zone Sector-A Survey")
@@ -261,7 +194,10 @@ def _render_create_mission_form(
                 disabled=active_summary is None,
             )
 
-            submitted = st.form_submit_button("Create Mission", type="primary")
+            submitted = st.form_submit_button(
+                "Create Mission", type="primary",
+                disabled=not client.available or client.has_pending_create,
+            )
             if submitted:
                 area_to_attach = (
                     copy.deepcopy(active_search_area)
@@ -281,16 +217,17 @@ def _render_create_mission_form(
                     st.error(f"Validation error: {exc}")
                     return
 
-                created, err = client.create_mission(payload)
-                if err:
-                    st.error(err)
-                elif created is not None:
-                    st.session_state["selected_mission_id"] = created["mission_id"]
-                    st.session_state["confirm_delete_mission_id"] = None
-                    st.session_state["mission_flash_success"] = (
-                        f"Mission `{created['mission_id']}` created in Draft status."
-                    )
-                    st.rerun()
+                _handle_create_result(*client.create_mission(payload))
+
+
+def _handle_create_result(created: Optional[dict], error: Optional[str]) -> None:
+    if error:
+        st.error(error)
+    elif created is not None:
+        st.session_state["selected_mission_id"] = created["mission_id"]
+        st.session_state["confirm_delete_mission_id"] = None
+        st.session_state["mission_flash_success"] = f"Mission `{created['mission_id']}` created in Draft status."
+        st.rerun()
 
 
 def _render_mission_details(
@@ -367,7 +304,7 @@ def _render_mission_details(
                 options=allowed_transitions,
                 key=f"transition_select_{mission_id}",
             )
-            if t_col2.button("Apply Status", key=f"transition_btn_{mission_id}", use_container_width=True):
+            if t_col2.button("Apply Status", key=f"transition_btn_{mission_id}", use_container_width=True, disabled=not client.available):
                 updated, err = client.transition_status(mission_id, MissionStatus(target_choice))
                 if err:
                     st.error(err)
@@ -407,7 +344,7 @@ def _render_mission_details(
                     area_actions.append("Clear associated search area")
                 area_action = st.radio("Search Area Association", options=area_actions)
 
-                save_edit = st.form_submit_button("Save Changes")
+                save_edit = st.form_submit_button("Save Changes", disabled=not client.available)
                 if save_edit:
                     new_area = None
                     clear_area = False
@@ -442,7 +379,7 @@ def _render_mission_details(
         if st.session_state.get("confirm_delete_mission_id") == mission_id:
             st.warning(f"Confirm permanent deletion of mission `{mission_id}` ({mission['name']})?")
             d1, d2 = st.columns(2)
-            if d1.button("Confirm Delete", key=f"confirm_del_{mission_id}", type="primary", use_container_width=True):
+            if d1.button("Confirm Delete", key=f"confirm_del_{mission_id}", type="primary", use_container_width=True, disabled=not client.available):
                 deleted, err = client.delete_mission(mission_id)
                 if err:
                     st.error(err)
@@ -455,12 +392,12 @@ def _render_mission_details(
                 st.session_state["confirm_delete_mission_id"] = None
                 st.rerun()
         else:
-            if st.button("🗑️ Delete Mission", key=f"req_del_{mission_id}"):
+            if st.button("🗑️ Delete Mission", key=f"req_del_{mission_id}", disabled=not client.available):
                 st.session_state["confirm_delete_mission_id"] = mission_id
                 st.rerun()
 
 
-def draw_mission_management(api_base_url: str, backend_online: bool) -> None:
+def draw_mission_management(api_base_url: str) -> None:
     """Render the full Phase 5 Mission Management workspace."""
     _init_mission_ui_state()
     flash_msg = st.session_state.get("mission_flash_success")
@@ -468,12 +405,12 @@ def draw_mission_management(api_base_url: str, backend_online: bool) -> None:
         st.success(flash_msg)
         st.session_state["mission_flash_success"] = None
 
-    client = MissionClient(api_base_url=api_base_url, backend_online=backend_online)
+    client = MissionClient(api_base_url=api_base_url, session_state=st.session_state)
 
     active_search_area = st.session_state.get("search_area")
     active_summary = _render_active_geospatial_status(active_search_area)
 
-    _render_create_mission_form(client, active_search_area, active_summary)
+    create_panel = st.container()
 
     st.subheader("📂 Mission Registry")
     f1, f2, f3, f4 = st.columns([1, 1, 1, 2])
@@ -482,33 +419,32 @@ def draw_mission_management(api_base_url: str, backend_online: bool) -> None:
     filter_priority = f3.selectbox("Filter Priority", options=["All"] + [p.value for p in MissionPriority])
     search_text = f4.text_input("Search Missions", placeholder="Search ID, name, objective...")
 
-    all_missions, using_backend, _ = client.list_missions()
-    if not using_backend:
-        st.caption("⚠️ Backend API offline — missions are stored in temporary Streamlit session state.")
-    else:
-        st.caption("Connected to AURORA FastAPI backend (temporary in-memory storage; no database).")
-
-    if (
-        filter_status == "All"
-        and filter_type == "All"
-        and filter_priority == "All"
-        and not search_text.strip()
-    ):
-        filtered_missions = all_missions
-    else:
-        filtered_missions, _, _ = client.list_missions(
-            status=None if filter_status == "All" else filter_status,
-            mission_type=None if filter_type == "All" else filter_type,
-            priority=None if filter_priority == "All" else filter_priority,
-            search_query=search_text,
+    # The widget triggers a rerun and a fresh registry probe.
+    st.button("Refresh Mission Registry")
+    params = {
+        key: value
+        for key, value in (
+            ("status", None if filter_status == "All" else filter_status),
+            ("mission_type", None if filter_type == "All" else filter_type),
+            ("priority", None if filter_priority == "All" else filter_priority),
+            ("q", search_text.strip()),
         )
+        if value
+    }
+    filtered_missions, error = client.list_missions(params)
+    with create_panel:
+        _render_create_mission_form(client, active_search_area, active_summary)
 
-    if not all_missions:
-        st.info("📭 No missions exist yet. Create a mission above to begin planning.")
+    if error:
+        st.error(error)
+        st.caption("Mission records and write controls are unavailable. Refresh the registry to reconnect.")
         return
-
+    if not client.available:
+        st.caption("Mission writes are paused. Refresh the registry to reconnect.")
+        return
+    st.caption("Mission records are temporary. Restarting the FastAPI backend clears the registry.")
     if not filtered_missions:
-        st.info("🔍 No missions match the current filters.")
+        st.info("No missions match the current filters." if params else "No missions exist yet.")
         return
 
     mission_map = {m["mission_id"]: m for m in filtered_missions}

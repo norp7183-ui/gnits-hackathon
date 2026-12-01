@@ -205,14 +205,14 @@ def render_geospatial_intelligence(health_data: Optional[Dict[str, Any]]) -> Non
     col1.info(f"**[SIM] UAV Markers:** {(drones_data or {}).get('count', 0)} active")
     col2.info(f"**Detection Pins:** {(det_data or {}).get('count', 0)} recorded")
 
-def render_mission_management(backend_online: bool) -> None:
+def render_mission_management() -> None:
     """Mission Management & Application Scenarios view."""
     st.header("📋 Mission Management")
     st.caption(
         "Create, plan, validate, and manage civilian UAV missions. "
         "Connects to Geospatial Intelligence search areas (temporary in-memory storage)."
     )
-    draw_mission_management(api_base_url=API_BASE_URL, backend_online=backend_online)
+    draw_mission_management(api_base_url=API_BASE_URL)
 
     st.divider()
     with st.expander("Supported Application Scenarios Reference", expanded=False):
@@ -249,7 +249,7 @@ def main() -> None:
     elif page == "Geospatial Intelligence":
         render_geospatial_intelligence(health_data)
     elif page == "Mission Management":
-        render_mission_management(backend_online=health_data is not None)
+        render_mission_management()
 
 if __name__ == "__main__":
     main()

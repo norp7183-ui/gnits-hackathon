@@ -13,7 +13,7 @@
 | **Repository URL** | `https://github.com/norp7183-ui/gnits-hackathon` (Private) |
 | **Local Workspace** | `c:\Users\vamsi\Downloads\GNITS Hackathon` |
 | **Active Branch** | `main` |
-| **Phase Checkpoint** | Phase 5 Mission Management Implemented *(checkpoint pushed after this handover update)* |
+| **Phase Checkpoint** | Phase 5 reliability corrections. Manual browser verification pending. |
 | **Last Updated** | `2026-12-01 20:10 IST` |
 
 > Run `git log --oneline -10` and `git status` to confirm the exact current `HEAD` and working tree state before making any edits.
@@ -50,7 +50,7 @@
 | **Mission Management** | Modular domain models, lifecycle service & REST/UI adapters (`src/mission/`, `frontend/mission_component.py`) | Active (Phase 5) |
 | **Maps** | Leaflet.js + OpenStreetMap + Leaflet.Draw | Active (Phase 4) |
 | **Computer Vision** | Ultralytics YOLOv8 (`yolov8n.pt`) + OpenCV | Planned (Phase 8) |
-| **Database** | In-memory / `st.session_state` for MVP; SQLite optional in Phase 9 | Active |
+| **Database** | FastAPI process memory is authoritative for missions. Restart clears mission records and retry keys. | Active |
 
 ---
 
@@ -83,17 +83,17 @@
 - **`src/api/routes_mission.py` & `src/app.py`**:
   - Preserves `/api/mission/scenarios` and `/api/mission/status`; adds `/api/missions` CRUD, query filtering, and `POST /api/missions/{mission_id}/status`.
 - **`frontend/mission_component.py` & `frontend/app.py`**:
-  - Mission creation, registry filtering/search, detail inspection, editing, two-step delete confirmation, lifecycle transitions, Geospatial Search Area association (non-mutating), and offline session fallback.
+  - Mission creation, registry filtering/search, detail inspection, editing, two-step delete confirmation, lifecycle transitions, Geospatial Search Area association (non-mutating), and explicit API outage handling. Refresh to reconnect. Retry an unresolved creation with its original request key.
 - **Automated Test Verification (2026-12-01):**
-  - `.\.venv\Scripts\python.exe -m pytest -v tests` → **42 passed** (`6` in `tests/test_api.py`, `26` in `tests/test_geospatial.py`, `10` in `tests/test_mission.py`).
+  - `.\.venv\Scripts\python.exe -m pytest -v tests` → **47 passed** (`6` API, `26` geospatial, `15` mission).
 
 ---
 
 ## 5. Development Roadmap & Exact Next Task
 
-- **Current Stage:** Phase 5 implemented and unit/API tested (live browser QA for Mission Management page still pending). Ready to begin **Phase 6 — UAV Fleet & Simulation** once reviewed.
+- **Current Stage:** Phase 5 implemented and unit/API tested (live browser QA for Mission Management page still pending). Phase 6 remains pending manual Phase 5 browser verification and approval.
 - **Official Roadmap:**
-  - **Phase 5:** Mission Management *(Implemented)*
+  - **Phase 5:** Mission Management *(open for manual browser verification)*
   - **Phase 6:** UAV Fleet & Simulation *(Next)*
   - **Phase 7:** Simulation Scenarios & Safety Response Engine
   - **Phase 8:** Video/Image Analysis
@@ -110,7 +110,7 @@
    - Interactive vertex dragging/editing via Leaflet.Draw in the browser remains unresolved.
    - **Do NOT work on this before Phase 5–10.** It is explicitly scheduled in the final integration/reliability stage.
 2. **Environment Note — Python 3.14 Windows Sandbox & `TestClient`:**
-   - `tests/test_api.py` uses FastAPI/Starlette `TestClient`. Under Python 3.14 on Windows inside a network-restricted sandbox, `asyncio.ProactorEventLoop._make_self_pipe()` falls back to a local loopback TCP `socketpair()` which hangs if loopback sockets are blocked. Outside the network sandbox (normal Windows terminal / `BypassSandbox: true`), all 32 tests pass in ~2.2s.
+   - `tests/test_api.py` uses FastAPI/Starlette `TestClient`. Under Python 3.14 on Windows inside a network-restricted sandbox, `asyncio.ProactorEventLoop._make_self_pipe()` falls back to a local loopback TCP `socketpair()` which hangs if loopback sockets are blocked. Outside the network sandbox (normal Windows terminal / `BypassSandbox: true`), the complete suite under `tests/` passes.
 3. **Environment Note (Git/GitHub CLI):** `git` and `gh` live at `C:\Program Files\Git\cmd` and `C:\Program Files\GitHub CLI`.
 
 ---

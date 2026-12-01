@@ -11,7 +11,7 @@
 - **Phase 2 — Architecture & Documentation:** ✅ Complete
 - **Phase 3 — Initial Dashboard & API Foundation:** ✅ Complete (`6/6` API tests passing)
 - **Phase 4 — Geospatial Intelligence Core Functionality:** ✅ Core Complete & Browser-Verified *(browser-level polygon vertex editing deferred to final integration/reliability stage)*
-- **Phase 5 — Mission Management:** ✅ Implemented & Automated Tests Passing *(manual browser verification recommended before Phase 6 UI workflow)*
+- **Phase 5 — Mission Management:** Reliability corrections tested. Manual browser verification and approval remain pending.
 - **Git / GitHub Continuity:** ✅ Live (`https://github.com/norp7183-ui/gnits-hackathon`, private)
 - **Scheduled Backup:** ✅ Active (`ProjectGuardian-Backup` every 15 minutes)
 - **Next Phase:** 🔜 **Phase 6 — UAV Fleet & Simulation**
@@ -44,13 +44,13 @@
   - Storage-abstracted via `MissionStore` + `InMemoryMissionStore` (temporary in-memory state; no database).
 - **REST API (`src/api/routes_mission.py`, `src/app.py`):**
   - Preserves `/api/mission/scenarios` and `/api/mission/status`.
-  - Adds `/api/missions` CRUD, filtering, and `POST /api/missions/{mission_id}/status`.
+  - Adds `/api/missions` CRUD, filtering, and `POST /api/missions/{mission_id}/status`. Mission responses share a typed contract with readiness and allowed transitions. Create and update reject reserved execution metadata.
 - **Frontend UI & Geospatial Integration (`frontend/mission_component.py`, `frontend/app.py`):**
   - Create, list, filter/search, inspect details, edit, transition status, and two-step delete missions.
   - Associates active Phase 4 `st.session_state["search_area"]` read-only via deep copy and `summarize_polygon`, while allowing creation without an area and clearly reporting missing readiness requirements.
-  - Works with FastAPI backend online or via temporary Streamlit session fallback when backend is offline.
+  - FastAPI owns all mission records. Failed registry requests disable writes and show explicit errors. Refresh probes for reconnection. An unresolved creation can be retried with the same key. Backend restart clears records and retry keys.
 - **Automated Test Suite (`tests/`):**
-  - `42/42` automated tests across `tests/test_api.py`, `tests/test_geospatial.py`, and `tests/test_mission.py` verified passing.
+  - `47/47` automated tests across `tests/test_api.py`, `tests/test_geospatial.py`, and `tests/test_mission.py` verified passing.
 
 ---
 

@@ -171,7 +171,7 @@ The following components must be **independently replaceable**:
 |------|-------|-------------|
 | 1 | ✅ Done | Project Guardian and GitHub continuity |
 | 2 | ✅ Done | Project architecture and documentation |
-| 3 | 🔜 Next | Basic working dashboard (Flask/FastAPI backend + Streamlit or React frontend) |
+| 3 | 🔜 Next | Basic dashboard using FastAPI and Streamlit |
 | 4 | 🔜 | Mode A: Pre-recorded video/image upload and frame extraction |
 | 5 | 🔜 | Mode A: AI object detection on uploaded footage (YOLOv8) |
 | 6 | 🔜 | Interactive geospatial map with Leaflet.js |
@@ -204,9 +204,9 @@ The following components must be **independently replaceable**:
 | **Version control** | Git 2.56.1 + GitHub (private) |
 | **CV / AI** | YOLOv8 (Ultralytics), OpenCV |
 | **Maps** | Leaflet.js + OpenStreetMap (free, offline-capable) |
-| **Backend** | FastAPI or Flask (TBD — see DECISIONS.md) |
-| **Frontend** | Streamlit or React (TBD — see DECISIONS.md) |
-| **Database** | SQLite (MVP) |
+| **Backend** | FastAPI |
+| **Frontend** | Streamlit |
+| **Database** | Authoritative FastAPI in-memory mission store. Restarting FastAPI clears mission records. |
 | **Hardware** | None |
 
 ---

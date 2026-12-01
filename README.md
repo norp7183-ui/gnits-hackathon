@@ -43,15 +43,15 @@ SkyMind simulates a fleet of autonomous UAVs operating in coordinated missions. 
 
 ## 🛠️ Tech Stack
 
-- **Backend:** Python (Flask or FastAPI)
-- **Frontend / Dashboard:** React or Streamlit
+- **Backend:** Python and FastAPI
+- **Frontend / Dashboard:** Streamlit
 - **Computer Vision:** OpenCV, YOLOv8 (Ultralytics)
 - **Geospatial / Maps:** Leaflet.js or Folium
 - **Simulation Engine:** Python (custom UAV state machine)
-- **Database:** SQLite (local) or Firebase
+- **Database:** FastAPI in-memory mission store. Restarting FastAPI clears mission records.
 - **AI / ML:** PyTorch or TensorFlow (object detection)
 
-> Tech stack is not fully locked — see [`DECISIONS.md`](DECISIONS.md) for finalized choices.
+> See [`DECISIONS.md`](DECISIONS.md) for finalized choices.
 
 ---
 
@@ -59,9 +59,8 @@ SkyMind simulates a fleet of autonomous UAVs operating in coordinated missions. 
 
 ### Prerequisites
 
-- Python 3.10+ installed
+- Python 3.14.0 (verified development runtime)
 - Git installed ([git-scm.com](https://git-scm.com))
-- Node.js (if using React frontend)
 
 ### Installation
 
@@ -71,23 +70,15 @@ git clone https://github.com/norp7183-ui/gnits-hackathon.git
 cd gnits-hackathon
 
 # Create virtual environment
-python -m venv venv
-venv\Scripts\activate      # Windows
-
-# Install Python dependencies
-pip install -r requirements.txt
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 ### Running the project
 
 ```bash
-# Start the backend
-python src/app.py
-
-# Start the frontend (if separate)
-cd frontend
-npm install
-npm start
+# Windows PowerShell, from the repository root
+.\scripts\start-aurora.ps1
 ```
 
 > See [`SETUP.md`](SETUP.md) for detailed environment setup.

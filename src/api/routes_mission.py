@@ -1,19 +1,20 @@
 """Mission management and scenario endpoints (Phase 3 + Phase 5)."""
 
-from typing import Optional
-from fastapi import APIRouter, HTTPException, Query, status as http_status
+from typing import Annotated, Literal, Optional
+from uuid import UUID
+from fastapi import APIRouter, Header, HTTPException, Query, status as http_status
 from pydantic import BaseModel
 
 from src.mission.models import (
-    Mission,
     MissionCreate,
     MissionPriority,
-    MissionReadiness,
+    MissionResponse,
     MissionStatus,
     MissionType,
     MissionUpdate,
 )
 from src.mission.service import (
+    MissionCreateConflictError,
     MissionLifecycleError,
     MissionNotFoundError,
     MissionValidationError,
@@ -57,14 +58,11 @@ class MissionStatusTransitionRequest(BaseModel):
     status: MissionStatus
 
 
-def _serialize_mission(mission: Mission) -> dict:
-    """Serialize a Mission model alongside readiness and allowed transitions."""
-    readiness: MissionReadiness = default_mission_manager.evaluate_readiness(mission)
-    allowed = [s.value for s in default_mission_manager.get_valid_transitions(mission.status)]
-    data = mission.model_dump(mode="json")
-    data["readiness"] = readiness.model_dump()
-    data["allowed_transitions"] = allowed
-    return data
+class MissionRegistryResponse(BaseModel):
+    count: int
+    persistence: Literal["in-memory"] = "in-memory"
+    is_simulated: Literal[True] = True
+    missions: list[MissionResponse]
 
 
 @router.get("/scenarios")
@@ -100,7 +98,7 @@ def list_missions(
     mission_type: Optional[MissionType] = Query(default=None),
     priority: Optional[MissionPriority] = Query(default=None),
     q: Optional[str] = Query(default=None),
-):
+) -> MissionRegistryResponse:
     """List missions stored in temporary in-memory storage with optional filters."""
     missions = default_mission_manager.list_missions(
         status=status,
@@ -108,36 +106,41 @@ def list_missions(
         priority=priority,
         search_query=q,
     )
-    return {
-        "count": len(missions),
-        "persistence": "in-memory",
-        "is_simulated": True,
-        "missions": [_serialize_mission(m) for m in missions],
-    }
+    return MissionRegistryResponse(
+        count=len(missions),
+        missions=[default_mission_manager.describe_mission(mission) for mission in missions],
+    )
 
 
 @missions_router.post("", status_code=http_status.HTTP_201_CREATED)
-def create_mission(payload: MissionCreate):
+def create_mission(
+    payload: MissionCreate,
+    idempotency_key: Annotated[Optional[UUID], Header()] = None,
+) -> MissionResponse:
     """Create a new Draft mission in temporary in-memory storage."""
     try:
-        mission = default_mission_manager.create_mission(payload)
+        mission = default_mission_manager.create_mission(
+            payload, str(idempotency_key) if idempotency_key is not None else None
+        )
+    except MissionCreateConflictError as exc:
+        raise HTTPException(status_code=http_status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except MissionValidationError as exc:
         raise HTTPException(status_code=http_status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
-    return _serialize_mission(mission)
+    return default_mission_manager.describe_mission(mission)
 
 
 @missions_router.get("/{mission_id}")
-def get_mission(mission_id: str):
+def get_mission(mission_id: str) -> MissionResponse:
     """Retrieve a single mission by ID."""
     try:
         mission = default_mission_manager.get_mission(mission_id)
     except MissionNotFoundError as exc:
         raise HTTPException(status_code=http_status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    return _serialize_mission(mission)
+    return default_mission_manager.describe_mission(mission)
 
 
 @missions_router.put("/{mission_id}")
-def update_mission(mission_id: str, payload: MissionUpdate):
+def update_mission(mission_id: str, payload: MissionUpdate) -> MissionResponse:
     """Update an existing mission's fields and/or associated search area."""
     try:
         mission = default_mission_manager.update_mission(mission_id, payload)
@@ -145,11 +148,11 @@ def update_mission(mission_id: str, payload: MissionUpdate):
         raise HTTPException(status_code=http_status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except (MissionValidationError, MissionLifecycleError) as exc:
         raise HTTPException(status_code=http_status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
-    return _serialize_mission(mission)
+    return default_mission_manager.describe_mission(mission)
 
 
 @missions_router.post("/{mission_id}/status")
-def transition_mission_status(mission_id: str, payload: MissionStatusTransitionRequest):
+def transition_mission_status(mission_id: str, payload: MissionStatusTransitionRequest) -> MissionResponse:
     """Transition a mission through validated lifecycle states."""
     try:
         mission = default_mission_manager.transition_status(mission_id, payload.status)
@@ -157,7 +160,7 @@ def transition_mission_status(mission_id: str, payload: MissionStatusTransitionR
         raise HTTPException(status_code=http_status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except (MissionValidationError, MissionLifecycleError) as exc:
         raise HTTPException(status_code=http_status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
-    return _serialize_mission(mission)
+    return default_mission_manager.describe_mission(mission)
 
 
 @missions_router.delete("/{mission_id}")

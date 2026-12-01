@@ -54,6 +54,21 @@ class MissionReadiness(BaseModel):
     missing_requirements: List[str] = Field(default_factory=list)
 
 
+SYSTEM_MISSION_METADATA = {
+    "execution_mode": "planning_only",
+    "simulation_active": False,
+    "hardware_connected": False,
+}
+
+
+def _validate_user_metadata(metadata: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    if metadata is not None:
+        reserved = metadata.keys() & (SYSTEM_MISSION_METADATA.keys() | {"execution_note"})
+        if reserved:
+            raise ValueError(f"System-controlled metadata: {', '.join(sorted(reserved))}")
+    return metadata
+
+
 class MissionCreate(BaseModel):
     """Input payload for creating a new mission."""
 
@@ -64,6 +79,8 @@ class MissionCreate(BaseModel):
     priority: MissionPriority = MissionPriority.MEDIUM
     search_area: Optional[Dict[str, Any]] = None
     metadata: Dict[str, Any] = Field(default_factory=dict)
+
+    _check_metadata = field_validator("metadata")(_validate_user_metadata)
 
     @field_validator("name", "description", "objective", mode="before")
     @classmethod
@@ -86,6 +103,8 @@ class MissionUpdate(BaseModel):
     search_area: Optional[Dict[str, Any]] = None
     clear_search_area: bool = False
     metadata: Optional[Dict[str, Any]] = None
+
+    _check_metadata = field_validator("metadata")(_validate_user_metadata)
 
     @field_validator("name", "description", "objective", mode="before")
     @classmethod
@@ -112,3 +131,10 @@ class Mission(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     metadata: Dict[str, Any] = Field(default_factory=dict)
+
+
+class MissionResponse(Mission):
+    """Mission record as exposed by the REST API."""
+
+    readiness: MissionReadiness
+    allowed_transitions: List[MissionStatus]

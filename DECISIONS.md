@@ -189,3 +189,11 @@ The following decisions must be made before development begins:
 | **Made by** | Vamsi (project owner) |
 
 ---
+
+## Phase 5 — Authoritative Mission Store
+
+**Decision** — FastAPI owns mission records in a single worker's in-memory store. Streamlit reads and writes through the mission API. It can retain an unresolved create request with the original payload and retry key until the API acknowledges it.
+
+**Rationale** — A single registry gives users one view of mission state across connectivity changes. A create retry with the same key prevents duplicate records when the original response is lost. The API reserves execution metadata and returns service-calculated readiness and allowed transitions.
+
+**Consequence** — Writes require a reachable API. Restarting the backend clears mission records and deduplication history. Closing the Streamlit session clears its pending retry state. Persistence remains deferred.

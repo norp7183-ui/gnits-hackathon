@@ -12,15 +12,18 @@ from __future__ import annotations
 import copy
 from abc import ABC, abstractmethod
 from datetime import datetime, timezone
+from threading import Lock
 from typing import Dict, List, Optional, Set
 from uuid import uuid4
 
 from src.geo.utils import normalize_polygon_feature, summarize_polygon, validate_geojson_polygon
 from src.mission.models import (
+    SYSTEM_MISSION_METADATA,
     Mission,
     MissionCreate,
     MissionPriority,
     MissionReadiness,
+    MissionResponse,
     MissionStatus,
     MissionType,
     MissionUpdate,
@@ -66,6 +69,10 @@ VALID_STATUS_TRANSITIONS: Dict[MissionStatus, Set[MissionStatus]] = {
 }
 
 
+class MissionCreateConflictError(ValueError):
+    """The same idempotency key was used with different mission data."""
+
+
 class MissionStore(ABC):
     """Abstract storage interface for missions (in-memory in Phase 5)."""
 
@@ -106,7 +113,7 @@ class InMemoryMissionStore(MissionStore):
         return found.model_copy(deep=True) if found is not None else None
 
     def list_all(self) -> List[Mission]:
-        return [m.model_copy(deep=True) for m in self._missions.values()]
+        return [m.model_copy(deep=True) for m in self._missions.copy().values()]
 
     def delete(self, mission_id: str) -> bool:
         return self._missions.pop(mission_id, None) is not None
@@ -155,6 +162,15 @@ class MissionManager:
 
     def __init__(self, store: Optional[MissionStore] = None) -> None:
         self.store: MissionStore = store or InMemoryMissionStore()
+        self._create_lock = Lock()
+        self._create_requests: Dict[str, tuple[MissionCreate, Mission]] = {}
+
+    def describe_mission(self, mission: Mission) -> MissionResponse:
+        return MissionResponse(
+            **mission.model_dump(),
+            readiness=self.evaluate_readiness(mission),
+            allowed_transitions=self.get_valid_transitions(mission.status),
+        )
 
     @staticmethod
     def evaluate_readiness(mission: Mission) -> MissionReadiness:
@@ -186,7 +202,24 @@ class MissionManager:
         if not objective.strip():
             raise MissionValidationError("Mission objective is required.")
 
-    def create_mission(self, payload: MissionCreate) -> Mission:
+    def create_mission(
+        self, payload: MissionCreate, idempotency_key: Optional[str] = None
+    ) -> Mission:
+        with self._create_lock:
+            if idempotency_key is not None and idempotency_key in self._create_requests:
+                original_payload, original_mission = self._create_requests[idempotency_key]
+                if payload != original_payload:
+                    raise MissionCreateConflictError("Idempotency key was already used with different mission data.")
+                return original_mission.model_copy(deep=True)
+
+            mission = self._create_mission(payload)
+            if idempotency_key is not None:
+                self._create_requests[idempotency_key] = (
+                    payload.model_copy(deep=True), mission.model_copy(deep=True)
+                )
+            return mission
+
+    def _create_mission(self, payload: MissionCreate) -> Mission:
         """Validate input, create a new Draft mission, and store it in memory."""
         self._validate_core_fields(payload.name, payload.objective)
         normalized_area = _normalize_optional_search_area(payload.search_area)
@@ -196,10 +229,9 @@ class MissionManager:
         while self.store.get(mission_id) is not None:
             mission_id = _generate_mission_id()
 
-        metadata = copy.deepcopy(payload.metadata) if isinstance(payload.metadata, dict) else {}
-        metadata.setdefault("execution_mode", "planning_only")
-        metadata.setdefault("simulation_active", False)
-        metadata.setdefault("hardware_connected", False)
+        metadata = copy.deepcopy(payload.metadata)
+        metadata.update(SYSTEM_MISSION_METADATA)
+        metadata.pop("execution_note", None)
 
         mission = Mission(
             mission_id=mission_id,
@@ -277,7 +309,11 @@ class MissionManager:
 
         new_metadata = copy.deepcopy(existing.metadata)
         if payload.metadata is not None:
-            new_metadata.update(copy.deepcopy(payload.metadata))
+            new_metadata.update(
+                (key, copy.deepcopy(value))
+                for key, value in payload.metadata.items()
+                if key not in SYSTEM_MISSION_METADATA and key != "execution_note"
+            )
 
         updated = existing.model_copy(
             update={
@@ -350,7 +386,9 @@ class MissionManager:
 
     def clear_all(self) -> None:
         """Clear all missions from temporary store."""
-        self.store.clear()
+        with self._create_lock:
+            self.store.clear()
+            self._create_requests.clear()
 
 
 default_mission_manager = MissionManager()

@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-01] — Phase 5 Mission Reliability Corrections
+
+- Made FastAPI the sole mission registry and added explicit outage, timeout, and reconnect handling in Streamlit.
+- Added idempotent create retries, reserved metadata validation, and a shared mission response contract.
+- Verified 47 automated tests. Phase 5 remains open for manual browser verification.
+
 ## [2026-12-01] — Phase 5 Mission Management Implemented
 
 **What changed:**

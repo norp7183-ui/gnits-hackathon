@@ -60,13 +60,14 @@
   - [x] New polygon metrics and GeoJSON update correctly
   - [x] Navigating to Dashboard and back to Geospatial Intelligence preserves and correctly displays the selected polygon
 
-### Phase 5 — Mission Management (Complete — Core & UI Implemented; Browser Testing Pending)
+### Phase 5 — Mission Management (Open — Manual Browser Verification Pending)
 - [x] Implement modular mission data models (`src/mission/models.py`: `Mission`, `MissionCreate`, `MissionUpdate`, `MissionType`, `MissionPriority`, `MissionStatus`, `MissionReadiness`)
 - [x] Implement `MissionManager`, `MissionStore` abstraction, and `InMemoryMissionStore` (`src/mission/service.py`) with lifecycle state machine, readiness checks, and search-area immutability
 - [x] Integrate Phase 4 Geospatial Intelligence search areas via `src.geo.utils` without mutating original geometry
 - [x] Extend FastAPI mission endpoints (`src/api/routes_mission.py`, `src/app.py`: CRUD, filtering, and lifecycle status transitions under `/api/missions`)
-- [x] Implement functional Mission Management Streamlit interface (`frontend/mission_component.py`, `frontend/app.py`) with creation, listing/filtering, detail view, editing, two-step delete confirmation, lifecycle transitions, empty states, and offline session fallback
-- [x] Add automated unit, API, and frontend-adapter tests (`tests/test_mission.py`) and verify full test suite
+- [x] Implement functional Mission Management Streamlit interface (`frontend/mission_component.py`, `frontend/app.py`) with creation, listing/filtering, detail view, editing, two-step delete confirmation, lifecycle transitions, empty states, and explicit API outage and reconnection states
+- [x] Verify authoritative FastAPI storage, idempotent create retries, reserved metadata validation, and consistent mission responses in the automated suite
+- [ ] Verify mission workflows in the browser and obtain approval before Phase 6
 
 ---
 

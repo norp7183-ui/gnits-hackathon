@@ -85,7 +85,8 @@
 
 ### Module 2 — Backend API Server
 
-**Technology:** FastAPI (recommended) or Flask  
+**Technology:** FastAPI
+
 **Responsibility:** Routes requests from frontend to backend modules; serves simulation state.  
 **Key endpoints:**
 
@@ -107,7 +108,15 @@
 
 ---
 
-### Module 3 — Mission Planning & Allocation Engine
+### Phase 5 — Mission Management
+
+The FastAPI process owns the mission registry through `MissionManager` and `InMemoryMissionStore`. Run a single backend worker while using this store. Restarting FastAPI clears both records and create retry history. Streamlit keeps geospatial selection and UI state, including the request payload and key for an unresolved create.
+
+`/api/missions` provides CRUD, filtering, and lifecycle transitions. Mission records share a response model with service-calculated readiness and allowed transitions. Create and update reject system-owned execution metadata inside user metadata. Clients may send a UUID `Idempotency-Key` on create. A replay with the same payload returns the original creation response, and key reuse with a different payload returns HTTP 409.
+
+The mission registry distinguishes errors from successful empty results. When the API fails, Streamlit pauses writes and offers a refresh to reconnect. The dashboard retains its unresolved create request across reruns in the same session.
+
+### Module 3 — Mission Planning & Allocation Engine (Planned)
 
 **File:** `src/mission/planner.py`  
 **Responsibility:** Accepts a geographic bounding box and UAV count. Divides the area into a grid. Assigns one UAV per zone. Tracks completion percentage per zone and overall.  
@@ -243,7 +252,8 @@ All UI rendering checks `is_simulated()` → shows `[SIM]` label if True.
 ### Module 11 — Database & Mission History
 
 **File:** `src/data/database.py`, `src/data/models.py`  
-**Technology:** SQLite via SQLAlchemy (MVP); easily swappable  
+**Technology:** Deferred. Phase 5 mission storage uses FastAPI process memory.
+
 **Tables:** `missions`, `uav_states`, `zones`, `detections`, `events`, `reports`
 
 ---

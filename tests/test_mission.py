@@ -367,41 +367,102 @@ def test_mission_api_crud_lifecycle_and_validation():
 # Frontend MissionClient Session Fallback + Geospatial Integration
 # ---------------------------------------------------------------------------
 
-def test_frontend_mission_client_offline_fallback_with_session_search_area():
-    from unittest.mock import patch
+def test_frontend_registry_disconnect_reconnect_and_empty_state(monkeypatch):
+    from unittest.mock import Mock
     import frontend.mission_component as mcomp
 
-    active_area = _sample_feature(78.40, 17.42, 0.04)
-    fake_state = {"search_area": active_area}
+    empty_response = Mock(status_code=200)
+    empty_response.json.return_value = {"missions": []}
+    api_error = Mock(status_code=503)
+    api_error.json.return_value = {"detail": "Maintenance"}
+    get = Mock(side_effect=[mcomp.requests.ConnectionError(), api_error, empty_response])
+    post = Mock()
+    monkeypatch.setattr(mcomp.requests, "get", get)
+    monkeypatch.setattr(mcomp.requests, "post", post)
+    state = {"search_area": _sample_feature()}
+    client = mcomp.MissionClient("http://127.0.0.1:8000", state)
 
-    with patch.object(mcomp, "st") as mock_st:
-        mock_st.session_state = fake_state
-        client = mcomp.MissionClient(api_base_url="http://127.0.0.1:8000", backend_online=False)
+    missions, error = client.list_missions({})
+    assert missions is None and "unavailable" in error
+    payload = MissionCreate(
+        name="Offline mission",
+        mission_type=MissionType.AERIAL_MAPPING,
+        objective="Survey sector",
+        search_area=state["search_area"],
+    )
+    assert client.create_mission(payload)[0] is None
+    assert client.update_mission("missing", MissionUpdate(name="Changed"))[0] is None
+    assert client.transition_status("missing", MissionStatus.READY)[0] is None
+    assert client.delete_mission("missing")[0] is False
+    post.assert_not_called()
+    assert set(state) == {"search_area"}
 
-        created, err = client.create_mission(
-            MissionCreate(
-                name="Offline Session Mission",
-                description="Created while backend offline",
-                mission_type=MissionType.AERIAL_MAPPING,
-                objective="Survey sector",
-                priority=MissionPriority.MEDIUM,
-                search_area=copy.deepcopy(fake_state["search_area"]),
-            )
-        )
-        assert err is None
-        assert created is not None
-        assert created["search_area_summary"]["area_km2"] > 0
+    missions, error = client.list_missions({})
+    assert missions is None and "HTTP 503" in error
+    assert not client.available
+    assert client.list_missions({}) == ([], None)
+    assert client.available
 
-        missions, using_backend, _ = client.list_missions()
-        assert using_backend is False
-        assert len(missions) == 1
 
-        updated, err = client.transition_status(created["mission_id"], MissionStatus.READY)
-        assert err is None
-        assert updated["status"] == "Ready"
+@pytest.mark.parametrize("key", ["execution_mode", "simulation_active", "hardware_connected", "execution_note"])
+def test_api_rejects_system_metadata_overrides(key):
+    client = TestClient(app)
+    payload = {"name": "Metadata test", "mission_type": "Aerial Mapping", "objective": "Survey"}
+    assert client.post("/api/missions", json={**payload, "metadata": {key: "override"}}).status_code == 422
 
-        deleted, err = client.delete_mission(created["mission_id"])
-        assert deleted is True and err is None
+    created = client.post("/api/missions", json={**payload, "metadata": {"team": "survey"}}).json()
+    path = f"/api/missions/{created['mission_id']}"
+    assert client.put(path, json={"metadata": {key: "override"}}).status_code == 422
+    assert client.get(path).json() == created
+    updated = client.put(path, json={"metadata": {"team": "assessment"}}).json()
+    assert updated["metadata"] == {
+        "team": "assessment",
+        "execution_mode": "planning_only",
+        "simulation_active": False,
+        "hardware_connected": False,
+    }
+
+
+def test_frontend_retries_timed_out_creation_with_same_key(monkeypatch):
+    from unittest.mock import Mock
+    import frontend.mission_component as mcomp
+
+    api = TestClient(app)
+    attempts = []
+
+    def post(url, *, json, headers, timeout):
+        attempts.append(headers["Idempotency-Key"])
+        response = api.post("/api/missions", json=json, headers=headers)
+        if len(attempts) == 1:
+            raise mcomp.requests.Timeout()
+        return response
+
+    get = Mock(side_effect=lambda url, *, params, timeout: api.get("/api/missions", params=params))
+    monkeypatch.setattr(mcomp.requests, "get", get)
+    monkeypatch.setattr(mcomp.requests, "post", post)
+    state = {}
+    client = mcomp.MissionClient("http://127.0.0.1:8000", state)
+    assert client.list_missions({}) == ([], None)
+    payload = MissionCreate(name="Timeout test", mission_type=MissionType.AERIAL_MAPPING, objective="Survey")
+    created, error = client.create_mission(payload)
+    assert created is None and "timed out" in error and "outcome is unknown" in error
+    assert not client.available and client.has_pending_create
+
+    client = mcomp.MissionClient("http://127.0.0.1:8000", state)
+    missions, error = client.list_missions({})
+    assert len(missions) == 1 and error is None
+    assert client.create_mission(payload)[0] is None
+    assert client.retry_create() == (missions[0], None)
+    assert attempts[0] == attempts[1]
+    assert not client.has_pending_create
+    assert client.list_missions({}) == (missions, None)
+
+    rejected = api.post(
+        "/api/missions",
+        json={**payload.model_dump(mode="json"), "name": "Changed payload"},
+        headers={"Idempotency-Key": attempts[0]},
+    )
+    assert rejected.status_code == 409
 
 
 def test_frontend_mission_client_online_api_path():
@@ -414,9 +475,9 @@ def test_frontend_mission_client_online_api_path():
         path = url.replace("http://127.0.0.1:8000", "")
         return api_client.get(path, params=params)
 
-    def _bridge_post(url, json=None, timeout=3.0):
+    def _bridge_post(url, json=None, headers=None, timeout=3.0):
         path = url.replace("http://127.0.0.1:8000", "")
-        return api_client.post(path, json=json)
+        return api_client.post(path, json=json, headers=headers)
 
     def _bridge_put(url, json=None, timeout=3.0):
         path = url.replace("http://127.0.0.1:8000", "")
@@ -432,7 +493,8 @@ def test_frontend_mission_client_online_api_path():
         patch.object(mcomp.requests, "put", side_effect=_bridge_put),
         patch.object(mcomp.requests, "delete", side_effect=_bridge_delete),
     ):
-        mc = mcomp.MissionClient(api_base_url="http://127.0.0.1:8000", backend_online=True)
+        mc = mcomp.MissionClient(api_base_url="http://127.0.0.1:8000", session_state={})
+        assert mc.list_missions({}) == ([], None)
         created, err = mc.create_mission(
             MissionCreate(
                 name="API Bridged Mission",
@@ -445,9 +507,14 @@ def test_frontend_mission_client_online_api_path():
         )
         assert err is None and created is not None
 
-        missions, using_backend, _ = mc.list_missions()
-        assert using_backend is True
-        assert len(missions) == 1
+        missions, error = mc.list_missions({})
+        assert error is None
+        assert missions == [created]
+        assert api_client.get(f"/api/missions/{created['mission_id']}").json() == created
+
+        invalid, err = mc.update_mission(created["mission_id"], MissionUpdate(name=" "))
+        assert invalid is None and "validation error" in err
+        assert mc.available
 
         updated, err = mc.update_mission(
             created["mission_id"],
