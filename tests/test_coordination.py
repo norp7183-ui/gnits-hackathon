@@ -1,6 +1,8 @@
 """Regression coverage for fictional Phase 6B associations."""
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from threading import Barrier
 from uuid import uuid4
 
 import pytest
@@ -84,6 +86,28 @@ def test_invalid_or_unknown_associations_do_not_write_history(client):
     assert assign(client, uav, mission, example="arbitrary activity").status_code == 422
     assert assign(client, uav, mission, status="In Progress").status_code == 422
     assert client.get(PATH).json()["history"] == []
+
+
+def test_assignment_racing_with_cancellation_cannot_leave_dangling_state(client):
+    mission = create_mission(client, "Fictional coordination")
+    (uav,) = create_uavs(client, 1)
+    start = Barrier(2, timeout=5)
+
+    def assign_uav():
+        start.wait()
+        return assign(client, uav, mission).status_code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assigning = pool.submit(assign_uav)
+        start.wait()
+        cancelled = client.post(f"/api/missions/{mission}/status", json={"status": "Cancelled"})
+        assert cancelled.status_code == 200
+        assert assigning.result() in (201, 409)
+
+    snapshot = client.get(PATH).json()
+    assert snapshot["assignments"] == []
+    assert snapshot["fleet"]["available_count"] == 1
+    assert [event["reason"] for event in snapshot["history"]] in ([], ["Mission cancelled", "Manual assignment"])
 
 
 @pytest.mark.parametrize("operation, reason", [

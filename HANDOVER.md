@@ -13,7 +13,7 @@
 | **Repository URL** | `https://github.com/norp7183-ui/gnits-hackathon` (Private) |
 | **Local Workspace** | `c:\Users\vamsi\Downloads\GNITS Hackathon` |
 | **Active Branch** | `main` |
-| **Phase Checkpoint** | Phase 6A implemented. Operator browser verification pending. |
+| **Phase Checkpoint** | Phase 6B implemented. Operator browser verification pending. |
 | **Last Updated** | `2026-12-01 20:10 IST` |
 
 > Run `git log --oneline -10` and `git status` to confirm the exact current `HEAD` and working tree state before making any edits.
@@ -90,15 +90,20 @@
 
 ---
 
-### Phase 6A — Dynamic Virtual Fleet Management
+### Phase 6A — Dynamic Virtual Fleet Management (Operator Verified)
 
 - FastAPI owns an in-memory registry of uniquely identified virtual UAVs. `/api/fleet` manages counts, size, and individual records. Streamlit shows synthetic status and battery, and requires confirmation for removals. Restarting FastAPI clears the fleet.
-- The maintained `tests/` suite passed 63 tests, including 14 fleet cases. The legacy scratch geometry script still fails pytest collection because it imports a removed helper.
-- Verify the Virtual UAV Fleet page in the browser before starting Phase 6B. Fleet records start Idle and Available at 100% synthetic battery.
+- The operator confirmed all nine Phase 6A browser checks passed. Fleet records start Idle and Available at 100% synthetic battery.
+
+### Phase 6B — Multi-Mission Coordination (Operator Verification Pending)
+
+- Both pages read the same FastAPI snapshot. One virtual UAV can belong to one fictional mission at a time, and several missions can have associations simultaneously. Manual assignment and the fictional briefing and report-review examples leave planning lifecycle status untouched.
+- Cancellation, completion, mission deletion, and UAV removal release associations and record UTC events. Restarting FastAPI clears records and history. Run a single backend worker for this in-memory milestone.
+- All 36 Python files compiled. The maintained suite passed 72 tests and repository-wide discovery passed 73, including the repaired geometry check. Run the repository-wide suite with `.\.venv\Scripts\python.exe -m pytest -q`.
 
 ## 5. Development Roadmap & Exact Next Task
 
-- **Current Stage:** The operator verified Phase 5 mission management and the create-form reset. Phase 6A is open for operator browser verification.
+- **Current Stage:** The operator verified Phase 5 and all nine Phase 6A checks. Recheck Phase 6B in the browser before beginning Phase 6C.
 - **Official Roadmap:**
   - **Phase 5:** Mission Management *(operator verified)*
   - Phase 6A — Dynamic Virtual Fleet Management
@@ -115,7 +120,7 @@
 
 ---
 
-Future simulation milestones use fictional scenarios and synthetic data. See TASKS.md for assignment, coverage, playback, and incident requirements. Multi-region structure within a single mission awaits team discussion and is separate from simultaneous simulated missions.
+Future simulation milestones use fictional scenarios and synthetic data. See TASKS.md for coverage, synchronized map playback and animations, utilization and mission progress, fictional communications, scripted recharging and task handovers, and downtime and interruption history. Multi-region structure within a single mission awaits team discussion and is separate from simultaneous simulated missions.
 
 ## 6. Known Bugs, Deferred Items & Technical Notes
 

@@ -203,3 +203,9 @@ The following decisions must be made before development begins:
 The FastAPI app owns one in-memory fleet registry with typed records, stable UUIDs, and serialized mutations. Streamlit consumes the fleet API and asks before removing records. A bulk reduction requires explicit record IDs. Configured virtual UAVs remain idle, so the existing deployment endpoint continues to report deployment state separately. The registry clears when the backend restarts.
 
 Integrate fictional multi-mission coordination, coverage visualization, movement playback, and incidents in separate milestones. Future simulation modules share one clock and expose timestamped synthetic state through the API. Preserve those backend contracts during later frontend replacement or redesign.
+
+## Phase 6B — Fictional Associations and History
+
+The backend keeps one active association per virtual UAV. Multiple missions can each have UAVs associated with them. The coordination service uses stable assignment IDs, derives availability from active associations, and appends UTC events on assignment and release. The mission and fleet APIs serialize destructive changes with cleanup to avoid dangling references. Planning lifecycle stays independent from simulated activity.
+
+The two Streamlit pages consume the same coordination resource. Presets are fictional activity labels for operator-selected records. Movement, communications, recharging, and scripted task handovers remain future work. Assignment state and history are process-local.

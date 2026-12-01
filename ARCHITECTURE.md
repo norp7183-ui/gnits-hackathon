@@ -154,6 +154,16 @@ The mission registry distinguishes errors from successful empty results. When th
 
 The legacy `/api/drones` endpoint continues to report deployed simulated UAVs. Configured records are idle and do not feed deployment, mission assignment, or telemetry. Mission routes retain their existing contracts.
 
+### Phase 6B — Fictional Mission Coordination
+
+FastAPI binds the existing mission manager and virtual fleet to a single `CoordinationService` per app. The service indexes active associations by UAV ID and records append-only UTC events with stable assignment and event IDs. No data or writable assignment state lives in Streamlit. One backend worker serves a shared in-memory view. Restarting the process clears all records and history.
+
+Both pages consume `GET /api/coordination` for a consistent fleet snapshot, assignment options, active associations, and history. `POST /api/coordination/assignments` creates one association per available UAV for any existing mission outside its terminal states. The UI offers manual, fictional briefing, and fictional report-review examples. `DELETE /api/coordination/assignments/{uav_id}` requires the current assignment ID so a stale confirmation cannot clear a later association.
+
+The coordinator serializes changes with cancellation, completion, mission deletion, and individual or bulk fleet removal. Released associations remain in history. Opening a cancelled mission again does not restore its past associations. Assigned and available fleet counts derive from the same state. Activity describes the fictional association separately from the mission's planning lifecycle and the original UAV registry state. The legacy deployment endpoint retains its behavior.
+
+Later milestones can use stable IDs and timestamps for fictional communications, scripted recharging and handovers, utilization and progress, downtime and interruption history, and synchronized map playback and animations. The Phase 6B association API does not execute those simulations.
+
 ### Module 5 — UAV Fleet Simulator (Planned for Phase 6D)
 
 **File:** `src/simulation/fleet.py`, `src/simulation/uav.py`  

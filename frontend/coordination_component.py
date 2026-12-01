@@ -31,17 +31,15 @@ def render_assignment_history(snapshot, mission_id=None):
         if not events:
             st.info("No assignment events yet.")
             return
-        if len(events) > 20:
-            st.caption("Showing the 20 most recent events.")
-        st.table([
+        st.dataframe([
             {
                 "Time (UTC)": event["timestamp"],
                 "Event": f'{event["action"]} · {event["reason"]}',
                 "UAV ID": event["uav_id"],
                 "Mission ID": event["mission_id"],
             }
-            for event in events[:20]
-        ])
+            for event in events
+        ], hide_index=True)
 
 
 def render_assignment_controls(fetch_api, snapshot, *, mission_id=None, uav_id=None):

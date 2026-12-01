@@ -9,8 +9,8 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from src.fleet import FleetOverview, FleetService, VirtualUAV
-from src.mission.models import MissionStatus, MissionType
+from src.fleet import FleetOverview, FleetResize, FleetService, VirtualUAV
+from src.mission.models import Mission, MissionStatus, MissionType
 from src.mission.service import MissionManager
 
 TERMINAL_STATUSES = frozenset({MissionStatus.CANCELLED, MissionStatus.COMPLETED})
@@ -115,21 +115,43 @@ class CoordinationService:
             assignment = self._assignments.get(uav_id)
             if assignment is None or assignment.assignment_id != assignment_id:
                 raise AssignmentConflict("The assignment changed. Refresh and confirm the current association.")
-            self.release_uavs([uav_id], "Manual removal")
+            self._release_uavs([uav_id], "Manual removal")
 
-    def release_uavs(self, uav_ids: Iterable[UUID], reason: RemovalReason) -> None:
-        with self.lock:
-            for uav_id in uav_ids:
-                assignment = self._assignments.pop(uav_id, None)
-                if assignment is not None:
-                    self._record(assignment, "Unassigned", reason, datetime.now(timezone.utc))
+    def _release_uavs(self, uav_ids: Iterable[UUID], reason: RemovalReason) -> None:
+        for uav_id in uav_ids:
+            assignment = self._assignments.pop(uav_id, None)
+            if assignment is not None:
+                self._record(assignment, "Unassigned", reason, datetime.now(timezone.utc))
 
-    def release_mission(self, mission_id: str, reason: RemovalReason) -> None:
+    def _release_mission(self, mission_id: str, reason: RemovalReason) -> None:
+        self._release_uavs(
+            [uav_id for uav_id, assignment in self._assignments.items() if assignment.mission_id == mission_id],
+            reason,
+        )
+
+    def transition_mission(self, mission_id: str, target_status: MissionStatus) -> Mission:
         with self.lock:
-            self.release_uavs(
-                [uav_id for uav_id, assignment in self._assignments.items() if assignment.mission_id == mission_id],
-                reason,
-            )
+            mission = self.missions.transition_status(mission_id, target_status)
+            if mission.status in TERMINAL_STATUSES:
+                reason = "Mission cancelled" if mission.status == MissionStatus.CANCELLED else "Mission completed"
+                self._release_mission(mission_id, reason)
+            return mission
+
+    def delete_mission(self, mission_id: str) -> None:
+        with self.lock:
+            self.missions.delete_mission(mission_id)
+            self._release_mission(mission_id, "Mission deleted")
+
+    def remove_uav(self, uav_id: UUID) -> None:
+        with self.lock:
+            self.fleet.remove(uav_id)
+            self._release_uavs([uav_id], "UAV removed")
+
+    def resize_fleet(self, payload: FleetResize) -> FleetOverview:
+        with self.lock:
+            self.fleet.resize(payload)
+            self._release_uavs(payload.remove_ids, "UAV removed")
+            return self.fleet_overview()
 
     def describe_uav(self, uav: VirtualUAV) -> VirtualUAV:
         with self.lock:

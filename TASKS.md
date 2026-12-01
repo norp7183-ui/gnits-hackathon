@@ -74,13 +74,17 @@
 
 ## 📋 Pending — Active Development Roadmap (Phase 6 Onward)
 
-### Phase 6A — Dynamic Virtual Fleet Management (Open for Operator Verification)
+### Phase 6A — Dynamic Virtual Fleet Management (Operator Verified)
 - [x] Configure fleet size and add, view, rename, and remove individual synthetic UAV records through FastAPI.
 - [x] Require explicit selections and confirmation for fleet reductions. Show total and available counts and backend errors in Streamlit.
-- [ ] Verify Phase 6A in the browser before beginning Phase 6B.
+- [x] Operator verified all nine Phase 6A browser checks.
 
-### Phase 6B — Multi-Mission Coordination Demonstration
-- [ ] Demonstrate multiple simultaneous simulated missions with manual and predefined fictional assignments, including fictional boundary inspection demonstrations.
+### Phase 6B — Multi-Mission Coordination Demonstration (Open for Operator Verification)
+- [x] Support simultaneous fictional mission associations, with manual assignment, unassignment, and predefined fictional examples.
+- [x] Show associated UAVs and mission type, current simulated activity, available and assigned counts, and timestamped assignment history on the mission and fleet pages.
+- [x] Release associations on mission cancellation or completion, mission deletion, or UAV removal. Preserve history.
+- [x] Restore repository-wide pytest discovery and keep a small equatorial polygon regression.
+- [ ] Operator verifies Phase 6B before starting Phase 6C.
 
 ### Phase 6C — Geospatial Coverage Visualization
 - [ ] Visualize square-grid and polygon-based simulated coverage, distinguishing assigned, visited, and remaining areas.
@@ -88,10 +92,12 @@
 ### Phase 6D — Simulation Engine and Movement Playback
 - [ ] Add a shared simulation clock, adjustable playback speed, and Start, Pause, Resume, and Stop.
 - [ ] Display individual virtual UAV movement histories on a realistic 2D map.
-- [ ] Synchronize synthetic telemetry, movement playback, and timestamped event history.
+- [ ] Synchronize synthetic telemetry, map movement and animation, individual playback histories, and timestamped events.
+- [ ] Add fleet utilization and simulated mission progress indicators.
 
 ### Phase 7A — Situation and Incident Simulation
-- [ ] Add manual and scripted fictional incident scenarios.
+- [ ] Add manual and scripted fictional incident scenarios, including fictional boundary inspection demonstrations.
+- [ ] Record fictional communication events and scripted recharging and task handover demonstrations. Add simulated handover, downtime, and interruption history.
 
 ### Phase 7B — Safety and Response Engine
 - [ ] Implement simulated safety and response rules, alerts, and event history.

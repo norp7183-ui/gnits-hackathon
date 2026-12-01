@@ -32,11 +32,7 @@ def list_fleet(request: Request) -> FleetOverview:
 
 @router.put("/size")
 def configure_fleet(payload: FleetResize, request: Request) -> FleetOverview:
-    coordination = request.app.state.coordination
-    with coordination.lock:
-        request.app.state.fleet.resize(payload)
-        coordination.release_uavs(payload.remove_ids, "UAV removed")
-        return coordination.fleet_overview()
+    return request.app.state.coordination.resize_fleet(payload)
 
 
 @router.post("/uavs", status_code=201)
@@ -61,8 +57,5 @@ def rename_uav(uav_id: UUID, payload: FleetName, request: Request) -> VirtualUAV
 
 @router.delete("/uavs/{uav_id}", status_code=204)
 def remove_uav(uav_id: UUID, request: Request) -> Response:
-    coordination = request.app.state.coordination
-    with coordination.lock:
-        request.app.state.fleet.remove(uav_id)
-        coordination.release_uavs([uav_id], "UAV removed")
+    request.app.state.coordination.remove_uav(uav_id)
     return Response(status_code=204)

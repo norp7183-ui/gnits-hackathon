@@ -14,7 +14,8 @@
 - **Phase 5 — Mission Management:** Operator verified mission management and the create-form reset.
 - **Git / GitHub Continuity:** ✅ Live (`https://github.com/norp7183-ui/gnits-hackathon`, private)
 - **Scheduled Backup:** ✅ Active (`ProjectGuardian-Backup` every 15 minutes)
-- **Phase 6A — Dynamic Virtual Fleet Management:** Implemented. Operator browser verification pending.
+- **Phase 6A — Dynamic Virtual Fleet Management:** Complete. The operator confirmed all nine browser checks passed.
+- **Phase 6B — Multi-Mission Coordination:** Implemented. Operator browser verification pending.
 
 ---
 
@@ -82,8 +83,9 @@
 
 ## ✔️ Last Completed Task
 
-- Added the authoritative virtual fleet API and Streamlit management page. Fleet records are synthetic, process-local, and clear on restart. Mission APIs and deployment state retain their previous behavior.
-- Compiled 32 Python files and passed all 63 maintained tests. The legacy `scratch/test_geocalc.py` collection error and existing Starlette TestClient deprecation warning remain.
+- Added temporary fictional mission associations, shared assignment views, and UTC assignment history. Existing planning lifecycle behavior and the deployment stub remain separate.
+- Fixed legacy pytest discovery by checking the public geometry functions with assertions and keeping the health smoke request out of collection. The existing Starlette TestClient deprecation warning remains.
+- Compiled 36 Python files. The maintained suite passed 72 tests, and repository-wide discovery passed 73.
 
 ---
 

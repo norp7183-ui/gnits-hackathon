@@ -5,7 +5,6 @@ from uuid import UUID
 from fastapi import APIRouter, Header, HTTPException, Query, Request, status as http_status
 from pydantic import BaseModel
 
-from src.coordination import TERMINAL_STATUSES
 from src.mission.models import (
     MissionCreate,
     MissionPriority,
@@ -159,12 +158,7 @@ def update_mission(mission_id: str, payload: MissionUpdate, request: Request) ->
 def transition_mission_status(mission_id: str, payload: MissionStatusTransitionRequest, request: Request) -> MissionResponse:
     """Transition a mission through validated lifecycle states."""
     try:
-        coordination = request.app.state.coordination
-        with coordination.lock:
-            mission = request.app.state.missions.transition_status(mission_id, payload.status)
-            if mission.status in TERMINAL_STATUSES:
-                reason = "Mission cancelled" if mission.status == MissionStatus.CANCELLED else "Mission completed"
-                coordination.release_mission(mission_id, reason)
+        mission = request.app.state.coordination.transition_mission(mission_id, payload.status)
     except MissionNotFoundError as exc:
         raise HTTPException(status_code=http_status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except (MissionValidationError, MissionLifecycleError) as exc:
@@ -176,10 +170,7 @@ def transition_mission_status(mission_id: str, payload: MissionStatusTransitionR
 def delete_mission(mission_id: str, request: Request):
     """Delete a mission from temporary in-memory storage."""
     try:
-        coordination = request.app.state.coordination
-        with coordination.lock:
-            request.app.state.missions.delete_mission(mission_id)
-            coordination.release_mission(mission_id, "Mission deleted")
+        request.app.state.coordination.delete_mission(mission_id)
     except MissionNotFoundError as exc:
         raise HTTPException(status_code=http_status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     return {"deleted": True, "mission_id": mission_id}
