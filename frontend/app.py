@@ -8,6 +8,7 @@ import requests
 import streamlit as st
 from dotenv import load_dotenv
 from streamlit_folium import st_folium
+from frontend.fleet_component import draw_virtual_fleet
 from frontend.map_component import draw_interactive_map
 from frontend.mission_component import draw_mission_management
 
@@ -24,20 +25,41 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-def fetch_api(endpoint: str, timeout: float = 3.0) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+def fetch_api(
+    endpoint: str,
+    timeout: float = 3.0,
+    *,
+    method: str = "GET",
+    payload: Optional[Dict[str, Any]] = None,
+) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
     """Call a backend API endpoint and return (json_data, error_message)."""
     url = f"{API_BASE_URL}{endpoint}"
     try:
-        response = requests.get(url, timeout=timeout)
+        response = requests.request(method, url, json=payload, timeout=timeout)
         response.raise_for_status()
-        return response.json(), None
+        return ({} if response.status_code == 204 else response.json()), None
     except requests.exceptions.ConnectionError:
         return None, (
             f"Cannot connect to AURORA backend at `{API_BASE_URL}`. "
             "Start it with `.\\scripts\\start-aurora.ps1` or `uvicorn src.app:app --reload`."
         )
     except requests.exceptions.Timeout:
-        return None, f"Request to `{url}` timed out after {timeout:.0f}s."
+        message = f"Request to `{url}` timed out after {timeout:.0f}s."
+        if method != "GET":
+            message += " Refresh the page to check whether the change was applied."
+        return None, message
+    except requests.exceptions.HTTPError as exc:
+        response = exc.response
+        try:
+            detail = response.json().get("detail")
+        except (ValueError, AttributeError):
+            detail = None
+        if isinstance(detail, list):
+            detail = " ".join(
+                f"{item['loc'][-1]}: {item['msg']}" for item in detail
+                if isinstance(item, dict) and item.get("loc") and item.get("msg")
+            )
+        return None, f"API error (HTTP {response.status_code}): {detail or response.reason}"
     except requests.exceptions.RequestException as exc:
         return None, f"Backend request failed: {exc}"
 
@@ -55,6 +77,7 @@ def render_sidebar(health_data: Optional[Dict[str, Any]], health_err: Optional[s
             "Dashboard",
             "Video Analysis",
             "UAV Simulation",
+            "Virtual UAV Fleet",
             "Geospatial Intelligence",
             "Mission Management",
         ],
@@ -246,6 +269,8 @@ def main() -> None:
         render_video_analysis()
     elif page == "UAV Simulation":
         render_uav_simulation()
+    elif page == "Virtual UAV Fleet":
+        draw_virtual_fleet(fetch_api)
     elif page == "Geospatial Intelligence":
         render_geospatial_intelligence(health_data)
     elif page == "Mission Management":

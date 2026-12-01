@@ -11,10 +11,10 @@
 - **Phase 2 — Architecture & Documentation:** ✅ Complete
 - **Phase 3 — Initial Dashboard & API Foundation:** ✅ Complete (`6/6` API tests passing)
 - **Phase 4 — Geospatial Intelligence Core Functionality:** ✅ Core Complete & Browser-Verified *(browser-level polygon vertex editing deferred to final integration/reliability stage)*
-- **Phase 5 — Mission Management:** Create-form reset implemented and tested after operator browser feedback. Browser recheck and approval remain pending.
+- **Phase 5 — Mission Management:** Operator verified mission management and the create-form reset.
 - **Git / GitHub Continuity:** ✅ Live (`https://github.com/norp7183-ui/gnits-hackathon`, private)
 - **Scheduled Backup:** ✅ Active (`ProjectGuardian-Backup` every 15 minutes)
-- **Next Phase:** 🔜 **Phase 6 — UAV Fleet & Simulation**
+- **Phase 6A — Dynamic Virtual Fleet Management:** Implemented. Operator browser verification pending.
 
 ---
 
@@ -65,20 +65,24 @@
 
 ## 🗺️ Remaining Development Roadmap
 
-1. **Phase 5:** Mission Management *(Operator recheck and approval pending)*
-2. **Phase 6:** UAV Fleet & Simulation *(Next)*
-3. **Phase 7:** Simulation Scenarios & Safety Response Engine
-4. **Phase 8:** Video/Image Analysis
-5. **Phase 9:** Module Integration
-6. **Phase 10:** Reliability, testing and demo preparation
-7. **Phase 11:** Full UI/UX overhaul, including the Mission Management presentation improvements tracked in TASKS.md.
-8. **Final Outstanding Task:** Resolve Geospatial Intelligence browser-level polygon editing and perform final regression verification.
+1. Phase 5 — Mission Management *(operator verified)*
+2. Phase 6A — Dynamic Virtual Fleet Management
+3. Phase 6B — Multi-Mission Coordination Demonstration
+4. Phase 6C — Geospatial Coverage Visualization
+5. Phase 6D — Simulation Engine and Movement Playback
+6. Phase 7A — Situation and Incident Simulation
+7. Phase 7B — Safety and Response Engine
+8. **Phase 8:** Video/Image Analysis
+9. **Phase 9:** Module Integration
+10. **Phase 10:** Reliability, testing and demo preparation
+11. **Phase 11:** Full UI/UX overhaul, including the Mission Management presentation improvements tracked in TASKS.md.
+12. **Final Outstanding Task:** Resolve Geospatial Intelligence browser-level polygon editing and perform final regression verification.
 
 ---
 
 ## ✔️ Last Completed Task
 
-- Verified that successful mission creation resets the form, while validation errors and uncertain submissions retain inputs. All 49 regression tests passed.
+- Added the authoritative virtual fleet API and Streamlit management page. Fleet records are synthetic, process-local, and clear on restart. Mission APIs and deployment state retain their previous behavior.
 
 ---
 

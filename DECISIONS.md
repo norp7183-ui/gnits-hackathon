@@ -197,3 +197,9 @@ The following decisions must be made before development begins:
 **Rationale** — A single registry gives users one view of mission state across connectivity changes. A create retry with the same key prevents duplicate records when the original response is lost. The API reserves execution metadata and returns service-calculated readiness and allowed transitions.
 
 **Consequence** — Writes require a reachable API. Restarting the backend clears mission records and deduplication history. Closing the Streamlit session clears its pending retry state. Persistence remains deferred.
+
+## Phase 6A — Authoritative Virtual Fleet
+
+The FastAPI app owns one in-memory fleet registry with typed records, stable UUIDs, and serialized mutations. Streamlit consumes the fleet API and asks before removing records. A bulk reduction requires explicit record IDs. Configured virtual UAVs remain idle, so the existing deployment endpoint continues to report deployment state separately. The registry clears when the backend restarts.
+
+Integrate fictional multi-mission coordination, coverage visualization, movement playback, and incidents in separate milestones. Future simulation modules share one clock and expose timestamped synthetic state through the API. Preserve those backend contracts during later frontend replacement or redesign.

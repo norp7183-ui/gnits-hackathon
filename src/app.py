@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from src.config import settings
 from src.api.routes_mission import missions_router, router as mission_router
 from src.api.routes_drones import router as drones_router
+from src.api.routes_fleet import register_fleet
 from src.api.routes_video import router as video_router
 from src.api.routes_detections import router as detections_router
 
@@ -35,7 +36,7 @@ def create_app() -> FastAPI:
             "app_name": settings.app_name,
             "app_title": settings.app_title,
             "version": "0.3.0",
-            "phase": "Phase 3 — Initial Dashboard & API Foundation",
+            "phase": "Phase 6A — Dynamic Virtual Fleet Management",
             "is_simulated": True,
             "hardware_connected": False,
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -48,6 +49,7 @@ def create_app() -> FastAPI:
     app.include_router(mission_router)
     app.include_router(missions_router)
     app.include_router(drones_router)
+    register_fleet(app)
     app.include_router(video_router)
     app.include_router(detections_router)
 

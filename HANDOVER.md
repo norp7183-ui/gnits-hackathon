@@ -13,7 +13,7 @@
 | **Repository URL** | `https://github.com/norp7183-ui/gnits-hackathon` (Private) |
 | **Local Workspace** | `c:\Users\vamsi\Downloads\GNITS Hackathon` |
 | **Active Branch** | `main` |
-| **Phase Checkpoint** | Phase 5 closure addendum implemented. Operator recheck and approval pending. |
+| **Phase Checkpoint** | Phase 6A implemented. Operator browser verification pending. |
 | **Last Updated** | `2026-12-01 20:10 IST` |
 
 > Run `git log --oneline -10` and `git status` to confirm the exact current `HEAD` and working tree state before making any edits.
@@ -76,7 +76,7 @@
   - Drawing a new polygon after clearing.
   - New polygon metrics and GeoJSON update correctly.
   - Navigating to Dashboard and back to Geospatial Intelligence preserves and correctly displays the selected polygon.
-### Phase 5 — Mission Management (Implemented; Browser Verification Pending)
+### Phase 5 — Mission Management (Operator Verified)
 - **`src/mission/models.py` & `src/mission/service.py`**:
   - Validated `Mission` model (unique `MSN-*` IDs, 5 civilian mission types, priorities, UTC timestamps, read-only search-area summaries, honest planning-only execution metadata).
   - `MissionManager` backed by `MissionStore` / `InMemoryMissionStore` (temporary in-memory storage; no database) enforcing lifecycle transitions (`Draft`, `Planned`, `Ready`, `In Progress`, `Completed`, `Cancelled`) and readiness validation before `Ready`.
@@ -90,20 +90,31 @@
 
 ---
 
+### Phase 6A — Dynamic Virtual Fleet Management
+
+- FastAPI owns an in-memory registry of uniquely identified virtual UAVs. `/api/fleet` manages counts, size, and individual records. Streamlit shows synthetic status and battery, and requires confirmation for removals. Restarting FastAPI clears the fleet.
+- Verify the Virtual UAV Fleet page in the browser before starting Phase 6B. Fleet records start Idle and Available at 100% synthetic battery.
+
 ## 5. Development Roadmap & Exact Next Task
 
-- **Current Stage:** The operator’s browser walkthrough identified the form reset and mission presentation issues. The reset is implemented and tested. The operator’s browser recheck and approval remain pending before Phase 6.
+- **Current Stage:** The operator verified Phase 5 mission management and the create-form reset. Phase 6A is open for operator browser verification.
 - **Official Roadmap:**
-  - **Phase 5:** Mission Management *(open for manual browser verification)*
-  - **Phase 6:** UAV Fleet & Simulation *(Next)*
-  - **Phase 7:** Simulation Scenarios & Safety Response Engine
+  - **Phase 5:** Mission Management *(operator verified)*
+  - Phase 6A — Dynamic Virtual Fleet Management
+  - Phase 6B — Multi-Mission Coordination Demonstration
+  - Phase 6C — Geospatial Coverage Visualization
+  - Phase 6D — Simulation Engine and Movement Playback
+  - Phase 7A — Situation and Incident Simulation
+  - Phase 7B — Safety and Response Engine
   - **Phase 8:** Video/Image Analysis
   - **Phase 9:** Module Integration
   - **Phase 10:** Reliability, testing and demo preparation
-  - **Phase 11:** Full UI/UX overhaul. Improve mission layout, readability, hierarchy, spacing, cards, registry, and detail views. Clarify status, priority, and search-area information. Keep raw technical data accessible on demand and align Mission Management with the unified AURORA interface.
+  - **Phase 11:** Full UI/UX overhaul, including external AI-generated design exploration and professional animations. Improve mission layout, readability, hierarchy, spacing, cards, registry, and detail views. Clarify status, priority, and search-area information. Keep raw technical data accessible on demand and align Mission Management with the unified AURORA interface.
   - **Final Outstanding Task:** Resolve Geospatial Intelligence browser-level polygon editing and perform final regression verification.
 
 ---
+
+Future simulation milestones use fictional scenarios and synthetic data. See TASKS.md for assignment, coverage, playback, and incident requirements. Multi-region structure within a single mission awaits team discussion and is separate from simultaneous simulated missions.
 
 ## 6. Known Bugs, Deferred Items & Technical Notes
 

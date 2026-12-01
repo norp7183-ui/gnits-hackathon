@@ -16,6 +16,14 @@
 
 ---
 
+- Keep core logic independent of Streamlit and use FastAPI as the authoritative interface to application state.
+- Use typed models and stable identifiers. Derive fleet and mission counts from actual records.
+- Keep simulation calculations separate from presentation. Future simulation modules share a clock for synthetic telemetry, movement playback, and timestamped events.
+- Integrate modules incrementally through stable contracts. Preserve backend behavior when refreshing or replacing the frontend.
+- Keep dependencies, abstractions, and infrastructure to what each milestone needs.
+
+---
+
 ## 🏛️ Top-Level System Architecture
 
 ```
@@ -138,7 +146,15 @@ The mission registry distinguishes errors from successful empty results. When th
 
 ---
 
-### Module 5 — UAV Fleet Simulator
+### Phase 6A — Dynamic Virtual Fleet Management
+
+`src/fleet.py` owns the typed virtual UAV records and the in-memory fleet service. FastAPI creates one registry per app instance, using a single worker for a shared in-memory view. Streamlit reads snapshots and sends mutations over HTTP. Backend restart clears the registry.
+
+`GET /api/fleet` returns synthetic records and total and available counts. `PUT /api/fleet/size` grows the fleet with unique default names or shrinks it only when given the exact IDs to remove. `POST /api/fleet/uavs` adds one virtual UAV. `GET`, `PATCH`, and `DELETE /api/fleet/uavs/{uav_id}` read, rename, and remove a record. Names are unique ignoring case. A lock protects mutations and count snapshots. Initial values are synthetic Idle, Available, and 100% battery. The 1,000-record ceiling bounds an in-memory demo request.
+
+The legacy `/api/drones` endpoint continues to report deployed simulated UAVs. Configured records are idle and do not feed deployment, mission assignment, or telemetry. Mission routes retain their existing contracts.
+
+### Module 5 — UAV Fleet Simulator (Planned for Phase 6D)
 
 **File:** `src/simulation/fleet.py`, `src/simulation/uav.py`  
 **Responsibility:** Maintains the state of all simulated UAVs. Updates position on each tick. Handles status transitions.

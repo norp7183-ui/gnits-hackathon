@@ -128,6 +128,12 @@ If this conversation is new and you are picking up from where another session le
 - Do **not** redesign the UI or change the framework (Streamlit ↔ React) without an explicit approval entry in `DECISIONS.md`.
 - Preserve existing session‑state handling and API contracts; UI changes must remain compatible with the current backend.
 
+- Keep core logic independent of Streamlit and use FastAPI as the authoritative interface to application state.
+- Use typed models and stable identifiers. Derive fleet and mission counts from actual records.
+- Keep simulation calculations separate from presentation. Future simulation modules share a clock for synthetic telemetry, movement playback, and timestamped events.
+- Integrate modules incrementally through stable contracts. Preserve backend behavior when refreshing or replacing the frontend.
+- Keep dependencies, abstractions, and infrastructure to what each milestone needs.
+
 *These rules supplement the existing AI_INSTRUCTIONS and must be followed for all future work.*
 
 - **GitHub Repository:** `gnits-hackathon` (private)

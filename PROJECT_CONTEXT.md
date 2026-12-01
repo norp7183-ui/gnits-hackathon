@@ -167,18 +167,18 @@ The following components must be **independently replaceable**:
 
 ## 📈 DEVELOPMENT PRIORITY (Canonical Order)
 
-| Step | Phase | Description |
-|------|-------|-------------|
-| 1 | ✅ Done | Project Guardian and GitHub continuity |
-| 2 | ✅ Done | Project architecture and documentation |
-| 3 | 🔜 Next | Basic dashboard using FastAPI and Streamlit |
-| 4 | 🔜 | Mode A: Pre-recorded video/image upload and frame extraction |
-| 5 | 🔜 | Mode A: AI object detection on uploaded footage (YOLOv8) |
-| 6 | 🔜 | Interactive geospatial map with Leaflet.js |
-| 7 | 🔜 | UAV fleet simulation engine (positions, telemetry, battery) |
-| 8 | 🔜 | Mode B: Simulated live operation — synced footage + telemetry + map |
-| 9 | 🔜 | Mission management, detection alerts and report generation |
-| 10 | 🔜 | Testing, refinement, demo preparation |
+Phase 5 mission management and its create-form reset are operator verified. Phase 6A remains open for operator verification.
+
+- Phase 6A — Dynamic Virtual Fleet Management.
+- Phase 6B — Multi-Mission Coordination Demonstration.
+- Phase 6C — Geospatial Coverage Visualization.
+- Phase 6D — Simulation Engine and Movement Playback.
+- Phase 7A — Situation and Incident Simulation.
+- Phase 7B — Safety and Response Engine.
+
+Later simulation milestones use fictional scenarios and synthetic data. They support dynamic fleet size, manual and predefined fictional assignments across simultaneous simulated missions, fictional boundary inspection demonstrations, square-grid and polygon-based coverage, assigned/visited/remaining areas, and individual movement histories on a realistic 2D map. A shared clock will synchronize telemetry, playback, and timestamped events with adjustable playback speed and Start, Pause, Resume, and Stop controls. Incidents can be manual or scripted.
+
+Phases 8–10 cover video analysis, integration, and reliability. Phase 11 covers unified presentation, mission information readability, external AI-generated design exploration, and professional animations. Multi-region structure within one mission awaits team discussion. Polygon vertex editing remains deferred until final verification.
 
 ---
 

@@ -60,7 +60,7 @@
   - [x] New polygon metrics and GeoJSON update correctly
   - [x] Navigating to Dashboard and back to Geospatial Intelligence preserves and correctly displays the selected polygon
 
-### Phase 5 — Mission Management (Open — Manual Browser Verification Pending)
+### Phase 5 — Mission Management (Operator Verified)
 - [x] Implement modular mission data models (`src/mission/models.py`: `Mission`, `MissionCreate`, `MissionUpdate`, `MissionType`, `MissionPriority`, `MissionStatus`, `MissionReadiness`)
 - [x] Implement `MissionManager`, `MissionStore` abstraction, and `InMemoryMissionStore` (`src/mission/service.py`) with lifecycle state machine, readiness checks, and search-area immutability
 - [x] Integrate Phase 4 Geospatial Intelligence search areas via `src.geo.utils` without mutating original geometry
@@ -68,23 +68,33 @@
 - [x] Implement functional Mission Management Streamlit interface (`frontend/mission_component.py`, `frontend/app.py`) with creation, listing/filtering, detail view, editing, two-step delete confirmation, lifecycle transitions, empty states, and explicit API outage and reconnection states
 - [x] Verify authoritative FastAPI storage, idempotent create retries, reserved metadata validation, and consistent mission responses in the automated suite
 - [x] Reset the creation form only after confirmed success and preserve inputs after validation errors or uncertain outcomes
-- [ ] Recheck the creation form in the browser and obtain Phase 5 approval before Phase 6
+- [x] Operator verified mission management and the creation form reset
 
 ---
 
 ## 📋 Pending — Active Development Roadmap (Phase 6 Onward)
 
-### Phase 6 — UAV Fleet & Simulation *(Next Phase)*
-- [ ] Implement `src/simulation/clock.py`, `uav.py`, `fleet.py`
-- [ ] Implement `src/telemetry/simulator.py` adhering to `TelemetryInputAdapter` (`[SIM]` labelled)
-- [ ] Connect `/api/drones` and UAV Simulation dashboard controls (`Start`, `Pause`, `Resume`, `Stop`)
-- [ ] Render simulated UAV positions and coverage status on Geospatial Intelligence map
-- [ ] Write automated unit & integration tests for fleet simulation
+### Phase 6A — Dynamic Virtual Fleet Management (Open for Operator Verification)
+- [x] Configure fleet size and add, view, rename, and remove individual synthetic UAV records through FastAPI.
+- [x] Require explicit selections and confirmation for fleet reductions. Show total and available counts and backend errors in Streamlit.
+- [ ] Verify Phase 6A in the browser before beginning Phase 6B.
 
-### Phase 7 — Simulation Scenarios & Safety Response Engine
-- [ ] Implement scenario presets (Search & Rescue, Disaster Assessment, Aerial Reconnaissance, Geospatial Mapping)
-- [ ] Implement priority target filtering, alert generation, and safety response rules (`src/alerts/manager.py`)
-- [ ] Track zone coverage, mission progress, and safety/alert events
+### Phase 6B — Multi-Mission Coordination Demonstration
+- [ ] Demonstrate multiple simultaneous simulated missions with manual and predefined fictional assignments, including fictional boundary inspection demonstrations.
+
+### Phase 6C — Geospatial Coverage Visualization
+- [ ] Visualize square-grid and polygon-based simulated coverage, distinguishing assigned, visited, and remaining areas.
+
+### Phase 6D — Simulation Engine and Movement Playback
+- [ ] Add a shared simulation clock, adjustable playback speed, and Start, Pause, Resume, and Stop.
+- [ ] Display individual virtual UAV movement histories on a realistic 2D map.
+- [ ] Synchronize synthetic telemetry, movement playback, and timestamped event history.
+
+### Phase 7A — Situation and Incident Simulation
+- [ ] Add manual and scripted fictional incident scenarios.
+
+### Phase 7B — Safety and Response Engine
+- [ ] Implement simulated safety and response rules, alerts, and event history.
 
 ### Phase 8 — Video/Image Analysis
 - [ ] Implement `src/video/file_source.py`, `playback.py`, and frame extraction (`OpenCV`)
@@ -102,6 +112,7 @@
 - [ ] Prepare sample aerial footage and hackathon demonstration flow
 
 ### Phase 11 — Full UI/UX Overhaul
+- [ ] Evaluate external AI-generated UI designs and add professional animations in the unified interface.
 - [ ] Apply dedicated UI/UX design system across all dashboard pages while preserving modular core functionality and `[SIM]` integrity
 
 - [ ] Improve mission information layout and readability.
@@ -110,6 +121,9 @@
 - [ ] Present mission status, priority, and search-area information more clearly.
 - [ ] Keep raw technical data accessible on demand and reduce its prominence in default views.
 - [ ] Make Mission Management visually consistent with the final unified AURORA interface.
+
+### Deferred Product Decision
+- [ ] Discuss a multi-region structure within a single mission with the team. This is separate from simultaneous simulated missions in Phase 6B.
 
 ### Final Outstanding Task (Deferred from Phase 4)
 - [ ] **Resolve Geospatial Intelligence browser-level polygon vertex editing** (investigate Leaflet.Draw edit-mode behavior in `streamlit-folium` iframe and verify interactive vertex dragging/saving end-to-end in browser) and perform **final regression verification** across the full system.

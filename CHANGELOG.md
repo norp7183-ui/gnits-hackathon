@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-01] — Phase 6A Dynamic Virtual Fleet Management
+
+- Added an authoritative FastAPI fleet registry and Streamlit page for sizing, viewing, adding, renaming, and confirmed removal of synthetic UAV records.
+- Recorded operator verification of Phase 5 and the revised simulation roadmap. Phase 6A is open for operator browser verification.
+
 ## [2026-12-01] — Phase 5 Closure Addendum
 
 - Reset the mission creation form after confirmed success, including a successful retry. Preserve entered values on failure and keep the original geospatial search area.
