@@ -93,6 +93,7 @@
 ### Phase 6A — Dynamic Virtual Fleet Management
 
 - FastAPI owns an in-memory registry of uniquely identified virtual UAVs. `/api/fleet` manages counts, size, and individual records. Streamlit shows synthetic status and battery, and requires confirmation for removals. Restarting FastAPI clears the fleet.
+- The maintained `tests/` suite passed 63 tests, including 14 fleet cases. The legacy scratch geometry script still fails pytest collection because it imports a removed helper.
 - Verify the Virtual UAV Fleet page in the browser before starting Phase 6B. Fleet records start Idle and Available at 100% synthetic battery.
 
 ## 5. Development Roadmap & Exact Next Task

@@ -83,6 +83,7 @@
 ## ✔️ Last Completed Task
 
 - Added the authoritative virtual fleet API and Streamlit management page. Fleet records are synthetic, process-local, and clear on restart. Mission APIs and deployment state retain their previous behavior.
+- Compiled 32 Python files and passed all 63 maintained tests. The legacy `scratch/test_geocalc.py` collection error and existing Starlette TestClient deprecation warning remain.
 
 ---
 
