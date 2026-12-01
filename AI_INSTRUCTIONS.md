@@ -48,7 +48,7 @@ Before creating or modifying any file:
 - ✅ Keep consistent code style with existing files.
 - ✅ Check whether a function or feature already exists before creating a new one.
 - ✅ Update `HANDOVER.md`, `CURRENT_STATUS.md`, `TASKS.md`, and `CHANGELOG.md` after completing any significant development milestone.
-- ✅ Run the backup script after completing a task: `.\scripts\backup.ps1 -Message "<milestone>"`
+- ✅ Review the intended changes for public release and run the backup script after completing a task: `.\scripts\backup.ps1 -Message "<milestone>"`
 
 ### NEVER:
 - ❌ Rewrite the entire codebase unless explicitly instructed.
@@ -136,7 +136,7 @@ If this conversation is new and you are picking up from where another session le
 
 *These rules supplement the existing AI_INSTRUCTIONS and must be followed for all future work.*
 
-- **GitHub Repository:** `gnits-hackathon` (private)
+- **GitHub Repository:** `gnits-hackathon` (intentionally public, with anonymous HTTPS clone and authorized writes)
 - **Main branch:** `main`
 - **Backup script:** `scripts/backup.ps1`
 

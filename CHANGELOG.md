@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-02] — Project Guardian and Public Repository Hardening
+
+- Retry pending commits from a clean worktree and independently verify the live branch. Stop on divergence, connectivity failure, or concurrent invocation.
+- Screen intended files and outgoing history, block sensitive paths and unscannable data, and document anonymous cloning and safe recovery.
+
 ## [2026-12-02] — Phase 6B Multi-Mission Coordination
 
 - Made assignment targets opt-in, clarified which UAVs are already associated, and reset selection after confirmed success.
@@ -70,7 +75,7 @@
 ## [2026-11-29] — Project Guardian Setup
 
 **What changed:**
-- Project workspace created at `c:\Users\vamsi\Downloads\GNITS Hackathon\`
+- Project workspace created at the local project folder
 - All project memory files created: README, AI_INSTRUCTIONS, PROJECT_CONTEXT, CURRENT_STATUS, TASKS, CHANGELOG, DECISIONS, ARCHITECTURE, SETUP
 - `.gitignore` created with comprehensive exclusion rules
 - `.env.example` created as template for environment variables
@@ -101,7 +106,7 @@
 **What changed:**
 - Installed GitHub CLI v2.106.0 (`gh`) and verified authentication for account `norp7183-ui`
 - Configured Git identity (`Vamsi`, GitHub noreply email) and `gh auth setup-git` credential helper
-- Initialized local Git repository on `main` and created private GitHub repository `https://github.com/norp7183-ui/gnits-hackathon`
+- Initialized local Git repository on `main` and created the GitHub repository with its original restricted visibility `https://github.com/norp7183-ui/gnits-hackathon`
 - Pushed initial commit (`48d1e78`) with all 17 Project Guardian files
 - Registered Windows Task Scheduler job `ProjectGuardian-Backup` (runs every 15 minutes)
 - Improved `scripts/backup.ps1` with explicit Git/gh PATH fallback and refined secret scanner

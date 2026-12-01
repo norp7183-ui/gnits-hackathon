@@ -23,7 +23,7 @@ Each decision includes:
 | **Decision** | Use Git for version control, GitHub as the remote repository |
 | **Why** | Industry standard, free, reliable, supports collaboration and rollback |
 | **Alternatives** | No version control (rejected — too risky), GitLab (possible, GitHub preferred), local backup only (rejected — not safe) |
-| **Repository** | Private GitHub repository named `gnits-hackathon` |
+| **Repository** | GitHub repository `gnits-hackathon`, now intentionally public |
 | **Branch strategy** | Single `main` branch for now (feature branches if team grows) |
 | **Made by** | Team + Antigravity AI |
 
@@ -41,13 +41,13 @@ Each decision includes:
 
 ---
 
-## [2026-11-29] — Repository Visibility: Private
+## [2026-11-29] — Initial Repository Visibility (Superseded)
 
 | Field | Detail |
 |-------|--------|
-| **Decision** | Keep repository private during development |
+| **Decision** | The repository was initially created with restricted visibility |
 | **Why** | Protects work-in-progress code, prevents plagiarism, can be made public later |
-| **To make public** | Requires explicit team decision — do not change without agreement |
+| **To make public** | The operator has since made the repository public. See the current visibility decision below. |
 | **Made by** | Vamsi (team decision) |
 
 ---
@@ -209,3 +209,9 @@ Integrate fictional multi-mission coordination, coverage visualization, movement
 The backend keeps one active association per virtual UAV. Multiple missions can each have UAVs associated with them. The coordination service uses stable assignment IDs, derives availability from active associations, and appends UTC events on assignment and release. The mission and fleet APIs serialize destructive changes with cleanup to avoid dangling references. Planning lifecycle stays independent from simulated activity.
 
 The two Streamlit pages consume the same coordination resource. Presets are fictional activity labels for operator-selected records. Movement, communications, recharging, and scripted task handovers remain future work. Assignment state and history are process-local.
+
+## [2026-12-02] — Public Access and Verified Guardian Synchronization
+
+The operator intentionally enabled public repository access so teammates can clone anonymously. Pushes still require GitHub authentication and repository write permission.
+
+Guardian validates the live branch on every run, retains unpushed commits after failures, and stops when origin is ahead or divergent. A repository-wide lock serializes Guardian runs. The script screens worktree candidates, staged blobs, and outgoing commit history and blocks unsafe paths and unscannable content. The 15-minute task remains in place.

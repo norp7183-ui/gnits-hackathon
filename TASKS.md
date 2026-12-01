@@ -1,7 +1,7 @@
 # Task Tracker — AURORA UAV Intelligence Platform
 
 > Canonical task list in development priority order.
-> Last Updated: 2026-12-01 20:10 IST
+> Last Updated: 2026-12-02
 
 ---
 
@@ -21,7 +21,7 @@
 - [x] Verify Git 2.56.1 and configure Git identity
 - [x] Install GitHub CLI v2.106.0 and verify authentication (`norp7183-ui`)
 - [x] Initialize local Git repository (`main` branch)
-- [x] Create private GitHub repository (`norp7183-ui/gnits-hackathon`) and push initial commit
+- [x] Create the GitHub repository (`norp7183-ui/gnits-hackathon`) and push initial commit
 - [x] Configure Windows Task Scheduler `ProjectGuardian-Backup` (every 15 minutes)
 - [x] Test backup script (no-change skip, `.gitignore`, secret scan abort, commit & push)
 
@@ -85,7 +85,7 @@
 - [x] Release associations on mission cancellation or completion, mission deletion, or UAV removal. Preserve history.
 - [x] Restore repository-wide pytest discovery and keep a small equatorial polygon regression.
 - [x] Require explicit assignment target selection, explain active associations, and reset the assignment controls after confirmed success.
-- [ ] Operator verifies Phase 6B before starting Phase 6C.
+- [ ] Operator reviews the Guardian repairs and verifies Phase 6B, including explicit assignment target selection, before starting Phase 6C.
 
 ### Phase 6C — Geospatial Coverage Visualization
 - [ ] Visualize square-grid and polygon-based simulated coverage, distinguishing assigned, visited, and remaining areas.

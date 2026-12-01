@@ -6,15 +6,13 @@
 #
 # HOW TO RUN:
 #   Open PowerShell as Administrator, then run:
-#   Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
-#   cd "c:\Users\vamsi\Downloads\GNITS Hackathon"
 #   .\scripts\setup-scheduler.ps1
 # ==============================================================
 
 $TaskName    = "ProjectGuardian-Backup"
-$ProjectRoot = "c:\Users\vamsi\Downloads\GNITS Hackathon"
+$ProjectRoot = Split-Path -Parent $PSScriptRoot
 $ScriptPath  = Join-Path $ProjectRoot "scripts\backup.ps1"
-$LogPath     = Join-Path $ProjectRoot "logs\scheduler.log"
+$LogPath     = Join-Path $ProjectRoot "logs\backup.log"
 
 Write-Host ""
 Write-Host "============================================" -ForegroundColor Cyan
@@ -33,8 +31,6 @@ if ($existing) {
         Write-Host "Setup cancelled. Existing task was kept." -ForegroundColor Green
         exit 0
     }
-    Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
-    Write-Host "Old task removed." -ForegroundColor Gray
 }
 
 # ----------------------------------------------------------
@@ -51,6 +47,7 @@ $principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interac
 
 $settings = New-ScheduledTaskSettingsSet `
     -ExecutionTimeLimit (New-TimeSpan -Minutes 5) `
+    -MultipleInstances IgnoreNew `
     -StartWhenAvailable `
     -DontStopIfGoingOnBatteries `
     -AllowStartIfOnBatteries

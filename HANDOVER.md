@@ -2,7 +2,7 @@
 
 > **NEW AI CODING AGENT? START HERE.**
 > This file gives any AI assistant (or human teammate) everything needed to resume development immediately using only the GitHub repository:
-> **`https://github.com/norp7183-ui/gnits-hackathon`** (Private)
+> **`https://github.com/norp7183-ui/gnits-hackathon`** (Public. Anonymous HTTPS cloning.)
 
 ---
 
@@ -10,11 +10,11 @@
 
 | Field | Value |
 |---|---|
-| **Repository URL** | `https://github.com/norp7183-ui/gnits-hackathon` (Private) |
-| **Local Workspace** | `c:\Users\vamsi\Downloads\GNITS Hackathon` |
+| **Repository URL** | `https://github.com/norp7183-ui/gnits-hackathon` (Public. Authorized contributors only can push.) |
+| **Local Workspace** | The local clone directory, for example `$env:USERPROFILE\Projects\gnits-hackathon` |
 | **Active Branch** | `main` |
 | **Phase Checkpoint** | Phase 6B implemented. Operator browser verification pending. |
-| **Last Updated** | `2026-12-01 20:10 IST` |
+| **Last Updated** | `2026-12-02` |
 
 > Run `git log --oneline -10` and `git status` to confirm the exact current `HEAD` and working tree state before making any edits.
 
@@ -57,7 +57,7 @@
 ## 4. Completed Features & Verified Results
 
 ### Phase 1 & 2 — Project Guardian & Architecture
-- Git, GitHub private repo, secret scanner (`scripts/backup.ps1`), 15-minute scheduler (`ProjectGuardian-Backup`), and architecture/vision docs complete.
+- Git, intentionally public GitHub repository, secret scanner (`scripts/backup.ps1`), 15-minute scheduler (`ProjectGuardian-Backup`), and architecture/vision docs complete.
 
 ### Phase 3 — Initial Dashboard & API Foundation
 - FastAPI app (`src/app.py`, `src/config.py`) and stub routes (`src/api/routes_mission.py`, `routes_drones.py`, `routes_video.py`, `routes_detections.py`) implemented and tested (`6/6` API tests passing).
@@ -124,6 +124,8 @@
 Future simulation milestones use fictional scenarios and synthetic data. See TASKS.md for coverage, synchronized map playback and animations, utilization and mission progress, fictional communications, scripted recharging and task handovers, and downtime and interruption history. Multi-region structure within a single mission awaits team discussion and is separate from simultaneous simulated missions.
 
 ## 6. Known Bugs, Deferred Items & Technical Notes
+
+Project Guardian verifies the live branch, retries unpublished commits from a clean checkout, and stops on divergence or a security finding. See `SETUP.md` and `RECOVERY_GUIDE.md`. Feature development is paused for operator review of these repairs. Phase 6A is operator verified. Phase 6B's assignment selection correction is implemented and remains pending operator verification. Phase 6C must wait.
 
 1. **Deferred — Browser-level Polygon Vertex Editing:**
    - Interactive vertex dragging/editing via Leaflet.Draw in the browser remains unresolved.

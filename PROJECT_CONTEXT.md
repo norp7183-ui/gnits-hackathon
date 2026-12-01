@@ -201,7 +201,7 @@ Phases 8–10 cover video analysis, integration, and reliability. Phase 11 cover
 |------|--------|
 | **OS** | Windows 11 |
 | **Primary language** | Python 3.10+ |
-| **Version control** | Git 2.56.1 + GitHub (private) |
+| **Version control** | Git and intentionally public GitHub repository. Anonymous cloning is allowed. Pushing requires write access. |
 | **CV / AI** | YOLOv8 (Ultralytics), OpenCV |
 | **Maps** | Leaflet.js + OpenStreetMap (free, offline-capable) |
 | **Backend** | FastAPI |

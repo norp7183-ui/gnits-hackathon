@@ -1,7 +1,7 @@
 # Current Status — AURORA UAV Intelligence Platform
 
 > **AI assistants: Always read this file first. Update it after every significant task.**
-> Last Updated: 2026-12-01 20:10 IST
+> Last Updated: 2026-12-02
 
 ---
 
@@ -12,7 +12,8 @@
 - **Phase 3 — Initial Dashboard & API Foundation:** ✅ Complete (`6/6` API tests passing)
 - **Phase 4 — Geospatial Intelligence Core Functionality:** ✅ Core Complete & Browser-Verified *(browser-level polygon vertex editing deferred to final integration/reliability stage)*
 - **Phase 5 — Mission Management:** Operator verified mission management and the create-form reset.
-- **Git / GitHub Continuity:** ✅ Live (`https://github.com/norp7183-ui/gnits-hackathon`, private)
+- **Git / GitHub Continuity:** ✅ Live (`https://github.com/norp7183-ui/gnits-hackathon`, intentionally public)
+- **Development gate:** Feature work is paused pending operator review of the Guardian repairs and Phase 6B browser verification.
 - **Scheduled Backup:** ✅ Active (`ProjectGuardian-Backup` every 15 minutes)
 - **Phase 6A — Dynamic Virtual Fleet Management:** Complete. The operator confirmed all nine browser checks passed.
 - **Phase 6B — Multi-Mission Coordination:** Implemented. Operator browser verification pending.

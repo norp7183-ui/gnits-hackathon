@@ -1,8 +1,8 @@
-# 🛸 SkyMind — AI-Powered Autonomous UAV Mission Platform
+# 🛸 AURORA — AI-Powered Autonomous UAV Mission Platform
 
 > **AI-Powered Autonomous UAV Mission Planning, Coordination and Geospatial Intelligence Platform**
 
-A software-based UAV fleet simulation and AI aerial imagery analysis platform. Simulates multiple virtual UAVs, mission planning, search-area division, mission coordination and aerial monitoring through a centralized dashboard. Uses computer vision to analyse pre-recorded drone images and videos, detect relevant objects and visualise results on an interactive geospatial map.
+A software-only UAV mission planning and geospatial intelligence project. The long-term vision includes fictional fleet simulation and analysis of pre-recorded aerial imagery.
 
 **No physical drones required — 100% software simulation.**
 
@@ -10,17 +10,20 @@ A software-based UAV fleet simulation and AI aerial imagery analysis platform. S
 
 ## 🚀 Project Overview
 
-**Project Name:** SkyMind — UAV Mission Intelligence Platform  
+**Project Name:** AURORA — UAV Mission Intelligence Platform
+
 **Team:** [Add your team name]  
 **Event:** GNITS Hackathon 2026  
 **Institution:** G. Narayanamma Institute of Technology and Science (GNITS)  
 **Date:** November 2026  
 
-### What does it do?
+### What is available today?
 
-SkyMind simulates a fleet of autonomous UAVs operating in coordinated missions. An AI-powered control centre assigns search zones, tracks each drone's position and status in real-time, and runs computer vision on aerial footage to detect objects of interest (people, vehicles, hazards). All findings are visualised on an interactive map with timestamps, confidence scores and mission logs.
+- **Operator verified:** Geospatial core, mission management, and Phase 6A virtual fleet configuration. Polygon vertex editing remains deferred.
+- **Implemented and awaiting operator verification:** Phase 6B fictional mission associations, assignment history, and explicit assignment target selection.
+- **Planned:** Coverage visualization, movement playback, timestamped telemetry, incident scenarios, and aerial imagery analysis. See `TASKS.md` for the milestone order and Phase 11 UI/UX and animation work.
 
-### Primary Applications
+### Target applications
 
 | Application | Description |
 |---|---|
@@ -45,11 +48,9 @@ SkyMind simulates a fleet of autonomous UAVs operating in coordinated missions. 
 
 - **Backend:** Python and FastAPI
 - **Frontend / Dashboard:** Streamlit
-- **Computer Vision:** OpenCV, YOLOv8 (Ultralytics)
+- **Planned computer vision:** OpenCV and YOLOv8 (Ultralytics)
 - **Geospatial / Maps:** Leaflet.js or Folium
-- **Simulation Engine:** Python (custom UAV state machine)
 - **Database:** FastAPI in-memory mission store. Restarting FastAPI clears mission records.
-- **AI / ML:** PyTorch or TensorFlow (object detection)
 
 > See [`DECISIONS.md`](DECISIONS.md) for finalized choices.
 
@@ -64,7 +65,9 @@ SkyMind simulates a fleet of autonomous UAVs operating in coordinated missions. 
 
 ### Installation
 
-```bash
+The repository is intentionally public. Anyone can clone over HTTPS without authentication. Pushing requires GitHub authentication and write permission.
+
+```powershell
 # Clone the repository
 git clone https://github.com/norp7183-ui/gnits-hackathon.git
 cd gnits-hackathon
@@ -76,7 +79,7 @@ python -m venv .venv
 
 ### Running the project
 
-```bash
+```powershell
 # Windows PowerShell, from the repository root
 .\scripts\start-aurora.ps1
 ```
@@ -102,19 +105,14 @@ gnits-hackathon/
 ├── RECOVERY_GUIDE.md      # What to do when things go wrong
 ├── .gitignore             # Files excluded from version control
 ├── .env.example           # Example environment variables (no secrets)
-├── requirements.txt       # Python dependencies (to be created)
+├── requirements.txt       # Python dependencies
 ├── scripts/
 │   ├── backup.ps1         # Automated Git backup script
 │   ├── setup-git.ps1      # First-time Git + GitHub setup
 │   └── setup-scheduler.ps1# 15-minute auto-backup scheduler
-├── src/                   # Backend source code (to be created)
-│   ├── simulation/        # UAV fleet simulation engine
-│   ├── vision/            # Computer vision & object detection
-│   ├── mission/           # Mission planning & coordination
-│   └── api/               # REST API endpoints
-├── frontend/              # Dashboard UI (to be created)
-└── data/
-    └── sample/            # Sample drone images/videos for testing
+├── src/                   # FastAPI, missions, fleet, coordination and geospatial logic
+├── frontend/              # Streamlit dashboard
+└── tests/                 # Application and Guardian regression tests
 ```
 
 ---
@@ -162,11 +160,11 @@ For AI assistants and new team members, start here **in this order**:
 
 ## 🤝 Contributing (Team Workflow)
 
-1. Always `git pull` before making changes.
+1. Fetch and review incoming changes before editing. Use a fast-forward on a clean, behind checkout. See `RECOVERY_GUIDE.md` for divergence.
 2. Run the backup script before ending a session: `.\scripts\backup.ps1`
 3. Update `CURRENT_STATUS.md` after completing a task.
 4. Add decisions to `DECISIONS.md` when choosing a technology.
 
 ---
 
-*Last updated: 2026-11-29 | Project Guardian v1.0*
+*Last updated: 2026-12-02*
