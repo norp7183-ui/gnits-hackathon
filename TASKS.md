@@ -109,7 +109,8 @@ Manual controls remain part of the product alongside scripted simulation and fut
 - [x] Review, change, and clear manual region associations without changing mission-level assignments.
 - [x] Preview and apply scripted scenarios with explicit UAV selections and reset the coverage board.
 - [x] Record evidence requirements in RESEARCH_REFERENCES.md.
-- [ ] Operator verifies Phase 6C in the browser and approves work on Phase 6D.
+- [x] Stabilize navigation selections, provide a coverage diagram independent of external map assets, and clarify preview and reset controls.
+- [ ] Operator rechecks the stabilized coverage workflow on their laptop. Obtain separate approval before Phase 6D.
 
 ### Phase 6D — Simulation Engine and Movement Playback
 - [ ] Add a shared simulation clock, adjustable playback speed, and Start, Pause, Resume, and Stop.

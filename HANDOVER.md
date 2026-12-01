@@ -13,7 +13,7 @@
 | **Repository URL** | `https://github.com/norp7183-ui/gnits-hackathon` (Public. Authorized contributors only can push.) |
 | **Local Workspace** | The local clone directory, for example `$env:USERPROFILE\Projects\gnits-hackathon` |
 | **Active Branch** | `main` |
-| **Phase Checkpoint** | Phase 6C implemented. Operator browser verification pending. |
+| **Phase Checkpoint** | Phase 6C stabilized. Operator browser recheck pending. |
 | **Last Updated** | `2026-12-02` |
 
 > Run `git log --oneline -10` and `git status` to confirm the exact current `HEAD` and working tree state before making any edits.
@@ -107,11 +107,14 @@
 - The coverage page offers square and polygon diagrams, stable region IDs, manual associations, and previews of fixed fictional scenarios. Explicitly choose two existing mission UAVs for a scenario. Preset visits are scripted, and coverage percentage counts regions equally.
 - FastAPI owns temporary boards keyed by mission ID. Reset affects the coverage board only. Coverage reads but does not change mission geometry or fleet records.
 - Compiled 41 Python files and passed 100 repository-wide tests, including 13 coverage checks. The existing Starlette TestClient deprecation warning remains.
+- Stabilization confirmed that Streamlit removed the coverage mission picker when leaving the page, hiding a board that was still stored by FastAPI. Remembered selections now restore the mission, region, walkthrough choices, and fleet record when returning.
+- The active board is a self-contained diagram, including when external tiles or Leaflet assets are unavailable. Optional Folium pan and zoom remain available. The original map rendered after selecting a mission in the test browser, so the operator's original network-dependent failure was not reproduced.
+- The stabilized build compiled 42 Python files and passed 102 repository-wide tests. Live browser checks covered board rendering, mission and page switches, preview and apply, manual association, reset confirmation, selected-polygon persistence and clearing, and backend-outage messaging.
 - See `RESEARCH_REFERENCES.md` for evidence to collect. The final college report awaits the template and vetted sources.
 
 ## 5. Development Roadmap & Exact Next Task
 
-- **Current Stage:** The operator verified Phase 5, Phase 6A, and Phase 6B, including multiple missions and UAVs, history, cleanup, and outage handling. Verify Phase 6C in the browser and obtain approval before Phase 6D.
+- **Current Stage:** Phases 5, 6A, and 6B are operator verified. Resume by restarting the app and rechecking the stabilized Phase 6C browser workflow on the operator's laptop. Wait for sign-off and separate approval before Phase 6D.
 - **Official Roadmap:**
   - **Phase 5:** Mission Management *(operator verified)*
   - Phase 6A — Dynamic Virtual Fleet Management

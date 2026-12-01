@@ -13,7 +13,7 @@
 - **Phase 4 — Geospatial Intelligence Core Functionality:** ✅ Core Complete & Browser-Verified *(browser-level polygon vertex editing deferred to final integration/reliability stage)*
 - **Phase 5 — Mission Management:** Operator verified mission management and the create-form reset.
 - **Git / GitHub Continuity:** ✅ Live (`https://github.com/norp7183-ui/gnits-hackathon`, intentionally public)
-- **Development gate:** Phase 6C awaits operator browser verification. Phase 6D requires separate approval.
+- **Development gate:** Phase 6C stabilization is tested and awaits the operator's browser recheck. Phase 6D requires separate approval.
 - **Project Guardian audit:** Complete. The first unattended run after the repairs started at 00:42:02 IST on 2026-12-02, returned result `0`, and independently verified the live GitHub branch. The 15-minute task remains active.
 - **Phase 6A — Dynamic Virtual Fleet Management:** Complete. The operator confirmed all nine browser checks passed.
 - **Phase 6B — Multi-Mission Coordination:** Complete. The operator verified assignments, concurrent missions, history, cleanup, and backend availability handling.
@@ -63,6 +63,8 @@
 - Predefined walkthroughs preview fixed layouts and resource requirements and apply scripted visits using explicitly selected eligible UAVs.
 - Coverage information is process-local. Reset preserves existing mission and fleet records. Mission deletion removes the board and releasing a mission-level association removes the related region association.
 - Operator browser verification remains pending. The research register records future evidence needs and the pending college report template.
+- Stabilization restored coverage and fleet selections across navigation and organized controls into manual, walkthrough, and reset sections. The active diagram renders independently of external map assets.
+- Live browser checks on an isolated instance passed for the square and polygon diagrams, optional Folium map, scenario preview and apply, manual association, confirmed reset, page and mission switches, selected polygon draw and clear, and backend outage. The operator's original tile failure was not reproduced. Repository-wide pytest passed 102 tests with the existing Starlette warning.
 
 ## ⚠️ Deferred / Known Outstanding Items
 

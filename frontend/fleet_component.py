@@ -1,6 +1,7 @@
 """Streamlit presentation for the authoritative virtual fleet API."""
 
 import streamlit as st
+from frontend.selection import remembered_selectbox
 from frontend.coordination_component import fetch_coordination, render_assignment_controls, render_assignment_history
 
 FLEET_PATH = "/api/fleet"
@@ -79,7 +80,8 @@ def draw_virtual_fleet(fetch_api):
         render_assignment_history(snapshot)
         return
 
-    uav_id = st.selectbox("Select a virtual UAV", options=list(records), format_func=labels.__getitem__)
+    uav_id = remembered_selectbox("Select a virtual UAV", list(records), key="fleet_selected_uav",
+                                 default=next(iter(records)), format_func=lambda key: records[key]["display_name"])
     uav = records[uav_id]
     status, availability, battery = st.columns(3)
     status.metric("[SIM] Status", uav["status"])
@@ -87,6 +89,8 @@ def draw_virtual_fleet(fetch_api):
     availability.metric("[SIM] Availability", "Assigned" if assigned_uav else "Available" if uav["available"] else "Unavailable")
     battery.metric("[SIM] Battery", f"{uav['battery_pct']}%")
     st.caption(f"Created {uav['created_at']} · Updated {uav['updated_at']}")
+    with st.expander("UAV identifier"):
+        st.code(uav_id, language=None)
     path = f"{FLEET_PATH}/uavs/{uav_id}"
     with st.form(f"rename_virtual_uav_{uav_id}"):
         name = st.text_input("Display name", value=uav["display_name"], max_chars=80)

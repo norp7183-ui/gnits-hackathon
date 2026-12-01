@@ -500,4 +500,5 @@ def draw_mission_management(api_base_url: str, fetch_api) -> None:
     snapshot = fetch_coordination(fetch_api)
     if snapshot is not None:
         render_assignment_controls(fetch_api, snapshot, mission_id=selected_id)
+        st.caption("After assigning UAVs, open Geospatial Coverage to manage their fictional regions.")
         render_assignment_history(snapshot, mission_id=selected_id)

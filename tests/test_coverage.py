@@ -149,6 +149,30 @@ def test_folium_map_uses_local_coordinates_without_basemap(monkeypatch):
     }], "test-coverage")
 
 
+def test_coverage_diagram_handles_empty_invalid_and_valid_geometry(monkeypatch):
+    import frontend.map_component as maps
+
+    messages = []
+    html = []
+    monkeypatch.setattr(maps.st, "info", messages.append)
+    monkeypatch.setattr(maps.st, "warning", messages.append)
+    monkeypatch.setattr(maps, "component_html", lambda markup, **_: html.append(markup))
+    invalid = {"region_id": "BROKEN", "vertices": [[0, 0], [1, 1], [2, 2]]}
+    missing = {"region_id": "MISSING"}
+    invalid_number = {"region_id": "NONFINITE", "vertices": [[0, 0], [1, 1], [float("nan"), 2]]}
+    maps.draw_coverage_diagram([])
+    maps.draw_coverage_map([invalid, missing, invalid_number], "invalid-coverage")
+    assert len(messages) == 2 and not html
+    maps.draw_coverage_diagram([invalid, {
+        "region_id": "SQ-A1", "vertices": [[0, 0], [1, 0], [1, 1], [0, 1]],
+        "association": None, "visited": True,
+    }])
+    assert "invalid geometry" in messages[-1]
+    assert 'aria-label="Fictional coverage board"' in html[0]
+    assert "SQ-A1: Visited, unassigned" in html[0]
+    assert "https://" not in html[0]
+
+
 def test_coverage_page_handles_empty_and_unavailable_states(monkeypatch):
     from streamlit.testing.v1 import AppTest
     import frontend.coverage_component as component
@@ -208,4 +232,62 @@ draw_coverage(test_fetch)
     next(button for button in view.button if button.label == "Reset coverage board").click().run()
     assert not view.exception
     assert client.get(f"{PATH}/{first}").json()["summary"]["visited"] == 0
+    assert next(button for button in view.button if button.label == "Reset coverage board").disabled
+    assert next(button for button in view.button if button.label == "Apply fictional scenario").disabled
     assert view.session_state["search_area"] == AREA
+
+
+def test_navigation_restores_coverage_and_fleet_selection(demo, monkeypatch):
+    from streamlit.testing.v1 import AppTest
+    import frontend.coverage_component as component
+
+    client, first, second, (first_uav, second_uav, other, _) = demo
+    applied = client.post(f"{PATH}/{first}/scenario", json={
+        "scenario_id": "polygon-demo", "uav_ids": [first_uav, second_uav],
+    }).json()
+    assert client.put(f"{PATH}/{second}/regions/SQ-A1", json={"uav_id": other}).is_success
+    other_board = client.get(f"{PATH}/{second}").json()
+    associations = client.get("/api/coordination").json()
+
+    def fetch(path, *, method="GET", payload=None):
+        response = client.request(method, path, json=payload)
+        assert response.is_success
+        return response.json(), None
+
+    monkeypatch.setattr(component, "test_fetch", fetch, raising=False)
+    view = AppTest.from_string("""
+import streamlit as st
+from frontend.coverage_component import draw_coverage, test_fetch
+from frontend.fleet_component import draw_virtual_fleet
+page = st.radio("Navigation", ["Coverage", "Fleet", "Geospatial"])
+if page == "Coverage":
+    draw_coverage(test_fetch)
+elif page == "Fleet":
+    draw_virtual_fleet(test_fetch)
+else:
+    st.write("Selected area remains in session state")
+""")
+    view.session_state["search_area"] = AREA
+    view.run()
+    view.selectbox(key="coverage_mission").select(first).run()
+    view.selectbox(key=f"coverage_region_{first}_polygon").select("POLY-A").run()
+    view.selectbox(key=f"coverage_scenario_{first}").select("square-demo").run()
+    assert client.get(f"{PATH}/{first}").json() == applied
+    view.selectbox(key="coverage_mission").select(second).run()
+    assert client.get(f"{PATH}/{second}").json() == other_board
+    view.selectbox(key="coverage_mission").select(first).run()
+    assert view.selectbox(key=f"coverage_region_{first}_polygon").value == "POLY-A"
+    view.radio[0].set_value("Fleet").run()
+    view.selectbox(key="fleet_selected_uav").select(other).run()
+    view.radio[0].set_value("Geospatial").run()
+    view.radio[0].set_value("Coverage").run()
+    assert view.selectbox(key="coverage_mission").value == first
+    assert view.selectbox(key=f"coverage_region_{first}_polygon").value == "POLY-A"
+    assert view.selectbox(key=f"coverage_scenario_{first}").value == "square-demo"
+    assert client.get(f"{PATH}/{first}").json() == applied
+    assert client.get(f"{PATH}/{second}").json() == other_board
+    assert client.get("/api/coordination").json() == associations
+    assert view.session_state["search_area"] == AREA
+    view.radio[0].set_value("Fleet").run()
+    assert view.selectbox(key="fleet_selected_uav").value == other
+    assert not view.exception

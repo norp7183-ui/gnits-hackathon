@@ -166,7 +166,7 @@ Later milestones can use stable IDs and timestamps for fictional communications,
 
 ### Phase 6C — Fictional Coverage Boards
 
-FastAPI serves `/api/coverage/scenarios` for fixed previews and `/api/coverage/{mission_id}` for the current mission board. The square and polygon layouts use fixed local diagram units with stable cell IDs. Streamlit renders them through Folium's simple CRS without geographical tiles. Existing map selections and GeoJSON are independent of these diagrams.
+FastAPI serves `/api/coverage/scenarios` for fixed previews and `/api/coverage/{mission_id}` for the current mission board. The square and polygon layouts use fixed local diagram units with stable cell IDs. A self-contained diagram renders without external tiles or scripts. Optional Folium pan and zoom use a simple CRS. Existing map selections and GeoJSON are independent of these diagrams. Streamlit remembers view selections separately from widget state while FastAPI retains board data.
 
 Coverage mutations share the coordination lock. A region accepts one virtual UAV, and a virtual UAV may occupy one region on a board only while actively associated with that mission. Associations reference existing UAV, mission, and coordination IDs. Releasing a mission-level association removes the related region association. Terminal missions are read-only, and deletion discards the board.
 

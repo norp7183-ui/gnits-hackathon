@@ -223,6 +223,7 @@ def render_geospatial_intelligence(health_data: Optional[Dict[str, Any]]) -> Non
         det_data, det_err = fetch_api("/api/detections")
     if drones_err or det_err:
         st.warning("Backend offline — displaying base map centered on default coordinates.")
+    st.caption("Street tiles require internet access. If the background is blank, the fictional Coverage board remains available without tiles or Leaflet.")
     # Use reusable map component – it handles drawing and marker state.
     draw_interactive_map(center=[lat, lon], zoom=14)
     # Show simple status panels using fetched data.

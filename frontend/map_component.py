@@ -11,29 +11,85 @@ layer thin and reusable.
 
 import copy
 import json
+from html import escape
+from math import isfinite
 from typing import Any, Dict, List, Optional
 import streamlit as st
+from streamlit.components.v1 import html as component_html
 import folium
 from folium import plugins
 from streamlit_folium import st_folium
 
 
+def _coverage_shapes(regions):
+    shapes = []
+    for region in regions or ():
+        try:
+            points = [(float(x), float(y)) for x, y in region["vertices"]]
+            region_id = region["region_id"]
+        except (KeyError, TypeError, ValueError, OverflowError):
+            continue
+        if len(set(points)) < 3 or not all(abs(value) <= 1_000_000 for point in points for value in point):
+            continue
+        shifted = [(x - points[0][0], y - points[0][1]) for x, y in points]
+        if not all(isfinite(value) for point in shifted for value in point):
+            continue
+        area = sum(x * next_y - y * next_x for (x, y), (next_x, next_y) in zip(shifted, shifted[1:] + shifted[:1]))
+        if isfinite(area) and area != 0:
+            shapes.append((region_id, points, region.get("association"), region.get("visited", False)))
+    return shapes
+
+
+def draw_coverage_diagram(regions: list[dict]) -> None:
+    """Draw the fictional board using inline browser markup without external assets."""
+    shapes = _coverage_shapes(regions)
+    if not shapes:
+        st.info("There is no usable region geometry for this board.")
+        return
+    if len(shapes) != len(regions):
+        st.warning("Some regions have missing or invalid geometry. The region summary remains available.")
+    xs, ys = zip(*(point for _, points, _, _ in shapes for point in points))
+    left, top = min(xs), max(ys)
+    scale = min(480 / (max(xs) - left), 230 / (top - min(ys)))
+    offset_x = (560 - (max(xs) - left) * scale) / 2
+    offset_y = (290 - (top - min(ys)) * scale) / 2
+    markup = ['<svg viewBox="0 0 560 290" role="img" aria-label="Fictional coverage board" '
+              'style="display:block;width:100%;max-height:330px;margin:auto;background:#f8fafc;border-radius:8px">']
+    for region_id, points, association, visited in shapes:
+        diagram = [(offset_x + (x - left) * scale, offset_y + (top - y) * scale) for x, y in points]
+        vertices = " ".join(f"{x:.2f},{y:.2f}" for x, y in diagram)
+        center_x, center_y = (sum(point[axis] for point in diagram) / len(diagram) for axis in range(2))
+        dash = '' if association else ' stroke-dasharray="6 4"'
+        label = escape(str(region_id))
+        title = f"{label}: {'Visited' if visited else 'Remaining'}, {'associated' if association else 'unassigned'}"
+        markup.append(
+            f'<g><title>{title}</title><polygon points="{vertices}" fill="{("#bbf7d0" if visited else "#e2e8f0")}" '
+            f'stroke="{("#1d4ed8" if association else "#475569")}" stroke-width="2.5"{dash}></polygon>'
+            f'<text x="{center_x:.2f}" y="{center_y:.2f}" text-anchor="middle" dominant-baseline="middle" '
+            f'font-family="system-ui" font-size="15" font-weight="600" fill="#0f172a">{label}</text></g>'
+        )
+    component_html("".join(markup) + "</svg>", height=300, scrolling=False)
+
+
 def draw_coverage_map(regions: list[dict], key: str) -> None:
     """Render fixed synthetic geometry in a Leaflet diagram without basemap tiles."""
-    coverage_map = folium.Map(tiles=None, crs="Simple", zoom_start=6, min_zoom=4, max_zoom=8,
+    shapes = _coverage_shapes(regions)
+    if not shapes:
+        st.info("There is no usable region geometry for the interactive map.")
+        return
+    coverage_map = folium.Map(location=[0, 0], tiles=None, crs="Simple", zoom_start=6, min_zoom=4, max_zoom=8,
                               attribution_control=False)
     bounds = []
-    for region in regions:
-        points = [(y, x) for x, y in region["vertices"]]
+    for region_id, vertices, association, visited in shapes:
+        points = [(y, x) for x, y in vertices]
         bounds.extend(points)
-        association = region["association"]
-        label = region["region_id"]
-        status = "Visited" if region["visited"] else "Remaining"
+        label = escape(str(region_id))
+        status = "Visited" if visited else "Remaining"
         association_status = f"{association['source'].title()} association" if association else "Unassigned"
         folium.Polygon(
             points, color="#1d4ed8" if association else "#475569", weight=3,
             dash_array=None if association else "5 4",
-            fill=True, fill_color="#22c55e" if region["visited"] else "#e2e8f0", fill_opacity=0.65,
+            fill=True, fill_color="#22c55e" if visited else "#e2e8f0", fill_opacity=0.65,
             tooltip=f"{label} · {status} · {association_status}",
         ).add_to(coverage_map)
         center = tuple(sum(point[axis] for point in points) / len(points) for axis in range(2))
@@ -42,7 +98,11 @@ def draw_coverage_map(regions: list[dict], key: str) -> None:
             html=f'<div style="color:#0f172a;font-weight:bold;text-align:center;white-space:nowrap">{label}</div>',
         )).add_to(coverage_map)
     coverage_map.fit_bounds(bounds, padding=(25, 25))
-    st_folium(coverage_map, key=key, use_container_width=True, height=380, returned_objects=[])
+    try:
+        with st.spinner("Loading interactive map…"):
+            st_folium(coverage_map, key=key, use_container_width=True, height=340, returned_objects=[])
+    except (ValueError, RuntimeError):
+        st.error("The interactive map could not initialize. Use the coverage diagram above.")
 
 # ---------------------------------------------------------------------------
 # Session‑state helpers
