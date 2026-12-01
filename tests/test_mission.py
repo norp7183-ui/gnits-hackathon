@@ -527,3 +527,76 @@ def test_frontend_mission_client_online_api_path():
 
         deleted, err = mc.delete_mission(created["mission_id"])
         assert deleted is True and err is None
+
+
+@pytest.mark.parametrize("lose_response", [False, True], ids=["validation-error", "lost-response"])
+def test_create_form_preserves_failed_submission_and_resets_after_success(monkeypatch, lose_response):
+    from streamlit.testing.v1 import AppTest
+    import frontend.mission_component as mcomp
+
+    api = TestClient(app)
+    attempts = []
+
+    def post(url, *, json, headers, timeout):
+        attempts.append((json, headers))
+        response = api.post("/api/missions", json=json, headers=headers)
+        if lose_response and len(attempts) == 1:
+            raise mcomp.requests.Timeout()
+        return response
+
+    monkeypatch.setattr(mcomp.requests, "post", post)
+    view = AppTest.from_string("""
+import streamlit as st
+from frontend.mission_component import MissionClient, _render_create_mission_form
+from src.geo.utils import summarize_polygon
+
+if message := st.session_state.pop("mission_flash_success", None):
+    st.success(message)
+area = st.session_state["search_area"]
+client = MissionClient("http://127.0.0.1:8000", st.session_state)
+client.available = True
+_render_create_mission_form(client, area, summarize_polygon(area))
+""")
+    area = _sample_feature()
+    view.session_state["search_area"] = copy.deepcopy(area)
+    view.run()
+
+    name = "Flood survey" if lose_response else "X"
+    view.text_input(key="create_mission_name").set_value(name)
+    view.text_input(key="create_mission_objective").set_value("Survey the area")
+    view.text_area(key="create_mission_description").set_value("Check road access")
+    view.selectbox(key="create_mission_type").select("Disaster Assessment")
+    view.selectbox(key="create_mission_priority").select("High")
+    view.checkbox(key="create_mission_attach_area").check()
+    next(button for button in view.button if button.label == "Create Mission").click().run()
+    assert not view.exception
+    assert ("timed out" if lose_response else "validation error") in view.error[0].value
+    assert view.text_input(key="create_mission_name").value == name
+    assert view.text_input(key="create_mission_objective").value == "Survey the area"
+    assert view.text_area(key="create_mission_description").value == "Check road access"
+    assert view.selectbox(key="create_mission_type").value == "Disaster Assessment"
+    assert view.selectbox(key="create_mission_priority").value == "High"
+    assert view.checkbox(key="create_mission_attach_area").value
+
+    if lose_response:
+        view.run()
+        next(button for button in view.button if button.label == "Retry Mission Creation").click().run()
+        assert attempts[0] == attempts[1]
+    else:
+        view.text_input(key="create_mission_name").set_value("Flood survey")
+        next(button for button in view.button if button.label == "Create Mission").click().run()
+
+    assert not view.exception
+    assert "created in Draft status" in view.success[0].value
+    assert view.text_input(key="create_mission_name").value == ""
+    assert view.text_input(key="create_mission_objective").value == ""
+    assert view.text_area(key="create_mission_description").value == ""
+    assert view.selectbox(key="create_mission_type").value == "Search & Rescue"
+    assert view.selectbox(key="create_mission_priority").value == "Medium"
+    assert not view.checkbox(key="create_mission_attach_area").value
+    assert not next(button for button in view.button if button.label == "Create Mission").disabled
+    assert view.session_state["search_area"] == area
+    missions = api.get("/api/missions").json()["missions"]
+    assert len(missions) == 1
+    assert missions[0]["name"] == "Flood survey"
+    assert missions[0]["search_area"] == area

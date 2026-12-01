@@ -11,7 +11,7 @@
 - **Phase 2 — Architecture & Documentation:** ✅ Complete
 - **Phase 3 — Initial Dashboard & API Foundation:** ✅ Complete (`6/6` API tests passing)
 - **Phase 4 — Geospatial Intelligence Core Functionality:** ✅ Core Complete & Browser-Verified *(browser-level polygon vertex editing deferred to final integration/reliability stage)*
-- **Phase 5 — Mission Management:** Reliability corrections tested. Manual browser verification and approval remain pending.
+- **Phase 5 — Mission Management:** Create-form reset implemented and tested after operator browser feedback. Browser recheck and approval remain pending.
 - **Git / GitHub Continuity:** ✅ Live (`https://github.com/norp7183-ui/gnits-hackathon`, private)
 - **Scheduled Backup:** ✅ Active (`ProjectGuardian-Backup` every 15 minutes)
 - **Next Phase:** 🔜 **Phase 6 — UAV Fleet & Simulation**
@@ -50,7 +50,7 @@
   - Associates active Phase 4 `st.session_state["search_area"]` read-only via deep copy and `summarize_polygon`, while allowing creation without an area and clearly reporting missing readiness requirements.
   - FastAPI owns all mission records. Failed registry requests disable writes and show explicit errors. Refresh probes for reconnection. An unresolved creation can be retried with the same key. Backend restart clears records and retry keys.
 - **Automated Test Suite (`tests/`):**
-  - `47/47` automated tests across `tests/test_api.py`, `tests/test_geospatial.py`, and `tests/test_mission.py` verified passing.
+  - `49/49` automated tests across `tests/test_api.py`, `tests/test_geospatial.py`, and `tests/test_mission.py` verified passing.
 
 ---
 
@@ -59,26 +59,26 @@
 | Item | Status | Target Stage |
 |------|--------|--------------|
 | **Browser-level polygon vertex editing** | Unresolved in live browser (Leaflet.Draw edit toolbar vertex interaction). Intentionally deferred per project owner directive. | Final Integration / Reliability stage (with final regression verification) |
-| **Temporary persistence (no DB)** | Missions live in backend process memory (`InMemoryMissionStore`) or Streamlit `st.session_state`; data clears on restart. | Optional persistence in Phase 9 (`Module Integration`) |
+| **Temporary persistence (no DB)** | Missions live in FastAPI process memory (`InMemoryMissionStore`). Restarting FastAPI clears records. | Optional persistence in Phase 9 (`Module Integration`) |
 
 ---
 
 ## 🗺️ Remaining Development Roadmap
 
-1. **Phase 5:** Mission Management *(Implemented; browser QA pending)*
+1. **Phase 5:** Mission Management *(Operator recheck and approval pending)*
 2. **Phase 6:** UAV Fleet & Simulation *(Next)*
 3. **Phase 7:** Simulation Scenarios & Safety Response Engine
 4. **Phase 8:** Video/Image Analysis
 5. **Phase 9:** Module Integration
 6. **Phase 10:** Reliability, testing and demo preparation
-7. **Phase 11:** Full UI/UX overhaul
+7. **Phase 11:** Full UI/UX overhaul, including the Mission Management presentation improvements tracked in TASKS.md.
 8. **Final Outstanding Task:** Resolve Geospatial Intelligence browser-level polygon editing and perform final regression verification.
 
 ---
 
 ## ✔️ Last Completed Task
 
-- Implemented Phase 5 Mission Management (`src/mission/`, `/api/missions` endpoints, and `frontend/mission_component.py`) integrated with Phase 4 Geospatial search areas and verified all `42/42` tests across Phases 3–5.
+- Verified that successful mission creation resets the form, while validation errors and uncertain submissions retain inputs. All 49 regression tests passed.
 
 ---
 

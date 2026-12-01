@@ -13,7 +13,7 @@
 | **Repository URL** | `https://github.com/norp7183-ui/gnits-hackathon` (Private) |
 | **Local Workspace** | `c:\Users\vamsi\Downloads\GNITS Hackathon` |
 | **Active Branch** | `main` |
-| **Phase Checkpoint** | Phase 5 reliability corrections. Manual browser verification pending. |
+| **Phase Checkpoint** | Phase 5 closure addendum implemented. Operator recheck and approval pending. |
 | **Last Updated** | `2026-12-01 20:10 IST` |
 
 > Run `git log --oneline -10` and `git status` to confirm the exact current `HEAD` and working tree state before making any edits.
@@ -84,14 +84,15 @@
   - Preserves `/api/mission/scenarios` and `/api/mission/status`; adds `/api/missions` CRUD, query filtering, and `POST /api/missions/{mission_id}/status`.
 - **`frontend/mission_component.py` & `frontend/app.py`**:
   - Mission creation, registry filtering/search, detail inspection, editing, two-step delete confirmation, lifecycle transitions, Geospatial Search Area association (non-mutating), and explicit API outage handling. Refresh to reconnect. Retry an unresolved creation with its original request key.
+  - Confirmed creation clears the form and shows a success message. Validation errors and unresolved submissions retain inputs. Search-area attachment defaults to off and the map selection is preserved.
 - **Automated Test Verification (2026-12-01):**
-  - `.\.venv\Scripts\python.exe -m pytest -v tests` → **47 passed** (`6` API, `26` geospatial, `15` mission).
+  - `.\.venv\Scripts\python.exe -m pytest -v tests` → **49 passed** (`6` API, `26` geospatial, `17` mission).
 
 ---
 
 ## 5. Development Roadmap & Exact Next Task
 
-- **Current Stage:** Phase 5 implemented and unit/API tested (live browser QA for Mission Management page still pending). Phase 6 remains pending manual Phase 5 browser verification and approval.
+- **Current Stage:** The operator’s browser walkthrough identified the form reset and mission presentation issues. The reset is implemented and tested. The operator’s browser recheck and approval remain pending before Phase 6.
 - **Official Roadmap:**
   - **Phase 5:** Mission Management *(open for manual browser verification)*
   - **Phase 6:** UAV Fleet & Simulation *(Next)*
@@ -99,7 +100,7 @@
   - **Phase 8:** Video/Image Analysis
   - **Phase 9:** Module Integration
   - **Phase 10:** Reliability, testing and demo preparation
-  - **Phase 11:** Full UI/UX overhaul
+  - **Phase 11:** Full UI/UX overhaul. Improve mission layout, readability, hierarchy, spacing, cards, registry, and detail views. Clarify status, priority, and search-area information. Keep raw technical data accessible on demand and align Mission Management with the unified AURORA interface.
   - **Final Outstanding Task:** Resolve Geospatial Intelligence browser-level polygon editing and perform final regression verification.
 
 ---

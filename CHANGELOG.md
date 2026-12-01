@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-01] — Phase 5 Closure Addendum
+
+- Reset the mission creation form after confirmed success, including a successful retry. Preserve entered values on failure and keep the original geospatial search area.
+- Record mission presentation improvements under Phase 11. Verified 49 automated tests.
+
 ## [2026-12-01] — Phase 5 Mission Reliability Corrections
 
 - Made FastAPI the sole mission registry and added explicit outage, timeout, and reconnect handling in Streamlit.

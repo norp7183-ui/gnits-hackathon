@@ -156,12 +156,27 @@ def _render_active_geospatial_status(active_search_area: Optional[Dict[str, Any]
     return None
 
 
+_CREATE_FORM_DEFAULTS = {
+    "create_mission_name": "",
+    "create_mission_type": MissionType.SEARCH_AND_RESCUE.value,
+    "create_mission_priority": MissionPriority.MEDIUM.value,
+    "create_mission_objective": "",
+    "create_mission_description": "",
+    "create_mission_attach_area": False,
+}
+
+
 def _render_create_mission_form(
     client: MissionClient,
     active_search_area: Optional[Dict[str, Any]],
     active_summary: Optional[Dict[str, Any]],
 ) -> None:
     """Render the Mission Creation form and handle submission."""
+    reset = st.session_state.pop("reset_create_mission_form", False)
+    for key, default in _CREATE_FORM_DEFAULTS.items():
+        if reset or key not in st.session_state:
+            st.session_state[key] = default
+
     with st.expander("➕ Create New Mission", expanded=True):
         if client.has_pending_create:
             st.warning("The previous creation is unresolved. Retry the saved request to avoid creating a duplicate.")
@@ -169,29 +184,34 @@ def _render_create_mission_form(
                 _handle_create_result(*client.retry_create())
         with st.form("create_mission_form", clear_on_submit=False):
             c1, c2, c3 = st.columns([2, 1, 1])
-            name = c1.text_input("Mission Name *", placeholder="e.g., Flood Zone Sector-A Survey")
+            name = c1.text_input(
+                "Mission Name *", placeholder="e.g., Flood Zone Sector-A Survey", key="create_mission_name"
+            )
             mission_type = c2.selectbox(
                 "Mission Type *",
                 options=[t.value for t in MissionType],
+                key="create_mission_type",
             )
             priority = c3.selectbox(
                 "Priority *",
                 options=[p.value for p in MissionPriority],
-                index=1,
+                key="create_mission_priority",
             )
             objective = st.text_input(
                 "Mission Objective *",
                 placeholder="e.g., Locate stranded individuals and map road blockages",
+                key="create_mission_objective",
             )
             description = st.text_area(
                 "Description (required before marking Ready)",
                 placeholder="Operational notes, target objects, and safety boundaries...",
                 height=80,
+                key="create_mission_description",
             )
             attach_area = st.checkbox(
                 "Attach current Geospatial Search Area",
-                value=active_summary is not None,
                 disabled=active_summary is None,
+                key="create_mission_attach_area",
             )
 
             submitted = st.form_submit_button(
@@ -224,6 +244,7 @@ def _handle_create_result(created: Optional[dict], error: Optional[str]) -> None
     if error:
         st.error(error)
     elif created is not None:
+        st.session_state["reset_create_mission_form"] = True
         st.session_state["selected_mission_id"] = created["mission_id"]
         st.session_state["confirm_delete_mission_id"] = None
         st.session_state["mission_flash_success"] = f"Mission `{created['mission_id']}` created in Draft status."

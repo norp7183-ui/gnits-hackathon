@@ -67,7 +67,8 @@
 - [x] Extend FastAPI mission endpoints (`src/api/routes_mission.py`, `src/app.py`: CRUD, filtering, and lifecycle status transitions under `/api/missions`)
 - [x] Implement functional Mission Management Streamlit interface (`frontend/mission_component.py`, `frontend/app.py`) with creation, listing/filtering, detail view, editing, two-step delete confirmation, lifecycle transitions, empty states, and explicit API outage and reconnection states
 - [x] Verify authoritative FastAPI storage, idempotent create retries, reserved metadata validation, and consistent mission responses in the automated suite
-- [ ] Verify mission workflows in the browser and obtain approval before Phase 6
+- [x] Reset the creation form only after confirmed success and preserve inputs after validation errors or uncertain outcomes
+- [ ] Recheck the creation form in the browser and obtain Phase 5 approval before Phase 6
 
 ---
 
@@ -102,6 +103,13 @@
 
 ### Phase 11 — Full UI/UX Overhaul
 - [ ] Apply dedicated UI/UX design system across all dashboard pages while preserving modular core functionality and `[SIM]` integrity
+
+- [ ] Improve mission information layout and readability.
+- [ ] Improve visual hierarchy, spacing, and organization.
+- [ ] Improve mission cards, the registry, and detail views.
+- [ ] Present mission status, priority, and search-area information more clearly.
+- [ ] Keep raw technical data accessible on demand and reduce its prominence in default views.
+- [ ] Make Mission Management visually consistent with the final unified AURORA interface.
 
 ### Final Outstanding Task (Deferred from Phase 4)
 - [ ] **Resolve Geospatial Intelligence browser-level polygon vertex editing** (investigate Leaflet.Draw edit-mode behavior in `streamlit-folium` iframe and verify interactive vertex dragging/saving end-to-end in browser) and perform **final regression verification** across the full system.
