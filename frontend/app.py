@@ -8,6 +8,7 @@ import requests
 import streamlit as st
 from dotenv import load_dotenv
 from streamlit_folium import st_folium
+from frontend.coverage_component import draw_coverage
 from frontend.fleet_component import draw_virtual_fleet
 from frontend.map_component import draw_interactive_map
 from frontend.mission_component import draw_mission_management
@@ -79,6 +80,7 @@ def render_sidebar(health_data: Optional[Dict[str, Any]], health_err: Optional[s
             "UAV Simulation",
             "Virtual UAV Fleet",
             "Geospatial Intelligence",
+            "Geospatial Coverage [SIM]",
             "Mission Management",
         ],
         index=0,
@@ -273,6 +275,8 @@ def main() -> None:
         draw_virtual_fleet(fetch_api)
     elif page == "Geospatial Intelligence":
         render_geospatial_intelligence(health_data)
+    elif page == "Geospatial Coverage [SIM]":
+        draw_coverage(fetch_api)
     elif page == "Mission Management":
         render_mission_management()
 

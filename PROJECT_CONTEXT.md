@@ -167,7 +167,7 @@ The following components must be **independently replaceable**:
 
 ## 📈 DEVELOPMENT PRIORITY (Canonical Order)
 
-Phase 5 and all nine Phase 6A browser checks are operator verified. Phase 6B remains open for operator verification.
+Phases 5, 6A, and 6B are operator verified. Phase 6C fictional coverage is implemented and awaits operator verification.
 
 - Phase 6A — Dynamic Virtual Fleet Management.
 - Phase 6B — Multi-Mission Coordination Demonstration.
@@ -176,7 +176,7 @@ Phase 5 and all nine Phase 6A browser checks are operator verified. Phase 6B rem
 - Phase 7A — Situation and Incident Simulation.
 - Phase 7B — Safety and Response Engine.
 
-Later simulation milestones use fictional scenarios and synthetic data. They support dynamic fleet size, manual and predefined fictional assignments across simultaneous simulated missions, fictional boundary inspection demonstrations, square-grid and polygon-based coverage, assigned/visited/remaining areas, and individual movement histories on a realistic 2D map. A shared clock will synchronize telemetry, playback, and timestamped events with adjustable playback speed and Start, Pause, Resume, and Stop controls. Incidents can be manual or scripted. The roadmap includes individual mission associations, current simulated activity and mission type, assignment and handover history, fictional communication events, scripted recharging and task handovers, fleet utilization and mission progress indicators, simulated downtime and interruption history, and synchronized map animations and movement playback.
+Manual operator controls remain available alongside automated fictional workflows. Fixed presets demonstrate synthetic behavior. Genuine pretrained AI integration for aerial imagery remains a separate Phase 8 objective. Future capabilities require their own verification. Later simulation milestones use fictional scenarios and synthetic data. They support dynamic fleet size, manual and predefined fictional assignments across simultaneous simulated missions, fictional boundary inspection demonstrations, square-grid and polygon-based coverage, assigned/visited/remaining areas, and individual movement histories on a realistic 2D map. A shared clock will synchronize telemetry, playback, and timestamped events with adjustable playback speed and Start, Pause, Resume, and Stop controls. Incidents can be manual or scripted. The roadmap includes individual mission associations, current simulated activity and mission type, assignment and handover history, fictional communication events, scripted recharging and task handovers, fleet utilization and mission progress indicators, simulated downtime and interruption history, and synchronized map animations and movement playback.
 
 Phases 8–10 cover video analysis, integration, and reliability. Phase 11 covers unified presentation, mission information readability, external AI-generated design exploration, and professional animations. Multi-region structure within one mission awaits team discussion. Polygon vertex editing remains deferred until final verification.
 

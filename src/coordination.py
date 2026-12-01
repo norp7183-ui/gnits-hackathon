@@ -84,12 +84,9 @@ class CoordinationService:
         self._history: list[AssignmentEvent] = []
         self.on_release: Callable[[Assignment], None] | None = None
 
-    def mission_assignments(self, mission_id: str) -> dict[UUID, Assignment]:
+    def active_assignments(self) -> dict[UUID, Assignment]:
         with self.lock:
-            return {
-                uav_id: assignment for uav_id, assignment in self._assignments.items()
-                if assignment.mission_id == mission_id
-            }
+            return self._assignments.copy()
 
     def _record(
         self, assignment: Assignment, action: Literal["Assigned", "Unassigned"],

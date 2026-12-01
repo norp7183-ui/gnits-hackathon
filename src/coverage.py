@@ -13,6 +13,8 @@ ScenarioID = Literal["square-demo", "polygon-demo"]
 
 
 class Region(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
     region_id: str
     vertices: tuple[tuple[int, int], ...]
 
@@ -32,6 +34,8 @@ LAYOUTS: dict[Layout, tuple[Region, ...]] = {
 
 
 class CoverageScenario(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
     scenario_id: ScenarioID
     name: str
     layout: Layout
@@ -78,10 +82,14 @@ class RegionView(Region):
     visited: bool
 
 
+class ScenarioPreview(CoverageScenario):
+    preview_regions: list[RegionView]
+
+
 class CoverageUAV(BaseModel):
     uav_id: UUID
     display_name: str
-    eligibility: Literal["eligible", "outside mission", "unavailable"]
+    eligibility: Literal["eligible", "already associated with another mission", "no mission association", "unavailable"]
     region_id: str | None
 
 
@@ -147,8 +155,8 @@ class CoverageService:
 
     def _assignment(self, mission_id: str, uav_id: UUID) -> Assignment:
         uav = self.coordination.fleet.get(uav_id)
-        assignment = self.coordination.mission_assignments(mission_id).get(uav_id)
-        if not uav.available or assignment is None:
+        assignment = self.coordination.active_assignments().get(uav_id)
+        if not uav.available or assignment is None or assignment.mission_id != mission_id:
             raise CoverageConflict("The UAV must be available for demo use and already associated with this mission.")
         return assignment
 
@@ -156,7 +164,7 @@ class CoverageService:
         with self.coordination.lock:
             mission = self.coordination.missions.get_mission(mission_id)
             board = self._boards.get(mission_id, CoverageBoard())
-            assignments = self.coordination.mission_assignments(mission_id)
+            assignments = self.coordination.active_assignments()
             by_uav = {association.uav_id: region for region, association in board.associations.items()}
             visited = board.scenario.visited_regions if board.scenario else ()
             regions = [
@@ -168,9 +176,10 @@ class CoverageService:
                 mission_id=mission_id, writable=mission.status not in TERMINAL_STATUSES,
                 layout=board.layout, scenario=board.scenario, regions=regions,
                 uavs=[
-                    CoverageUAV(uav_id=uav.uav_id, display_name=uav.display_name, region_id=by_uav.get(uav.uav_id),
-                                eligibility="unavailable" if not uav.available else
-                                "eligible" if uav.uav_id in assignments else "outside mission")
+                    CoverageUAV(
+                        uav_id=uav.uav_id, display_name=uav.display_name, region_id=by_uav.get(uav.uav_id),
+                        eligibility=self._eligibility(uav.available, assignments.get(uav.uav_id), mission_id),
+                    )
                     for uav in self.coordination.fleet.overview().uavs
                 ],
                 summary=CoverageSummary(
@@ -179,6 +188,14 @@ class CoverageService:
                     coverage_percent=round(100 * len(visited) / len(regions), 1),
                 ),
             )
+
+    @staticmethod
+    def _eligibility(available: bool, assignment: Assignment | None, mission_id: str) -> str:
+        if not available:
+            return "unavailable"
+        if assignment is None:
+            return "no mission association"
+        return "eligible" if assignment.mission_id == mission_id else "already associated with another mission"
 
     def reset(self, mission_id: str, layout: Layout) -> CoverageSnapshot:
         with self.coordination.lock:

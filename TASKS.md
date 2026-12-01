@@ -72,23 +72,44 @@
 
 ---
 
-## 📋 Pending — Active Development Roadmap (Phase 6 Onward)
+## Feature register
+
+| Capability | Status | Milestone or gate |
+|---|---|---|
+| GitHub recovery and Project Guardian | Implemented and verified | Unattended backup audit complete |
+| Interactive map and selected-area geometry | Implemented and operator verified | Phase 4 core |
+| Mission CRUD, lifecycle, and operator assignment controls | Implemented and operator verified | Phases 5 and 6B |
+| Virtual fleet configuration and simultaneous fictional mission associations | Implemented and operator verified | Phases 6A–6B |
+| Manual region associations and scripted fictional coverage examples | Implemented, pending operator browser verification | Phase 6C |
+| Automated synthetic playback, incidents, recovery, and mission comparisons | Future | Phases 6D–7B |
+| Genuine pretrained aerial image and video intelligence | Future | Phase 8 |
+| Full integration, reliability, and presentation overhaul | Future | Phases 9–11 |
+| Polygon vertex editing and expanded mission region structure | Deferred | Final verification and team approval respectively |
+| Persistence and real UAV integration | Deferred | Separate architecture and approval gates |
+
+Manual controls remain part of the product alongside scripted simulation and future pretrained AI features.
+
+## Detailed register and roadmap
 
 ### Phase 6A — Dynamic Virtual Fleet Management (Operator Verified)
 - [x] Configure fleet size and add, view, rename, and remove individual synthetic UAV records through FastAPI.
 - [x] Require explicit selections and confirmation for fleet reductions. Show total and available counts and backend errors in Streamlit.
 - [x] Operator verified all nine Phase 6A browser checks.
 
-### Phase 6B — Multi-Mission Coordination Demonstration (Open for Operator Verification)
+### Phase 6B — Multi-Mission Coordination Demonstration (Operator Verified)
 - [x] Support simultaneous fictional mission associations, with manual assignment, unassignment, and predefined fictional examples.
 - [x] Show associated UAVs and mission type, current simulated activity, available and assigned counts, and timestamped assignment history on the mission and fleet pages.
 - [x] Release associations on mission cancellation or completion, mission deletion, or UAV removal. Preserve history.
 - [x] Restore repository-wide pytest discovery and keep a small equatorial polygon regression.
 - [x] Require explicit assignment target selection, explain active associations, and reset the assignment controls after confirmed success.
-- [ ] Operator reviews the Guardian repairs and verifies Phase 6B, including explicit assignment target selection, before starting Phase 6C.
+- [x] Operator verified multiple UAVs per mission, simultaneous missions, explicit assignment and unassignment, history, cleanup, and availability handling.
 
-### Phase 6C — Geospatial Coverage Visualization
-- [ ] Visualize square-grid and polygon-based simulated coverage, distinguishing assigned, visited, and remaining areas.
+### Phase 6C — Geospatial Coverage Visualization (Pending Operator Verification)
+- [x] Visualize fixed square-grid and polygon-based fictional coverage with stable IDs, readable states, and summaries.
+- [x] Review, change, and clear manual region associations without changing mission-level assignments.
+- [x] Preview and apply scripted scenarios with explicit UAV selections and reset the coverage board.
+- [x] Record evidence requirements in RESEARCH_REFERENCES.md.
+- [ ] Operator verifies Phase 6C in the browser and approves work on Phase 6D.
 
 ### Phase 6D — Simulation Engine and Movement Playback
 - [ ] Add a shared simulation clock, adjustable playback speed, and Start, Pause, Resume, and Stop.
@@ -98,16 +119,18 @@
 
 ### Phase 7A — Situation and Incident Simulation
 - [ ] Add manual and scripted fictional incident scenarios, including fictional boundary inspection demonstrations.
-- [ ] Record fictional communication events and scripted recharging and task handover demonstrations. Add simulated handover, downtime, and interruption history.
+- [ ] Include manual and scripted battery, communication, GPS, environmental, and technical incidents. Record fictional communication events, downtime, and interruptions.
 
 ### Phase 7B — Safety and Response Engine
 - [ ] Implement simulated safety and response rules, alerts, and event history.
+- [ ] Demonstrate scripted handovers, recharge events, recovery, simulated coordination, and performance comparisons.
 
 ### Phase 8 — Video/Image Analysis
 - [ ] Implement `src/video/file_source.py`, `playback.py`, and frame extraction (`OpenCV`)
 - [ ] Integrate YOLOv8 (`src/vision/detector.py`, `annotator.py`, `pipeline.py`) for Mode A & Mode B
 - [ ] Enable `/api/video/upload`, `/api/video/analyse`, and `/api/detections` endpoints and frontend panels
 - [ ] Map detections to GPS coordinates and plot detection markers cleanly
+- [ ] Report genuine detection confidence, annotations, and findings using vetted data and pretrained weights.
 
 ### Phase 9 — Module Integration
 - [ ] End-to-end integration of Geospatial Search Area, Mission Management, Fleet Simulation, Telemetry, Video/AI Pipeline, and Alerts/Reports
@@ -128,9 +151,12 @@
 - [ ] Present mission status, priority, and search-area information more clearly.
 - [ ] Keep raw technical data accessible on demand and reduce its prominence in default views.
 - [ ] Make Mission Management visually consistent with the final unified AURORA interface.
+- [ ] Improve UAV positioning, selection controls, and map presentation, and add smooth animations.
 
 ### Deferred Product Decision
 - [ ] Discuss a multi-region structure within a single mission with the team. This is separate from simultaneous simulated missions in Phase 6B.
+- [ ] Obtain separate approval before implementing real UAV integration or database persistence.
+- [ ] Obtain the college report template and vetted material tracked in RESEARCH_REFERENCES.md.
 
 ### Final Outstanding Task (Deferred from Phase 4)
 - [ ] **Resolve Geospatial Intelligence browser-level polygon vertex editing** (investigate Leaflet.Draw edit-mode behavior in `streamlit-folium` iframe and verify interactive vertex dragging/saving end-to-end in browser) and perform **final regression verification** across the full system.

@@ -13,7 +13,7 @@
 | **Repository URL** | `https://github.com/norp7183-ui/gnits-hackathon` (Public. Authorized contributors only can push.) |
 | **Local Workspace** | The local clone directory, for example `$env:USERPROFILE\Projects\gnits-hackathon` |
 | **Active Branch** | `main` |
-| **Phase Checkpoint** | Phase 6B implemented. Operator browser verification pending. |
+| **Phase Checkpoint** | Phase 6C implemented. Operator browser verification pending. |
 | **Last Updated** | `2026-12-02` |
 
 > Run `git log --oneline -10` and `git status` to confirm the exact current `HEAD` and working tree state before making any edits.
@@ -95,16 +95,23 @@
 - FastAPI owns an in-memory registry of uniquely identified virtual UAVs. `/api/fleet` manages counts, size, and individual records. Streamlit shows synthetic status and battery, and requires confirmation for removals. Restarting FastAPI clears the fleet.
 - The operator confirmed all nine Phase 6A browser checks passed. Fleet records start Idle and Available at 100% synthetic battery.
 
-### Phase 6B — Multi-Mission Coordination (Operator Verification Pending)
+### Phase 6B — Multi-Mission Coordination (Operator Verified)
 
 - Both pages read the same FastAPI snapshot. One virtual UAV can belong to one fictional mission at a time, and several missions can have associations simultaneously. Manual assignment and the fictional briefing and report-review examples leave planning lifecycle status untouched.
 - Assignment targets start blank. Select a UAV on Mission Management or a mission on Virtual UAV Fleet to enable Assign. Mission Management shows available UAVs and separates UAVs with existing associations. Assign distinct UAVs to the same mission one at a time. Confirmed success resets the target and restores the manual example.
 - Cancellation, completion, mission deletion, and UAV removal release associations and record UTC events. Restarting FastAPI clears records and history. Run a single backend worker for this in-memory milestone.
 - All 36 Python files compiled. The maintained suite passed 72 tests and repository-wide discovery passed 73, including the repaired geometry check. Run the repository-wide suite with `.\.venv\Scripts\python.exe -m pytest -q`.
 
+### Phase 6C — Fictional Geospatial Coverage (Operator Verification Pending)
+
+- The coverage page offers square and polygon diagrams, stable region IDs, manual associations, and previews of fixed fictional scenarios. Explicitly choose two existing mission UAVs for a scenario. Preset visits are scripted, and coverage percentage counts regions equally.
+- FastAPI owns temporary boards keyed by mission ID. Reset affects the coverage board only. Coverage reads but does not change mission geometry or fleet records.
+- Compiled 41 Python files and passed 100 repository-wide tests, including 13 coverage checks. The existing Starlette TestClient deprecation warning remains.
+- See `RESEARCH_REFERENCES.md` for evidence to collect. The final college report awaits the template and vetted sources.
+
 ## 5. Development Roadmap & Exact Next Task
 
-- **Current Stage:** The operator verified Phase 5 and all nine Phase 6A checks. Recheck Phase 6B in the browser before beginning Phase 6C.
+- **Current Stage:** The operator verified Phase 5, Phase 6A, and Phase 6B, including multiple missions and UAVs, history, cleanup, and outage handling. Verify Phase 6C in the browser and obtain approval before Phase 6D.
 - **Official Roadmap:**
   - **Phase 5:** Mission Management *(operator verified)*
   - Phase 6A — Dynamic Virtual Fleet Management
@@ -125,7 +132,7 @@ Future simulation milestones use fictional scenarios and synthetic data. See TAS
 
 ## 6. Known Bugs, Deferred Items & Technical Notes
 
-Project Guardian verifies the live branch, retries unpublished commits from a clean checkout, and stops on divergence or a security finding. See `SETUP.md` and `RECOVERY_GUIDE.md`. Feature development is paused for operator review of these repairs. Phase 6A is operator verified. Phase 6B's assignment selection correction is implemented and remains pending operator verification. Phase 6C must wait.
+Project Guardian verifies the live branch, retries unpublished commits from a clean checkout, and stops on divergence or a security finding. See `SETUP.md` and `RECOVERY_GUIDE.md`. The operator approved Phase 6C after Guardian's completed audit and Phase 6B verification. Phase 6D awaits separate approval.
 
 **Guardian audit complete.** On 2026-12-02 the first unattended run started at 00:42:02 IST and returned `0`. At 00:42:05 IST, Guardian verified that live GitHub `main` matched repair checkpoint `35876c76263afdf9ab9234c193fa453a60663621`. The run correctly skipped an unnecessary push. The task stayed Ready on its existing 15-minute schedule.
 

@@ -4,8 +4,8 @@ from fastapi import APIRouter, FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from src.coverage import (
-    SCENARIOS, CoverageConflict, CoverageReset, CoverageScenario, CoverageSnapshot,
-    RegionNotFound, RegionSelection, ScenarioApplication,
+    LAYOUTS, SCENARIOS, CoverageConflict, CoverageReset, CoverageSnapshot,
+    RegionNotFound, RegionSelection, RegionView, ScenarioApplication, ScenarioPreview,
 )
 from src.mission.service import MissionNotFoundError
 
@@ -28,8 +28,17 @@ def register_coverage_routes(app: FastAPI) -> None:
 
 
 @router.get("/scenarios")
-def list_scenarios() -> list[CoverageScenario]:
-    return list(SCENARIOS.values())
+def list_scenarios() -> list[ScenarioPreview]:
+    return [
+        ScenarioPreview(
+            **scenario.model_dump(),
+            preview_regions=[
+                RegionView(**region.model_dump(), association=None, visited=region.region_id in scenario.visited_regions)
+                for region in LAYOUTS[scenario.layout]
+            ],
+        )
+        for scenario in SCENARIOS.values()
+    ]
 
 
 @router.get("/{mission_id}")

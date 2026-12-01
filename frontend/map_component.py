@@ -17,6 +17,33 @@ import folium
 from folium import plugins
 from streamlit_folium import st_folium
 
+
+def draw_coverage_map(regions: list[dict], key: str) -> None:
+    """Render fixed synthetic geometry in a Leaflet diagram without basemap tiles."""
+    coverage_map = folium.Map(tiles=None, crs="Simple", zoom_start=6, min_zoom=4, max_zoom=8,
+                              attribution_control=False)
+    bounds = []
+    for region in regions:
+        points = [(y, x) for x, y in region["vertices"]]
+        bounds.extend(points)
+        association = region["association"]
+        label = region["region_id"]
+        status = "Visited" if region["visited"] else "Remaining"
+        association_status = f"{association['source'].title()} association" if association else "Unassigned"
+        folium.Polygon(
+            points, color="#1d4ed8" if association else "#475569", weight=3,
+            dash_array=None if association else "5 4",
+            fill=True, fill_color="#22c55e" if region["visited"] else "#e2e8f0", fill_opacity=0.65,
+            tooltip=f"{label} · {status} · {association_status}",
+        ).add_to(coverage_map)
+        center = tuple(sum(point[axis] for point in points) / len(points) for axis in range(2))
+        folium.Marker(center, icon=folium.DivIcon(
+            icon_size=(66, 20), icon_anchor=(33, 10),
+            html=f'<div style="color:#0f172a;font-weight:bold;text-align:center;white-space:nowrap">{label}</div>',
+        )).add_to(coverage_map)
+    coverage_map.fit_bounds(bounds, padding=(25, 25))
+    st_folium(coverage_map, key=key, use_container_width=True, height=380, returned_objects=[])
+
 # ---------------------------------------------------------------------------
 # Session‑state helpers
 # ---------------------------------------------------------------------------

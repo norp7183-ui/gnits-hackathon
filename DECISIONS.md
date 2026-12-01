@@ -204,7 +204,7 @@ The FastAPI app owns one in-memory fleet registry with typed records, stable UUI
 
 Integrate fictional multi-mission coordination, coverage visualization, movement playback, and incidents in separate milestones. Future simulation modules share one clock and expose timestamped synthetic state through the API. Preserve those backend contracts during later frontend replacement or redesign.
 
-## Phase 6B — Fictional Associations and History
+## Phase 6B — Fictional Associations and History (Operator Verified)
 
 The backend keeps one active association per virtual UAV. Multiple missions can each have UAVs associated with them. The coordination service uses stable assignment IDs, derives availability from active associations, and appends UTC events on assignment and release. The mission and fleet APIs serialize destructive changes with cleanup to avoid dangling references. Planning lifecycle stays independent from simulated activity.
 
@@ -215,3 +215,7 @@ The two Streamlit pages consume the same coordination resource. Presets are fict
 The operator intentionally enabled public repository access so teammates can clone anonymously. Pushes still require GitHub authentication and repository write permission.
 
 Guardian validates the live branch on every run, retains unpushed commits after failures, and stops when origin is ahead or divergent. A repository-wide lock serializes Guardian runs. The script screens worktree candidates, staged blobs, and outgoing commit history and blocks unsafe paths and unscannable content. The 15-minute task remains in place.
+
+## Phase 6C — Fixed Fictional Coverage Boards
+
+Use local diagram units and stable region IDs for fixed layouts. Keep the Phase 4 selected polygon and mission geometry independent. Coverage joins existing UAV associations under the coordination lock. Scenario application uses explicit operator-selected UAVs and fixed scripted visit flags. No operational allocation, geographic subdivision, or flight routing is involved. The synthetic percentage measures cell count. Restarting FastAPI clears the boards.
