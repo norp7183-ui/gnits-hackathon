@@ -3,7 +3,7 @@
 from datetime import datetime, timezone
 from enum import Enum
 from threading import RLock
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from typing import Literal
 from uuid import UUID, uuid4
 
@@ -82,6 +82,14 @@ class CoordinationService:
         self.lock = RLock()
         self._assignments: dict[UUID, Assignment] = {}
         self._history: list[AssignmentEvent] = []
+        self.on_release: Callable[[Assignment], None] | None = None
+
+    def mission_assignments(self, mission_id: str) -> dict[UUID, Assignment]:
+        with self.lock:
+            return {
+                uav_id: assignment for uav_id, assignment in self._assignments.items()
+                if assignment.mission_id == mission_id
+            }
 
     def _record(
         self, assignment: Assignment, action: Literal["Assigned", "Unassigned"],
@@ -122,6 +130,8 @@ class CoordinationService:
             assignment = self._assignments.pop(uav_id, None)
             if assignment is not None:
                 self._record(assignment, "Unassigned", reason, datetime.now(timezone.utc))
+                if self.on_release is not None:
+                    self.on_release(assignment)
 
     def _release_mission(self, mission_id: str, reason: RemovalReason) -> None:
         self._release_uavs(

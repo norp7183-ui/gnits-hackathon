@@ -170,7 +170,9 @@ def transition_mission_status(mission_id: str, payload: MissionStatusTransitionR
 def delete_mission(mission_id: str, request: Request):
     """Delete a mission from temporary in-memory storage."""
     try:
-        request.app.state.coordination.delete_mission(mission_id)
+        with request.app.state.coordination.lock:
+            request.app.state.coordination.delete_mission(mission_id)
+            request.app.state.coverage.discard(mission_id)
     except MissionNotFoundError as exc:
         raise HTTPException(status_code=http_status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     return {"deleted": True, "mission_id": mission_id}
