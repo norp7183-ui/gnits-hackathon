@@ -9,6 +9,7 @@ All geographic calculations are delegated to ``src.geo.utils`` to keep the UI
 layer thin and reusable.
 """
 
+import json
 from typing import Any, Dict, List, Optional
 import streamlit as st
 import folium
@@ -57,6 +58,9 @@ from src.geo.utils import (
     bounding_box,
     vertex_count,
     validate_geojson_polygon,
+    extract_polygon_coordinates,
+    normalize_polygon_feature,
+    summarize_polygon,
 )
 
 def _validate_polygon(geom: Dict[str, Any]) -> bool:
@@ -84,20 +88,55 @@ def _draw_polygon_callback(returned_objects: Any) -> None:
         if not isinstance(drawing, dict):
             continue
 
-        geometry = drawing.get("geometry")
-
-        if not isinstance(geometry, dict):
+        if drawing.get("type") == "Polygon":
+            polygon_geojson = drawing
             continue
 
-        if geometry.get("type") == "Polygon":
+        geometry = drawing.get("geometry")
+        if isinstance(geometry, dict) and geometry.get("type") == "Polygon":
             polygon_geojson = drawing
-            break
 
     if polygon_geojson is not None:
-        if _validate_polygon(polygon_geojson):
-            st.session_state["search_area"] = polygon_geojson
+        normalized = normalize_polygon_feature(polygon_geojson)
+        if normalized is not None:
+            st.session_state["search_area"] = normalized
         else:
             st.warning("Drawn geometry is invalid and was ignored.")
+
+def _render_selected_search_area(search_area: Optional[Dict[str, Any]]) -> None:
+    """Render structured metrics and collapsible GeoJSON for the active search area."""
+    if not search_area:
+        st.info("Draw a polygon on the map to define a search area.")
+        return
+
+    summary = summarize_polygon(search_area)
+    if summary is None:
+        st.warning("Selected search area geometry is invalid or unavailable.")
+        return
+
+    st.subheader("🔷 Selected Search Area")
+
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Geometry Type", summary["geometry_type"])
+    m2.metric("Vertices", str(summary["vertex_count"]))
+    m3.metric("Approx. Area", f"{summary['area_km2']:.3f} km²")
+    m4.metric("Perimeter", f"{summary['perimeter_km']:.3f} km")
+
+    cent_lon, cent_lat = summary["centroid"]
+    min_lon, min_lat, max_lon, max_lat = summary["bounding_box"]
+    d1, d2 = st.columns(2)
+    with d1:
+        st.markdown(f"**Centroid (lon, lat):** `{cent_lon:.6f}, {cent_lat:.6f}`")
+    with d2:
+        st.markdown(
+            f"**Bounding Box (min_lon, min_lat, max_lon, max_lat):** "
+            f"`[{min_lon:.6f}, {min_lat:.6f}, {max_lon:.6f}, {max_lat:.6f}]`"
+        )
+
+    with st.expander("View Polygon Coordinates (GeoJSON)", expanded=False):
+        geojson_text = json.dumps(summary["feature"], indent=2)
+        st.code(geojson_text, language="json")
+
 
 # ---------------------------------------------------------------------------
 # Map rendering with drawing support
@@ -135,17 +174,18 @@ def draw_interactive_map(
     draw_feature_group = folium.FeatureGroup(name="search_area_layer")
 
     if st.session_state["search_area"]:
-        # Render existing search area into feature group so Leaflet.Draw can select/edit it
-        folium.GeoJson(
-            st.session_state["search_area"],
-            name="search_area_polygon",
-            style_function=lambda x: {
-                "color": "#9700ff",
-                "fillColor": "#9700ff",
-                "fillOpacity": 0.2,
-                "weight": 3,
-            },
-        ).add_to(draw_feature_group)
+        # Render existing search area as an editable Leaflet Polygon directly inside draw_feature_group
+        coords = extract_polygon_coordinates(st.session_state["search_area"])
+        if coords:
+            ring = coords[:-1] if len(coords) > 1 and coords[0] == coords[-1] else coords
+            folium.Polygon(
+                locations=[[pt[1], pt[0]] for pt in ring],
+                color="#9700ff",
+                fill=True,
+                fill_color="#9700ff",
+                fill_opacity=0.2,
+                weight=3,
+            ).add_to(draw_feature_group)
 
     draw_feature_group.add_to(folium_map)
 
@@ -190,25 +230,7 @@ def draw_interactive_map(
     # UI – show current polygon info and control buttons.
     col1, col2 = st.columns([3, 1])
     with col1:
-        if st.session_state["search_area"]:
-            st.subheader("🔷 Selected Search Area")
-            st.json(st.session_state["search_area"]["geometry"])  # pretty‑print GeoJSON
-            try:
-                coords = st.session_state["search_area"]["geometry"]["coordinates"][0]
-                verts = vertex_count(coords)
-                area = area_km2(coords)
-                perim = perimeter_km(coords)
-                cent = centroid(coords)
-                bbox = bounding_box(coords)
-                st.caption(f"Vertices: {verts}")
-                st.caption(f"Approx. area: {area:.3f} km² (rough estimate)")
-                st.caption(f"Perimeter: {perim:.3f} km")
-                st.caption(f"Centroid (lon, lat): ({cent[0]:.6f}, {cent[1]:.6f})")
-                st.caption(f"BBox: {bbox}")
-            except Exception:
-                st.caption("Area/vertex info unavailable.")
-        else:
-            st.info("Draw a polygon on the map to define a search area.")
+        _render_selected_search_area(st.session_state["search_area"])
     with col2:
         if st.button("Clear Polygon"):
             st.session_state["search_area"] = None

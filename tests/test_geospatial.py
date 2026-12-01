@@ -1,5 +1,8 @@
-import pytest
+import json
 import math
+from unittest.mock import MagicMock, patch
+import pytest
+
 from src.geo.utils import (
     haversine,
     perimeter_km,
@@ -8,6 +11,9 @@ from src.geo.utils import (
     bounding_box,
     vertex_count,
     validate_geojson_polygon,
+    extract_polygon_coordinates,
+    normalize_polygon_feature,
+    summarize_polygon,
 )
 
 # Helper to create simple square polygon (lon, lat) list closed (first==last)
@@ -170,3 +176,147 @@ def test_polygon_editing_geometry_update():
     # Centroid latitude should move from 0.5 to 1.0
     assert orig_cent[1] == pytest.approx(0.5)
     assert edited_cent[1] == pytest.approx(1.0)
+
+
+def test_validate_rejects_invalid_values_and_degenerate_polygons():
+    # Out-of-bounds latitude
+    assert not validate_geojson_polygon({
+        "type": "Polygon",
+        "coordinates": [[[0, 0], [1, 0], [1, 95], [0, 95], [0, 0]]],
+    })
+    # Boolean values must not be accepted as numbers
+    assert not validate_geojson_polygon({
+        "type": "Polygon",
+        "coordinates": [[[True, False], [1, 0], [1, 1], [0, 1], [True, False]]],
+    })
+    # NaN coordinate
+    assert not validate_geojson_polygon({
+        "type": "Polygon",
+        "coordinates": [[[0, 0], [float("nan"), 0], [1, 1], [0, 1], [0, 0]]],
+    })
+    # Zero-area collapsed polygon
+    assert not validate_geojson_polygon({
+        "type": "Polygon",
+        "coordinates": [[[0, 0], [0, 0], [0, 0], [0, 0]]],
+    })
+
+
+def test_normalize_and_summarize_polygon_display_data():
+    raw_geom = {
+        "type": "Polygon",
+        "coordinates": [make_square(78.39, 17.41, 0.05)],
+    }
+    normalized = normalize_polygon_feature(raw_geom)
+    assert normalized is not None
+    assert normalized["type"] == "Feature"
+    assert normalized["geometry"]["type"] == "Polygon"
+
+    summary = summarize_polygon(normalized)
+    assert summary is not None
+    assert summary["geometry_type"] == "Polygon"
+    assert summary["vertex_count"] == 4
+    assert summary["area_km2"] > 0
+    assert summary["perimeter_km"] > 0
+    assert summary["centroid"][0] == pytest.approx(78.415)
+    assert summary["centroid"][1] == pytest.approx(17.435)
+    assert summary["bounding_box"] == pytest.approx((78.39, 17.41, 78.44, 17.46))
+
+    # Formatted GeoJSON output must be valid, parseable JSON without SVG/HTML fragments
+    formatted = json.dumps(summary["feature"], indent=2)
+    assert "<svg" not in formatted.lower()
+    parsed = json.loads(formatted)
+    assert parsed["geometry"]["coordinates"][0] == make_square(78.39, 17.41, 0.05)
+
+    assert summarize_polygon(None) is None
+    assert summarize_polygon({"type": "LineString", "coordinates": []}) is None
+
+
+def test_draw_polygon_callback_edge_cases_and_replacement():
+    import frontend.map_component as mc
+
+    fake_state = {}
+    with patch.object(mc, "st") as mock_st:
+        mock_st.session_state = fake_state
+
+        # Empty/invalid callback shapes must not crash or populate search_area
+        for payload in [None, "invalid", {}, {"all_drawings": None}, {"all_drawings": "bad"}, {"all_drawings": []}, {"all_drawings": [None, {"geometry": "bad"}]}]:
+            mc._draw_polygon_callback(payload)
+            assert fake_state["search_area"] is None
+
+        # Valid drawn polygon updates search_area
+        poly_1 = {
+            "type": "Feature",
+            "properties": {},
+            "geometry": {"type": "Polygon", "coordinates": [make_square(78.39, 17.41, 0.05)]},
+        }
+        mc._draw_polygon_callback({"all_drawings": [poly_1]})
+        assert fake_state["search_area"]["geometry"]["coordinates"][0] == make_square(78.39, 17.41, 0.05)
+
+        # Empty callback preserves existing valid polygon
+        mc._draw_polygon_callback(None)
+        mc._draw_polygon_callback({"all_drawings": []})
+        assert fake_state["search_area"]["geometry"]["coordinates"][0] == make_square(78.39, 17.41, 0.05)
+
+        # Invalid drawn polygon warns and preserves existing valid polygon
+        invalid_bowtie = {
+            "type": "Feature",
+            "properties": {},
+            "geometry": {"type": "Polygon", "coordinates": [[[0, 0], [1, 1], [0, 1], [1, 0], [0, 0]]]},
+        }
+        mc._draw_polygon_callback({"all_drawings": [invalid_bowtie]})
+        mock_st.warning.assert_called()
+        assert fake_state["search_area"]["geometry"]["coordinates"][0] == make_square(78.39, 17.41, 0.05)
+
+        # Redrawn / edited polygon replaces previous polygon
+        poly_2 = {
+            "type": "Feature",
+            "properties": {},
+            "geometry": {"type": "Polygon", "coordinates": [make_square(78.39, 17.41, 0.10)]},
+        }
+        mc._draw_polygon_callback({"all_drawings": [poly_1, poly_2]})
+        assert fake_state["search_area"]["geometry"]["coordinates"][0] == make_square(78.39, 17.41, 0.10)
+
+
+def test_render_selected_search_area_uses_expander_and_code_json():
+    import frontend.map_component as mc
+
+    poly_feature = {
+        "type": "Feature",
+        "properties": {},
+        "geometry": {"type": "Polygon", "coordinates": [make_square(78.39, 17.41, 0.05)]},
+    }
+
+    with patch.object(mc, "st") as mock_st:
+        metric_cols = [MagicMock(), MagicMock(), MagicMock(), MagicMock()]
+        detail_cols = [MagicMock(), MagicMock()]
+        mock_st.columns.side_effect = [metric_cols, detail_cols]
+        expander_ctx = MagicMock()
+        mock_st.expander.return_value.__enter__.return_value = expander_ctx
+
+        mc._render_selected_search_area(poly_feature)
+
+        mock_st.json.assert_not_called()
+        mock_st.expander.assert_called_once_with("View Polygon Coordinates (GeoJSON)", expanded=False)
+        mock_st.code.assert_called_once()
+        code_text = mock_st.code.call_args.args[0]
+        assert mock_st.code.call_args.kwargs.get("language") == "json"
+        parsed = json.loads(code_text)
+        assert parsed["geometry"]["type"] == "Polygon"
+        assert parsed["geometry"]["coordinates"][0] == make_square(78.39, 17.41, 0.05)
+        metric_cols[0].metric.assert_called_once_with("Geometry Type", "Polygon")
+        metric_cols[1].metric.assert_called_once_with("Vertices", "4")
+
+
+def test_marker_management_helpers():
+    import frontend.map_component as mc
+
+    fake_state = {}
+    with patch.object(mc, "st") as mock_st:
+        mock_st.session_state = fake_state
+        mc.add_marker("uav-1", 17.4126, 78.3977, label="UAV 1")
+        assert "uav-1" in fake_state["map_markers"]
+        mc.remove_marker("uav-1")
+        assert "uav-1" not in fake_state["map_markers"]
+        mc.add_marker("uav-2", 17.42, 78.40, label="UAV 2")
+        mc.clear_markers()
+        assert fake_state["map_markers"] == {}

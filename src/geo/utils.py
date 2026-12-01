@@ -100,18 +100,10 @@ def centroid(coords: List[List[float]]) -> Tuple[float, float]:
     if not coords:
         return (0.0, 0.0)
     # Remove duplicate closing point if present
-    pts = coords[:-1] if coords[0] == coords[-1] else coords
+    pts = coords[:-1] if len(coords) > 1 and coords[0] == coords[-1] else coords
     lons = [p[0] for p in pts]
     lats = [p[1] for p in pts]
     return (sum(lons) / len(lons), sum(lats) / len(lats))
-    return (sum(lons) / len(lons), sum(lats) / len(lats))
-
-    """Arithmetic centroid (lon, lat) of the polygon vertices.
-
-    This is a simple average of all vertices; it is sufficient for UI
-    display and matches the previous behaviour.
-    """
-
 
 
 def bounding_box(coords: List[List[float]]) -> Tuple[float, float, float, float]:
@@ -127,7 +119,7 @@ def vertex_count(coords: List[List[float]]) -> int:
     """Return number of distinct vertices (excluding duplicate closing point)."""
     if not coords:
         return 0
-    return len(coords) - (1 if coords[0] == coords[-1] else 0)
+    return len(coords) - (1 if len(coords) > 1 and coords[0] == coords[-1] else 0)
 
 
 def _segments_intersect(a1: Tuple[float, float], a2: Tuple[float, float],
@@ -177,9 +169,9 @@ def validate_geojson_polygon(geom: Dict[str, Any]) -> bool:
     * ``type`` equals ``"Polygon"``
     * ``coordinates`` is a list containing at least one linear ring
     * the outer ring has at least four points (including closure)
-    * coordinates are numeric ``[lon, lat]`` pairs
+    * coordinates are finite numeric ``[lon, lat]`` pairs within valid WGS-84 bounds
     * first and last points are (near) equal
-    * the polygon is not self‑intersecting
+    * the polygon is not self‑intersecting and has positive area
     """
     if not isinstance(geom, dict):
         return False
@@ -196,18 +188,94 @@ def validate_geojson_polygon(geom: Dict[str, Any]) -> bool:
     outer = coords[0]
     if not isinstance(outer, list) or len(outer) < 4:
         return False
-    # numeric check and closure
+    # numeric check, bounds check, and closure
     for pt in outer:
         if not (isinstance(pt, (list, tuple)) and len(pt) == 2):
             return False
-        if not all(isinstance(v, (int, float)) for v in pt):
+        if not all(
+            isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+            for v in pt
+        ):
+            return False
+        lon, lat = pt[0], pt[1]
+        if not (-180.0 <= lon <= 180.0 and -90.0 <= lat <= 90.0):
             return False
     first, last = outer[0], outer[-1]
     if abs(first[0] - last[0]) > 1e-9 or abs(first[1] - last[1]) > 1e-9:
         return False
     if is_self_intersecting(outer):
         return False
+    if area_km2(outer) <= 0.0:
+        return False
     return True
+
+
+def extract_polygon_geometry(geojson: Any) -> Optional[Dict[str, Any]]:
+    """Extract the Polygon geometry dict from a valid GeoJSON Feature or Polygon."""
+    if not validate_geojson_polygon(geojson):
+        return None
+    if geojson.get("type") == "Feature":
+        return geojson["geometry"]
+    return geojson
+
+
+def extract_polygon_coordinates(geojson: Any) -> List[List[float]]:
+    """Return the outer ring ``[[lon, lat], ...]`` from a valid GeoJSON Polygon/Feature."""
+    geom = extract_polygon_geometry(geojson)
+    if geom is None:
+        return []
+    return geom["coordinates"][0]
+
+
+def normalize_polygon_feature(geojson: Any) -> Optional[Dict[str, Any]]:
+    """Normalize a validated Polygon or Feature GeoJSON into a standard GeoJSON Feature."""
+    if not validate_geojson_polygon(geojson):
+        return None
+    properties: Dict[str, Any] = {}
+    if geojson.get("type") == "Feature":
+        raw_props = geojson.get("properties")
+        if isinstance(raw_props, dict):
+            properties = dict(raw_props)
+        raw_geom = geojson["geometry"]
+    else:
+        raw_geom = geojson
+
+    normalized_rings = [
+        [[float(pt[0]), float(pt[1])] for pt in ring]
+        for ring in raw_geom["coordinates"]
+        if isinstance(ring, list)
+    ]
+    return {
+        "type": "Feature",
+        "properties": properties,
+        "geometry": {
+            "type": "Polygon",
+            "coordinates": normalized_rings,
+        },
+    }
+
+
+def summarize_polygon(geojson: Any) -> Optional[Dict[str, Any]]:
+    """Return structured geometry metadata and geospatial metrics for a polygon.
+
+    Returns ``None`` if ``geojson`` is missing or invalid.
+    """
+    feature = normalize_polygon_feature(geojson)
+    if feature is None:
+        return None
+    geometry = feature["geometry"]
+    coords = geometry["coordinates"][0]
+    return {
+        "geometry_type": geometry["type"],
+        "vertex_count": vertex_count(coords),
+        "area_km2": area_km2(coords),
+        "perimeter_km": perimeter_km(coords),
+        "centroid": centroid(coords),
+        "bounding_box": bounding_box(coords),
+        "geometry": geometry,
+        "feature": feature,
+    }
+
 
 __all__ = [
     "haversine",
@@ -217,4 +285,8 @@ __all__ = [
     "bounding_box",
     "vertex_count",
     "validate_geojson_polygon",
+    "extract_polygon_geometry",
+    "extract_polygon_coordinates",
+    "normalize_polygon_feature",
+    "summarize_polygon",
 ]
