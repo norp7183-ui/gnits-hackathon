@@ -1,6 +1,7 @@
 """Streamlit presentation for the authoritative virtual fleet API."""
 
 import streamlit as st
+from frontend.coordination_component import fetch_coordination, render_assignment_controls, render_assignment_history
 
 FLEET_PATH = "/api/fleet"
 
@@ -53,16 +54,15 @@ def draw_virtual_fleet(fetch_api):
     if message := st.session_state.pop("fleet_success", None):
         st.success(message)
     st.button("Refresh Fleet")
-    with st.spinner("Loading virtual fleet…"):
-        fleet, error = fetch_api(FLEET_PATH)
-    if error:
-        st.error(error)
-        st.info("The fleet and its write controls are unavailable. Use Refresh Fleet to reconnect.")
+    snapshot = fetch_coordination(fetch_api)
+    if snapshot is None:
         return
+    fleet = snapshot["fleet"]
 
-    total, available = st.columns(2)
+    total, available, assigned = st.columns(3)
     total.metric("[SIM] Total UAVs", fleet["total_count"])
     available.metric("[SIM] Available UAVs", fleet["available_count"])
+    assigned.metric("[SIM] Assigned UAVs", fleet["assigned_count"])
 
     records = {uav["uav_id"]: uav for uav in fleet["uavs"]}
     labels = {uav_id: f"{uav['display_name']} ({uav_id})" for uav_id, uav in records.items()}
@@ -76,13 +76,15 @@ def draw_virtual_fleet(fetch_api):
     st.subheader("Virtual UAV records [SIM]")
     if not records:
         st.info("No virtual UAVs yet. Configure the fleet size or add a virtual UAV.")
+        render_assignment_history(snapshot)
         return
 
     uav_id = st.selectbox("Select a virtual UAV", options=list(records), format_func=labels.__getitem__)
     uav = records[uav_id]
     status, availability, battery = st.columns(3)
     status.metric("[SIM] Status", uav["status"])
-    availability.metric("[SIM] Availability", "Available" if uav["available"] else "Unavailable")
+    assigned_uav = any(record["uav_id"] == uav_id for record in snapshot["assignments"])
+    availability.metric("[SIM] Availability", "Assigned" if assigned_uav else "Available" if uav["available"] else "Unavailable")
     battery.metric("[SIM] Battery", f"{uav['battery_pct']}%")
     st.caption(f"Created {uav['created_at']} · Updated {uav['updated_at']}")
     path = f"{FLEET_PATH}/uavs/{uav_id}"
@@ -94,3 +96,5 @@ def draw_virtual_fleet(fetch_api):
     confirmed = st.checkbox("Confirm removal of this virtual UAV", key=f"fleet_remove_{uav_id}")
     if st.button("Remove Virtual UAV", disabled=not confirmed):
         _save(fetch_api, "DELETE", path, "Virtual UAV removed.")
+    render_assignment_controls(fetch_api, snapshot, uav_id=uav_id)
+    render_assignment_history(snapshot)

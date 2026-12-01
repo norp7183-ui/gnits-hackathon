@@ -27,30 +27,42 @@ async def uav_not_found(request: Request, exc: UAVNotFound) -> JSONResponse:
 
 @router.get("")
 def list_fleet(request: Request) -> FleetOverview:
-    return request.app.state.fleet.overview()
+    return request.app.state.coordination.fleet_overview()
 
 
 @router.put("/size")
 def configure_fleet(payload: FleetResize, request: Request) -> FleetOverview:
-    return request.app.state.fleet.resize(payload)
+    coordination = request.app.state.coordination
+    with coordination.lock:
+        request.app.state.fleet.resize(payload)
+        coordination.release_uavs(payload.remove_ids, "UAV removed")
+        return coordination.fleet_overview()
 
 
 @router.post("/uavs", status_code=201)
 def add_uav(payload: FleetName, request: Request) -> VirtualUAV:
-    return request.app.state.fleet.add(payload)
+    with request.app.state.coordination.lock:
+        return request.app.state.fleet.add(payload)
 
 
 @router.get("/uavs/{uav_id}")
 def get_uav(uav_id: UUID, request: Request) -> VirtualUAV:
-    return request.app.state.fleet.get(uav_id)
+    coordination = request.app.state.coordination
+    with coordination.lock:
+        return coordination.describe_uav(request.app.state.fleet.get(uav_id))
 
 
 @router.patch("/uavs/{uav_id}")
 def rename_uav(uav_id: UUID, payload: FleetName, request: Request) -> VirtualUAV:
-    return request.app.state.fleet.rename(uav_id, payload)
+    coordination = request.app.state.coordination
+    with coordination.lock:
+        return coordination.describe_uav(request.app.state.fleet.rename(uav_id, payload))
 
 
 @router.delete("/uavs/{uav_id}", status_code=204)
 def remove_uav(uav_id: UUID, request: Request) -> Response:
-    request.app.state.fleet.remove(uav_id)
+    coordination = request.app.state.coordination
+    with coordination.lock:
+        request.app.state.fleet.remove(uav_id)
+        coordination.release_uavs([uav_id], "UAV removed")
     return Response(status_code=204)

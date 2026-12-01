@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from uuid import uuid4
 import requests
 import streamlit as st
+from frontend.coordination_component import fetch_coordination, render_assignment_controls, render_assignment_history
 
 from src.geo.utils import summarize_polygon
 from src.mission.models import (
@@ -285,7 +286,7 @@ def _render_mission_details(
     if status_val in {MissionStatus.IN_PROGRESS.value, MissionStatus.COMPLETED.value}:
         st.info(
             "🧪 **Planning Lifecycle Only:** In Phase 5, `In Progress` and `Completed` reflect "
-            "mission-plan status only. Virtual UAV flight simulation begins in Phase 6."
+            "mission-plan status only. Virtual UAV movement playback is planned for Phase 6D."
         )
 
     readiness = mission.get("readiness", {})
@@ -418,7 +419,7 @@ def _render_mission_details(
                 st.rerun()
 
 
-def draw_mission_management(api_base_url: str) -> None:
+def draw_mission_management(api_base_url: str, fetch_api) -> None:
     """Render the full Phase 5 Mission Management workspace."""
     _init_mission_ui_state()
     flash_msg = st.session_state.get("mission_flash_success")
@@ -496,3 +497,7 @@ def draw_mission_management(api_base_url: str) -> None:
         active_search_area=active_search_area,
         active_summary=active_summary,
     )
+    snapshot = fetch_coordination(fetch_api)
+    if snapshot is not None:
+        render_assignment_controls(fetch_api, snapshot, mission_id=selected_id)
+        render_assignment_history(snapshot, mission_id=selected_id)

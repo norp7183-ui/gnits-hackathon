@@ -235,7 +235,7 @@ def render_mission_management() -> None:
         "Create, plan, validate, and manage civilian UAV missions. "
         "Connects to Geospatial Intelligence search areas (temporary in-memory storage)."
     )
-    draw_mission_management(api_base_url=API_BASE_URL)
+    draw_mission_management(api_base_url=API_BASE_URL, fetch_api=fetch_api)
 
     st.divider()
     with st.expander("Supported Application Scenarios Reference", expanded=False):

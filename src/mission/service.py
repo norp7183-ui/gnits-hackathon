@@ -367,7 +367,7 @@ class MissionManager:
         if target_status in {MissionStatus.IN_PROGRESS, MissionStatus.COMPLETED}:
             new_metadata["execution_note"] = (
                 "Mission lifecycle status tracked for planning only; "
-                "virtual UAV flight simulation starts in Phase 6."
+                "virtual UAV movement playback is planned for Phase 6D."
             )
 
         updated = existing.model_copy(

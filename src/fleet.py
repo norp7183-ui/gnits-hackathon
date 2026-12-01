@@ -41,6 +41,7 @@ class FleetOverview(BaseModel):
     label: Literal["[SIM]"] = "[SIM]"
     total_count: int
     available_count: int
+    assigned_count: int = 0
     max_size: int = MAX_FLEET_SIZE
     uavs: list[VirtualUAV]
 
