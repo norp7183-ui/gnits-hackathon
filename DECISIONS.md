@@ -267,3 +267,7 @@ Archive explicit successful classifications as versioned SQLite snapshots with s
 ## Phase 8E.1 — Proposed overhead RGB scope
 
 Recommend dominant-scene classification for water, forest/vegetation, agriculture and built-up areas. Gate expansion on independent validation and retain segmentation and disaster-specific tasks as separate evaluations. No dataset or checkpoint has been approved for acquisition. See the [requirements and proposed acceptance targets](AI_RECOGNITION_REQUIREMENTS.md).
+
+## Phase 8E.2A — Dataset and full-scope planning
+
+Recommend EuroSAT RGB v2 for development, NWPU-RESISC45 as a conditional noncommercial fallback, and a bounded, independently labeled NAIP aerial collection for testing. Group leakage, source licenses, class rules and resource ceilings are acceptance gates. Preserve distinct mission applications and the three operating modes in the [master requirements](MASTER_REQUIREMENTS.md). Acquisition, training and Phase 9 implementation require separate approval.

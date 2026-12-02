@@ -150,7 +150,8 @@ Manual controls remain part of the product alongside scripted simulation and fut
 - [ ] Verify the video API in the teammate's frontend and browser.
 - [x] Phase 8D — Opt-in SQLite analysis metadata, provenance and result summaries. [API guide](ANALYSIS_HISTORY_API.md)
 - [x] Phase 8E.1 — [Recognition requirements and technical research](AI_RECOGNITION_REQUIREMENTS.md).
-- [ ] Phase 8E.2 — Dataset research and preparation (separate approval).
+- [x] Phase 8E.2A — [Dataset research, selection and preparation planning](AI_DATASET_PLAN.md) and [original-scope traceability](MASTER_REQUIREMENTS.md).
+- [ ] Phase 8E.2B — Approved acquisition and preparation only (separate approval).
 - [ ] Phase 8E.3 — Pretrained model evaluation against the baseline.
 - [ ] Phase 8E.4 — Training and fine-tuning if justified.
 - [ ] Phase 8E.5 — Independent model evaluation and validation.
@@ -160,6 +161,7 @@ Manual controls remain part of the product alongside scripted simulation and fut
 See the [Phase 8E roadmap](AI_VALIDATION_ROADMAP.md) for evidence requirements and approval gates.
 
 ### Phase 9 — Module Integration
+- [ ] Workspace foundations, four application-specific workflows with shared-clock fictional playback, and joined history and verification. See [Phase 9 proposed subdivisions](MASTER_REQUIREMENTS.md#original-scope-gaps-and-proposed-milestone-gates).
 - [ ] End-to-end integration of Geospatial Search Area, Mission Management, Fleet Simulation, Telemetry, Video/AI Pipeline, and Alerts/Reports
 - [ ] Connect the teammate's frontend incrementally to the existing API. Verify contracts, distinct development origins, synchronized playback, failure handling, and cross-page refresh while Streamlit remains runnable.
 - [ ] Resolve search-area draft and preview needs and mission-create retry parity. Expose existing geospatial helpers through typed backend endpoints if shared or authoritative functionality is needed. Record schema and compatibility changes in the integration guide.

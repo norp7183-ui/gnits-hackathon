@@ -28,6 +28,8 @@
 
 ### Frontend independence
 
+Phase 9 planning connects a unified mission workspace, four distinct application flows, shared-clock fictional scenarios, and joined mission history. Use stable mission, fleet, simulation and analysis identifiers. Keep separately verified backend modules available while the teammate integrates browser workflows. The [master requirements](MASTER_REQUIREMENTS.md#original-scope-gaps-and-proposed-milestone-gates) distinguish existing capabilities from the integration gaps and acceptance criteria.
+
 Python and FastAPI remain the stable backend for Streamlit and any independently developed client. A replacement client can use its own framework, runtime, development server, and port. The backend owns business rules, validation, authoritative records, simulation state, and future AI inference. Frontends own presentation and temporary interaction state. The [API integration guide](SIMULATION_API.md) describes the web contract and setup.
 
 New or changed APIs must use typed, serializable models and documented success and error responses. Preserve stable identifiers, timestamp formats, and field semantics. Update OpenAPI, the guide, and contract tests as part of API changes. Plan a compatible transition for any breaking change.

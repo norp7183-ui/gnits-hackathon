@@ -13,7 +13,7 @@
 - **Phase 4 — Geospatial Intelligence Core Functionality:** All seven primary operator browser checks passed, including polygon vertex editing. Final integration regression remains pending.
 - **Phase 5 — Mission Management:** Operator verified mission management and the create-form reset.
 - **Git / GitHub Continuity:** ✅ Live (`https://github.com/norp7183-ui/gnits-hackathon`, intentionally public)
-- **Development gate:** Phase 8D opt-in visual analysis history is verified. Phase 8E.1 requirements and technical research are complete. Phase 8E.2 requires separate approval. Frontend integration and browser verification are open. See the [requirements](AI_RECOGNITION_REQUIREMENTS.md).
+- **Development gate:** Phase 8E.2A dataset research and original-scope review are complete. Phase 8E.2B acquisition and preparation require separate approval. Phase 8D remains the latest verified application-code checkpoint. Frontend integration and browser verification remain open. See the [dataset plan](AI_DATASET_PLAN.md) and [scope register](MASTER_REQUIREMENTS.md).
 - **Project Guardian audit:** Complete. The first unattended run after the repairs started at 00:42:02 IST on 2026-12-02, returned result `0`, and independently verified the live GitHub branch. The 15-minute task remains active.
 - **Phase 6A — Dynamic Virtual Fleet Management:** Complete. The operator confirmed all nine browser checks passed.
 - **Phase 6B — Multi-Mission Coordination:** Complete. The operator verified assignments, concurrent missions, history, cleanup, and backend availability handling.
@@ -120,6 +120,8 @@ Approved planning additions are Phase 7C (persistence), Phase 9A (staging and co
 ---
 
 ## Verification Register
+
+Phase 8E.2A was documentation-only. Historical scope was checked against `48d1e78` and current services. Latest application verification remains 155 tests and 61 Python files at `dbfba0b`. Planned research and dataset acquisition are not implementation evidence.
 
 Phase 8E.1 was documentation-only. Verified source records and local diagnostics without installations or dataset downloads. C: had about 27.79 GB free. Application code, dependencies and schemas match the Phase 8D checkpoint. See [requirements, targets and feasibility](AI_RECOGNITION_REQUIREMENTS.md).
 

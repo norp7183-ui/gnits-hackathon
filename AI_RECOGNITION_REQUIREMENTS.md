@@ -1,5 +1,7 @@
 # Phase 8E.1 visual intelligence requirements
 
+The [8E.2A dataset plan](AI_DATASET_PLAN.md) records candidate selection, mapping, independent evaluation and resource budgets. The [master requirements](MASTER_REQUIREMENTS.md) keep mission workflows, geospatial intelligence, simulation and safety in scope alongside this initial visual pilot.
+
 ## Baseline and recommended scope
 
 AURORA already runs genuine local SqueezeNet 1.1 CPU classification on JPEG/PNG images and timestamped MP4/WebM samples. SQLite optionally stores the original typed predictions and model metadata. This establishes a working inference pipeline. The Phase 8B/8C tests also exposed domain mismatch. A river flood was labeled seashore, a lava clip yielded goldfish, and the storm clip yielded unrelated labels. Those runs establish execution and latency only. See the [image evidence](IMAGE_ANALYSIS_API.md#integrated-cpu-measurements) and [video evidence](VIDEO_ANALYSIS_API.md#live-cpu-measurements).
@@ -64,3 +66,14 @@ The teammate can already design for readiness, uploads, ranked classes, timing a
 ## Phase 8E.2 acceptance requirements
 
 Compare candidates using official sources and record version, publisher, DOI or URL, access, category and annotation details, supported modalities, resolution, counts, compressed and extracted size, redistribution terms, bias and target fit. Verify the license for the exact asset. EuroSAT's repository license does not by itself establish rights for every external distribution artifact. LoveDA is academic/noncommercial with Google Earth conditions. Sen1Floods11's artifact-specific terms require separate confirmation. Select a small licensed overhead RGB subset with independent source groups, hard negatives and well-defined classes. Obtain approval before acquisition and publish the expected storage and split manifest design. No dataset or checkpoint was selected for download. See the [research register](RESEARCH_REFERENCES.md).
+
+## Later capability experiments
+
+These architecture examples are evaluation starting points. Qualify artifact licenses, target annotations and local resource use separately before any acquisition or installation.
+
+| Objective | Model and data to evaluate | Laptop and integration implications |
+| --- | --- | --- |
+| Multilabel land cover and general infrastructure | Compact CNN with independent class scores and complete scene tags, or use reviewed land-cover masks to derive tags. Report per-label support and AP/F1. | A small head could reuse CPU inference and sampled frames. Requires a separate multilabel result and threshold validation. Describe visible land use only. |
+| Surface water and flooded landscapes | Lightweight encoder-decoder for licensed RGB masks. Flood labels additionally need event context and permanent-water negatives. SAR results are a separate modality. Measure held-out water and flood IoU/Dice. | Start by measuring one small tile at a time. Masks add label cost, spatial alignment and display work. Distinguish water delineation from flood assessment. |
+| Smoke, wildfire and civilian emergency observation | Begin with a small RGB classifier for visible cues. Evaluate boxes only if representative box annotations and hard negatives exist. Group data and metrics by event. | Frame labels can accompany fictional incident review. Keep actual AI observations and simulation state separate. Cloud, haze and sensor limitations reduce reliability. |
+| Visible change and damage indicators | Compare registered before/after segmentation or a lightweight paired encoder. Use event-separated change polygons and expert review. | Two-image preprocessing, alignment and memory need a separate pilot. It must quantify false changes from lighting and registration and requires a distinct result type. |

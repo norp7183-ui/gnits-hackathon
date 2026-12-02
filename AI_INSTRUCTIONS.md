@@ -1,5 +1,7 @@
 # AI Assistant Instructions — Project Guardian
 
+Consult [MASTER_REQUIREMENTS.md](MASTER_REQUIREMENTS.md) before beginning or closing any significant phase. Update its stable requirement rows and evidence whenever a requirement is implemented, verified, revised or deferred with approval. Preserve original scope, documented constraints and approval gates. Carry unresolved items forward explicitly.
+
 > **IMPORTANT: Read this file completely before modifying any code or files in this project.**
 
 ---

@@ -13,7 +13,7 @@
 | **Repository URL** | `https://github.com/norp7183-ui/gnits-hackathon` (Public. Authorized contributors only can push.) |
 | **Local Workspace** | The local clone directory, for example `$env:USERPROFILE\Projects\gnits-hackathon` |
 | **Active Branch** | `main` |
-| **Phase Checkpoint** | Phase 8E.1 recognition requirements. Phase 8E.2 requires separate approval. |
+| **Phase Checkpoint** | Phase 8E.2A dataset and scope planning complete. Phase 8E.2B requires separate approval. |
 | **Last Updated** | `2026-12-02` |
 
 > Run `git log --oneline -10` and `git status` to confirm the exact current `HEAD` and working tree state before making any edits.
@@ -139,7 +139,7 @@ The [dependency audit](ARCHITECTURE.md#frontend-independence) identifies the rem
 
 ## 5. Development Roadmap & Exact Next Task
 
-- **Current Stage:** Phases 5, 6A, and 6B are operator verified. Phase 6C browser verification remains open. Phase 8D adds opt-in [analysis history](ANALYSIS_HISTORY_API.md). Phase 8E.1 completed the [recognition requirements](AI_RECOGNITION_REQUIREMENTS.md). Phase 8E.2 and deployment require explicit approval.
+- **Current Stage:** Phases 5, 6A, and 6B are operator verified. Phase 6C browser verification remains open. Phase 8D is the latest verified application-code checkpoint. Phase 8E.2A completed the [dataset plan](AI_DATASET_PLAN.md) and [scope register](MASTER_REQUIREMENTS.md). Acquisition, Phase 8E.3, Phase 9 and deployment require explicit approval. The registered theme and original Level 1 problem statement await operator documents.
 - **Official Roadmap:**
   - **Phase 5:** Mission Management *(operator verified)*
   - Phase 6A — Dynamic Virtual Fleet Management

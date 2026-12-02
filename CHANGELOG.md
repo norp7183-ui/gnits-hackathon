@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-02] Phase 8E.2A Dataset and Original Scope Planning
+
+- Recovered original requirements and documented current evidence, deferred features and mission integration gaps in the canonical master register.
+- Compared dataset candidates, planned the baseline and independent evaluation, and estimated storage. Acquisition and application implementation remain approval-gated.
+
 ## [2026-12-02] — Phase 8D Analysis History and Expanded Phase 8E Roadmap
 
 - Added opt-in SQLite history for completed image and video classifications, including original model provenance, summaries and source hashes.

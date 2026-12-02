@@ -55,6 +55,19 @@ The clips support feasibility checks. The [live benchmark](VIDEO_ANALYSIS_API.md
 
 The project requirements and evaluation protocol are in [AI_RECOGNITION_REQUIREMENTS.md](AI_RECOGNITION_REQUIREMENTS.md). No dataset or model artifacts were downloaded for this research.
 
+## Phase 8E.2A dataset and scope sources
+
+| Primary source | Finding and bounds |
+| --- | --- |
+| [EuroSAT RGB v2 publisher record](https://zenodo.org/records/7711810), Helber et al. (2018), [journal paper](https://doi.org/10.1109/JSTARS.2019.2918242) | Exact RGB release, checksum, size and MIT listing verified. Respect [Copernicus terms](https://dataspace.copernicus.eu/terms-and-conditions). Use satellite development data and evaluate aerial imagery separately. |
+| [Bag-of-Visual-Words and Spatial Extensions for Land-Use Classification](https://faculty.ucmerced.edu/snewsam/papers/Yang_ACMGIS10_BagOfVisualWords.pdf), Yi Yang and Shawn Newsam (2010), DOI [10.1145/1869790.1869829](https://doi.org/10.1145/1869790.1869829) | Overhead land-use benchmark derived from public-domain USGS imagery. The research use context and source imagery status do not settle release-specific annotation redistribution rights. |
+| [Remote Sensing Image Scene Classification](https://gcheng-nwpu.github.io/#Datasets), Gong Cheng, Junwei Han and Xiaoqiang Lu (2017), DOI [10.1109/JPROC.2017.2675998](https://doi.org/10.1109/JPROC.2017.2675998) | NWPU author lists 700 RGB scenes per class and CC BY-NC 4.0. A fallback for noncommercial research, pending exact archive and overlap checks. |
+| [AID project](https://captain-whu.github.io/AID/), Gui-Song Xia et al. (2017), DOI [10.1109/TGRS.2017.2685945](https://doi.org/10.1109/TGRS.2017.2685945) | Multisource aerial scene benchmark with varied resolutions. Research protocols were verified on the project page. Artifact licensing and archive sizes remain unresolved. |
+| [USGS EROS NAIP](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip), USDA/USGS (2018 product documentation) | Orthorectified aerial imagery with geographic tile and year metadata. Candidate independent collection, subject to item rights and group design. Growing-season US imagery does not represent all domains. |
+| [The GeoJSON Format](https://www.rfc-editor.org/rfc/rfc7946), Howard Butler et al. (2016), DOI [10.17487/RFC7946](https://doi.org/10.17487/RFC7946) | Standards reference for geographic geometry and coordinate interpretation. Keep persisted GeoJSON separate from board display coordinates and document any transformations. |
+| [Impact of Cloud on Active Fire Detections](https://wiki.earthdata.nasa.gov/spaces/FIRMS/blog/2024/08/07/382276882/The%2BImpact%2Bof%2BCloud%2Bon%2BActive%2BFire%2BDetections), NASA FIRMS (2024) | Cloud and thick smoke can obscure satellite fire observations. Useful as a caution for experimental verification, without implying RGB performance or validating wildfire severity. |
+| [AURORA original design](https://github.com/norp7183-ui/gnits-hackathon/commit/48d1e78) (2026) and [verified application checkpoint](https://github.com/norp7183-ui/gnits-hackathon/commit/dbfba0b4f982594d049905326de0f9e54cd514c2) | Internal primary evidence for original modes, simulations and measured technical feasibility. Use the [master register](MASTER_REQUIREMENTS.md) for scope and [dataset plan](AI_DATASET_PLAN.md) for research decisions. |
+
 ## Entry template
 
 Create one entry per verified source.

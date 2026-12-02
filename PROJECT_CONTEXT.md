@@ -1,5 +1,9 @@
 # Project Context — SkyMind UAV Intelligence Platform
 
+[MASTER_REQUIREMENTS.md](MASTER_REQUIREMENTS.md) is the canonical scope and evidence register. AURORA integrates mission management, geospatial intelligence, virtual fleet coordination, simulation and visual intelligence. The four-class environmental pilot supports one part of that platform. The original Level 1 problem statement and registered hackathon theme await operator confirmation.
+
+Keep civilian Search and Rescue, Disaster Management, fictional Border Patrolling, and Infrastructure and Environmental Assessment as distinct workflows. Border Patrolling is an interactive software-only demonstration with fictional boundaries, predefined motion and simulated conditions. Future hardware adapter compatibility is a separate mode.
+
 > **CANONICAL PROJECT VISION — Do not modify without team agreement.**
 > AI assistants: Read this file completely before touching any code.
 > Last Updated: 2026-11-29 18:33 IST
