@@ -136,9 +136,11 @@ Manual controls remain part of the product alongside scripted simulation and fut
 - [ ] Integrate the safety views and complete the [browser checklist](SAFETY_API.md#pending-browser-verification).
 - [ ] Scope future scripted handovers, expanded recharge and recovery demonstrations, simulated coordination, and performance comparisons separately.
 
-### Phase 7C — Database and Persistence Layer (planned, approval required)
-- [ ] Evaluate SQLite, PostgreSQL, SQLAlchemy and Alembic. Add environment configuration, local initialization, versioned migrations and repeatable fictional seeds.
-- [ ] Persist authoritative data and history behind existing services and API contracts. Verify relationships, transaction consistency, restart behavior, backup and restore.
+### Phase 7C — Database and Persistence Layer
+- [x] Add local SQLite configuration, automatic initialization, versioned migrations and a fictional setup example.
+- [x] Persist authoritative data and history. Verify rollback, restart, backup and isolated restore.
+- [ ] Verify browser behavior against restored data and archived simulation history.
+- [ ] Evaluate PostgreSQL and adapter tooling before shared deployment.
 
 ### Phase 8 — Video/Image Analysis
 - [ ] Verify pretrained model, framework, weights and dataset licenses and availability. Measure inference time, memory use and detection quality on representative laptop workloads before evaluating online inference.

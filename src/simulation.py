@@ -227,6 +227,7 @@ class Playback:
     session_id: UUID = field(default_factory=uuid4)
     origin: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     status: Status = "ready"
+    observed_elapsed: float = field(default=0.0, compare=False)
     epoch: int = 0
     next_sample: int = 0
     sequence: int = 0
@@ -246,6 +247,7 @@ class Playback:
 
     def advance(self, now: float) -> float:
         elapsed = self.clock.read(now)
+        self.observed_elapsed = elapsed
         if self.status != "running":
             return elapsed
         while self.next_sample < len(SAMPLE_TIMES) and SAMPLE_TIMES[self.next_sample] <= elapsed:

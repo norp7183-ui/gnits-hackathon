@@ -16,7 +16,7 @@ Preview is read-only. After operator confirmation, POST the current `epoch`, the
 
 The start event records the operator action. Authored events at 0.75 and 1.5 simulated seconds after start record observation and completion. Pause freezes progress and speed changes affect future progress. Stop or natural playback completion interrupts an unfinished demonstration. Acknowledgement and resolution remain explicit actions in the separate incident API. Outcomes leave telemetry and application records unchanged.
 
-Use `snapshot.safety` for synchronized counts. Reset clears records and advances the epoch. Session removal or invalidation and backend restart discard the records. Expect 404 for missing references, 409 for conflicts such as stale epoch, duplicate start or incompatible status, and 422 for malformed requests. During an outage, mark retained information stale, disable mutations, and rediscover the session on reconnect.
+Use `snapshot.safety` for synchronized counts. Reset clears active records and advances the epoch. Session removal, invalidation and restart discard the active view. SQLite retains committed demonstrations and their events in the [run archive](DATABASE_GUIDE.md#what-persists). Expect 404 for missing references, 409 for conflicts such as stale epoch, duplicate start or incompatible status, and 422 for malformed requests. During an outage, mark retained information stale, disable mutations, and rediscover the session on reconnect.
 
 ## Pending browser verification
 

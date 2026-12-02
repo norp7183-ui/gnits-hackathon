@@ -26,7 +26,7 @@ The predefined fictional script records a participant communication interruption
 
 Use `snapshot.incidents.counts` for status totals synchronized with the playback frame. It contains `total`, `active`, `acknowledged` and `resolved`. When separately fetched lists or history have a different clock or epoch, use their own timestamps and discard stale results after reset. Treat 404 as an absent session or incident, 409 as a state or reference conflict, and 422 as an invalid request. For backend unavailability, mark any prior view stale and disable mutations until the session is rediscovered.
 
-Reset clears the active incident ledger, history, and retry IDs and increments the epoch. Session removal, invalidation, and process restart discard the ledger. A run retains up to 128 incidents per epoch including reserved space for the authored script, with at most three history events per incident.
+Reset clears the active incident ledger, history, and retry IDs and increments the epoch. Session removal, invalidation, and process restart discard the active ledger. SQLite retains committed incident records and events in the [run archive](DATABASE_GUIDE.md#what-persists). A run retains up to 128 incidents per epoch including reserved space for the authored script, with at most three history events per incident.
 
 ## Pending browser verification
 

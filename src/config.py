@@ -32,7 +32,7 @@ class Settings:
     default_lon: float = float(os.getenv("DEFAULT_LON", "78.3977"))
     sim_tick_ms: int = int(os.getenv("SIM_TICK_MS", "1000"))
     default_uav_count: int = int(os.getenv("DEFAULT_UAV_COUNT", "4"))
-    data_store: str = os.getenv("DATA_STORE", "memory")
+    data_store: str = os.getenv("DATA_STORE", "sqlite")
 
 
 settings = Settings()

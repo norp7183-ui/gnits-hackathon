@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-02] — Phase 7C Local SQLite Persistence
+
+- Added automatic database initialization, schema migrations, transactional durable records and a historical run API.
+- Restored saved configurations in a new ready epoch on restart. Added isolated rollback, backup and restoration verification.
+
 ## [2026-12-02] — Phase 7B Fictional Safety and Response Demonstrations
 
 - Added eight fictional advisory presets with operator review, explicit starts, authored events, independent history and synchronized snapshot counts.

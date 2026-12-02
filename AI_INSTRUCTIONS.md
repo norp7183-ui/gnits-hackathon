@@ -135,7 +135,7 @@ Keep software, infrastructure and hosting expenditure at ₹0. Prefer appropriat
 
 Plan durable backend storage with stable relationships, explicit transaction boundaries and unchanged frontend API contracts. Evaluate SQLite locally and PostgreSQL for shared environments. Keep runtime clocks and render state transient. Commit schema, migrations and reviewed fictional fixtures only. Keep databases, uploads, credentials and private data outside the public repository. Guardian backs up source. Plan separate protected database and media backups.
 
-Phase 7C owns persistence implementation. Phase 9A and Phase 12 own authorized staging and deployment work. Preserve independent offline development, isolated testing and configurable environments. Obtain approval before adding database infrastructure, creating cloud resources or deploying. See [the persistence plan](ARCHITECTURE.md#planned-persistence-and-deployment).
+Phase 7C provides local SQLite. Use isolated databases for tests, version schema changes, and keep existing APIs independent of storage. Preserve persistent history on playback reset and restart. Phase 9A and Phase 12 own authorized staging and deployment work. Obtain approval before adding shared database infrastructure, creating cloud resources or deploying. See the [database guide](DATABASE_GUIDE.md).
 
 Record backend implementation, automated tests, live API checks, frontend implementation, browser checks, cross-module integration, deployment and offline rehearsal separately. Carry forward verified evidence with its checkpoint. Fix significant backend defects before dependent work. Stable, verified backend contracts can support authorized backend development while browser checks remain open.
 

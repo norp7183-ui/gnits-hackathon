@@ -13,7 +13,7 @@
 - **Phase 4 — Geospatial Intelligence Core Functionality:** All seven primary operator browser checks passed, including polygon vertex editing. Final integration regression remains pending.
 - **Phase 5 — Mission Management:** Operator verified mission management and the create-form reset.
 - **Git / GitHub Continuity:** ✅ Live (`https://github.com/norp7183-ui/gnits-hackathon`, intentionally public)
-- **Development gate:** Phase 6D backend audit passed. Phase 7A and Phase 7B backend implementations are complete. Phase 7C and deployment require explicit approval. Teammate frontend integration and remaining browser verification are open.
+- **Development gate:** Phase 6D backend audit passed. Phase 7A through 7C are implemented. Phase 8 and deployment require explicit approval. Frontend integration and browser verification are open.
 - **Project Guardian audit:** Complete. The first unattended run after the repairs started at 00:42:02 IST on 2026-12-02, returned result `0`, and independently verified the live GitHub branch. The 15-minute task remains active.
 - **Phase 6A — Dynamic Virtual Fleet Management:** Complete. The operator confirmed all nine browser checks passed.
 - **Phase 6B — Multi-Mission Coordination:** Complete. The operator verified assignments, concurrent missions, history, cleanup, and backend availability handling.
@@ -96,7 +96,7 @@ The final repository-wide suite passed 105 tests, and 43 Python files compiled. 
 | Item | Status | Target Stage |
 |------|--------|--------------|
 | **Browser-level polygon vertex editing** | Repaired and verified against the isolated browser and the primary operator's laptop. | Final regression verification |
-| **Temporary persistence (no DB)** | FastAPI process memory owns missions, fleet, assignments, coverage, playback and incidents. Restarting clears runtime records. | Phase 7C — Database and Persistence Layer |
+| **Local persistence** | SQLite stores missions, fleet, assignments, coverage, configurations and run archives. Playback clocks restart at zero in a new epoch. | PostgreSQL and staging remain unverified. |
 
 ---
 
@@ -120,6 +120,8 @@ Approved planning additions are Phase 7C (persistence), Phase 9A (staging and co
 ---
 
 ## Verification Register
+
+Phase 7C passed 128 repository tests, and all 52 Python files compiled. Controlled loopback FastAPI shutdown and restart verified durable records, a new ready playback epoch and interrupted run history. The same check opened a consistent backup in a separate backend. Phase 7C browser verification remains pending. See the [database guide](DATABASE_GUIDE.md).
 
 Phase 7B is implemented. Focused automated tests and loopback FastAPI verified advisory review, explicit start, authored timing and independent incident status. Frontend integration, personal and delegated browser verification, deployment and offline rehearsal remain pending. See the [safety API](SAFETY_API.md).
 

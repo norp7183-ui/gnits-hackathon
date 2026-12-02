@@ -42,7 +42,7 @@ New or changed APIs must use typed, serializable models and documented success a
 | Phase 6A–6C fleet, coordination, and coverage | FastAPI owns fleet records, associations, history, and coverage boards and validates changes. Streamlit filters choices for display and holds selections and confirmations. | Use the server responses for eligibility and refresh dependent views after mutations. Keep recorded mission geography separate from fictional board coordinates. |
 | Phase 6D playback | The backend owns the clock, session state, synchronized snapshots, and synthetic events. The playback core has no Streamlit dependency. | Build the teammate's playback controls and rendering over the existing API and validate them in the browser. |
 
-The current mutable backend stores are process-local and in memory. Clients connected to the same backend process share those records. Restarting that process clears runtime data. Integration should use a single backend worker with the current stores.
+Clients share one backend worker. SQLite stores durable records and the backend owns the temporary playback clock. A restart reloads configurations at zero elapsed time in a fresh epoch.
 
 Keep Streamlit as a development and regression client during incremental integration. Phase 9 connects and verifies feature groups against the same backend. Phase 11 finishes the unified frontend and requires full browser end-to-end parity, failure-path checks, and operator acceptance before replacement. Keep Streamlit runnable as a fallback during evaluation.
 
@@ -168,7 +168,7 @@ The mission registry distinguishes errors from successful empty results. When th
 
 ### Phase 6A — Dynamic Virtual Fleet Management
 
-`src/fleet.py` owns the typed virtual UAV records and the in-memory fleet service. FastAPI creates one registry per app instance, using a single worker for a shared in-memory view. Streamlit reads snapshots and sends mutations over HTTP. Backend restart clears the registry.
+`src/fleet.py` owns typed virtual UAV records and fleet rules. FastAPI loads the registry into one backend worker. Streamlit reads snapshots and sends mutations over HTTP. SQLite mode restores the saved registry after restart.
 
 `GET /api/fleet` returns synthetic records and total and available counts. `PUT /api/fleet/size` grows the fleet with unique default names or shrinks it only when given the exact IDs to remove. `POST /api/fleet/uavs` adds one virtual UAV. `GET`, `PATCH`, and `DELETE /api/fleet/uavs/{uav_id}` read, rename, and remove a record. Names are unique ignoring case. A lock protects mutations and count snapshots. Initial values are synthetic Idle, Available, and 100% battery. The 1,000-record ceiling bounds an in-memory demo request.
 
@@ -176,7 +176,7 @@ The legacy `/api/drones` endpoint continues to report deployed simulated UAVs. C
 
 ### Phase 6B — Fictional Mission Coordination
 
-FastAPI binds the existing mission manager and virtual fleet to a single `CoordinationService` per app. The service indexes active associations by UAV ID and records append-only UTC events with stable assignment and event IDs. No data or writable assignment state lives in Streamlit. One backend worker serves a shared in-memory view. Restarting the process clears all records and history.
+FastAPI binds the mission manager and virtual fleet to a single `CoordinationService` per app. The service indexes active associations by UAV ID and records append-only UTC events with stable assignment and event IDs. SQLite mode retains both assignments and history across restarts. Streamlit uses the FastAPI contract.
 
 Both pages consume `GET /api/coordination` for a consistent fleet snapshot, assignment options, active associations, and history. `POST /api/coordination/assignments` creates one association per available UAV for any existing mission outside its terminal states. The UI offers manual, fictional briefing, and fictional report-review examples. `DELETE /api/coordination/assignments/{uav_id}` requires the current assignment ID so a stale confirmation cannot clear a later association.
 
@@ -325,7 +325,7 @@ All UI rendering checks `is_simulated()` → shows `[SIM]` label if True.
 
 #### Planned persistence and deployment
 
-Permanent storage is planned for Phase 7C. Evaluate SQLite for single-user local development, offline demos and isolated teammate testing, and PostgreSQL for shared staging and deployment. SQLAlchemy and Alembic are candidates. Validate transaction behavior, constraints and migration parity on both engines before selecting tools. Supply connection settings through environment configuration such as `DATABASE_URL` when persistence is implemented. Keep credentials outside Git. Frontends keep using FastAPI.
+Phase 7C uses SQLite through Python's bundled driver for local development, isolated tests and offline demos. The workspace commits linked changes under the coordination lock and applies versioned SQL migrations at startup. PostgreSQL, SQLAlchemy and Alembic remain candidates for shared deployment. See the [database guide](DATABASE_GUIDE.md).
 
 | Current owner | Durable records and migration boundary |
 | --- | --- |
@@ -337,7 +337,7 @@ Permanent storage is planned for Phase 7C. Evaluate SQLite for single-user local
 
 Keep reusable service rules and introduce repositories only as implementations need them. Map persisted rows to existing typed API models. Use foreign keys and transactions for linked mutations including mission lifecycle, association release and coverage cleanup. Define retention and deletion behavior for history before introducing cascading deletes. Today these operations coordinate with in-process locks. A database implementation must preserve atomicity across processes and test concurrent writes. In-memory records are disposable today. Evaluate explicit export/import with stable IDs and reference validation if a running demo needs migration.
 
-Today a backend restart clears user-created runtime records and returns to startup defaults. With persistence, reload durable records and return playback to a safe ready or interrupted state under a documented contract. Keep monotonic anchors, interpolation, current frames and transient UI state in memory. Avoid writes per sample, render or poll. A completed or reset run may have an archived history while its active projection is cleared.
+SQLite reloads durable records and valid configurations after restart. Playback opens in a fresh ready epoch, while the old interrupted run retains its last committed summary. Monotonic anchors, interpolation, current frames and temporary UI state stay in memory. Reads write only when they materialize durable lifecycle changes.
 
 Plan automatic local schema initialization and versioned migrations, reproducible opt-in fictional datasets, and isolated test databases and media. Phase 9A evaluates shared staging. Phase 12 prepares a stable demonstration deployment and an offline local fallback. Before deployment, verify environment configuration, exact browser origin allowlists, authentication and access control, migration and database restore procedures, media isolation and retention, inference CPU/GPU, memory and model availability, and health checks for API readiness and dependencies. Evaluate current provider restrictions, resource limits and costs only when deployment planning is authorized.
 

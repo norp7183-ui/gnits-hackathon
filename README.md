@@ -52,7 +52,7 @@ A software-only UAV mission planning and geospatial intelligence project. The lo
 - **Frontend / Dashboard:** Streamlit
 - **Planned computer vision:** OpenCV and YOLOv8 (Ultralytics)
 - **Geospatial / Maps:** Leaflet.js or Folium
-- **Database:** FastAPI in-memory mission store. Restarting FastAPI clears mission records.
+- **Database:** Local SQLite by default. Saved records survive restart, and playback returns to zero in a new ready epoch. See the [database guide](DATABASE_GUIDE.md).
 
 > See [`DECISIONS.md`](DECISIONS.md) for finalized choices.
 

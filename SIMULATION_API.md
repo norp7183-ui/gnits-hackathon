@@ -91,9 +91,9 @@ Lifecycle and scripted activity events use the same simulated clock. The combina
 - **404** means a mission, UAV, or session reference is missing. Removing or unassigning a participating UAV, or cancelling, completing, or deleting its mission, discards the session and its history.
 - **409** means the current state prevents an operation. Examples include duplicate participants, missing region bindings, illegal lifecycle actions, a duplicate session for a mission, and deletion during running or paused playback. If a board edit moves or clears a participating binding or changes its layout, the next direct session request reports 409 and discards that session. Listing hides invalidated sessions.
 - **422** means the request shape or value is invalid. Examples include an unknown action, malformed UUID, extra fields, and a speed outside the supported range.
-- **Backend unreachable:** hold the last display as stale if desired and disable write controls. On reconnect, discover the session through the mission query. A full FastAPI restart clears all in-memory records. Normal frontend navigation leaves backend playback intact.
+- **Backend unreachable:** mark the last display stale and disable write controls. On reconnect, rediscover the session through the mission query. In SQLite mode a restored configuration is ready at zero elapsed time in a new epoch. Older durable histories are available through the archive API. In memory mode a restart discards records.
 
-One FastAPI process owns all temporary records. The existing mission, coordination, fleet, and coverage routes continue to supply their existing views. The frontend teammate owns integration and browser verification.
+One FastAPI process owns the active clock. The existing mission, coordination, fleet, and coverage routes continue to supply their existing views. See the [database guide](DATABASE_GUIDE.md) for restart and archive behavior. The frontend teammate owns integration and browser verification.
 
 ## Pending browser verification
 

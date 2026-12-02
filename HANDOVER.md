@@ -13,7 +13,7 @@
 | **Repository URL** | `https://github.com/norp7183-ui/gnits-hackathon` (Public. Authorized contributors only can push.) |
 | **Local Workspace** | The local clone directory, for example `$env:USERPROFILE\Projects\gnits-hackathon` |
 | **Active Branch** | `main` |
-| **Phase Checkpoint** | Phase 7B backend safety demonstrations. Playback, incident and safety frontend integration and browser verification pending. |
+| **Phase Checkpoint** | Phase 7C local SQLite persistence. Frontend integration and browser verification pending. |
 | **Last Updated** | `2026-12-02` |
 
 > Run `git log --oneline -10` and `git status` to confirm the exact current `HEAD` and working tree state before making any edits.
@@ -135,11 +135,11 @@ The [dependency audit](ARCHITECTURE.md#frontend-independence) identifies the rem
 ### Phase 7B — Fictional safety demonstrations
 
 - Eight advisory presets, explicit operator starts and authored walkthroughs share the playback clock. Safety completion leaves the linked incident lifecycle unchanged. The [safety API](SAFETY_API.md) documents integration and pending browser checks.
-- Demonstrations are process-local and clear on reset, session removal or restart. Phase 7C is the next backend milestone and requires approval.
+- Active demonstration views clear on reset, session removal or restart. Phase 7C retains committed events in SQLite history.
 
 ## 5. Development Roadmap & Exact Next Task
 
-- **Current Stage:** Phases 5, 6A, and 6B are operator verified. Phase 6C browser verification remains open with the teammate. Phase 6D, Phase 7A and Phase 7B backend work is complete. Playback, incident and safety frontend integration remain pending. Phase 7C and deployment require explicit approval.
+- **Current Stage:** Phases 5, 6A, and 6B are operator verified. Phase 6C browser verification remains open. Phase 6D through Phase 7C backend work is complete. Frontend integration remains pending. Phase 8 and deployment require explicit approval.
 - **Official Roadmap:**
   - **Phase 5:** Mission Management *(operator verified)*
   - Phase 6A — Dynamic Virtual Fleet Management
@@ -167,7 +167,7 @@ The expenditure target is ₹0. Keep local development, authorized shared stagin
 
 Use GitHub Issues or an equivalent free workflow for teammate bug reports. Include the module, steps, expected and actual behavior, severity, application version or Git checkpoint, and sanitized screenshots or logs as relevant. Keep private evidence and registration information outside public issues and commits.
 
-Persistent storage is planned. Evaluate SQLite locally and PostgreSQL in shared environments. Use the existing service and identifier boundaries and preserve the frontend API contracts. Current state is process-local and clears on restart. Guardian protects reviewed source and schema. Plan protected database and media backups separately. See the [migration and deployment plan](ARCHITECTURE.md#planned-persistence-and-deployment).
+SQLite initializes locally at `data/aurora.db` by default. Use one backend per file. Runtime playback requires an explicit start after restart. Guardian protects source and schema. Back up databases separately using the [database guide](DATABASE_GUIDE.md). PostgreSQL remains unverified.
 
 Project Guardian verifies the live branch, retries unpublished commits from a clean checkout, and stops on divergence or a security finding. See `SETUP.md` and `RECOVERY_GUIDE.md`. The operator approved Phase 6D backend work independently of the remaining Phase 6C browser checks.
 

@@ -59,7 +59,7 @@ class MissionStatusTransitionRequest(BaseModel):
 
 class MissionRegistryResponse(BaseModel):
     count: int
-    persistence: Literal["in-memory"] = "in-memory"
+    persistence: Literal["in-memory", "sqlite"] = "in-memory"
     is_simulated: Literal[True] = True
     missions: list[MissionResponse]
 
@@ -73,7 +73,8 @@ def list_scenarios():
 @router.get("/status")
 def mission_status(request: Request):
     """Return current mission status."""
-    missions = request.app.state.missions.list_missions()
+    with request.app.state.coordination.lock:
+        missions = request.app.state.missions.list_missions()
     active = next((m for m in missions if m.status == MissionStatus.IN_PROGRESS), None)
     return {
         "status": "active_plan_only" if active is not None else "idle",
@@ -99,15 +100,14 @@ def list_missions(
     priority: Optional[MissionPriority] = Query(default=None),
     q: Optional[str] = Query(default=None),
 ) -> MissionRegistryResponse:
-    """List missions stored in temporary in-memory storage with optional filters."""
-    missions = request.app.state.missions.list_missions(
-        status=status,
-        mission_type=mission_type,
-        priority=priority,
-        search_query=q,
-    )
+    """List missions in the active workspace with optional filters."""
+    with request.app.state.coordination.lock:
+        missions = request.app.state.missions.list_missions(
+            status=status, mission_type=mission_type, priority=priority, search_query=q,
+        )
     return MissionRegistryResponse(
         count=len(missions),
+        persistence="sqlite" if request.app.state.workspace is not None else "in-memory",
         missions=[request.app.state.missions.describe_mission(mission) for mission in missions],
     )
 
@@ -118,7 +118,7 @@ def create_mission(
     request: Request,
     idempotency_key: Annotated[Optional[UUID], Header()] = None,
 ) -> MissionResponse:
-    """Create a new Draft mission in temporary in-memory storage."""
+    """Create a new Draft mission in the active workspace."""
     try:
         with request.app.state.coordination.lock:
             mission = request.app.state.missions.create_mission(
@@ -135,7 +135,8 @@ def create_mission(
 def get_mission(mission_id: str, request: Request) -> MissionResponse:
     """Retrieve a single mission by ID."""
     try:
-        mission = request.app.state.missions.get_mission(mission_id)
+        with request.app.state.coordination.lock:
+            mission = request.app.state.missions.get_mission(mission_id)
     except MissionNotFoundError as exc:
         raise HTTPException(status_code=http_status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     return request.app.state.missions.describe_mission(mission)
@@ -168,7 +169,7 @@ def transition_mission_status(mission_id: str, payload: MissionStatusTransitionR
 
 @missions_router.delete("/{mission_id}")
 def delete_mission(mission_id: str, request: Request):
-    """Delete a mission from temporary in-memory storage."""
+    """Delete a mission from the active workspace."""
     try:
         with request.app.state.coordination.lock:
             request.app.state.coordination.delete_mission(mission_id)

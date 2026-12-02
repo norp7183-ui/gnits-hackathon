@@ -1,8 +1,13 @@
 """AURORA FastAPI application entry point."""
 
 from datetime import datetime, timezone
-from fastapi import FastAPI
+import logging
+import os
+from pathlib import Path
+
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from src.config import settings
 from src.coordination import Assignment, CoordinationService
@@ -17,9 +22,11 @@ from src.api.routes_video import router as video_router
 from src.api.routes_detections import router as detections_router
 from src.api.routes_simulation import register_simulation_routes
 from src.simulation import SimulationService
+from src.database import DEFAULT_PATH, DatabaseError, SQLiteWorkspace
+from src.workspace import Workspace
 
 
-def create_app(mission_manager: MissionManager | None = None) -> FastAPI:
+def create_app(mission_manager: MissionManager | None = None, *, database_path: Path | None = None) -> FastAPI:
     """Create and configure the AURORA FastAPI application."""
     app = FastAPI(
         title=settings.app_name,
@@ -43,7 +50,7 @@ def create_app(mission_manager: MissionManager | None = None) -> FastAPI:
             "app_name": settings.app_name,
             "app_title": settings.app_title,
             "version": "0.3.0",
-            "phase": "Phase 6D — Backend Simulation Playback",
+            "phase": "Phase 7C — Database and Persistence",
             "is_simulated": True,
             "hardware_connected": False,
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -61,6 +68,21 @@ def create_app(mission_manager: MissionManager | None = None) -> FastAPI:
     app.state.coordination = CoordinationService(app.state.missions, app.state.fleet)
     app.state.coverage = CoverageService(app.state.coordination)
     app.state.simulation = SimulationService(app.state.coverage)
+    app.state.workspace = None
+    if database_path is not None:
+        if mission_manager is not None:
+            raise ValueError("A persistent app initializes its own mission manager.")
+        workspace = Workspace(SQLiteWorkspace(database_path), app.state.simulation)
+        app.state.workspace = workspace
+        app.state.coordination.lock = workspace
+        app.state.simulation.on_archive = workspace.archive
+
+    @app.exception_handler(DatabaseError)
+    async def database_error(request: Request, exc: DatabaseError):
+        logging.getLogger(__name__).warning("Workspace database operation failed: %s", exc)
+        return JSONResponse(status_code=503, content={
+            "detail": "The workspace database could not complete the operation. Check the backend log and retry.",
+        })
 
     def release_assignment(assignment: Assignment) -> None:
         app.state.coverage.release_assignment(assignment)
@@ -76,9 +98,13 @@ def create_app(mission_manager: MissionManager | None = None) -> FastAPI:
     return app
 
 
-app = create_app(default_mission_manager)
-
 if __name__ == "__main__":
     import uvicorn
 
     uvicorn.run("src.app:app", host=settings.host, port=settings.port, reload=settings.debug)
+elif settings.data_store == "sqlite":
+    app = create_app(database_path=Path(os.getenv("AURORA_DB_PATH") or DEFAULT_PATH))
+elif settings.data_store == "memory":
+    app = create_app(default_mission_manager)
+else:
+    raise DatabaseError("DATA_STORE must be sqlite or memory.")

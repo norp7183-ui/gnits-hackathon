@@ -32,6 +32,10 @@ To run the services separately from the checkout root:
 .\.venv\Scripts\python.exe -m streamlit run frontend\app.py --server.port 8501 --server.address 127.0.0.1
 ```
 
+## Local database
+
+SQLite initializes automatically at `data/aurora.db`. Set `AURORA_DB_PATH` for an independent workspace. See the [database guide](DATABASE_GUIDE.md) for configuration, backups, restore, and reset.
+
 ## Authorized contributors
 
 Write access requires repository permission and GitHub authentication. Configure a commit identity in the clone. Use your GitHub noreply address if you want to keep a personal email out of public commit metadata. With GitHub CLI installed, authorized HTTPS contributors can use:

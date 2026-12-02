@@ -2,11 +2,12 @@
 
 from uuid import UUID
 
-from fastapi import APIRouter, FastAPI, Query, Request, Response
+from fastapi import APIRouter, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
 
 from src.incidents import Incident, IncidentConflict, IncidentCreate, IncidentNotFound
 from src.safety import PRESETS, SafetyDemonstration, SafetyEvent, SafetyPreset, SafetyReview, SafetyStart
+from src.workspace import ArchivedRun
 from src.simulation import (
     CoverageFrame, HistoryFrame, MovementFrame, SimulationConflict, SimulationControl,
     SimulationCreate, SimulationNotFound, SimulationSnapshot, SimulationSpeed, SimulationState, TelemetryFrame,
@@ -15,6 +16,14 @@ from src.simulation import (
 )
 
 router = APIRouter(prefix="/api/simulation", tags=["simulated playback"])
+
+
+@router.get("/archive")
+def archived_runs(session_id: UUID, request: Request) -> list[ArchivedRun]:
+    workspace = request.app.state.workspace
+    if workspace is None:
+        raise HTTPException(404, "Persistent simulation history is disabled.")
+    return workspace.history(session_id)
 
 
 @router.get("/safety/presets")

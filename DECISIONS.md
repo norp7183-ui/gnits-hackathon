@@ -243,3 +243,7 @@ Target ₹0 for software, infrastructure and hosting. Evaluate free services at 
 ## Phase 7B — Separate safety demonstration history
 
 Fictional walkthroughs use the existing playback clock. Keep demonstration status and event history independent of incident status and history. Preserve that distinction when planning durable history.
+
+## Phase 7C — SQLite local workspace
+
+Use bundled SQLite and ordered SQL migrations for the local single-process workspace. Preserve service validation and API models. Commit related durable rows together and roll back on persistence errors. Restore saved configurations ready in a new epoch. Retain durable run summaries, incidents and safety history. PostgreSQL and its tooling require separate implementation and verification.

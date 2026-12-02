@@ -2,6 +2,7 @@
 
 import copy
 import json
+from dataclasses import dataclass
 from datetime import datetime
 from threading import RLock
 from typing import Literal
@@ -16,7 +17,7 @@ from src.fleet import VirtualUAV
 from src.incidents import Incident, IncidentEvent
 from src.mission.models import Mission, MissionCreate
 from src.safety import SafetyDemonstration
-from src.simulation import Participant, Playback, PlaybackClock, Simulation, SimulationInvalidated
+from src.simulation import Participant, Playback, PlaybackClock, SimulationInvalidated, SimulationService
 
 
 class SavedConfiguration(BaseModel):
@@ -43,6 +44,19 @@ class ArchivedRun(BaseModel):
     demonstrations: list[SafetyDemonstration]
 
 
+@dataclass
+class WorkspaceState:
+    missions: list[Mission]
+    requests: dict[str, tuple[MissionCreate, Mission]]
+    uavs: dict[UUID, VirtualUAV]
+    fleet_counter: int
+    assignments: dict[UUID, Assignment]
+    history: list[AssignmentEvent]
+    boards: dict[str, CoverageBoard]
+    runs: dict[UUID, Playback]
+    by_mission: dict[str, UUID]
+
+
 def configuration(run: Playback) -> SavedConfiguration:
     return SavedConfiguration(layout=run.layout, participants=run.participants, speed=run.clock.speed,
                               epoch=run.epoch, origin=run.origin)
@@ -55,7 +69,7 @@ class Workspace:
     A failed durable write restores the domain projections before returning an error.
     """
 
-    def __init__(self, database: SQLiteWorkspace, simulation) -> None:
+    def __init__(self, database: SQLiteWorkspace, simulation: SimulationService) -> None:
         self.database = database
         self.sim = simulation
         self.coverage = simulation.coverage
@@ -75,7 +89,7 @@ class Workspace:
             metadata = db.execute("SELECT revision, fleet_counter FROM workspace WHERE id=1").fetchone()
             self.fleet._default_name_number = metadata["fleet_counter"]
             for row in db.execute("SELECT payload FROM missions ORDER BY rowid"):
-                self.missions._store.save(Mission.model_validate_json(row["payload"]))
+                self.missions.store.save(Mission.model_validate_json(row["payload"]))
             for row in db.execute("SELECT * FROM mission_requests"):
                 payload, mission = json.loads(row["payload"])
                 self.missions._create_requests[row["id"]] = (MissionCreate.model_validate(payload), Mission.model_validate(mission))
@@ -110,47 +124,51 @@ class Workspace:
             self.revision = metadata["revision"] + 1
             db.execute("UPDATE workspace SET revision=? WHERE id=1", (self.revision,))
 
-    def _capture(self):
-        return (
-            self.missions._store.list_all(), self.missions._create_requests.copy(), self.fleet._uavs.copy(),
+    def _capture(self) -> WorkspaceState:
+        return WorkspaceState(
+            self.missions.store.list_all(), self.missions._create_requests.copy(), self.fleet._uavs.copy(),
             self.fleet._default_name_number, self.coordination._assignments.copy(), self.coordination._history.copy(),
             copy.deepcopy(self.coverage._boards), copy.deepcopy(self.sim._sessions), self.sim._by_mission.copy(),
         )
 
-    def _restore(self, state) -> None:
-        (missions, self.missions._create_requests, self.fleet._uavs, self.fleet._default_name_number,
-         self.coordination._assignments, self.coordination._history, self.coverage._boards,
-         self.sim._sessions, self.sim._by_mission) = state
-        self.missions._store.clear()
-        for mission in missions:
-            self.missions._store.save(mission)
+    def _restore(self, state: WorkspaceState) -> None:
+        self.missions._create_requests = state.requests
+        self.fleet._uavs = state.uavs
+        self.fleet._default_name_number = state.fleet_counter
+        self.coordination._assignments = state.assignments
+        self.coordination._history = state.history
+        self.coverage._boards = state.boards
+        self.sim._sessions = state.runs
+        self.sim._by_mission = state.by_mission
+        self.missions.store.clear()
+        for mission in state.missions:
+            self.missions.store.save(mission)
 
-    def _rows(self, state):
-        missions, requests, uavs, _, assignments, history, boards, runs, _ = state
+    def _rows(self, state: WorkspaceState):
         rows = {table: {} for table in KEYS}
 
         def put(table, **row):
             rows[table][tuple(row[key] for key in KEYS[table])] = row
 
-        for mission in missions:
+        for mission in state.missions:
             put("missions", id=mission.mission_id, payload=mission.model_dump_json())
-        for key, (payload, mission) in requests.items():
+        for key, (payload, mission) in state.requests.items():
             put("mission_requests", id=key, payload=json.dumps([payload.model_dump(mode="json"), mission.model_dump(mode="json")]))
-        for uav in uavs.values():
+        for uav in state.uavs.values():
             put("uavs", id=str(uav.uav_id), name_key=uav.display_name.casefold(), payload=uav.model_dump_json())
-        for assignment in assignments.values():
+        for assignment in state.assignments.values():
             put("assignments", id=str(assignment.assignment_id), mission_id=assignment.mission_id,
                 uav_id=str(assignment.uav_id), payload=assignment.model_dump_json())
-        for event in history:
+        for event in state.history:
             put("assignment_history", id=str(event.event_id), payload=event.model_dump_json())
-        for mission_id, board in boards.items():
+        for mission_id, board in state.boards.items():
             scenario = board.scenario.model_dump(mode="json") if board.scenario else None
             put("boards", id=mission_id, payload=json.dumps([board.layout, scenario]))
             for region_id, link in board.associations.items():
                 put("board_regions", mission_id=mission_id, region_id=region_id, assignment_id=str(link.assignment_id),
                     uav_id=str(link.uav_id), payload=link.model_dump_json())
-        for run in runs.values():
-            board = boards.get(run.mission_id)
+        for run in state.runs.values():
+            board = state.boards.get(run.mission_id)
             if board is None or board.layout != run.layout or any(
                 (link := board.associations.get(item.region_id)) is None or link.assignment_id != item.assignment_id
                 for item in run.participants
@@ -165,7 +183,7 @@ class Workspace:
     def archive(self, run: Playback, reason: Literal["recorded", "reset", "removed"]) -> None:
         if run.status == "ready":
             return
-        elapsed = run.clock.read(self.sim.now())
+        elapsed = run.observed_elapsed
         archive = ArchivedRun(
             session_id=run.session_id, mission_id=run.mission_id, configuration=configuration(run),
             status=run.status, disposition=reason, elapsed_seconds=elapsed, timestamp=run.timestamp(elapsed),
@@ -180,13 +198,13 @@ class Workspace:
             return [ArchivedRun.model_validate_json(row["payload"]) for row in db.execute(
                 "SELECT payload FROM run_history WHERE session_id=? ORDER BY epoch", (str(session_id),))]
 
-    def _commit(self, before) -> None:
+    def _commit(self, before: WorkspaceState) -> None:
         after = self._capture()
         if before == after and not self.pending:
             return
         old_rows, new_rows = self._rows(before), self._rows(after)
-        for key, run in after[-2].items():
-            previous = before[-2].get(key)
+        for key, run in after.runs.items():
+            previous = before.runs.get(key)
             config_key = (str(key),)
             if config_key in old_rows["configurations"] and config_key not in new_rows["configurations"]:
                 self.archive(run, "removed")
@@ -195,11 +213,11 @@ class Workspace:
             ) != (previous.status, previous.incidents.records, previous.safety.records):
                 if config_key in new_rows["configurations"]:
                     self.archive(run, "recorded")
-        if old_rows == new_rows and before[3] == after[3] and not self.pending:
+        if old_rows == new_rows and before.fleet_counter == after.fleet_counter and not self.pending:
             return
         with self.database.transaction() as db:
             changed = db.execute("UPDATE workspace SET revision=revision+1, fleet_counter=? WHERE id=1 AND revision=?",
-                                 (after[3], self.revision))
+                                 (after.fleet_counter, self.revision))
             if changed.rowcount != 1:
                 raise DatabaseError("The workspace was opened by another backend. Restart with one backend per database.")
             for table in reversed(KEYS):
