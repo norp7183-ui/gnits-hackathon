@@ -297,6 +297,10 @@ class SimulationConflict(ValueError):
     """The requested playback operation conflicts with current state."""
 
 
+class SimulationInvalidated(SimulationConflict):
+    """An obsolete session was deliberately removed during a read."""
+
+
 class SimulationNotFound(LookupError):
     """The playback session does not exist."""
 
@@ -308,8 +312,11 @@ class SimulationService:
         self.now = now
         self._sessions: dict[UUID, Playback] = {}
         self._by_mission: dict[str, UUID] = {}
+        self.on_archive: Callable[[Playback, str], None] | None = None
 
     def _discard(self, run: Playback) -> None:
+        if self.on_archive is not None:
+            self.on_archive(run, "removed")
         self._sessions.pop(run.session_id)
         self._by_mission.pop(run.mission_id)
 
@@ -335,7 +342,7 @@ class SimulationService:
             raise SimulationNotFound("Simulation session not found.")
         if not self._matches_board(run):
             self._discard(run)
-            raise SimulationConflict("Coverage bindings changed. Configure a new simulation session.")
+            raise SimulationInvalidated("Coverage bindings changed. Configure a new simulation session.")
         return run
 
     @staticmethod
@@ -395,6 +402,8 @@ class SimulationService:
             elapsed = run.advance(now)
             if action not in ACTIONS[run.status]:
                 raise SimulationConflict(f"Cannot {action} a {run.status} simulation.")
+            if action == "reset" and self.on_archive is not None:
+                self.on_archive(run, "reset")
             run.status, event = ACTION_RESULTS[action]
             if action == "stop":
                 run.safety.advance(elapsed, run.origin, "stopped")
