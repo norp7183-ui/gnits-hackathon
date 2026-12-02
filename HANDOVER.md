@@ -119,11 +119,17 @@
 - The primary developer owns backend APIs, tests, simulation, and future pretrained AI integration. The teammate independently owns UI/UX, frontend integration, browser verification, and operator usability audits. No teammate branch was merged.
 - The primary operator passed all seven Geospatial Intelligence browser checks, including vertex editing. Remaining Phase 6C browser checks and broader frontend regression belong to the teammate. Backend verification is tracked separately from frontend and browser verification.
 - Backend verification passed 116 repository tests, including 11 simulation cases. All 46 Python files compiled. A live FastAPI instance passed the playback, controls, snapshot, and individual projection checks.
-- Teammate next step: integrate session discovery, manual controls, and the synchronized snapshot from `SIMULATION_API.md`. Phase 7A requires separate approval.
+- Playback integration remains pending. The teammate can use the [API integration guide](SIMULATION_API.md) for session discovery, manual controls, and synchronized snapshots. Phase 7A requires separate approval.
+
+### Permanent frontend independence
+
+Keep Python and FastAPI as the core. Future clients may use a different framework, runtime, server, or port. Keep business rules, validation, records, simulation state, and future AI inference in backend services. Use stable typed APIs, consistent identifiers, timestamps and documented errors, configurable backend URLs, and restricted CORS. Update the integration guide when a contract changes and preserve existing clients through compatibility changes.
+
+The [dependency audit](ARCHITECTURE.md#frontend-independence) identifies the remaining Streamlit dependencies. Verify mission-create retry parity and decide whether the new client needs shared geospatial drafts or authoritative previews. Integrate incrementally in Phase 9. In Phase 11, finish integration, run complete browser end-to-end testing, and obtain operator acceptance before replacement. Streamlit stays available for development and regression until then.
 
 ## 5. Development Roadmap & Exact Next Task
 
-- **Current Stage:** Phases 5, 6A, and 6B are operator verified. Phase 6C browser verification remains open with the teammate. Phase 6D backend verification proceeds independently. Phase 7A awaits explicit approval.
+- **Current Stage:** Phases 5, 6A, and 6B are operator verified. Phase 6C browser verification remains open with the teammate. Phase 6D backend implementation and verification are complete. Frontend playback integration remains pending. Phase 7A awaits explicit approval.
 - **Official Roadmap:**
   - **Phase 5:** Mission Management *(operator verified)*
   - Phase 6A — Dynamic Virtual Fleet Management

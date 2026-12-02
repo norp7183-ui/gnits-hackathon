@@ -93,6 +93,8 @@ Manual controls remain part of the product alongside scripted simulation and fut
 
 ## Detailed register and roadmap
 
+**Permanent architecture constraint.** Keep Python and FastAPI independent of frontend frameworks. Maintain the [API integration guide](SIMULATION_API.md), typed contracts, compatibility notes, configurable backend URLs, and restricted browser origins. Keep Streamlit runnable through replacement verification.
+
 ### Phase 6A — Dynamic Virtual Fleet Management (Operator Verified)
 - [x] Configure fleet size and add, view, rename, and remove individual synthetic UAV records through FastAPI.
 - [x] Require explicit selections and confirmation for fleet reductions. Show total and available counts and backend errors in Streamlit.
@@ -140,6 +142,8 @@ Manual controls remain part of the product alongside scripted simulation and fut
 
 ### Phase 9 — Module Integration
 - [ ] End-to-end integration of Geospatial Search Area, Mission Management, Fleet Simulation, Telemetry, Video/AI Pipeline, and Alerts/Reports
+- [ ] Connect the teammate's frontend incrementally to the existing API. Verify contracts, distinct development origins, synchronized playback, failure handling, and cross-page refresh while Streamlit remains runnable.
+- [ ] Resolve search-area draft and preview needs and mission-create retry parity. Expose existing geospatial helpers through typed backend endpoints if shared or authoritative functionality is needed. Record schema and compatibility changes in the integration guide.
 - [ ] Optional SQLite persistence (`src/data/database.py`, `models.py`) and mission history/report export (`src/reports/generator.py`)
 
 ### Phase 10 — Reliability, Testing & Demo Preparation
@@ -148,6 +152,7 @@ Manual controls remain part of the product alongside scripted simulation and fut
 - [ ] Prepare sample aerial footage and hackathon demonstration flow
 
 ### Phase 11 — Full UI/UX Overhaul
+- [ ] Complete replacement frontend integration, resolve remaining compatibility gaps, and verify full feature and failure-path parity in browser end-to-end tests before seeking operator approval to replace Streamlit.
 - [ ] Evaluate external AI-generated UI designs and add professional animations in the unified interface.
 - [ ] Apply dedicated UI/UX design system across all dashboard pages while preserving modular core functionality and `[SIM]` integrity
 

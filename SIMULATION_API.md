@@ -1,8 +1,28 @@
-# Phase 6D simulation API
+# Frontend API integration guide
 
 Run FastAPI with `scripts/start-aurora.ps1` or the standalone backend command in `SETUP.md`. The interactive schema is at `/docs` on the FastAPI port. All endpoints below use the existing backend base URL. Playback data is fictional and labelled `[SIM]`.
 
-## Configure and connect a frontend
+## Backend URL and browser origins
+
+Set the frontend's API base URL to the FastAPI address using its runtime or build configuration. Streamlit reads `API_BASE_URL` and defaults to `http://127.0.0.1:8000`. For direct cross-origin browser requests, set the backend's `CORS_ORIGINS` before startup to a comma-separated list of exact trusted origins, including scheme, host and port. For example, set `http://localhost:3000,http://localhost:8501` when running those two clients locally. `localhost` and `127.0.0.1` are distinct origins. A same-origin proxy is also supported by routing requests to FastAPI. Test browser preflights when enabling a separate origin, including `Idempotency-Key` for mission creation. CORS controls browser access. Deployment authentication and authorization are separate.
+
+## Shared API contracts
+
+| Capability | API entry point |
+| --- | --- |
+| Mission records and planning status | `/api/missions` |
+| Virtual UAV inventory | `/api/fleet` |
+| Mission associations and history | `/api/coordination` |
+| Fictional boards and authored coverage scenarios | `/api/coverage/{mission_id}` and `/api/coverage/scenarios` |
+| Backend playback | `/api/simulation` |
+
+Use `/openapi.json` for request and response models, enum values and documented status codes. Preserve server identifiers as opaque values and retain timezone information in timestamps. Keep geographic GeoJSON coordinate order `[longitude, latitude]` separate from fictional playback `[x, y]`. Display simulation events separately from mission planning status. Treat FastAPI's `detail` as a string for domain errors or an array for request validation errors. Handle 204 responses without parsing a body. Distinguish empty collections from unavailable or failed requests.
+
+For mission creation, send a UUID in the `Idempotency-Key` header. Retry the same submission with the same key and payload after an uncertain result. An incompatible payload with a reused key returns 409. The mission, fleet, assignment, coverage, and playback stores require a shared backend process and are cleared on restart. See the [dependency audit](ARCHITECTURE.md#frontend-independence) for geospatial preview and draft handling.
+
+Document any change to paths, models, identifiers, timestamps, or error semantics in this guide and OpenAPI. Keep current consumers compatible or provide a versioned transition. Verify new client behavior against the same backend with Streamlit still available.
+
+## Connect Phase 6D playback
 
 1. Load missions, available mission associations, and the mission's fictional board from `/api/missions`, `/api/coordination`, and `/api/coverage/{mission_id}`.
 2. Offer one to four distinct UAVs that already have both an active mission association and a region on that board. Send the selected existing UUIDs in `uav_ids`. The mission must be in a nonterminal planning state. A mission can have one configured session, and separate missions may play simultaneously.

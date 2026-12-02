@@ -26,6 +26,26 @@
 
 ## 🏛️ Top-Level System Architecture
 
+### Frontend independence
+
+Python and FastAPI remain the stable backend for Streamlit and any independently developed client. A replacement client can use its own framework, runtime, development server, and port. The backend owns business rules, validation, authoritative records, simulation state, and future AI inference. Frontends own presentation and temporary interaction state. The [API integration guide](SIMULATION_API.md) describes the web contract and setup.
+
+New or changed APIs must use typed, serializable models and documented success and error responses. Preserve stable identifiers, timestamp formats, and field semantics. Update OpenAPI, the guide, and contract tests as part of API changes. Plan a compatible transition for any breaking change.
+
+#### Phase 6D and earlier dependency audit
+
+| Area | Current boundary | Integration work |
+| --- | --- | --- |
+| Phase 3 dashboard and adapters | FastAPI provides the initial dashboard/status endpoints. Some use legacy response shapes. Video and detection routes are placeholders. | Keep existing shapes compatible and publish typed contracts as the planned capabilities arrive. |
+| Phase 4 geospatial and Phase 5 missions | Streamlit holds the unattached search-area draft and map editing state. Its map and mission components call reusable Python geospatial helpers directly for normalization or summaries. The mission API validates attachments and owns saved records. The mission UI also imports backend Python model definitions. | Use API schemas for client field definitions. Agree on draft ownership in Phase 9. If the new client needs authoritative previews or shared drafts, expose typed geospatial operations through FastAPI using the existing helpers. Keep widget state and rendering in the client. |
+| Phase 5 mission creation | The backend handles idempotent creation. Streamlit keeps the pending payload and key for retry after an uncertain response. | Replicate the retry behavior in the replacement client. Preserve the payload and key for the same submission and clear the form only after confirmed success. |
+| Phase 6A–6C fleet, coordination, and coverage | FastAPI owns fleet records, associations, history, and coverage boards and validates changes. Streamlit filters choices for display and holds selections and confirmations. | Use the server responses for eligibility and refresh dependent views after mutations. Keep recorded mission geography separate from fictional board coordinates. |
+| Phase 6D playback | The backend owns the clock, session state, synchronized snapshots, and synthetic events. The playback core has no Streamlit dependency. | Build the teammate's playback controls and rendering over the existing API and validate them in the browser. |
+
+The current mutable backend stores are process-local and in memory. Clients connected to the same backend process share those records. Restarting that process clears runtime data. Integration should use a single backend worker with the current stores.
+
+Keep Streamlit as a development and regression client during incremental integration. Phase 9 connects and verifies feature groups against the same backend. Phase 11 finishes the unified frontend and requires full browser end-to-end parity, failure-path checks, and operator acceptance before replacement. Keep Streamlit runnable as a fallback during evaluation.
+
 ```
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║                     SKYMIND — SYSTEM ARCHITECTURE                          ║

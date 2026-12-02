@@ -121,6 +121,14 @@ If this conversation is new and you are picking up from where another session le
 
 ## 📐 Development Policy – Separation of Concerns
 
+### Permanent frontend independence
+
+Keep Python and FastAPI as the core backend regardless of the frontend's framework, runtime, server, or port. Business logic, validation, simulation state, AI inference, and authoritative application records belong in frontend-independent services. Limit frontend session state to presentation and client workflows such as unsaved drafts and retry state.
+
+Expose capabilities through stable documented APIs with typed, serializable requests and responses, consistent identifiers and timestamps, and documented errors. Update the [frontend integration guide](SIMULATION_API.md) and contract tests when changing an API. Preserve existing consumers and document any breaking change and migration path before introducing it. Use configurable backend URLs and restrict CORS to approved frontend origins.
+
+Keep Streamlit available for development and regression testing until the teammate's frontend is verified. Integrate incrementally in Phase 9 and Phase 11, resolve compatibility gaps, and require full end-to-end verification and operator approval before replacement. See the [architecture and dependency audit](ARCHITECTURE.md#frontend-independence).
+
 - **Core functionality** (backend logic, APIs, data models, algorithms) must be developed and tested **independently** of any UI code.
 - **UI/UX design** (Streamlit/React components, layout, styling) is a separate track and should only consume the stable APIs exported by the core layer.
 - **Integration** (wiring UI to backend) must happen **after** the core and UI tracks reach a stable state; avoid mixing UI widgets inside business‑logic functions.

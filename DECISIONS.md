@@ -219,3 +219,9 @@ Guardian validates the live branch on every run, retains unpushed commits after 
 ## Phase 6C — Fixed Fictional Coverage Boards
 
 Use local diagram units and stable region IDs for fixed layouts. Keep the Phase 4 selected polygon and mission geometry independent. Coverage joins existing UAV associations under the coordination lock. Scenario application uses explicit operator-selected UAVs and fixed scripted visit flags. No operational allocation, geographic subdivision, or flight routing is involved. The synthetic percentage measures cell count. Restarting FastAPI clears the boards.
+
+## [2026-12-02] — Permanent Frontend Independence
+
+Python and FastAPI are the permanent core. The earlier FastAPI and Streamlit stack decision selects Streamlit as the current development and regression client. An independently developed frontend may use its own framework, runtime, development server, and port.
+
+The core owns authoritative records, validation, simulation state, business rules, and future AI inference. Stable typed HTTP contracts, documented compatibility, configurable backend URLs, and restricted CORS support independent clients. The [dependency audit](ARCHITECTURE.md#frontend-independence) records the remaining integration work. Phase 9 starts incremental integration and Phase 11 requires end-to-end parity and operator approval before replacement.
