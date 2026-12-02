@@ -21,12 +21,15 @@ from src.api.routes_fleet import register_fleet
 from src.api.routes_video import router as video_router
 from src.api.routes_detections import router as detections_router
 from src.api.routes_simulation import register_simulation_routes
+from src.api.routes_images import analysis_error, router as images_router
+from src.image_analysis import MODEL_DIR, AnalysisError, ImageAnalysis, ImageLimits, SqueezeNet
 from src.simulation import SimulationService
 from src.database import DEFAULT_PATH, DatabaseError, SQLiteWorkspace
 from src.workspace import Workspace
 
 
-def create_app(mission_manager: MissionManager | None = None, *, database_path: Path | None = None) -> FastAPI:
+def create_app(mission_manager: MissionManager | None = None, *, database_path: Path | None = None,
+               image_analysis: ImageAnalysis | None = None) -> FastAPI:
     """Create and configure the AURORA FastAPI application."""
     app = FastAPI(
         title=settings.app_name,
@@ -94,6 +97,11 @@ def create_app(mission_manager: MissionManager | None = None, *, database_path: 
     register_simulation_routes(app)
     app.include_router(video_router)
     app.include_router(detections_router)
+    app.state.image_analysis = image_analysis if image_analysis is not None else ImageAnalysis(
+        SqueezeNet(Path(os.getenv("AURORA_IMAGE_MODEL_DIR") or MODEL_DIR)), ImageLimits.from_environment(),
+    )
+    app.add_exception_handler(AnalysisError, analysis_error)
+    app.include_router(images_router)
 
     return app
 

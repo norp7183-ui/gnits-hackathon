@@ -25,6 +25,14 @@ This register tracks evidence to obtain for future modules. Each row is an open 
 
 See [the local benchmark](AI_FEASIBILITY.md) for measured timing, memory, scores and artifact hashes.
 
+## Phase 8B environmental samples
+
+- USGS, [North portion of Kilauea volcano](https://commons.wikimedia.org/wiki/File:North_portion_of_Kilauea_volcano.jpg), 2018. U.S. public domain. SHA-256 `2c195a1832f848c49b3ad797d227f4da8142dc41b60a924d26c892148c5f6a67`.
+- USGS Alaska Science Center, [Portage Glacier and Carpathian Peak](https://commons.wikimedia.org/wiki/File:Portage_Glacier_USGS.jpg), 2002. U.S. public domain. SHA-256 `5fa53219b98cf799edccc736d48c6cee77b3f8a41269395a276b341ccf331412`.
+- Andrea Booher, FEMA, [Mississippi flood aerial photograph](https://commons.wikimedia.org/wiki/File:FEMA_-_2942_-_Photograph_by_Andrea_Booher_taken_on_07-09-1993_in_Missouri.jpg), 1993. U.S. public domain. SHA-256 `09ea0d9f754db3e407797d3e1a60e7ed7df3c06aba3f9c6f8d2aebd02a5596c7`.
+
+Credit the originating agencies and creators. This sample collection supports feasibility checks. The [integrated benchmark](IMAGE_ANALYSIS_API.md#integrated-cpu-measurements) preserves all returned labels.
+
 ## Entry template
 
 Create one entry per verified source.

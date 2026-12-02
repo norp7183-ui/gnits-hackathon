@@ -250,9 +250,11 @@ Both Mode A (file upload) and Mode B (simulated playback) implement this interfa
 
 ---
 
-### Module 7 — Visual Analysis (planned)
+### Module 7 — Visual Analysis
 
 Phase 8A selected SqueezeNet 1.1 ONNX on CPU as the provisional image-classification baseline. The planned backend will validate media, preprocess images, reuse a bounded local inference session and return typed image-level labels and scores. Video will reuse the same inference service with bounded, timestamped frame extraction. SQLite will hold metadata and results, with file bytes stored separately. The frontend will use FastAPI. See the [feasibility report and rollout](AI_FEASIBILITY.md).
+
+Phase 8B implements the image service and typed API with streamed upload limits, decoded-image limits, a shared verified CPU session and bounded concurrency. Uploads and results are temporary. Before future model downloads or video work, measure available space, estimate peak usage and preserve the recommended 20 GB free-space buffer where practical. Bound video scratch usage and clean only application-owned temporary files. See the [image API](IMAGE_ANALYSIS_API.md) and [resource policy](AI_INSTRUCTIONS.md#permanent-ai-resource-management).
 
 ---
 

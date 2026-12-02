@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-02] — Phase 8B Local Image Classification
+
+- Added typed readiness and classification endpoints, verified local model assets, configurable resource limits and genuine CPU inference.
+- Documented the integrated benchmark and permanent storage-management requirements. Uploads and results remain temporary.
+
 ## [2026-12-02] — Phase 8A Local AI Feasibility
 
 - Compared pretrained classifier, detector and segmentation candidates, and verified weight and runtime licensing for the selected SqueezeNet 1.1 ONNX artifact.

@@ -36,6 +36,10 @@ To run the services separately from the checkout root:
 
 SQLite initializes automatically at `data/aurora.db`. Set `AURORA_DB_PATH` for an independent workspace. See the [database guide](DATABASE_GUIDE.md) for configuration, backups, restore, and reset.
 
+## Optional image classification
+
+The base application starts without model assets. To enable local CPU classification, use the [image API setup guide](IMAGE_ANALYSIS_API.md) to install the optional pinned requirements and stage the verified model and label files.
+
 ## Authorized contributors
 
 Write access requires repository permission and GitHub authentication. Configure a commit identity in the clone. Use your GitHub noreply address if you want to keep a personal email out of public commit metadata. With GitHub CLI installed, authorized HTTPS contributors can use:

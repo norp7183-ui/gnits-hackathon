@@ -129,6 +129,12 @@ Expose capabilities through stable documented APIs with typed, serializable requ
 
 Keep Streamlit available for development and regression testing until the teammate's frontend is verified. Integrate incrementally in Phase 9 and Phase 11, resolve compatibility gaps, and require full end-to-end verification and operator approval before replacement. See the [architecture and dependency audit](ARCHITECTURE.md#frontend-independence).
 
+### Permanent AI resource management
+
+Before installing large dependencies, downloading models or datasets, or processing large videos, measure free space on the target volumes and estimate downloads, installation, caches, outputs and peak temporary usage. Warn the operator if space is insufficient and aim for at least 20 GB free where practical. Reuse existing assets and avoid unnecessary duplicate weights, dependencies and media. Require operator approval before large downloads or destructive cleanup.
+
+Use bounded temporary video storage and safely clean only application-generated temporary files under the designated workspace. Never automatically delete personal files, databases, backups or project files to recover space. Report measured available space and significant storage consumption at the end of each major AI phase.
+
 ### Permanent persistence and deployment readiness
 
 Keep software, infrastructure and hosting expenditure at ₹0. Prefer appropriately licensed free and open-source tools. Avoid paid APIs, mandatory subscriptions, payment-method requirements, promotional credits and uncontrolled billing. Verify current eligibility, quotas, licensing and billing terms from official sources before selecting external services. Obtain explicit approval before spending, creating accounts, deploying or exposing local services. Keep core functionality runnable on a laptop.

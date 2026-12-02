@@ -251,3 +251,7 @@ Use bundled SQLite and ordered SQL migrations for the local single-process works
 ## Phase 8A — CPU-first classification baseline
 
 Recommend the verified SqueezeNet 1.1 ONNX artifact with CPU ONNX Runtime for the initial image pipeline. Keep inference and safe media handling in reusable backend services. Object detection and segmentation remain separate evaluations. See [measured feasibility and limitations](AI_FEASIBILITY.md).
+
+## Phase 8B — Bounded local image classification
+
+Use raw JPEG or PNG uploads with bounded in-memory processing. Verify manually staged weights and labels before CPU inference. Keep results transient until Phase 8D. Maintain a recommended 20 GB free-space buffer where practical, request approval for large downloads or destructive cleanup, and keep future video scratch bounded. See the [image API](IMAGE_ANALYSIS_API.md).

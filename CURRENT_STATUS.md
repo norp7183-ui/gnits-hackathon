@@ -13,7 +13,7 @@
 - **Phase 4 — Geospatial Intelligence Core Functionality:** All seven primary operator browser checks passed, including polygon vertex editing. Final integration regression remains pending.
 - **Phase 5 — Mission Management:** Operator verified mission management and the create-form reset.
 - **Git / GitHub Continuity:** ✅ Live (`https://github.com/norp7183-ui/gnits-hackathon`, intentionally public)
-- **Development gate:** Phase 7C backend is verified. Phase 8A CPU inference feasibility is complete. Phase 8B and deployment require explicit approval. Frontend integration and browser verification are open.
+- **Development gate:** Phase 8B image classification backend and local CPU verification are complete. Phase 8C and deployment require explicit approval. Frontend integration and browser verification are open.
 - **Project Guardian audit:** Complete. The first unattended run after the repairs started at 00:42:02 IST on 2026-12-02, returned result `0`, and independently verified the live GitHub branch. The 15-minute task remains active.
 - **Phase 6A — Dynamic Virtual Fleet Management:** Complete. The operator confirmed all nine browser checks passed.
 - **Phase 6B — Multi-Mission Coordination:** Complete. The operator verified assignments, concurrent missions, history, cleanup, and backend availability handling.
@@ -120,6 +120,10 @@ Approved planning additions are Phase 7C (persistence), Phase 9A (staging and co
 ---
 
 ## Verification Register
+
+Phase 8B verified genuine CPU classification over loopback FastAPI on three documented environmental images. See the [image API](IMAGE_ANALYSIS_API.md) for input limits, model setup, actual labels, timings and memory. Frontend integration remains pending.
+
+The full suite passed 143 tests including the opt-in genuine model test. All 55 Python files compiled. The existing Starlette TestClient deprecation warning remains. Phase 8B reused the existing model and isolated runtime, added about 4.08 MB of test media, and left about 28.09 GB free on C: at the implementation closeout check.
 
 Phase 8A ran genuine SqueezeNet 1.1 CPU inference on a licensed USGS image. The benchmark used an isolated dependency directory and changed no application code or base requirements. The full regression suite passed 128 tests with one existing Starlette TestClient deprecation warning. See [measured results](AI_FEASIBILITY.md).
 
