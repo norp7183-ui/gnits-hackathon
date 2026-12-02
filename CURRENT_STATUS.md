@@ -10,10 +10,10 @@
 - **Phase 1 — Project Guardian:** ✅ Complete & Verified
 - **Phase 2 — Architecture & Documentation:** ✅ Complete
 - **Phase 3 — Initial Dashboard & API Foundation:** ✅ Complete (`6/6` API tests passing)
-- **Phase 4 — Geospatial Intelligence Core Functionality:** ✅ Core Complete & Browser-Verified *(browser-level polygon vertex editing deferred to final integration/reliability stage)*
+- **Phase 4 — Geospatial Intelligence Core Functionality:** All seven primary operator browser checks passed, including polygon vertex editing. Final integration regression remains pending.
 - **Phase 5 — Mission Management:** Operator verified mission management and the create-form reset.
 - **Git / GitHub Continuity:** ✅ Live (`https://github.com/norp7183-ui/gnits-hackathon`, intentionally public)
-- **Development gate:** Phase 6D backend work is authorized. Remaining Phase 6C browser verification and Phase 6D frontend integration are teammate-owned. Phase 7A requires approval.
+- **Development gate:** Phase 6D backend audit passed. Phase 7A backend is implemented. Phase 7B, Phase 7C and deployment require explicit approval. Teammate frontend integration and remaining browser verification are open.
 - **Project Guardian audit:** Complete. The first unattended run after the repairs started at 00:42:02 IST on 2026-12-02, returned result `0`, and independently verified the live GitHub branch. The 15-minute task remains active.
 - **Phase 6A — Dynamic Virtual Fleet Management:** Complete. The operator confirmed all nine browser checks passed.
 - **Phase 6B — Multi-Mission Coordination:** Complete. The operator verified assignments, concurrent missions, history, cleanup, and backend availability handling.
@@ -96,7 +96,7 @@ The final repository-wide suite passed 105 tests, and 43 Python files compiled. 
 | Item | Status | Target Stage |
 |------|--------|--------------|
 | **Browser-level polygon vertex editing** | Repaired and verified against the isolated browser and the primary operator's laptop. | Final regression verification |
-| **Temporary persistence (no DB)** | Missions live in FastAPI process memory (`InMemoryMissionStore`). Restarting FastAPI clears records. | Optional persistence in Phase 9 (`Module Integration`) |
+| **Temporary persistence (no DB)** | FastAPI process memory owns missions, fleet, assignments, coverage, playback and incidents. Restarting clears runtime records. | Phase 7C — Database and Persistence Layer |
 
 ---
 
@@ -115,9 +115,17 @@ The final repository-wide suite passed 105 tests, and 43 Python files compiled. 
 11. **Phase 11:** Full UI/UX overhaul, including the Mission Management presentation improvements tracked in TASKS.md.
 12. **Final Outstanding Task:** Resolve Geospatial Intelligence browser-level polygon editing and perform final regression verification.
 
+Approved planning additions are Phase 7C (persistence), Phase 9A (staging and collaborative testing), and Phase 12 (final deployment and offline fallback). Each implementation milestone requires authorization.
+
 ---
 
 ## ✔️ Last Completed Task
+
+- Phase 6D baseline rerun passed 116 repository tests. A loopback FastAPI instance verified discovery, playback completion, synchronized projections, reset and association removal. A fresh application instance had no sessions. The initial clean checkpoint `ff2ecdb` matched live main and included `94c9282`.
+- Phase 7A added temporary fictional incident presets, scripted playback timing, timestamped lifecycle events and an additive snapshot summary. Live loopback verification passed for manual injection, acknowledgement, resolution, authored timing, reset and removal. Frontend integration and browser verification are pending. See [INCIDENT_API.md](INCIDENT_API.md).
+- The post-implementation suite passed 120 tests, including 15 playback and incident cases. All 47 Python files compiled. The existing Starlette TestClient deprecation warning remains.
+
+Earlier Phase 6B verification
 
 - Added temporary fictional mission associations, shared assignment views, and UTC assignment history. Existing planning lifecycle behavior and the deployment stub remain separate.
 - Fixed legacy pytest discovery by checking the public geometry functions with assertions and keeping the health smoke request out of collection. The existing Starlette TestClient deprecation warning remains.

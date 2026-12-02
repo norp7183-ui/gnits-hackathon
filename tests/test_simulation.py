@@ -154,6 +154,25 @@ def test_incident_stop_and_session_cleanup_leave_domain_records_unchanged(demo):
     assert client.get(f"{replacement}/incidents/history").status_code == 404
 
 
+def test_simultaneous_incident_retries_and_all_presets(demo):
+    client, _, mid, uav_a, _, _ = demo
+    path = configure(client, mid, uav_a)
+    control(client, path, "start")
+    control(client, path, "pause")
+    incidents = f"{path}/incidents"
+    payload = {"epoch": 0, "category": "critical_battery", "request_id": str(uuid4())}
+    with ThreadPoolExecutor(max_workers=4) as workers:
+        results = list(workers.map(lambda _: client.post(incidents, json=payload), range(4)))
+    assert all(result.status_code == 201 for result in results)
+    assert len({result.json()["incident_id"] for result in results}) == 1
+    for category in ("low_battery", "communication_interruption", "gps_unavailable", "equipment_fault",
+                     "sensor_unavailable", "adverse_weather", "system_fault"):
+        assert client.post(incidents, json={"epoch": 0, "category": category}).status_code == 201
+    listing = client.get(incidents).json()
+    assert listing["counts"]["active"] == 8
+    assert all(incident["occurrence"]["elapsed_seconds"] == 0 for incident in listing["incidents"])
+
+
 def test_clock_lifecycle_pause_speed_stop_and_reset(demo):
     client, tick, mid, uav_a, uav_b, _ = demo
     path = configure(client, mid, uav_a, uav_b)

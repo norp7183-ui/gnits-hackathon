@@ -158,7 +158,7 @@ The following components must be **independently replaceable**:
 | **Mission management** | Coordinates simulation and progress — does not embed UI logic |
 | **Telemetry** | Separated from video; replaceable with real sensor feeds |
 | **Geospatial processing** | Operates on coordinates and detection data — no UI dependency |
-| **Database** | Accessed only through a data-access layer — swap SQLite for another DB freely |
+| **Database** | Planned behind reusable backend services. Evaluate local SQLite and shared PostgreSQL with stable API contracts. |
 | **Dashboard** | Consumes the API — no business logic in the frontend |
 
 **Modes A and B share the same AI processing pipeline.** The only difference is the video source (uploaded file vs. simulated-live playback).
@@ -175,6 +175,9 @@ Phases 5, 6A, and 6B are operator verified. Phase 6C fictional coverage is imple
 - Phase 6D — Simulation Engine and Movement Playback.
 - Phase 7A — Situation and Incident Simulation.
 - Phase 7B — Safety and Response Engine.
+- Phase 7C — Database and Persistence Layer.
+
+Phase 9A plans staging deployment and collaborative testing. Phase 12 plans final deployment and an offline demonstration fallback. Implementation and deployment require separate approval. See the [persistence and deployment plan](ARCHITECTURE.md#planned-persistence-and-deployment).
 
 Manual operator controls remain available alongside automated fictional workflows. Fixed presets demonstrate synthetic behavior. Genuine pretrained AI integration for aerial imagery remains a separate Phase 8 objective. Future capabilities require their own verification. Later simulation milestones use fictional scenarios and synthetic data. They support dynamic fleet size, manual and predefined fictional assignments across simultaneous simulated missions, fictional boundary inspection demonstrations, square-grid and polygon-based coverage, assigned/visited/remaining areas, and individual movement histories on a realistic 2D map. A shared clock will synchronize telemetry, playback, and timestamped events with adjustable playback speed and Start, Pause, Resume, and Stop controls. Incidents can be manual or scripted. The roadmap includes individual mission associations, current simulated activity and mission type, assignment and handover history, fictional communication events, scripted recharging and task handovers, fleet utilization and mission progress indicators, simulated downtime and interruption history, and synchronized map animations and movement playback.
 

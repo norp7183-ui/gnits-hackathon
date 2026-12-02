@@ -15,6 +15,7 @@ Set the frontend's API base URL to the FastAPI address using its runtime or buil
 | Mission associations and history | `/api/coordination` |
 | Fictional boards and authored coverage scenarios | `/api/coverage/{mission_id}` and `/api/coverage/scenarios` |
 | Backend playback | `/api/simulation` |
+| Fictional incident lifecycle and history | [`/api/simulation/{session_id}/incidents`](INCIDENT_API.md) |
 
 Use `/openapi.json` for request and response models, enum values and documented status codes. Preserve server identifiers as opaque values and retain timezone information in timestamps. Keep geographic GeoJSON coordinate order `[longitude, latitude]` separate from fictional playback `[x, y]`. Display simulation events separately from mission planning status. Treat FastAPI's `detail` as a string for domain errors or an array for request validation errors. Handle 204 responses without parsing a body. Distinguish empty collections from unavailable or failed requests.
 
@@ -82,7 +83,7 @@ This example is a fictional sample at four simulated seconds.
 
 The timestamp is the configured UTC origin plus simulated elapsed time. A telemetry sample's timestamp is the sample boundary, so it may be earlier than `clock.timestamp`. Altitude, speed, and battery are fixed demo values. Positions are local diagram coordinates. Visited percentage counts board regions equally. Playback coverage has its own state and leaves the Phase 6C board, geographic area, and mission planning lifecycle unchanged.
 
-Lifecycle and scripted activity events use the same simulated clock. The combination of `epoch` and event `sequence` identifies an event within the session. A finished playback stays at its final sample, while a paused or stopped playback holds its last playhead. Event types are enumerated in OpenAPI, including `activity_changed` and `region_visited`. The engine has no Phase 7 incident simulation.
+Lifecycle and scripted activity events use the same simulated clock. The combination of `epoch` and event `sequence` identifies a playback event within the session. A finished playback stays at its final sample, while a paused or stopped playback holds its last playhead. Event types are enumerated in OpenAPI, including `activity_changed` and `region_visited`. Phase 7A adds an `incidents` summary to the snapshot. Existing playback and history fields retain their contracts. See the [incident API guide](INCIDENT_API.md) for details and browser verification.
 
 ## Errors and cleanup
 

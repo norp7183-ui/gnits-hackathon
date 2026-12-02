@@ -13,7 +13,7 @@
 | **Repository URL** | `https://github.com/norp7183-ui/gnits-hackathon` (Public. Authorized contributors only can push.) |
 | **Local Workspace** | The local clone directory, for example `$env:USERPROFILE\Projects\gnits-hackathon` |
 | **Active Branch** | `main` |
-| **Phase Checkpoint** | Phase 6D backend playback. Frontend integration and browser verification pending. |
+| **Phase Checkpoint** | Phase 7A backend incidents. Playback and incident frontend integration and browser verification pending. |
 | **Last Updated** | `2026-12-02` |
 
 > Run `git log --oneline -10` and `git status` to confirm the exact current `HEAD` and working tree state before making any edits.
@@ -119,7 +119,12 @@
 - The primary developer owns backend APIs, tests, simulation, and future pretrained AI integration. The teammate independently owns UI/UX, frontend integration, browser verification, and operator usability audits. No teammate branch was merged.
 - The primary operator passed all seven Geospatial Intelligence browser checks, including vertex editing. Remaining Phase 6C browser checks and broader frontend regression belong to the teammate. Backend verification is tracked separately from frontend and browser verification.
 - Backend verification passed 116 repository tests, including 11 simulation cases. All 46 Python files compiled. A live FastAPI instance passed the playback, controls, snapshot, and individual projection checks.
-- Playback integration remains pending. The teammate can use the [API integration guide](SIMULATION_API.md) for session discovery, manual controls, and synchronized snapshots. Phase 7A requires separate approval.
+- The continuity audit reran all 116 baseline tests and verified live playback, cleanup and fresh app state. Playback integration and browser verification remain pending. The teammate can use the [API integration guide](SIMULATION_API.md) for session discovery, manual controls and synchronized snapshots.
+
+### Phase 7A — Fictional incidents
+
+- Backend implemented and verified. The full suite passed 120 tests, all 47 Python files compiled, and a loopback FastAPI run passed. Manual and scripted incidents use the existing playback clock. The backend owns acknowledgement, resolution, history and snapshot counts, while mission, fleet, association and coverage records remain independent.
+- The [incident API and browser checklist](INCIDENT_API.md) is ready for the teammate. Browser integration and operator verification remain pending.
 
 ### Permanent frontend independence
 
@@ -129,7 +134,7 @@ The [dependency audit](ARCHITECTURE.md#frontend-independence) identifies the rem
 
 ## 5. Development Roadmap & Exact Next Task
 
-- **Current Stage:** Phases 5, 6A, and 6B are operator verified. Phase 6C browser verification remains open with the teammate. Phase 6D backend implementation and verification are complete. Frontend playback integration remains pending. Phase 7A awaits explicit approval.
+- **Current Stage:** Phases 5, 6A, and 6B are operator verified. Phase 6C browser verification remains open with the teammate. Phase 6D and Phase 7A backends are implemented and verified. Playback and incident frontend integration remain pending. Phase 7B, Phase 7C and deployment require explicit approval.
 - **Official Roadmap:**
   - **Phase 5:** Mission Management *(operator verified)*
   - Phase 6A — Dynamic Virtual Fleet Management
@@ -138,17 +143,22 @@ The [dependency audit](ARCHITECTURE.md#frontend-independence) identifies the rem
   - Phase 6D — Simulation Engine and Movement Playback
   - Phase 7A — Situation and Incident Simulation
   - Phase 7B — Safety and Response Engine
+  - Phase 7C — Database and Persistence Layer
   - **Phase 8:** Video/Image Analysis
   - **Phase 9:** Module Integration
+  - **Phase 9A:** Staging Deployment and Collaborative Testing
   - **Phase 10:** Reliability, testing and demo preparation
   - **Phase 11:** Full UI/UX overhaul, including external AI-generated design exploration and professional animations. Improve mission layout, readability, hierarchy, spacing, cards, registry, and detail views. Clarify status, priority, and search-area information. Keep raw technical data accessible on demand and align Mission Management with the unified AURORA interface.
   - **Final Outstanding Task:** Resolve Geospatial Intelligence browser-level polygon editing and perform final regression verification.
+  - **Phase 12:** Final Deployment and Offline Demonstration Backup
 
 ---
 
 Future simulation milestones use fictional scenarios and synthetic data. See TASKS.md for coverage, synchronized map playback and animations, utilization and mission progress, fictional communications, scripted recharging and task handovers, and downtime and interruption history. Multi-region structure within a single mission awaits team discussion and is separate from simultaneous simulated missions.
 
 ## 6. Known Bugs, Deferred Items & Technical Notes
+
+Persistent storage is planned. Evaluate SQLite locally and PostgreSQL in shared environments. Use the existing service and identifier boundaries and preserve the frontend API contracts. Current state is process-local and clears on restart. Guardian protects reviewed source and schema. Plan protected database and media backups separately. See the [migration and deployment plan](ARCHITECTURE.md#planned-persistence-and-deployment).
 
 Project Guardian verifies the live branch, retries unpublished commits from a clean checkout, and stops on divergence or a security finding. See `SETUP.md` and `RECOVERY_GUIDE.md`. The operator approved Phase 6D backend work independently of the remaining Phase 6C browser checks.
 

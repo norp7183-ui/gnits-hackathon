@@ -151,7 +151,7 @@ The following decisions must be made before development begins:
 |-------|--------|
 | **Backend** | **FastAPI** + Uvicorn (Python) |
 | **Frontend** | **Streamlit** + `streamlit-folium` / Folium (Leaflet.js) |
-| **Data Store (MVP)** | **In-memory** state for Phase 3–8, SQLite via SQLAlchemy in Phase 9 |
+| **Data Store (MVP)** | In-memory state. See the later durable storage decision for the current roadmap. |
 | **Live Updates (MVP)** | **REST Polling** |
 | **Why** | 100% Python stack — beginner-friendly, fast to iterate during a hackathon, zero Node.js build overhead, automatic API docs at `/docs`, and clean separation between frontend UI and backend API |
 | **Alternatives** | Flask + React (more boilerplate and two runtimes to manage) |
@@ -231,3 +231,7 @@ The core owns authoritative records, validation, simulation state, business rule
 Evaluate SQLite for local development, isolated tests and offline demos, and PostgreSQL for shared staging and deployment. SQLAlchemy and Alembic remain candidates. Keep the backend service and API contracts independent of storage. Preserve durable domain records and lifecycle history, and keep high-frequency playback projections transient. Test migrations, constraints, restore and concurrent writes before deployment.
 
 Phase 7C plans persistence implementation, Phase 9A plans staging, and Phase 12 plans deployment and offline demonstration fallback. Each needs approval. Source control and Guardian protect code and reviewed schema and fixtures. Database and media retention and backups need separate procedures.
+
+## Phase 7A — Session-local fictional incident ledger
+
+Keep incident history separate from the existing playback history so playback consumers retain their existing event contract. Use the shared playback clock for scripted and manual event timestamps. The snapshot adds synchronized counts. Reset starts a new epoch and discards the active ledger. Future persistence will need explicit history retention across epochs.

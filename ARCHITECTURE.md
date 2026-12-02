@@ -200,7 +200,13 @@ The engine plays authored local diagram samples at 0, 4, and 8 simulated seconds
 
 See `SIMULATION_API.md` for typed contracts and polling. The primary developer owns backend integration and testing. The teammate owns independently developed frontend integration and browser verification.
 
-### Module 5 — Future playback presentation and scripted incidents
+### Phase 7A — Fictional situation and incident simulation
+
+Each playback owns an incident ledger under the coordination lock. Manual injection checks the session epoch and participant references. Script entries use authored playhead offsets and materialize once per epoch. Acknowledgement and resolution record separate events. The snapshot includes typed incident counts at the same clock instant as telemetry and coverage. Reset and session removal discard the active ledger.
+
+Incidents are fictional annotations with a separate lifecycle. They leave mission, UAV, assignment and board records intact and do not drive automated responses. See the [incident API guide](INCIDENT_API.md).
+
+### Module 5 — Future playback presentation
 
 **File:** `src/simulation/fleet.py`, `src/simulation/uav.py`  
 **Responsibility:** Maintains the state of all simulated UAVs. Updates position on each tick. Handles status transitions.
@@ -332,11 +338,6 @@ Today a backend restart clears user-created runtime records and returns to start
 Plan automatic local schema initialization and versioned migrations, reproducible opt-in fictional datasets, and isolated test databases and media. Phase 9A evaluates shared staging. Phase 12 prepares a stable demonstration deployment and an offline local fallback. Before deployment, verify environment configuration, exact browser origin allowlists, authentication and access control, migration and database restore procedures, media isolation and retention, inference CPU/GPU, memory and model availability, and health checks for API readiness and dependencies. Evaluate current provider restrictions, resource limits and costs only when deployment planning is authorized.
 
 Project Guardian backs up reviewed source, schema, migrations and safe fictional fixtures. Database backups and uploaded media require separate protected storage, retention and tested restores. Keep actual databases, uploads, credentials and private configuration out of Git.
-
-**File:** `src/data/database.py`, `src/data/models.py`  
-**Technology:** Deferred. Phase 5 mission storage uses FastAPI process memory.
-
-**Tables:** `missions`, `uav_states`, `zones`, `detections`, `events`, `reports`
 
 ---
 

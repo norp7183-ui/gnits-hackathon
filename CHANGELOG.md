@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-02] — Phase 6D Continuity Audit and Phase 7A Backend Incidents
+
+- Reverified the Phase 6D backend through the repository suite and isolated live FastAPI playback.
+- Added fictional incident presets, playhead-triggered script events, explicit acknowledgement and resolution, history, cleanup and additive snapshot counts. Published the incident API and pending browser checklist.
+- Planned durable storage and environment isolation for Phase 7C, staging for Phase 9A, and a final deployment with offline fallback for Phase 12. Added exclusions for local database sidecars and designated runtime storage.
+
 ## [2026-12-02] — Phase 6D Backend Simulation Playback
 
 - Added backend-only fictional sessions, deterministic playback controls, fixed telemetry and movement samples, scripted coverage progress, and bounded history.

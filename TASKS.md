@@ -126,12 +126,18 @@ Manual controls remain part of the product alongside scripted simulation and fut
 - [ ] Add fleet utilization and simulated mission progress indicators.
 
 ### Phase 7A — Situation and Incident Simulation
-- [ ] Add manual and scripted fictional incident scenarios, including fictional boundary inspection demonstrations.
-- [ ] Include manual and scripted battery, communication, GPS, environmental, and technical incidents. Record fictional communication events, downtime, and interruptions.
+- [x] Implement typed manual incident injection, authored clock-driven events, acknowledgement, resolution, history, and synchronized counts.
+- [x] Verify baseline Phase 6D integration and the Phase 7A backend.
+- [ ] Integrate the incident views in the teammate's frontend and complete the [browser checklist](INCIDENT_API.md#pending-browser-verification).
+- [ ] Add broader fictional boundary inspection demonstrations and downtime and interruption history when their scenario scope is approved.
 
 ### Phase 7B — Safety and Response Engine
 - [ ] Implement simulated safety and response rules, alerts, and event history.
 - [ ] Demonstrate scripted handovers, recharge events, recovery, simulated coordination, and performance comparisons.
+
+### Phase 7C — Database and Persistence Layer (planned, approval required)
+- [ ] Evaluate SQLite, PostgreSQL, SQLAlchemy and Alembic. Add environment configuration, local initialization, versioned migrations and repeatable fictional seeds.
+- [ ] Persist authoritative data and history behind existing services and API contracts. Verify relationships, transaction consistency, restart behavior, backup and restore.
 
 ### Phase 8 — Video/Image Analysis
 - [ ] Implement `src/video/file_source.py`, `playback.py`, and frame extraction (`OpenCV`)
@@ -144,7 +150,10 @@ Manual controls remain part of the product alongside scripted simulation and fut
 - [ ] End-to-end integration of Geospatial Search Area, Mission Management, Fleet Simulation, Telemetry, Video/AI Pipeline, and Alerts/Reports
 - [ ] Connect the teammate's frontend incrementally to the existing API. Verify contracts, distinct development origins, synchronized playback, failure handling, and cross-page refresh while Streamlit remains runnable.
 - [ ] Resolve search-area draft and preview needs and mission-create retry parity. Expose existing geospatial helpers through typed backend endpoints if shared or authoritative functionality is needed. Record schema and compatibility changes in the integration guide.
-- [ ] Optional SQLite persistence (`src/data/database.py`, `models.py`) and mission history/report export (`src/reports/generator.py`)
+- [ ] Mission history/report export (`src/reports/generator.py`)
+
+### Phase 9A — Staging Deployment and Collaborative Testing (planned, approval required)
+- [ ] Evaluate hosting and inference limits. Verify restricted origins, access control, isolated test data, migrations, backup and restore, separate media storage, and readiness checks in shared staging.
 
 ### Phase 10 — Reliability, Testing & Demo Preparation
 - [ ] Comprehensive end-to-end automated & manual testing (Mode A and Mode B)
@@ -166,7 +175,10 @@ Manual controls remain part of the product alongside scripted simulation and fut
 
 ### Deferred Product Decision
 - [ ] Discuss a multi-region structure within a single mission with the team. This is separate from simultaneous simulated missions in Phase 6B.
-- [ ] Obtain separate approval before implementing real UAV integration or database persistence.
+- [ ] Obtain separate approval before implementing real UAV integration.
+
+### Phase 12 — Final Deployment and Offline Demonstration Backup (planned, approval required)
+- [ ] Verify a stable shared demonstration and rehearse migration, restore, and an offline fallback with fictional local data and required demo assets.
 - [ ] Obtain the college report template and vetted material tracked in RESEARCH_REFERENCES.md.
 
 ### Final Outstanding Task (Originally Deferred from Phase 4)

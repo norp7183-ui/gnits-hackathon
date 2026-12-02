@@ -3,7 +3,7 @@
 Keeps mission creation, editing, deletion, geospatial search-area association,
 and lifecycle transitions cleanly separated from FastAPI routes and Streamlit UI.
 Uses an abstract ``MissionStore`` interface backed by ``InMemoryMissionStore``
-so a database implementation (e.g., SQLite in Phase 9) can be introduced later
+so a database implementation can be introduced in Phase 7C
 without rewriting business logic.
 """
 
