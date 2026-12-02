@@ -149,8 +149,8 @@ Manual controls remain part of the product alongside scripted simulation and fut
 - [x] Phase 8C — Video analysis pipeline with bounded frame extraction and timestamped classification. [API guide](VIDEO_ANALYSIS_API.md)
 - [ ] Verify the video API in the teammate's frontend and browser.
 - [x] Phase 8D — Opt-in SQLite analysis metadata, provenance and result summaries. [API guide](ANALYSIS_HISTORY_API.md)
-- [ ] Phase 8E.1 — Recognition requirements and research (separate approval).
-- [ ] Phase 8E.2 — Dataset research and preparation.
+- [x] Phase 8E.1 — [Recognition requirements and technical research](AI_RECOGNITION_REQUIREMENTS.md).
+- [ ] Phase 8E.2 — Dataset research and preparation (separate approval).
 - [ ] Phase 8E.3 — Pretrained model evaluation against the baseline.
 - [ ] Phase 8E.4 — Training and fine-tuning if justified.
 - [ ] Phase 8E.5 — Independent model evaluation and validation.

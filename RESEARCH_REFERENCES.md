@@ -40,6 +40,21 @@ Credit the originating agencies and creators. This sample collection supports fe
 
 The clips support feasibility checks. The [live benchmark](VIDEO_ANALYSIS_API.md#live-cpu-measurements) preserves all returned ranked labels.
 
+## Phase 8E.1 verified technical research
+
+| Original source | Finding, applicability and limits |
+| --- | --- |
+| [EuroSAT](https://github.com/phelber/EuroSAT), Patrick Helber, Benjamin Bischke, Andreas Dengel and Damian Borth, IEEE JSTARS (2019), DOI [10.1109/JSTARS.2019.2918242](https://doi.org/10.1109/JSTARS.2019.2918242) | 27,000 georeferenced Sentinel-2 images with 10 land-use categories. Useful for taxonomy and satellite baseline. It does not validate UAV RGB recognition. Repository code license is [MIT](https://github.com/phelber/EuroSAT/blob/master/LICENSE). Confirm terms of the actual dataset distribution before acquisition. |
+| [LoveDA](https://zenodo.org/records/5706578), Junjue Wang, Zhuo Zheng, Ailong Ma, Xiaoyan Lu and Yanfei Zhong (2021), DOI [10.5281/zenodo.5706578](https://doi.org/10.5281/zenodo.5706578) | 5,987 high-resolution images for urban/rural land-cover segmentation. Relevant for water masks and source shift. Publisher lists CC BY-NC-SA 4.0, academic-only use and Google Earth terms. Its listed 9.6 GB compressed release exceeds the current practical buffer budget. |
+| [Cross-sensor domain adaptation for high spatial resolution urban land-cover mapping](https://doi.org/10.1016/j.rse.2022.113058), Junjue Wang, Ailong Ma, Yanfei Zhong, Zhuo Zheng and Liangpei Zhang (2022) | Evaluates adaptation between airborne and spaceborne imagery. Supports treating sensor domains separately. Evidence is specific to its sensors and land-cover tasks. Publisher abstract verified. No asset license determined. |
+| [Sen1Floods11](https://openaccess.thecvf.com/content_CVPRW_2020/html/w11/Bonafilia_Sen1Floods11_A_Georeferenced_Dataset_to_Train_and_Test_Deep_Learning_CVPRW_2020_paper.html), Derrick Bonafilia, Beth Tellman, Tyler Anderson and Erica Issenberg (2020) | Documents georeferenced Sentinel-1 flood segmentation and associated benchmarks. Relevant for event-level assessment and water masking. SAR evidence does not establish optical RGB accuracy. Exact data and weight redistribution terms remain unverified. |
+| [SatMAE](https://doi.org/10.52202/068431-0015), Yezhen Cong, Samar Khanna, Chenlin Meng, Patrick Liu, Erik Rozi, Yutong He, Marshall Burke, David Lobell and Stefano Ermon (2022) | Shows transfer from temporal and multispectral satellite pretraining to downstream benchmarks. Supports testing transfer with limited labels. Relevant checkpoints and asset licenses still need evaluation. Published results do not establish laptop runtime or UAV performance. |
+| [Searching for MobileNetV3](https://openaccess.thecvf.com/content_ICCV_2019/html/Howard_Searching_for_MobileNetV3_ICCV_2019_paper.html), Andrew Howard et al. (2019) | CPU-oriented compact architecture, a possible lightweight backbone. Mobile CPU benchmarks are publisher results and differ from AURORA's hardware and data. No weight license inferred from the paper. |
+| [Class-Balanced Loss Based on Effective Number of Samples](https://openaccess.thecvf.com/content_CVPR_2019/html/Cui_Class-Balanced_Loss_Based_on_Effective_Number_of_Samples_CVPR_2019_paper.html), Yin Cui, Menglin Jia, Tsung-Yi Lin, Yang Song and Serge Belongie (2019) | Evaluates class reweighting for imbalanced datasets. Candidate method if class support is uneven. Verify any benefit against a simple baseline on AURORA validation data. |
+| [Can you trust your model's uncertainty?](https://proceedings.neurips.cc/paper/2019/hash/8558cb408c1d76621371888657d2eb1d-Abstract.html), Yaniv Ovadia et al. (2019) | Finds post-hoc calibration can degrade under shift. Supports reporting confidence coverage and false acceptance on held-out sources. Thresholds require task-specific validation. |
+
+The project requirements and evaluation protocol are in [AI_RECOGNITION_REQUIREMENTS.md](AI_RECOGNITION_REQUIREMENTS.md). No dataset or model artifacts were downloaded for this research.
+
 ## Entry template
 
 Create one entry per verified source.

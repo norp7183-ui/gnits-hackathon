@@ -263,3 +263,7 @@ Use the optional pinned PyAV wheel and a single bounded local scratch file per r
 ## Phase 8D and Phase 8E — Reproducible environmental analysis
 
 Archive explicit successful classifications as versioned SQLite snapshots with source hashes and original model metadata. Media stays transient. Phase 8E treats SqueezeNet as the comparison baseline and prioritizes measured domain suitability. Use the [seven approval-gated milestones](AI_VALIDATION_ROADMAP.md). Evaluate pretrained evidence before proposing fine-tuning.
+
+## Phase 8E.1 — Proposed overhead RGB scope
+
+Recommend dominant-scene classification for water, forest/vegetation, agriculture and built-up areas. Gate expansion on independent validation and retain segmentation and disaster-specific tasks as separate evaluations. No dataset or checkpoint has been approved for acquisition. See the [requirements and proposed acceptance targets](AI_RECOGNITION_REQUIREMENTS.md).

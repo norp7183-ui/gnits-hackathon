@@ -1,5 +1,7 @@
 # Phase 8E environmental AI roadmap
 
+Phase 8E.1 is complete. The [recognition requirements](AI_RECOGNITION_REQUIREMENTS.md) propose a narrow four-class overhead RGB baseline and define the Phase 8E.2 dataset screening gate. Phase 8E.2 requires separate approval.
+
 Phase 8B and 8C established genuine local image and sampled-video inference. SqueezeNet 1.1 is the baseline for comparison. Existing volcano, flood, glacier and storm examples include incorrect labels and do not establish environmental accuracy. The report deadline supplied by the operator is **10 December 2026**. Prioritize a small set of meaningful, validated capabilities within the available time.
 
 ## Proposed capabilities
@@ -30,4 +32,4 @@ The earlier laptop report identified a Core i5-13420H, about 16 GB RAM, a 6 GB R
 
 Keep expenditure at ₹0. Evaluate local CPU/GPU training first. Before selecting any optional free notebook service, verify current terms, availability, capacity, privacy and billing conditions. Keep the recommended 20 GB free where practical. Require approval before large downloads, large training jobs or destructive cleanup. Keep datasets, weights, checkpoints and private media outside Git and document reproducible setup. See the [permanent resource policy](AI_INSTRUCTIONS.md#permanent-ai-resource-management).
 
-Start with **8E.1 only after separate approval**. This roadmap contains no new research results, acquisitions, training or model integration. Keep original sources and measured evidence in [RESEARCH_REFERENCES.md](RESEARCH_REFERENCES.md) for the separate academic report.
+Proceed to **8E.2 only after separate approval**. Keep original sources and measured evidence in [RESEARCH_REFERENCES.md](RESEARCH_REFERENCES.md) for the separate academic report.
