@@ -1,5 +1,7 @@
 """Typed HTTP interface for local image classification."""
 
+import asyncio
+import hashlib
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query, Request
@@ -8,6 +10,7 @@ from pydantic import BaseModel
 from starlette.requests import ClientDisconnect
 
 from src.image_analysis import AnalysisError, ImageResult, ModelInfo
+from src.analysis_history import requested_archive
 
 
 class ImageErrorDetail(BaseModel):
@@ -45,9 +48,13 @@ async def model_status(request: Request) -> ModelReadiness:
         for kind in ("image/jpeg", "image/png")
     }}},
 )
-async def classify_image(request: Request, top_k: Annotated[int, Query(ge=1, le=10)] = 5) -> ImageResult:
+async def classify_image(request: Request, top_k: Annotated[int, Query(ge=1, le=10)] = 5,
+                         archive: bool = False,
+                         mission_id: Annotated[str | None, Query(min_length=1, max_length=80)] = None) -> ImageResult:
     service = request.app.state.image_analysis
+    store = requested_archive(request, archive, mission_id)
     limit = service.limits.upload_bytes
+    digest = hashlib.sha256() if store is not None else None
 
     async def read_payload():
         content_length = request.headers.get("content-length")
@@ -66,10 +73,15 @@ async def classify_image(request: Request, top_k: Annotated[int, Query(ge=1, le=
                 if len(chunk) > limit - len(payload):
                     raise AnalysisError(413, "image_upload", "Image exceeds the upload limit.")
                 payload.extend(chunk)
+                if digest is not None:
+                    digest.update(chunk)
         except ClientDisconnect as exc:
             raise AnalysisError(400, "image_disconnected", "The image upload did not finish.") from exc
         if not payload:
             raise AnalysisError(400, "image_empty", "Send a nonempty image.")
         return payload
 
-    return await service.run(lambda payload: service.classify(payload, top_k), read_payload)
+    result = await service.run(lambda payload: service.classify(payload, top_k), read_payload)
+    if store is not None:
+        await asyncio.to_thread(store.save, result, digest.hexdigest(), mission_id)
+    return result

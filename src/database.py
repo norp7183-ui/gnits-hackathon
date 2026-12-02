@@ -42,6 +42,15 @@ MIGRATIONS = (
             session_id TEXT NOT NULL, epoch INTEGER NOT NULL CHECK(epoch >= 0), payload TEXT NOT NULL,
             PRIMARY KEY(session_id, epoch))""",
     ),
+    (
+        """CREATE TABLE analysis_history (
+            id TEXT PRIMARY KEY NOT NULL, mission_id TEXT REFERENCES missions(id) ON DELETE SET NULL,
+            recorded_at TEXT NOT NULL, media_sha256 TEXT NOT NULL CHECK(length(media_sha256)=64),
+            kind TEXT NOT NULL CHECK(kind IN ('image_classification','video_frame_classification')),
+            schema_version INTEGER NOT NULL CHECK(schema_version=1), payload TEXT NOT NULL)""",
+        "CREATE INDEX analysis_history_order ON analysis_history(recorded_at DESC, id DESC)",
+        "CREATE INDEX analysis_history_mission ON analysis_history(mission_id, recorded_at DESC, id DESC)",
+    ),
 )
 
 KEYS = {

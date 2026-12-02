@@ -23,6 +23,8 @@ from src.api.routes_detections import router as detections_router
 from src.api.routes_simulation import register_simulation_routes
 from src.api.routes_images import analysis_error, router as images_router
 from src.api.routes_video_analysis import router as video_analysis_router
+from src.api.routes_analysis_history import router as analysis_history_router
+from src.analysis_history import AnalysisArchive
 from src.image_analysis import MODEL_DIR, AnalysisError, ImageAnalysis, ImageLimits, SqueezeNet
 from src.video_analysis import SCRATCH, VideoAnalysis, VideoLimits
 from src.simulation import SimulationService
@@ -74,11 +76,13 @@ def create_app(mission_manager: MissionManager | None = None, *, database_path: 
     app.state.coverage = CoverageService(app.state.coordination)
     app.state.simulation = SimulationService(app.state.coverage)
     app.state.workspace = None
+    app.state.analysis_archive = None
     if database_path is not None:
         if mission_manager is not None:
             raise ValueError("A persistent app initializes its own mission manager.")
         workspace = Workspace(SQLiteWorkspace(database_path), app.state.simulation)
         app.state.workspace = workspace
+        app.state.analysis_archive = AnalysisArchive(workspace.database)
         app.state.coordination.lock = workspace
         app.state.simulation.on_archive = workspace.archive
 
@@ -109,6 +113,7 @@ def create_app(mission_manager: MissionManager | None = None, *, database_path: 
         Path(os.getenv("AURORA_VIDEO_SCRATCH") or SCRATCH),
     )
     app.include_router(video_analysis_router)
+    app.include_router(analysis_history_router)
 
     return app
 
