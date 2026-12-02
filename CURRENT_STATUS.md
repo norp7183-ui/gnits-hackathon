@@ -13,7 +13,7 @@
 - **Phase 4 — Geospatial Intelligence Core Functionality:** ✅ Core Complete & Browser-Verified *(browser-level polygon vertex editing deferred to final integration/reliability stage)*
 - **Phase 5 — Mission Management:** Operator verified mission management and the create-form reset.
 - **Git / GitHub Continuity:** ✅ Live (`https://github.com/norp7183-ui/gnits-hackathon`, intentionally public)
-- **Development gate:** Phase 6C functional audit repairs await the operator's browser recheck. Phase 6D requires separate approval.
+- **Development gate:** Phase 6D backend work is authorized. Remaining Phase 6C browser verification and Phase 6D frontend integration are teammate-owned. Phase 7A requires approval.
 - **Project Guardian audit:** Complete. The first unattended run after the repairs started at 00:42:02 IST on 2026-12-02, returned result `0`, and independently verified the live GitHub branch. The 15-minute task remains active.
 - **Phase 6A — Dynamic Virtual Fleet Management:** Complete. The operator confirmed all nine browser checks passed.
 - **Phase 6B — Multi-Mission Coordination:** Complete. The operator verified assignments, concurrent missions, history, cleanup, and backend availability handling.
@@ -66,6 +66,15 @@
 - Stabilization restored coverage and fleet selections across navigation and organized controls into manual, walkthrough, and reset sections. The active diagram renders independently of external map assets.
 - Live browser checks on an isolated instance passed for the square and polygon diagrams, optional Folium map, scenario preview and apply, manual association, confirmed reset, page and mission switches, selected polygon draw and clear, and backend outage. The operator's original tile failure was not reproduced. Repository-wide pytest passed 102 tests with the existing Starlette warning.
 
+### Phase 6D — Backend Simulation Playback
+
+| Area | Status |
+|---|---|
+| Backend implementation | FastAPI session, control, clock, fixture samples, coverage progress, and bounded history implemented. |
+| Automated and live API tests | 116 repository tests passed, including 11 simulation cases. All 46 Python files compiled. Isolated FastAPI smoke tests passed for automatic playback, manual controls, speed, reset, and both synchronized and individual views. The existing Starlette TestClient warning remains. |
+| Frontend integration | Pending. The teammate owns the UI and polling integration. |
+| Browser verification | The primary operator passed all seven Geospatial Intelligence checks, including polygon vertex editing. The remaining Phase 6C browser checks, Phase 6D integration checks, and broader frontend regressions are teammate-owned and pending. |
+
 ## ⚠️ Deferred / Known Outstanding Items
 
 ### Functional audit register
@@ -86,7 +95,7 @@ The final repository-wide suite passed 105 tests, and 43 Python files compiled. 
 
 | Item | Status | Target Stage |
 |------|--------|--------------|
-| **Browser-level polygon vertex editing** | Repaired and verified against the isolated browser instance. Operator environment recheck remains open. | Phase 6C operator verification and final regression verification |
+| **Browser-level polygon vertex editing** | Repaired and verified against the isolated browser and the primary operator's laptop. | Final regression verification |
 | **Temporary persistence (no DB)** | Missions live in FastAPI process memory (`InMemoryMissionStore`). Restarting FastAPI clears records. | Optional persistence in Phase 9 (`Module Integration`) |
 
 ---

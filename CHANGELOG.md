@@ -5,6 +5,12 @@
 
 ---
 
+## [2026-12-02] — Phase 6D Backend Simulation Playback
+
+- Added backend-only fictional sessions, deterministic playback controls, fixed telemetry and movement samples, scripted coverage progress, and bounded history.
+- Added the teammate API integration contract. Existing mission, fleet, coordination, and coverage state remains separate.
+- Recorded all seven primary operator Geospatial Intelligence browser checks, including vertex editing, and assigned pending frontend and browser verification to the teammate.
+
 ## [2026-12-02] — Phase 6C Fictional Coverage Visualization
 
 - Functional audit reproduced and repaired Leaflet.Draw vertex editing, an unintended Coverage section switch, and implicit action selections. Hardened local startup with port checks and backend readiness. See the audit register in CURRENT_STATUS.md.

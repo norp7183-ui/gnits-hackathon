@@ -1,0 +1,432 @@
+"""Deterministic playback of authored fictional coverage samples."""
+
+from collections import deque
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+from time import monotonic
+from typing import Annotated, Literal
+from uuid import UUID, uuid4
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from src.coordination import Assignment, TERMINAL_STATUSES
+from src.coverage import LAYOUTS, CoverageService, Layout
+
+Speed = Annotated[float, Field(strict=True, ge=0.25, le=4, allow_inf_nan=False)]
+Action = Literal["start", "pause", "resume", "stop", "reset"]
+Status = Literal["ready", "running", "paused", "stopped", "finished"]
+EventKind = Literal[
+    "configured", "started", "paused", "resumed", "stopped", "reset",
+    "speed_changed", "activity_changed", "region_visited", "finished",
+]
+Activity = Literal["Fictional briefing", "Fictional review", "Fictional review complete"]
+Point = tuple[float, float]
+HISTORY_LIMIT = 128
+SAMPLE_TIMES = (0.0, 4.0, 8.0)
+DURATION = SAMPLE_TIMES[-1]
+
+# Authored diagram points only. No input coordinates are transformed into movement.
+BOARD_SAMPLES: dict[str, tuple[Point, Point, Point]] = {
+    "SQ-A1": ((0.25, 1.25), (0.5, 1.45), (0.7, 1.65)),
+    "SQ-A2": ((1.25, 1.25), (1.5, 1.45), (1.7, 1.65)),
+    "SQ-B1": ((0.25, 0.25), (0.5, 0.45), (0.7, 0.65)),
+    "SQ-B2": ((1.25, 0.25), (1.5, 0.45), (1.7, 0.65)),
+    "POLY-A": ((0.4, 0.4), (0.8, 0.9), (1.3, 1.4)),
+    "POLY-B": ((2.4, 0.4), (2.8, 0.9), (3.3, 1.4)),
+    "POLY-C": ((3.2, 2.2), (2.9, 2.4), (2.5, 2.6)),
+}
+ACTIVITIES: tuple[Activity, ...] = ("Fictional briefing", "Fictional review", "Fictional review complete")
+ALTITUDES = (0.0, 18.0, 0.0)
+SPEEDS = (0.0, 3.0, 0.0)
+BATTERIES = (100, 98, 96)
+
+
+class SimulationCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    mission_id: str = Field(min_length=1, max_length=80)
+    uav_ids: list[UUID] = Field(min_length=1, max_length=4)
+    speed: Speed = 1.0
+
+
+class SimulationControl(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    action: Action
+
+
+class SimulationSpeed(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    speed: Speed
+
+
+class Participant(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    uav_id: UUID
+    assignment_id: UUID
+    region_id: str
+
+
+class ClockFrame(BaseModel):
+    elapsed_seconds: float
+    duration_seconds: float
+    speed: float
+    timestamp: datetime
+
+
+class SimulationFrame(BaseModel):
+    label: Literal["[SIM]"] = "[SIM]"
+    coordinate_space: Literal["fictional diagram units"] = "fictional diagram units"
+    session_id: UUID
+    mission_id: str
+    status: Status
+    epoch: int
+    clock: ClockFrame
+
+
+class SimulationState(SimulationFrame):
+    layout: Layout
+    participants: tuple[Participant, ...]
+    allowed_actions: list[Action]
+
+
+class MovementSample(BaseModel):
+    elapsed_seconds: float
+    timestamp: datetime
+    position: Point
+    altitude_m: float
+    speed_mps: float
+    battery_percent: int
+    activity: Activity
+
+
+class TelemetrySample(MovementSample):
+    mission_id: str
+    uav_id: UUID
+    region_id: str
+
+
+class TelemetryFrame(SimulationFrame):
+    uavs: list[TelemetrySample]
+
+
+class MovementTrack(BaseModel):
+    uav_id: UUID
+    region_id: str
+    samples: list[MovementSample]
+
+
+class MovementFrame(SimulationFrame):
+    tracks: list[MovementTrack]
+
+
+class RegionProgress(BaseModel):
+    region_id: str
+    uav_id: UUID | None
+    visited: bool
+
+
+class CoverageFrame(SimulationFrame):
+    regions: list[RegionProgress]
+    visited: int
+    remaining: int
+    coverage_percent: float
+
+
+class SimulationEvent(BaseModel):
+    sequence: int
+    kind: EventKind
+    elapsed_seconds: float
+    timestamp: datetime
+    uav_id: UUID | None = None
+    region_id: str | None = None
+    activity: Activity | None = None
+    speed: float | None = None
+
+
+class HistoryFrame(SimulationFrame):
+    events: list[SimulationEvent]
+    history_limit: int = HISTORY_LIMIT
+
+
+class SimulationSnapshot(BaseModel):
+    state: SimulationState
+    telemetry: TelemetryFrame
+    movement: MovementFrame
+    coverage: CoverageFrame
+    history: HistoryFrame
+
+
+ACTIONS: dict[Status, tuple[Action, ...]] = {
+    "ready": ("start", "reset"),
+    "running": ("pause", "stop"),
+    "paused": ("resume", "stop", "reset"),
+    "stopped": ("reset",),
+    "finished": ("reset",),
+}
+ACTION_RESULTS: dict[Action, tuple[Status, EventKind]] = {
+    "start": ("running", "started"),
+    "pause": ("paused", "paused"),
+    "resume": ("running", "resumed"),
+    "stop": ("stopped", "stopped"),
+    "reset": ("ready", "reset"),
+}
+
+
+@dataclass
+class PlaybackClock:
+    speed: float
+    elapsed: float = 0.0
+    anchor: float | None = None
+
+    def read(self, now: float) -> float:
+        advance = 0.0 if self.anchor is None else (now - self.anchor) * self.speed
+        return min(DURATION, self.elapsed + advance)
+
+    def reanchor(self, elapsed: float, anchor: float | None) -> None:
+        self.elapsed = elapsed
+        self.anchor = anchor
+
+
+@dataclass
+class Playback:
+    mission_id: str
+    layout: Layout
+    participants: tuple[Participant, ...]
+    clock: PlaybackClock
+    session_id: UUID = field(default_factory=uuid4)
+    origin: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    status: Status = "ready"
+    epoch: int = 0
+    next_sample: int = 0
+    sequence: int = 0
+    visited: set[str] = field(default_factory=set)
+    events: deque[SimulationEvent] = field(default_factory=lambda: deque(maxlen=HISTORY_LIMIT))
+
+    def timestamp(self, elapsed: float) -> datetime:
+        return self.origin + timedelta(seconds=elapsed)
+
+    def record(self, kind: EventKind, elapsed: float, **details) -> None:
+        self.sequence += 1
+        self.events.append(SimulationEvent(
+            sequence=self.sequence, kind=kind, elapsed_seconds=elapsed, timestamp=self.timestamp(elapsed), **details,
+        ))
+
+    def advance(self, now: float) -> float:
+        elapsed = self.clock.read(now)
+        if self.status != "running":
+            return elapsed
+        while self.next_sample < len(SAMPLE_TIMES) and SAMPLE_TIMES[self.next_sample] <= elapsed:
+            sample_index = self.next_sample
+            event_time = SAMPLE_TIMES[sample_index]
+            for participant in self.participants:
+                self.record("activity_changed", event_time, uav_id=participant.uav_id,
+                            region_id=participant.region_id, activity=ACTIVITIES[sample_index])
+                visit_index = 1 if participant.region_id in {"SQ-A1", "SQ-B1", "POLY-A", "POLY-B"} else 2
+                if sample_index == visit_index:
+                    self.visited.add(participant.region_id)
+                    self.record("region_visited", event_time, uav_id=participant.uav_id, region_id=participant.region_id)
+            self.next_sample += 1
+        if elapsed == DURATION:
+            self.status = "finished"
+            self.clock.reanchor(elapsed, None)
+            self.record("finished", elapsed)
+        return elapsed
+
+    def frame(self, elapsed: float) -> SimulationFrame:
+        return SimulationFrame(
+            session_id=self.session_id, mission_id=self.mission_id, status=self.status, epoch=self.epoch,
+            clock=ClockFrame(elapsed_seconds=elapsed, duration_seconds=DURATION,
+                             speed=self.clock.speed, timestamp=self.timestamp(elapsed)),
+        )
+
+    def samples(self, participant: Participant, elapsed: float) -> list[MovementSample]:
+        return [
+            MovementSample(
+                elapsed_seconds=sample_time, timestamp=self.timestamp(sample_time),
+                position=position, altitude_m=ALTITUDES[index], speed_mps=SPEEDS[index],
+                battery_percent=BATTERIES[index], activity=ACTIVITIES[index],
+            )
+            for index, (sample_time, position) in enumerate(zip(SAMPLE_TIMES, BOARD_SAMPLES[participant.region_id], strict=True))
+            if sample_time <= elapsed
+        ]
+
+
+class SimulationConflict(ValueError):
+    """The requested playback operation conflicts with current state."""
+
+
+class SimulationNotFound(LookupError):
+    """The playback session does not exist."""
+
+
+class SimulationService:
+    def __init__(self, coverage: CoverageService, now: Callable[[], float] = monotonic) -> None:
+        self.coverage = coverage
+        self.coordination = coverage.coordination
+        self.now = now
+        self._sessions: dict[UUID, Playback] = {}
+        self._by_mission: dict[str, UUID] = {}
+
+    def _discard(self, run: Playback) -> None:
+        self._sessions.pop(run.session_id)
+        self._by_mission.pop(run.mission_id)
+
+    def release_assignment(self, assignment: Assignment) -> None:
+        # Invoked under the same coordination lock as controls and board writes.
+        session_id = self._by_mission.get(assignment.mission_id)
+        if session_id is not None:
+            run = self._sessions[session_id]
+            if any(participant.assignment_id == assignment.assignment_id for participant in run.participants):
+                self._discard(run)
+
+    def _matches_board(self, run: Playback) -> bool:
+        layout, links = self.coverage.playback_bindings(run.mission_id)
+        return layout == run.layout and all(
+            participant.region_id in links
+            and links[participant.region_id].assignment_id == participant.assignment_id
+            for participant in run.participants
+        )
+
+    def _get(self, session_id: UUID) -> Playback:
+        run = self._sessions.get(session_id)
+        if run is None:
+            raise SimulationNotFound("Simulation session not found.")
+        if not self._matches_board(run):
+            self._discard(run)
+            raise SimulationConflict("Coverage bindings changed. Configure a new simulation session.")
+        return run
+
+    @staticmethod
+    def _state(run: Playback, elapsed: float) -> SimulationState:
+        return SimulationState(**run.frame(elapsed).model_dump(), layout=run.layout,
+                               participants=run.participants, allowed_actions=list(ACTIONS[run.status]))
+
+    def create(self, payload: SimulationCreate) -> SimulationState:
+        with self.coordination.lock:
+            mission = self.coordination.missions.get_mission(payload.mission_id)
+            if mission.status in TERMINAL_STATUSES:
+                raise SimulationConflict("A completed or cancelled mission cannot start a simulation.")
+            previous = self._by_mission.get(payload.mission_id)
+            if previous is not None:
+                run = self._sessions[previous]
+                if self._matches_board(run):
+                    raise SimulationConflict("This mission already has a simulation session.")
+                self._discard(run)
+            if len(set(payload.uav_ids)) != len(payload.uav_ids):
+                raise SimulationConflict("Select distinct virtual UAVs.")
+            layout, links = self.coverage.playback_bindings(payload.mission_id)
+            regions_by_uav = {link.uav_id: (region_id, link) for region_id, link in links.items()}
+            active = self.coordination.active_assignments()
+            participants = []
+            for uav_id in payload.uav_ids:
+                uav = self.coordination.fleet.get(uav_id)
+                assignment = active.get(uav_id)
+                binding = regions_by_uav.get(uav_id)
+                if (not uav.available or assignment is None or assignment.mission_id != mission.mission_id
+                        or binding is None or assignment.assignment_id != binding[1].assignment_id):
+                    raise SimulationConflict("Each UAV must be associated with this mission and a coverage region.")
+                participants.append(Participant(uav_id=uav_id, assignment_id=assignment.assignment_id, region_id=binding[0]))
+            run = Playback(mission.mission_id, layout, tuple(sorted(participants, key=lambda item: item.region_id)),
+                           PlaybackClock(payload.speed))
+            run.record("configured", 0.0, speed=payload.speed)
+            self._sessions[run.session_id] = run
+            self._by_mission[run.mission_id] = run.session_id
+            return self._state(run, 0.0)
+
+    def list(self, mission_id: str | None) -> list[SimulationState]:
+        with self.coordination.lock:
+            now = self.now()
+            states = []
+            for run in list(self._sessions.values()):
+                if mission_id is not None and run.mission_id != mission_id:
+                    continue
+                if self._matches_board(run):
+                    states.append(self._state(run, run.advance(now)))
+                else:
+                    self._discard(run)
+            return states
+
+    def control(self, session_id: UUID, action: Action) -> SimulationState:
+        with self.coordination.lock:
+            run = self._get(session_id)
+            now = self.now()
+            elapsed = run.advance(now)
+            if action not in ACTIONS[run.status]:
+                raise SimulationConflict(f"Cannot {action} a {run.status} simulation.")
+            run.status, event = ACTION_RESULTS[action]
+            if action == "reset":
+                elapsed = 0.0
+                run.epoch += 1
+                run.next_sample = 0
+                run.sequence = 0
+                run.visited.clear()
+                run.events.clear()
+            run.clock.reanchor(elapsed, now if run.status == "running" else None)
+            run.record(event, elapsed)
+            return self._state(run, run.advance(now))
+
+    def set_speed(self, session_id: UUID, speed: float) -> SimulationState:
+        with self.coordination.lock:
+            run = self._get(session_id)
+            now = self.now()
+            elapsed = run.advance(now)
+            if run.clock.speed != speed:
+                run.clock.reanchor(elapsed, now if run.status == "running" else None)
+                run.clock.speed = speed
+                run.record("speed_changed", elapsed, speed=speed)
+            return self._state(run, elapsed)
+
+    def delete(self, session_id: UUID) -> None:
+        with self.coordination.lock:
+            run = self._get(session_id)
+            run.advance(self.now())
+            if run.status in {"running", "paused"}:
+                raise SimulationConflict("Stop playback before deleting the session.")
+            self._discard(run)
+
+    def read(self, session_id: UUID, view: Literal["state", "telemetry", "movement", "coverage", "history", "snapshot"]):
+        with self.coordination.lock:
+            run = self._get(session_id)
+            elapsed = run.advance(self.now())
+            if view == "snapshot":
+                return SimulationSnapshot(
+                    state=self._state(run, elapsed),
+                    telemetry=self._view(run, elapsed, "telemetry"),
+                    movement=self._view(run, elapsed, "movement"),
+                    coverage=self._view(run, elapsed, "coverage"),
+                    history=self._view(run, elapsed, "history"),
+                )
+            return self._view(run, elapsed, view)
+
+    def _view(self, run: Playback, elapsed: float, view: Literal["state", "telemetry", "movement", "coverage", "history"]):
+        if view == "state":
+            return self._state(run, elapsed)
+        frame = run.frame(elapsed).model_dump()
+        if view == "history":
+            return HistoryFrame(**frame, events=list(run.events))
+        if view == "coverage":
+            slots = {item.region_id: item.uav_id for item in run.participants}
+            regions = [
+                RegionProgress(region_id=region.region_id, uav_id=slots.get(region.region_id),
+                               visited=region.region_id in run.visited)
+                for region in LAYOUTS[run.layout]
+            ]
+            visited = len(run.visited)
+            return CoverageFrame(**frame, regions=regions, visited=visited, remaining=len(regions) - visited,
+                                 coverage_percent=round(100 * visited / len(regions), 1))
+        tracks = [
+            MovementTrack(uav_id=participant.uav_id, region_id=participant.region_id,
+                          samples=run.samples(participant, elapsed))
+            for participant in run.participants
+        ]
+        if view == "movement":
+            return MovementFrame(**frame, tracks=tracks)
+        return TelemetryFrame(**frame, uavs=[
+            TelemetrySample(**track.samples[-1].model_dump(), mission_id=run.mission_id,
+                            uav_id=track.uav_id, region_id=track.region_id)
+            for track in tracks
+        ])

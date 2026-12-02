@@ -84,9 +84,9 @@ def mission_status(request: Request):
         "coverage_pct": 0.0,
         "zones": [],
         "message": (
-            "Mission lifecycle tracked for planning only; movement playback is planned for Phase 6D."
+            "Mission lifecycle tracked for planning only. Phase 6D playback uses the simulation API."
             if active is not None
-            else "No mission plan is in progress. Movement playback is planned for Phase 6D."
+            else "No mission plan is in progress. Phase 6D playback uses the simulation API."
         ),
     }
 

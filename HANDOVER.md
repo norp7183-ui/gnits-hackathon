@@ -13,7 +13,7 @@
 | **Repository URL** | `https://github.com/norp7183-ui/gnits-hackathon` (Public. Authorized contributors only can push.) |
 | **Local Workspace** | The local clone directory, for example `$env:USERPROFILE\Projects\gnits-hackathon` |
 | **Active Branch** | `main` |
-| **Phase Checkpoint** | Phase 6C functional audit repairs. Operator browser recheck pending. |
+| **Phase Checkpoint** | Phase 6D backend playback. Frontend integration and browser verification pending. |
 | **Last Updated** | `2026-12-02` |
 
 > Run `git log --oneline -10` and `git status` to confirm the exact current `HEAD` and working tree state before making any edits.
@@ -113,9 +113,17 @@
 - The subsequent functional audit repaired startup, geographic vertex editing, explicit selection, and Coverage action-section retention. It passed 105 tests and compiled 43 Python files. See the audit register in CURRENT_STATUS.md for individual verification evidence and the unfinished browser checks.
 - See `RESEARCH_REFERENCES.md` for evidence to collect. The final college report awaits the template and vetted sources.
 
+### Phase 6D — Backend Simulation Playback
+
+- FastAPI owns one process-local playback session per mission. A session joins existing fictional board regions, virtual UAVs, and mission associations. Start advances authored samples automatically. The monotonic playhead supports pause, resume, stop, reset, and 0.25×–4× speed. Playback progress and bounded events do not mutate the mission plan or coverage board.
+- The primary developer owns backend APIs, tests, simulation, and future pretrained AI integration. The teammate independently owns UI/UX, frontend integration, browser verification, and operator usability audits. No teammate branch was merged.
+- The primary operator passed all seven Geospatial Intelligence browser checks, including vertex editing. Remaining Phase 6C browser checks and broader frontend regression belong to the teammate. Backend verification is tracked separately from frontend and browser verification.
+- Backend verification passed 116 repository tests, including 11 simulation cases. All 46 Python files compiled. A live FastAPI instance passed the playback, controls, snapshot, and individual projection checks.
+- Teammate next step: integrate session discovery, manual controls, and the synchronized snapshot from `SIMULATION_API.md`. Phase 7A requires separate approval.
+
 ## 5. Development Roadmap & Exact Next Task
 
-- **Current Stage:** Phases 5, 6A, and 6B are operator verified. Resume by restarting the app and rechecking the stabilized Phase 6C browser workflow on the operator's laptop. Wait for sign-off and separate approval before Phase 6D.
+- **Current Stage:** Phases 5, 6A, and 6B are operator verified. Phase 6C browser verification remains open with the teammate. Phase 6D backend verification proceeds independently. Phase 7A awaits explicit approval.
 - **Official Roadmap:**
   - **Phase 5:** Mission Management *(operator verified)*
   - Phase 6A — Dynamic Virtual Fleet Management
@@ -136,13 +144,13 @@ Future simulation milestones use fictional scenarios and synthetic data. See TAS
 
 ## 6. Known Bugs, Deferred Items & Technical Notes
 
-Project Guardian verifies the live branch, retries unpublished commits from a clean checkout, and stops on divergence or a security finding. See `SETUP.md` and `RECOVERY_GUIDE.md`. The operator approved Phase 6C after Guardian's completed audit and Phase 6B verification. Phase 6D awaits separate approval.
+Project Guardian verifies the live branch, retries unpublished commits from a clean checkout, and stops on divergence or a security finding. See `SETUP.md` and `RECOVERY_GUIDE.md`. The operator approved Phase 6D backend work independently of the remaining Phase 6C browser checks.
 
 **Guardian audit complete.** On 2026-12-02 the first unattended run started at 00:42:02 IST and returned `0`. At 00:42:05 IST, Guardian verified that live GitHub `main` matched repair checkpoint `35876c76263afdf9ab9234c193fa453a60663621`. The run correctly skipped an unnecessary push. The task stayed Ready on its existing 15-minute schedule.
 
-1. **Polygon vertex editing — repaired, operator recheck pending:**
+1. **Polygon vertex editing — repaired and operator verified:**
    - The audit reproduced Leaflet.Draw's missing edit-style error, repaired the edit options, and verified that a saved vertex drag updated area in the isolated browser.
-   - Recheck this repair on the operator's laptop and include it in final integration regression.
+   - The primary operator passed the laptop check. Include it again in final integration regression.
 2. **Environment Note — Python 3.14 Windows Sandbox & `TestClient`:**
    - `tests/test_api.py` uses FastAPI/Starlette `TestClient`. Under Python 3.14 on Windows inside a network-restricted sandbox, `asyncio.ProactorEventLoop._make_self_pipe()` falls back to a local loopback TCP `socketpair()` which hangs if loopback sockets are blocked. Outside the network sandbox (normal Windows terminal / `BypassSandbox: true`), the complete suite under `tests/` passes.
 3. **Environment Note (Git/GitHub CLI):** `git` and `gh` live at `C:\Program Files\Git\cmd` and `C:\Program Files\GitHub CLI`.

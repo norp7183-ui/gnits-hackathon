@@ -81,10 +81,11 @@
 | Mission CRUD, lifecycle, and operator assignment controls | Implemented and operator verified | Phases 5 and 6B |
 | Virtual fleet configuration and simultaneous fictional mission associations | Implemented and operator verified | Phases 6A–6B |
 | Manual region associations and scripted fictional coverage examples | Implemented, pending operator browser verification | Phase 6C |
-| Automated synthetic playback, incidents, recovery, and mission comparisons | Future | Phases 6D–7B |
+| Synthetic playback clock, manual controls, telemetry, and coverage progress | Implemented in the backend | Phase 6D frontend integration and browser verification pending |
+| Fictional incidents, recovery, and mission comparisons | Future | Phases 7A–7B |
 | Genuine pretrained aerial image and video intelligence | Future | Phase 8 |
 | Full integration, reliability, and presentation overhaul | Future | Phases 9–11 |
-| Polygon vertex editing | Repaired and demonstrated in an isolated browser | Operator recheck and final regression |
+| Polygon vertex editing | Operator verified on the primary laptop as part of all seven Geospatial Intelligence checks | Repeat in final regression |
 | Expanded mission region structure | Deferred | Team approval |
 | Persistence and real UAV integration | Deferred | Separate architecture and approval gates |
 
@@ -112,12 +113,14 @@ Manual controls remain part of the product alongside scripted simulation and fut
 - [x] Record evidence requirements in RESEARCH_REFERENCES.md.
 - [x] Stabilize navigation selections, provide a coverage diagram independent of external map assets, and clarify preview and reset controls.
 - [x] Repair Leaflet.Draw vertex editing, startup port handling, implicit selection, and the Coverage action-section rerun.
-- [ ] Operator rechecks the stabilized coverage workflow on their laptop. Obtain separate approval before Phase 6D.
+- [ ] Teammate completes the remaining Phase 6C browser checks and broader frontend regression. This proceeds independently of authorized 6D backend work.
 
 ### Phase 6D — Simulation Engine and Movement Playback
-- [ ] Add a shared simulation clock, adjustable playback speed, and Start, Pause, Resume, and Stop.
+- [x] Implement the backend clock, adjustable speed, session lifecycle, and Start, Pause, Resume, Stop, and Reset controls.
 - [ ] Display individual virtual UAV movement histories on a realistic 2D map.
-- [ ] Synchronize synthetic telemetry, map movement and animation, individual playback histories, and timestamped events.
+- [x] Expose synchronized synthetic telemetry, individual sample histories, region visits, and timestamped events through FastAPI.
+- [x] Verify Phase 6D with the repository-wide automated suite and isolated live FastAPI checks.
+- [ ] Teammate integrates the playback controls and rendered movement and verifies them in the browser.
 - [ ] Add fleet utilization and simulated mission progress indicators.
 
 ### Phase 7A — Situation and Incident Simulation
@@ -162,7 +165,8 @@ Manual controls remain part of the product alongside scripted simulation and fut
 - [ ] Obtain the college report template and vetted material tracked in RESEARCH_REFERENCES.md.
 
 ### Final Outstanding Task (Originally Deferred from Phase 4)
-- [ ] Recheck the repaired Leaflet.Draw vertex drag and save on the operator's laptop and repeat it during **final regression verification** across the full system.
+- [x] Primary operator verified all seven Geospatial Intelligence checks, including vertex drag and save.
+- [ ] Repeat vertex editing during **final regression verification** across the full system.
 
 ---
 

@@ -172,7 +172,15 @@ Coverage mutations share the coordination lock. A region accepts one virtual UAV
 
 A scenario defines slot-to-region mappings and scripted visited regions. Operators provide one distinct eligible UAV per slot. Apply replaces only that mission's coverage board. Reset clears coverage state without altering mission or fleet records. Percentage measures visited regions equally, and never represents measured area or operational progress. The typed API exposes layout, association source, visits, and summary for later integration. One backend process owns this temporary state.
 
-### Module 5 — UAV Fleet Simulator (Planned for Phase 6D)
+### Phase 6D — Backend Simulation Playback
+
+`SimulationService` uses the existing coordination lock and a snapshot of the participating region bindings. Each mission can configure one temporary session. A monotonic clock anchors elapsed simulated time and reanchors at speed changes or controls. Server reads calculate missed events up to the current playhead, so no background loop or frontend timer owns the state. A snapshot endpoint evaluates telemetry, movement, coverage, and history at the same instant.
+
+The engine plays authored local diagram samples at 0, 4, and 8 simulated seconds. It records visit and activity events on that timeline, independently of the stored fictional coverage board and planning lifecycle. A participant's assignment release discards the session. A changed participating region binding is invalidated on access. Reset clears only playback visits and history, and a backend restart clears all temporary data.
+
+See `SIMULATION_API.md` for typed contracts and polling. The primary developer owns backend integration and testing. The teammate owns independently developed frontend integration and browser verification.
+
+### Module 5 — Future playback presentation and scripted incidents
 
 **File:** `src/simulation/fleet.py`, `src/simulation/uav.py`  
 **Responsibility:** Maintains the state of all simulated UAVs. Updates position on each tick. Handles status transitions.

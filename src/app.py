@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.config import settings
-from src.coordination import CoordinationService
+from src.coordination import Assignment, CoordinationService
 from src.coverage import CoverageService
 from src.mission.service import MissionManager, default_mission_manager
 from src.api.routes_coordination import router as coordination_router
@@ -15,6 +15,8 @@ from src.api.routes_drones import router as drones_router
 from src.api.routes_fleet import register_fleet
 from src.api.routes_video import router as video_router
 from src.api.routes_detections import router as detections_router
+from src.api.routes_simulation import register_simulation_routes
+from src.simulation import SimulationService
 
 
 def create_app(mission_manager: MissionManager | None = None) -> FastAPI:
@@ -41,7 +43,7 @@ def create_app(mission_manager: MissionManager | None = None) -> FastAPI:
             "app_name": settings.app_name,
             "app_title": settings.app_title,
             "version": "0.3.0",
-            "phase": "Phase 6C — Geospatial Coverage Visualization",
+            "phase": "Phase 6D — Backend Simulation Playback",
             "is_simulated": True,
             "hardware_connected": False,
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -58,9 +60,16 @@ def create_app(mission_manager: MissionManager | None = None) -> FastAPI:
     app.state.missions = mission_manager if mission_manager is not None else MissionManager()
     app.state.coordination = CoordinationService(app.state.missions, app.state.fleet)
     app.state.coverage = CoverageService(app.state.coordination)
-    app.state.coordination.on_release = app.state.coverage.release_assignment
+    app.state.simulation = SimulationService(app.state.coverage)
+
+    def release_assignment(assignment: Assignment) -> None:
+        app.state.coverage.release_assignment(assignment)
+        app.state.simulation.release_assignment(assignment)
+
+    app.state.coordination.on_release = release_assignment
     app.include_router(coordination_router)
     register_coverage_routes(app)
+    register_simulation_routes(app)
     app.include_router(video_router)
     app.include_router(detections_router)
 

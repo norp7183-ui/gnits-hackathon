@@ -72,6 +72,8 @@ class RegionSelection(BaseModel):
 
 
 class CoverageAssociation(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
     uav_id: UUID
     assignment_id: UUID
     source: Literal["manual", "scenario"]
@@ -134,6 +136,14 @@ class CoverageService:
     def __init__(self, coordination: CoordinationService) -> None:
         self.coordination = coordination
         self._boards: dict[str, CoverageBoard] = {}
+
+    def playback_bindings(self, mission_id: str) -> tuple[Layout, dict[str, CoverageAssociation]]:
+        """Read the layout and region links without building a full fleet snapshot."""
+        with self.coordination.lock:
+            board = self._boards.get(mission_id)
+            if board is None:
+                return "square", {}
+            return board.layout, board.associations.copy()
 
     def release_assignment(self, assignment: Assignment) -> None:
         # Coordination invokes this while holding its lock.
