@@ -173,6 +173,83 @@ def test_simultaneous_incident_retries_and_all_presets(demo):
     assert all(incident["occurrence"]["elapsed_seconds"] == 0 for incident in listing["incidents"])
 
 
+def test_safety_review_and_clock_driven_demo(demo):
+    client, tick, mid, uav, _, _ = demo
+    path = configure(client, mid, uav)
+    control(client, path, "start")
+    incident = client.post(f"{path}/incidents", json={"epoch": 0, "category": "low_battery", "uav_id": uav}).json()
+    incident_path = f"{path}/incidents/{incident['incident_id']}"
+    review_path = f"{incident_path}/safety"
+    presets = client.get(f"{API}/safety/presets").json()
+    assert len(presets) == 8 and all(preset["label"] == "[SIM]" for preset in presets)
+    review = client.get(review_path).json()
+    assert review["incident"] == incident and review["demonstrations"] == []
+    assert {preset["preset_id"] for preset in review["advisories"]} == {"battery_warning", "charging_status"}
+    assert client.get(f"{path}/safety/summary").json()["total"] == 0
+    payload = {"epoch": 0, "incident_id": incident["incident_id"], "preset_id": "charging_status"}
+    assert client.post(f"{path}/safety", json={**payload, "preset_id": "system_fault"}).status_code == 409
+    assert client.post(f"{path}/safety", json={**payload, "preset_id": "unknown"}).status_code == 422
+    assert client.post(f"{path}/safety", json={**payload, "incident_id": str(uuid4())}).status_code == 404
+    assert client.post(f"{path}/safety", json={**payload, "epoch": 1}).status_code == 409
+    response = client.post(f"{path}/safety", json=payload)
+    assert response.status_code == 201
+    row = response.json()
+    assert row["label"] == "[SIM]" and row["status"] == "running"
+    detail = f"{path}/safety/{row['demonstration_id']}"
+    assert client.post(f"{path}/safety", json=payload).status_code == 409
+    assert client.post(f"{path}/safety", json={**payload, "preset_id": "battery_warning"}).status_code == 409
+    tick[0] += 0.25
+    control(client, path, "pause")
+    tick[0] += 10
+    assert client.get(detail).json()["observation"] is None
+    assert client.put(f"{path}/speed", json={"speed": 2}).status_code == 200
+    control(client, path, "resume")
+    tick[0] += 0.25
+    assert client.get(detail).json()["observation"]["elapsed_seconds"] == 0.75
+    tick[0] += 0.375
+    snapshot = client.get(f"{path}/snapshot").json()
+    assert snapshot["safety"]["clock"] == snapshot["state"]["clock"]
+    assert snapshot["safety"] == client.get(f"{path}/safety/summary").json()
+    assert snapshot["safety"]["completed"] == 1
+    events = client.get(f"{detail}/history").json()
+    assert [event["source"] for event in events] == ["operator", "authored", "authored"]
+    assert [event["elapsed_seconds"] for event in events] == [0, 0.75, 1.5]
+    assert all(event["label"] == "[SIM]" for event in events)
+    assert client.get(incident_path).json() == incident
+    assert client.get(review_path).json()["demonstrations"][0]["status"] == "completed"
+
+
+@pytest.mark.parametrize(("end", "boundary"), [("stop", 7.5), ("finish", 8)])
+def test_safety_interruption_reset_and_domain_isolation(demo, end, boundary):
+    client, tick, mid, uav, _, _ = demo
+    path = configure(client, mid, uav)
+    domain = ["/api/fleet", f"/api/missions/{mid}", f"/api/coverage/{mid}", "/api/coordination"]
+    before = [client.get(url).json() for url in domain]
+    control(client, path, "start")
+    tick[0] += 7.5
+    incident = client.post(f"{path}/incidents", json={"epoch": 0, "category": "equipment_fault"}).json()
+    incident_path = f"{path}/incidents/{incident['incident_id']}"
+    payload = {"epoch": 0, "incident_id": incident["incident_id"], "preset_id": "equipment_maintenance"}
+    row = client.post(f"{path}/safety", json=payload).json()
+    detail = f"{path}/safety/{row['demonstration_id']}"
+    assert client.post(f"{incident_path}/acknowledge").status_code == 200
+    if end == "stop":
+        control(client, path, "stop")
+    else:
+        tick[0] += 10
+    result = client.get(detail).json()
+    assert result["status"] == "interrupted" and result["ended"]["elapsed_seconds"] == boundary
+    assert result["ended"]["source"] == "playback" and result["observation"] is None
+    assert client.get(incident_path).json()["status"] == "acknowledged"
+    assert [client.get(url).json() for url in domain] == before
+    control(client, path, "reset")
+    assert client.get(detail).status_code == 404
+    assert client.post(f"{path}/safety", json=payload).status_code == 409
+    assert client.get(f"{path}/safety").json()["demonstrations"] == []
+    assert client.delete(path).status_code == 204
+    assert client.get(f"{path}/safety").status_code == 404
+
+
 def test_clock_lifecycle_pause_speed_stop_and_reset(demo):
     client, tick, mid, uav_a, uav_b, _ = demo
     path = configure(client, mid, uav_a, uav_b)

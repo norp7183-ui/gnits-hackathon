@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from src.coordination import Assignment, TERMINAL_STATUSES
 from src.coverage import LAYOUTS, CoverageService, Layout
 from src.incidents import SCRIPT, Incident, IncidentAction, IncidentConflict, IncidentCounts, IncidentCreate, IncidentEvent, IncidentLedger
+from src.safety import PRESETS, SafetyDemonstration, SafetyLedger, SafetyReview, SafetyStart
 
 Speed = Annotated[float, Field(strict=True, ge=0.25, le=4, allow_inf_nan=False)]
 Action = Literal["start", "pause", "resume", "stop", "reset"]
@@ -165,6 +166,17 @@ class IncidentHistory(SimulationFrame):
     events: list[IncidentEvent]
 
 
+class SafetySummary(SimulationFrame):
+    total: int
+    running: int
+    completed: int
+    interrupted: int
+
+
+class SafetyList(SafetySummary):
+    demonstrations: list[SafetyDemonstration]
+
+
 class SimulationSnapshot(BaseModel):
     state: SimulationState
     telemetry: TelemetryFrame
@@ -172,6 +184,7 @@ class SimulationSnapshot(BaseModel):
     coverage: CoverageFrame
     history: HistoryFrame
     incidents: IncidentSummary
+    safety: SafetySummary
 
 
 ACTIONS: dict[Status, tuple[Action, ...]] = {
@@ -220,6 +233,7 @@ class Playback:
     visited: set[str] = field(default_factory=set)
     events: deque[SimulationEvent] = field(default_factory=lambda: deque(maxlen=HISTORY_LIMIT))
     incidents: IncidentLedger = field(default_factory=IncidentLedger)
+    safety: SafetyLedger = field(default_factory=SafetyLedger)
 
     def timestamp(self, elapsed: float) -> datetime:
         return self.origin + timedelta(seconds=elapsed)
@@ -253,6 +267,7 @@ class Playback:
             self.incidents.occur(self.session_id, self.epoch, category, uav_id,
                                  event_time, self.timestamp(event_time), key)
             self.incidents.next_script += 1
+        self.safety.advance(elapsed, self.origin, "finished" if elapsed == DURATION else None)
         if elapsed == DURATION:
             self.status = "finished"
             self.clock.reanchor(elapsed, None)
@@ -381,6 +396,8 @@ class SimulationService:
             if action not in ACTIONS[run.status]:
                 raise SimulationConflict(f"Cannot {action} a {run.status} simulation.")
             run.status, event = ACTION_RESULTS[action]
+            if action == "stop":
+                run.safety.advance(elapsed, run.origin, "stopped")
             if action == "reset":
                 elapsed = 0.0
                 run.epoch += 1
@@ -389,6 +406,7 @@ class SimulationService:
                 run.visited.clear()
                 run.events.clear()
                 run.incidents = IncidentLedger()
+                run.safety = SafetyLedger()
             run.clock.reanchor(elapsed, now if run.status == "running" else None)
             run.record(event, elapsed)
             return self._state(run, run.advance(now))
@@ -424,6 +442,7 @@ class SimulationService:
                     coverage=self._view(run, elapsed, "coverage"),
                     history=self._view(run, elapsed, "history"),
                     incidents=self._incident_summary(run, elapsed),
+                    safety=self._safety_summary(run, elapsed),
                 )
             return self._view(run, elapsed, view)
 
@@ -475,6 +494,55 @@ class SimulationService:
             run = self._get(session_id)
             elapsed = run.advance(self.now())
             return run.incidents.transition(incident_id, action, elapsed, run.timestamp(elapsed))
+
+    @staticmethod
+    def _safety_summary(run: Playback, elapsed: float) -> SafetySummary:
+        counts = dict.fromkeys(("running", "completed", "interrupted"), 0)
+        for record in run.safety.records.values():
+            counts[record.status] += 1
+        return SafetySummary(**run.frame(elapsed).model_dump(), total=len(run.safety.records), **counts)
+
+    def safety_list(self, session_id: UUID) -> SafetyList:
+        with self.coordination.lock:
+            run = self._get(session_id)
+            elapsed = run.advance(self.now())
+            return SafetyList(**self._safety_summary(run, elapsed).model_dump(),
+                              demonstrations=list(run.safety.records.values()))
+
+    def safety_summary(self, session_id: UUID) -> SafetySummary:
+        with self.coordination.lock:
+            run = self._get(session_id)
+            return self._safety_summary(run, run.advance(self.now()))
+
+    def safety_review(self, session_id: UUID, incident_id: UUID) -> SafetyReview:
+        with self.coordination.lock:
+            run = self._get(session_id)
+            run.advance(self.now())
+            incident = run.incidents.get(incident_id)
+            return SafetyReview(
+                incident=incident, advisories=[preset for preset in PRESETS.values() if incident.category in preset.categories],
+                demonstrations=[record for record in run.safety.records.values() if record.incident_id == incident_id],
+            )
+
+    def start_safety(self, session_id: UUID, payload: SafetyStart) -> SafetyDemonstration:
+        with self.coordination.lock:
+            run = self._get(session_id)
+            elapsed = run.advance(self.now())
+            if payload.epoch != run.epoch:
+                raise IncidentConflict("Playback was reset. Refresh the current epoch before starting a demonstration.")
+            incident = run.incidents.get(payload.incident_id)
+            if run.status not in {"running", "paused"}:
+                raise IncidentConflict("Playback must be running or paused to start a demonstration.")
+            return run.safety.start(incident, payload.preset_id, elapsed, run.origin)
+
+    def read_safety(self, session_id: UUID, demonstration_id: UUID) -> SafetyDemonstration:
+        with self.coordination.lock:
+            run = self._get(session_id)
+            run.advance(self.now())
+            record = run.safety.records.get(demonstration_id)
+            if record is None:
+                raise SimulationNotFound("Fictional demonstration not found in this simulation epoch.")
+            return record
 
     def _view(self, run: Playback, elapsed: float, view: Literal["state", "telemetry", "movement", "coverage", "history"]):
         if view == "state":

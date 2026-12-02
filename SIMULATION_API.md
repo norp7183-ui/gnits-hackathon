@@ -16,6 +16,7 @@ Set the frontend's API base URL to the FastAPI address using its runtime or buil
 | Fictional boards and authored coverage scenarios | `/api/coverage/{mission_id}` and `/api/coverage/scenarios` |
 | Backend playback | `/api/simulation` |
 | Fictional incident lifecycle and history | [`/api/simulation/{session_id}/incidents`](INCIDENT_API.md) |
+| Fictional safety demonstrations | [`/api/simulation/{session_id}/safety`](SAFETY_API.md) |
 
 Use `/openapi.json` for request and response models, enum values and documented status codes. Preserve server identifiers as opaque values and retain timezone information in timestamps. Keep geographic GeoJSON coordinate order `[longitude, latitude]` separate from fictional playback `[x, y]`. Display simulation events separately from mission planning status. Treat FastAPI's `detail` as a string for domain errors or an array for request validation errors. Handle 204 responses without parsing a body. Distinguish empty collections from unavailable or failed requests.
 

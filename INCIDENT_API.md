@@ -4,6 +4,8 @@ Use the same backend URL and OpenAPI schema described in the [frontend API integ
 
 All paths below are relative to `/api/simulation/{session_id}/incidents`.
 
+The [Phase 7B safety API](SAFETY_API.md) adds incident advisory review and demonstrations with their own lifecycle.
+
 | Method | Path | Request | Success |
 | --- | --- | --- | --- |
 | GET | collection | — | 200, current clock and epoch, counts, and incident records in occurrence order |

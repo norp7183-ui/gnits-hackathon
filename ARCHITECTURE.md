@@ -206,6 +206,10 @@ Each playback owns an incident ledger under the coordination lock. Manual inject
 
 Incidents are fictional annotations with a separate lifecycle. They leave mission, UAV, assignment and board records intact and do not drive automated responses. See the [incident API guide](INCIDENT_API.md).
 
+### Phase 7B — Fictional safety demonstrations
+
+Phase 7B adds session-local safety demonstration records under the coordination lock. Operator starts and authored observations are separate events. The snapshot exposes synchronized safety counts. Completion preserves the incident lifecycle. Stop or natural playback completion interrupts unfinished demonstrations, and reset discards the current epoch's records. See the [safety API](SAFETY_API.md).
+
 ### Module 5 — Future playback presentation
 
 **File:** `src/simulation/fleet.py`, `src/simulation/uav.py`  

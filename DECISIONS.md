@@ -239,3 +239,7 @@ Keep incident history separate from the existing playback history so playback co
 ## Permanent zero-cost operation and local fallback
 
 Target ₹0 for software, infrastructure and hosting. Evaluate free services at the relevant milestone using official terms and measured workload needs. Keep a fully local path and treat the online environment as optional. Provider selection and public deployment require approval. Retain genuine local inference if free hosting cannot run the AI workload. See the [environment plan](ARCHITECTURE.md#zero-cost-environments-and-offline-fallback).
+
+## Phase 7B — Separate safety demonstration history
+
+Fictional walkthroughs use the existing playback clock. Keep demonstration status and event history independent of incident status and history. Preserve that distinction when planning durable history.

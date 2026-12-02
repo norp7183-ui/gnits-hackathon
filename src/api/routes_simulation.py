@@ -6,13 +6,20 @@ from fastapi import APIRouter, FastAPI, Query, Request, Response
 from fastapi.responses import JSONResponse
 
 from src.incidents import Incident, IncidentConflict, IncidentCreate, IncidentNotFound
+from src.safety import PRESETS, SafetyDemonstration, SafetyEvent, SafetyPreset, SafetyReview, SafetyStart
 from src.simulation import (
     CoverageFrame, HistoryFrame, MovementFrame, SimulationConflict, SimulationControl,
     SimulationCreate, SimulationNotFound, SimulationSnapshot, SimulationSpeed, SimulationState, TelemetryFrame,
     IncidentHistory, IncidentList, IncidentSummary,
+    SafetyList, SafetySummary,
 )
 
 router = APIRouter(prefix="/api/simulation", tags=["simulated playback"])
+
+
+@router.get("/safety/presets")
+def safety_presets() -> list[SafetyPreset]:
+    return list(PRESETS.values())
 
 
 async def missing_session(request: Request, exc: SimulationNotFound | IncidentNotFound) -> JSONResponse:
@@ -120,3 +127,34 @@ def acknowledge_incident(session_id: UUID, incident_id: UUID, request: Request) 
 @router.post("/{session_id}/incidents/{incident_id}/resolve")
 def resolve_incident(session_id: UUID, incident_id: UUID, request: Request) -> Incident:
     return request.app.state.simulation.transition_incident(session_id, incident_id, "resolve")
+
+
+@router.get("/{session_id}/incidents/{incident_id}/safety")
+def review_safety(session_id: UUID, incident_id: UUID, request: Request) -> SafetyReview:
+    return request.app.state.simulation.safety_review(session_id, incident_id)
+
+
+@router.get("/{session_id}/safety")
+def list_safety(session_id: UUID, request: Request) -> SafetyList:
+    return request.app.state.simulation.safety_list(session_id)
+
+
+@router.post("/{session_id}/safety", status_code=201)
+def start_safety(session_id: UUID, payload: SafetyStart, request: Request) -> SafetyDemonstration:
+    return request.app.state.simulation.start_safety(session_id, payload)
+
+
+@router.get("/{session_id}/safety/summary")
+def safety_summary(session_id: UUID, request: Request) -> SafetySummary:
+    return request.app.state.simulation.safety_summary(session_id)
+
+
+@router.get("/{session_id}/safety/{demonstration_id}")
+def read_safety(session_id: UUID, demonstration_id: UUID, request: Request) -> SafetyDemonstration:
+    return request.app.state.simulation.read_safety(session_id, demonstration_id)
+
+
+@router.get("/{session_id}/safety/{demonstration_id}/history")
+def safety_history(session_id: UUID, demonstration_id: UUID, request: Request) -> list[SafetyEvent]:
+    record = request.app.state.simulation.read_safety(session_id, demonstration_id)
+    return [event for event in (record.started, record.observation, record.ended) if event is not None]

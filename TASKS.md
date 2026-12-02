@@ -131,9 +131,10 @@ Manual controls remain part of the product alongside scripted simulation and fut
 - [ ] Integrate the incident views in the teammate's frontend and complete the [browser checklist](INCIDENT_API.md#pending-browser-verification).
 - [ ] Add broader fictional boundary inspection demonstrations and downtime and interruption history when their scenario scope is approved.
 
-### Phase 7B — Safety and Response Engine
-- [ ] Implement simulated safety and response rules, alerts, and event history.
-- [ ] Demonstrate scripted handovers, recharge events, recovery, simulated coordination, and performance comparisons.
+### Phase 7B — Fictional Safety and Response Demonstrations
+- [x] Implement typed operator review, eight fictional presets, clock-driven events, history and snapshot counts.
+- [ ] Integrate the safety views and complete the [browser checklist](SAFETY_API.md#pending-browser-verification).
+- [ ] Scope future scripted handovers, expanded recharge and recovery demonstrations, simulated coordination, and performance comparisons separately.
 
 ### Phase 7C — Database and Persistence Layer (planned, approval required)
 - [ ] Evaluate SQLite, PostgreSQL, SQLAlchemy and Alembic. Add environment configuration, local initialization, versioned migrations and repeatable fictional seeds.

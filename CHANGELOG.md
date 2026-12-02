@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-02] — Phase 7B Fictional Safety and Response Demonstrations
+
+- Added eight fictional advisory presets with operator review, explicit starts, authored events, independent history and synchronized snapshot counts.
+- Documented the safety API and pending browser verification. Kept the Streamlit frontend and incident lifecycle unchanged.
+
 ## [2026-12-02] — Consolidated Permanent Project Requirements
 
 - Recorded the ₹0 constraint, free-provider evaluation, independent environments and offline rehearsal.

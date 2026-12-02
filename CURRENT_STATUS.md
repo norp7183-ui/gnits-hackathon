@@ -13,7 +13,7 @@
 - **Phase 4 — Geospatial Intelligence Core Functionality:** All seven primary operator browser checks passed, including polygon vertex editing. Final integration regression remains pending.
 - **Phase 5 — Mission Management:** Operator verified mission management and the create-form reset.
 - **Git / GitHub Continuity:** ✅ Live (`https://github.com/norp7183-ui/gnits-hackathon`, intentionally public)
-- **Development gate:** Phase 6D backend audit passed. Phase 7A backend is implemented. Phase 7B, Phase 7C and deployment require explicit approval. Teammate frontend integration and remaining browser verification are open.
+- **Development gate:** Phase 6D backend audit passed. Phase 7A and Phase 7B backend implementations are complete. Phase 7C and deployment require explicit approval. Teammate frontend integration and remaining browser verification are open.
 - **Project Guardian audit:** Complete. The first unattended run after the repairs started at 00:42:02 IST on 2026-12-02, returned result `0`, and independently verified the live GitHub branch. The 15-minute task remains active.
 - **Phase 6A — Dynamic Virtual Fleet Management:** Complete. The operator confirmed all nine browser checks passed.
 - **Phase 6B — Multi-Mission Coordination:** Complete. The operator verified assignments, concurrent missions, history, cleanup, and backend availability handling.
@@ -108,7 +108,7 @@ The final repository-wide suite passed 105 tests, and 43 Python files compiled. 
 4. Phase 6C — Geospatial Coverage Visualization
 5. Phase 6D — Simulation Engine and Movement Playback
 6. Phase 7A — Situation and Incident Simulation
-7. Phase 7B — Safety and Response Engine
+7. Phase 7B — Fictional Safety and Response Demonstrations
 8. **Phase 8:** Video/Image Analysis
 9. **Phase 9:** Module Integration
 10. **Phase 10:** Reliability, testing and demo preparation
@@ -120,6 +120,10 @@ Approved planning additions are Phase 7C (persistence), Phase 9A (staging and co
 ---
 
 ## Verification Register
+
+Phase 7B is implemented. Focused automated tests and loopback FastAPI verified advisory review, explicit start, authored timing and independent incident status. Frontend integration, personal and delegated browser verification, deployment and offline rehearsal remain pending. See the [safety API](SAFETY_API.md).
+
+Phase 7B verification passed 123 repository tests, including 18 focused playback, incident and safety tests. All 48 Python files compiled. The existing Starlette TestClient deprecation warning remains.
 
 | Evidence | Phase 6D and Phase 7A status |
 | --- | --- |
@@ -133,7 +137,7 @@ Approved planning additions are Phase 7C (persistence), Phase 9A (staging and co
 
 ## ✔️ Last Completed Task
 
-The consolidation changed documentation only. The following code verification evidence is carried forward from checkpoint `95834ea`.
+The Phase 6D and Phase 7A verification evidence below is carried forward from checkpoint `95834ea`.
 
 - Phase 6D baseline rerun passed 116 repository tests. A loopback FastAPI instance verified discovery, playback completion, synchronized projections, reset and association removal. A fresh application instance had no sessions. The initial clean checkpoint `ff2ecdb` matched live main and included `94c9282`.
 - Phase 7A added temporary fictional incident presets, scripted playback timing, timestamped lifecycle events and an additive snapshot summary. Live loopback verification passed for manual injection, acknowledgement, resolution, authored timing, reset and removal. Frontend integration and browser verification are pending. See [INCIDENT_API.md](INCIDENT_API.md).

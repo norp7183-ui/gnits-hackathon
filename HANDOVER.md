@@ -13,7 +13,7 @@
 | **Repository URL** | `https://github.com/norp7183-ui/gnits-hackathon` (Public. Authorized contributors only can push.) |
 | **Local Workspace** | The local clone directory, for example `$env:USERPROFILE\Projects\gnits-hackathon` |
 | **Active Branch** | `main` |
-| **Phase Checkpoint** | Phase 7A backend incidents. Playback and incident frontend integration and browser verification pending. |
+| **Phase Checkpoint** | Phase 7B backend safety demonstrations. Playback, incident and safety frontend integration and browser verification pending. |
 | **Last Updated** | `2026-12-02` |
 
 > Run `git log --oneline -10` and `git status` to confirm the exact current `HEAD` and working tree state before making any edits.
@@ -132,9 +132,14 @@ Keep Python and FastAPI as the core. Future clients may use a different framewor
 
 The [dependency audit](ARCHITECTURE.md#frontend-independence) identifies the remaining Streamlit dependencies. Verify mission-create retry parity and decide whether the new client needs shared geospatial drafts or authoritative previews. Integrate incrementally in Phase 9. In Phase 11, finish integration, run complete browser end-to-end testing, and obtain operator acceptance before replacement. Streamlit stays available for development and regression until then.
 
+### Phase 7B — Fictional safety demonstrations
+
+- Eight advisory presets, explicit operator starts and authored walkthroughs share the playback clock. Safety completion leaves the linked incident lifecycle unchanged. The [safety API](SAFETY_API.md) documents integration and pending browser checks.
+- Demonstrations are process-local and clear on reset, session removal or restart. Phase 7C is the next backend milestone and requires approval.
+
 ## 5. Development Roadmap & Exact Next Task
 
-- **Current Stage:** Phases 5, 6A, and 6B are operator verified. Phase 6C browser verification remains open with the teammate. Phase 6D and Phase 7A backends are implemented and verified. Playback and incident frontend integration remain pending. Phase 7B, Phase 7C and deployment require explicit approval.
+- **Current Stage:** Phases 5, 6A, and 6B are operator verified. Phase 6C browser verification remains open with the teammate. Phase 6D, Phase 7A and Phase 7B backend work is complete. Playback, incident and safety frontend integration remain pending. Phase 7C and deployment require explicit approval.
 - **Official Roadmap:**
   - **Phase 5:** Mission Management *(operator verified)*
   - Phase 6A — Dynamic Virtual Fleet Management
@@ -142,7 +147,7 @@ The [dependency audit](ARCHITECTURE.md#frontend-independence) identifies the rem
   - Phase 6C — Geospatial Coverage Visualization
   - Phase 6D — Simulation Engine and Movement Playback
   - Phase 7A — Situation and Incident Simulation
-  - Phase 7B — Safety and Response Engine
+  - Phase 7B — Fictional Safety and Response Demonstrations
   - Phase 7C — Database and Persistence Layer
   - **Phase 8:** Video/Image Analysis
   - **Phase 9:** Module Integration
