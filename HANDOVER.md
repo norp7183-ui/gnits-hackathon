@@ -13,7 +13,7 @@
 | **Repository URL** | `https://github.com/norp7183-ui/gnits-hackathon` (Public. Authorized contributors only can push.) |
 | **Local Workspace** | The local clone directory, for example `$env:USERPROFILE\Projects\gnits-hackathon` |
 | **Active Branch** | `main` |
-| **Phase Checkpoint** | Phase 8C prerecorded video backend verified. Phase 8D requires approval. |
+| **Phase Checkpoint** | Phase 8D analysis history. Phase 8E.1 requires separate approval. |
 | **Last Updated** | `2026-12-02` |
 
 > Run `git log --oneline -10` and `git status` to confirm the exact current `HEAD` and working tree state before making any edits.
@@ -139,7 +139,7 @@ The [dependency audit](ARCHITECTURE.md#frontend-independence) identifies the rem
 
 ## 5. Development Roadmap & Exact Next Task
 
-- **Current Stage:** Phases 5, 6A, and 6B are operator verified. Phase 6C browser verification remains open. Phase 6D through Phase 7C backend work is complete. Phase 8B and 8C local CPU analysis are verified. Phase 8D and deployment require explicit approval. See the [video API](VIDEO_ANALYSIS_API.md).
+- **Current Stage:** Phases 5, 6A, and 6B are operator verified. Phase 6C browser verification remains open. Phase 8D adds opt-in [analysis history](ANALYSIS_HISTORY_API.md). Phase 8E.1 and deployment require explicit approval. The [expanded roadmap](AI_VALIDATION_ROADMAP.md) records the research, data, model and evaluation gates.
 - **Official Roadmap:**
   - **Phase 5:** Mission Management *(operator verified)*
   - Phase 6A — Dynamic Virtual Fleet Management

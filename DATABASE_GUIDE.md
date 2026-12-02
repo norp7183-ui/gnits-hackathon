@@ -1,5 +1,7 @@
 # AURORA local database
 
+Migration 3 adds opt-in image and video result history. The archive holds typed snapshots and source hashes. Media remains temporary. See the [analysis history API](ANALYSIS_HISTORY_API.md).
+
 Phase 7C uses Python's bundled SQLite driver and ordered SQL migrations. This adds no dependencies and keeps laptop use offline and at zero cost. SQLAlchemy and Alembic remain candidates for a PostgreSQL adapter. Frontends continue to use FastAPI.
 
 ## Teammate setup

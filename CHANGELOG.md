@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-02] — Phase 8D Analysis History and Expanded Phase 8E Roadmap
+
+- Added opt-in SQLite history for completed image and video classifications, including original model provenance, summaries and source hashes.
+- Documented the seven approval-gated environmental AI milestones. No new datasets, models or training were started.
+
 ## [2026-12-02] — Phase 8C Prerecorded Video Classification
 
 - Added bounded PyAV decoding, presentation-time sampling, shared CPU inference, and temporary scratch cleanup.

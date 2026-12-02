@@ -258,6 +258,8 @@ Phase 8B implements the image service and typed API with streamed upload limits,
 
 Phase 8C implements synchronous prerecorded video classification with limited scratch, sequential PyAV decoding and presentation-time sampling. It shares the image model and preprocessing and returns temporary frame results. See the [video API](VIDEO_ANALYSIS_API.md).
 
+Phase 8D adds an opt-in SQLite archive for completed classifications. It stores versioned result snapshots, original model identity and input hashes. Optional mission links are cleared on mission deletion and original media remains transient. See the [history API](ANALYSIS_HISTORY_API.md) and [Phase 8E roadmap](AI_VALIDATION_ROADMAP.md).
+
 ---
 
 ### Module 8 — Geospatial Processing

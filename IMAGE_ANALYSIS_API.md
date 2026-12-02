@@ -2,6 +2,8 @@
 
 The [prerecorded video API](VIDEO_ANALYSIS_API.md) reuses this model and supports timestamped sampled-frame classification.
 
+Phase 8D supports optional SQLite result archival with `archive=true`. Image bytes stay in memory. See the [analysis history API](ANALYSIS_HISTORY_API.md).
+
 AURORA performs genuine local, whole-image classification with SqueezeNet 1.1 ONNX. Predictions describe generic ImageNet classes. The service reports normalized softmax scores and makes no claim about calibration, aerial accuracy, damage severity or rescue outcomes.
 
 ## Local setup and offline operation
@@ -29,7 +31,7 @@ curl.exe -f http://127.0.0.1:8000/api/images/model
 curl.exe -f -H 'Content-Type: image/jpeg' --data-binary '@demo.jpg' 'http://127.0.0.1:8000/api/images/classify?top_k=3'
 ```
 
-The result contains a temporary analysis UUID, `status: completed`, `kind: image_classification`, `is_simulated: false`, model metadata, decoded image format and oriented dimensions, upload bytes, and ranked class IDs, labels and scores. Timings in milliseconds cover preprocessing, inference plus score ranking and total processing inside the worker. Cold total additionally includes model loading. HTTP time includes streaming and transport. Classification uploads and results live in process memory only. The API writes no upload files, SQLite rows or generated artifacts.
+The result contains an analysis UUID, `status: completed`, `kind: image_classification`, `is_simulated: false`, model metadata, decoded image format and oriented dimensions, upload bytes, and ranked class IDs, labels and scores. Timings in milliseconds cover preprocessing, inference plus score ranking and total processing inside the worker. Cold total additionally includes model loading. HTTP time includes streaming and transport. With default settings, uploads and results live in process memory only.
 
 | Limit | Default | Environment setting |
 | --- | ---: | --- |

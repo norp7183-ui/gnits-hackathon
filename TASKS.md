@@ -148,8 +148,16 @@ Manual controls remain part of the product alongside scripted simulation and fut
 - [ ] Verify image classification in the teammate's frontend and browser.
 - [x] Phase 8C — Video analysis pipeline with bounded frame extraction and timestamped classification. [API guide](VIDEO_ANALYSIS_API.md)
 - [ ] Verify the video API in the teammate's frontend and browser.
-- [ ] Phase 8D — Analysis persistence and result summaries using SQLite metadata and separate media storage.
-- [ ] Phase 8E — Integration and verification with representative licensed imagery, controlled resource measurements and offline rehearsal.
+- [x] Phase 8D — Opt-in SQLite analysis metadata, provenance and result summaries. [API guide](ANALYSIS_HISTORY_API.md)
+- [ ] Phase 8E.1 — Recognition requirements and research (separate approval).
+- [ ] Phase 8E.2 — Dataset research and preparation.
+- [ ] Phase 8E.3 — Pretrained model evaluation against the baseline.
+- [ ] Phase 8E.4 — Training and fine-tuning if justified.
+- [ ] Phase 8E.5 — Independent model evaluation and validation.
+- [ ] Phase 8E.6 — Validated model integration into AURORA.
+- [ ] Phase 8E.7 — Complete API integration verification and measurement.
+
+See the [Phase 8E roadmap](AI_VALIDATION_ROADMAP.md) for evidence requirements and approval gates.
 
 ### Phase 9 — Module Integration
 - [ ] End-to-end integration of Geospatial Search Area, Mission Management, Fleet Simulation, Telemetry, Video/AI Pipeline, and Alerts/Reports

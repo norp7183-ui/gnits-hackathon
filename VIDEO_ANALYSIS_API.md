@@ -2,6 +2,8 @@
 
 AURORA samples local MP4/H.264 and WebM/VP8 or VP9 video. It reuses the verified SqueezeNet CPU session and image preprocessing from [Phase 8B](IMAGE_ANALYSIS_API.md). Returned labels and softmax scores describe individual sampled frames.
 
+Phase 8D supports optional SQLite result archival with `archive=true`. The bounded upload file is still removed. See the [analysis history API](ANALYSIS_HISTORY_API.md).
+
 ## Decoder and setup
 
 Check free disk space and estimate install, media and scratch costs before downloading. The PyAV 17.1.0 Windows x64 wheel was 28.0 MB and its installed footprint was about 69.37 MB. Install the optional `requirements-video.txt` in the project environment and stage the verified model and label assets as described in the image guide. Existing vision packages can be reused. Video and model assets are local and offline after setup.
@@ -35,7 +37,7 @@ The synchronous result is typed and ephemeral. It includes an analysis UUID, mod
 
 Use `detail.code` and `detail.message` for media and processing errors. Typical statuses are 400 for empty or interrupted uploads, 413 for exceeded limits, 415 for unsupported content, 422 for bad media or query validation, 429 for busy capacity, 503 for unavailable dependencies or model, 504 for the deadline, and 507 for insufficient scratch space. Query errors use FastAPI's standard detail array.
 
-A request owns a single temporary upload file. The backend closes it on success, failure, timeout or disconnect. If a native decode or inference call is still running, cancellation takes effect at the next checkpoint and the slot and file remain owned by the worker until cleanup. Abrupt termination behavior depends on the OS and has not been verified. Only clean up owned scratch files after the backend has stopped. There are no SQLite media blobs, result archives, or background jobs in this phase.
+A request owns a single temporary upload file. The backend closes it on success, failure, timeout or disconnect. If a native decode or inference call is still running, cancellation takes effect at the next checkpoint and the slot and file remain owned by the worker until cleanup. Abrupt termination behavior depends on the OS and has not been verified. Only clean up owned scratch files after the backend has stopped. Classification writes no SQLite media blobs or background jobs.
 
 ## Live CPU measurements
 

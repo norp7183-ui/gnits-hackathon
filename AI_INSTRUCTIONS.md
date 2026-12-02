@@ -135,6 +135,8 @@ Before installing large dependencies, downloading models or datasets, or process
 
 Use bounded temporary video storage and safely clean only application-generated temporary files under the designated workspace. Never automatically delete personal files, databases, backups or project files to recover space. Report measured available space and significant storage consumption at the end of each major AI phase.
 
+Follow the [approval-gated Phase 8E roadmap](AI_VALIDATION_ROADMAP.md). Begin with recognition requirements and research only when approved. Reverify driver, GPU, CUDA, framework and Python compatibility, and estimate peak dataset, environment, checkpoint and scratch storage before installations or training. Separate related frames, scenes and duplicates across evaluation splits by keeping each source group in one partition. Preserve original model identity for historical results and report actual measured results, limitations and failed predictions.
+
 ### Permanent persistence and deployment readiness
 
 Keep software, infrastructure and hosting expenditure at ₹0. Prefer appropriately licensed free and open-source tools. Avoid paid APIs, mandatory subscriptions, payment-method requirements, promotional credits and uncontrolled billing. Verify current eligibility, quotas, licensing and billing terms from official sources before selecting external services. Obtain explicit approval before spending, creating accounts, deploying or exposing local services. Keep core functionality runnable on a laptop.

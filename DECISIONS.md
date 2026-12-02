@@ -259,3 +259,7 @@ Use raw JPEG or PNG uploads with bounded in-memory processing. Verify manually s
 ## Phase 8C — PyAV and presentation-time sampling
 
 Use the optional pinned PyAV wheel and a single bounded local scratch file per request. Share the verified image model and preprocessing. Use decoder timestamps for sample selection and a synchronous deadline with cooperative cancellation. Keep results ephemeral until Phase 8D. See the [video API](VIDEO_ANALYSIS_API.md).
+
+## Phase 8D and Phase 8E — Reproducible environmental analysis
+
+Archive explicit successful classifications as versioned SQLite snapshots with source hashes and original model metadata. Media stays transient. Phase 8E treats SqueezeNet as the comparison baseline and prioritizes measured domain suitability. Use the [seven approval-gated milestones](AI_VALIDATION_ROADMAP.md). Evaluate pretrained evidence before proposing fine-tuning.
