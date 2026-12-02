@@ -129,6 +129,12 @@ Expose capabilities through stable documented APIs with typed, serializable requ
 
 Keep Streamlit available for development and regression testing until the teammate's frontend is verified. Integrate incrementally in Phase 9 and Phase 11, resolve compatibility gaps, and require full end-to-end verification and operator approval before replacement. See the [architecture and dependency audit](ARCHITECTURE.md#frontend-independence).
 
+### Permanent persistence and deployment readiness
+
+Plan durable backend storage with stable relationships, explicit transaction boundaries and unchanged frontend API contracts. Evaluate SQLite locally and PostgreSQL for shared environments. Keep runtime clocks and render state transient. Commit schema, migrations and reviewed fictional fixtures only. Keep databases, uploads, credentials and private data outside the public repository. Guardian backs up source. Plan separate protected database and media backups.
+
+Phase 7C owns persistence implementation. Phase 9A and Phase 12 own authorized staging and deployment work. Preserve independent offline development, isolated testing and configurable environments. Obtain approval before adding database infrastructure, creating cloud resources or deploying. See [the persistence plan](ARCHITECTURE.md#planned-persistence-and-deployment).
+
 - **Core functionality** (backend logic, APIs, data models, algorithms) must be developed and tested **independently** of any UI code.
 - **UI/UX design** (Streamlit/React components, layout, styling) is a separate track and should only consume the stable APIs exported by the core layer.
 - **Integration** (wiring UI to backend) must happen **after** the core and UI tracks reach a stable state; avoid mixing UI widgets inside business‑logic functions.

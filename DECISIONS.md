@@ -178,7 +178,7 @@ The following decisions must be made before development begins:
 *Add a new entry whenever the team makes a technology, architecture, or workflow decision.*
 *Never delete entries — decisions build context over time.*
 
-## [2026-11-29] — Data Persistence Strategy (Database on Hold)
+## [2026-11-29] — Original Data Persistence Strategy (Superseded)
 
 | Field | Detail |
 |-------|--------|
@@ -225,3 +225,9 @@ Use local diagram units and stable region IDs for fixed layouts. Keep the Phase 
 Python and FastAPI are the permanent core. The earlier FastAPI and Streamlit stack decision selects Streamlit as the current development and regression client. An independently developed frontend may use its own framework, runtime, development server, and port.
 
 The core owns authoritative records, validation, simulation state, business rules, and future AI inference. Stable typed HTTP contracts, documented compatibility, configurable backend URLs, and restricted CORS support independent clients. The [dependency audit](ARCHITECTURE.md#frontend-independence) records the remaining integration work. Phase 9 starts incremental integration and Phase 11 requires end-to-end parity and operator approval before replacement.
+
+## [2026-12-02] — Planned Durable Storage and Deployment Readiness
+
+Evaluate SQLite for local development, isolated tests and offline demos, and PostgreSQL for shared staging and deployment. SQLAlchemy and Alembic remain candidates. Keep the backend service and API contracts independent of storage. Preserve durable domain records and lifecycle history, and keep high-frequency playback projections transient. Test migrations, constraints, restore and concurrent writes before deployment.
+
+Phase 7C plans persistence implementation, Phase 9A plans staging, and Phase 12 plans deployment and offline demonstration fallback. Each needs approval. Source control and Guardian protect code and reviewed schema and fixtures. Database and media retention and backups need separate procedures.

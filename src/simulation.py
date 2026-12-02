@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from src.coordination import Assignment, TERMINAL_STATUSES
 from src.coverage import LAYOUTS, CoverageService, Layout
+from src.incidents import SCRIPT, Incident, IncidentAction, IncidentConflict, IncidentCounts, IncidentCreate, IncidentEvent, IncidentLedger
 
 Speed = Annotated[float, Field(strict=True, ge=0.25, le=4, allow_inf_nan=False)]
 Action = Literal["start", "pause", "resume", "stop", "reset"]
@@ -152,12 +153,25 @@ class HistoryFrame(SimulationFrame):
     history_limit: int = HISTORY_LIMIT
 
 
+class IncidentSummary(SimulationFrame):
+    counts: IncidentCounts
+
+
+class IncidentList(IncidentSummary):
+    incidents: list[Incident]
+
+
+class IncidentHistory(SimulationFrame):
+    events: list[IncidentEvent]
+
+
 class SimulationSnapshot(BaseModel):
     state: SimulationState
     telemetry: TelemetryFrame
     movement: MovementFrame
     coverage: CoverageFrame
     history: HistoryFrame
+    incidents: IncidentSummary
 
 
 ACTIONS: dict[Status, tuple[Action, ...]] = {
@@ -205,6 +219,7 @@ class Playback:
     sequence: int = 0
     visited: set[str] = field(default_factory=set)
     events: deque[SimulationEvent] = field(default_factory=lambda: deque(maxlen=HISTORY_LIMIT))
+    incidents: IncidentLedger = field(default_factory=IncidentLedger)
 
     def timestamp(self, elapsed: float) -> datetime:
         return self.origin + timedelta(seconds=elapsed)
@@ -230,6 +245,14 @@ class Playback:
                     self.visited.add(participant.region_id)
                     self.record("region_visited", event_time, uav_id=participant.uav_id, region_id=participant.region_id)
             self.next_sample += 1
+        while self.incidents.next_script < len(SCRIPT):
+            event_time, key, category, targeted = SCRIPT[self.incidents.next_script]
+            if event_time > elapsed:
+                break
+            uav_id = self.participants[0].uav_id if targeted else None
+            self.incidents.occur(self.session_id, self.epoch, category, uav_id,
+                                 event_time, self.timestamp(event_time), key)
+            self.incidents.next_script += 1
         if elapsed == DURATION:
             self.status = "finished"
             self.clock.reanchor(elapsed, None)
@@ -365,6 +388,7 @@ class SimulationService:
                 run.sequence = 0
                 run.visited.clear()
                 run.events.clear()
+                run.incidents = IncidentLedger()
             run.clock.reanchor(elapsed, now if run.status == "running" else None)
             run.record(event, elapsed)
             return self._state(run, run.advance(now))
@@ -399,8 +423,58 @@ class SimulationService:
                     movement=self._view(run, elapsed, "movement"),
                     coverage=self._view(run, elapsed, "coverage"),
                     history=self._view(run, elapsed, "history"),
+                    incidents=self._incident_summary(run, elapsed),
                 )
             return self._view(run, elapsed, view)
+
+    @staticmethod
+    def _incident_summary(run: Playback, elapsed: float) -> IncidentSummary:
+        return IncidentSummary(**run.frame(elapsed).model_dump(), counts=run.incidents.counts())
+
+    def list_incidents(self, session_id: UUID) -> IncidentList:
+        with self.coordination.lock:
+            run = self._get(session_id)
+            elapsed = run.advance(self.now())
+            return IncidentList(**self._incident_summary(run, elapsed).model_dump(),
+                                incidents=list(run.incidents.records.values()))
+
+    def incident_summary(self, session_id: UUID) -> IncidentSummary:
+        with self.coordination.lock:
+            run = self._get(session_id)
+            return self._incident_summary(run, run.advance(self.now()))
+
+    def incident_history(self, session_id: UUID) -> IncidentHistory:
+        with self.coordination.lock:
+            run = self._get(session_id)
+            elapsed = run.advance(self.now())
+            return IncidentHistory(**run.frame(elapsed).model_dump(), events=list(run.incidents.events))
+
+    def get_incident(self, session_id: UUID, incident_id: UUID) -> Incident:
+        with self.coordination.lock:
+            run = self._get(session_id)
+            run.advance(self.now())
+            return run.incidents.get(incident_id)
+
+    def inject_incident(self, session_id: UUID, payload: IncidentCreate) -> Incident:
+        with self.coordination.lock:
+            run = self._get(session_id)
+            elapsed = run.advance(self.now())
+            if payload.epoch != run.epoch:
+                raise IncidentConflict("Playback was reset. Refresh the current epoch before injecting an incident.")
+            previous = run.incidents.retry(payload)
+            if previous is not None:
+                return previous
+            if run.status not in {"running", "paused"}:
+                raise IncidentConflict("Start playback before injecting an incident. Playback must be running or paused.")
+            if payload.uav_id is not None and all(item.uav_id != payload.uav_id for item in run.participants):
+                raise IncidentConflict("Select a participant in this simulation session.")
+            return run.incidents.inject(payload, session_id, elapsed, run.timestamp(elapsed))
+
+    def transition_incident(self, session_id: UUID, incident_id: UUID, action: IncidentAction) -> Incident:
+        with self.coordination.lock:
+            run = self._get(session_id)
+            elapsed = run.advance(self.now())
+            return run.incidents.transition(incident_id, action, elapsed, run.timestamp(elapsed))
 
     def _view(self, run: Playback, elapsed: float, view: Literal["state", "telemetry", "movement", "coverage", "history"]):
         if view == "state":

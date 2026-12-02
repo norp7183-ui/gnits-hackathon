@@ -313,6 +313,26 @@ All UI rendering checks `is_simulated()` → shows `[SIM]` label if True.
 
 ### Module 11 — Database & Mission History
 
+#### Planned persistence and deployment
+
+Permanent storage is planned for Phase 7C. Evaluate SQLite for single-user local development, offline demos and isolated teammate testing, and PostgreSQL for shared staging and deployment. SQLAlchemy and Alembic are candidates. Validate transaction behavior, constraints and migration parity on both engines before selecting tools. Supply connection settings through environment configuration such as `DATABASE_URL` when persistence is implemented. Keep credentials outside Git. Frontends keep using FastAPI.
+
+| Current owner | Durable records and migration boundary |
+| --- | --- |
+| `MissionManager` and `MissionStore` | Keep mission IDs, lifecycle, timestamps and saved GeoJSON. Retain create idempotency keys together with the request fingerprint and resulting record in the same transaction. Add separately saved geographic areas only when their ownership and API are defined. |
+| `FleetService` and `CoordinationService` | Keep UAV UUIDs, mission associations and transition history. Enforce one active association per UAV in storage. Preserve history when live associations are removed. |
+| `CoverageService` | Preserve board layout, authored scenario reference and region bindings by mission ID, region ID and assignment ID. Keep geographic polygons separate from fictional boards. |
+| `SimulationService` and incident ledger | Persist simulation configuration, participant references and script version. Store historical incidents, acknowledgement and resolution events by run ID and epoch. Persist discrete events and approved summaries. |
+| Future AI analysis services | Store job metadata, model/version, result provenance and findings. Link to protected file or object storage for uploaded media. |
+
+Keep reusable service rules and introduce repositories only as implementations need them. Map persisted rows to existing typed API models. Use foreign keys and transactions for linked mutations including mission lifecycle, association release and coverage cleanup. Define retention and deletion behavior for history before introducing cascading deletes. Today these operations coordinate with in-process locks. A database implementation must preserve atomicity across processes and test concurrent writes. In-memory records are disposable today. Evaluate explicit export/import with stable IDs and reference validation if a running demo needs migration.
+
+Today a backend restart clears user-created runtime records and returns to startup defaults. With persistence, reload durable records and return playback to a safe ready or interrupted state under a documented contract. Keep monotonic anchors, interpolation, current frames and transient UI state in memory. Avoid writes per sample, render or poll. A completed or reset run may have an archived history while its active projection is cleared.
+
+Plan automatic local schema initialization and versioned migrations, reproducible opt-in fictional datasets, and isolated test databases and media. Phase 9A evaluates shared staging. Phase 12 prepares a stable demonstration deployment and an offline local fallback. Before deployment, verify environment configuration, exact browser origin allowlists, authentication and access control, migration and database restore procedures, media isolation and retention, inference CPU/GPU, memory and model availability, and health checks for API readiness and dependencies. Evaluate current provider restrictions, resource limits and costs only when deployment planning is authorized.
+
+Project Guardian backs up reviewed source, schema, migrations and safe fictional fixtures. Database backups and uploaded media require separate protected storage, retention and tested restores. Keep actual databases, uploads, credentials and private configuration out of Git.
+
 **File:** `src/data/database.py`, `src/data/models.py`  
 **Technology:** Deferred. Phase 5 mission storage uses FastAPI process memory.
 

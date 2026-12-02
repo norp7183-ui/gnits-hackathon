@@ -227,6 +227,18 @@ yarn-debug.log*
 *.db-journal
 *.db-shm
 *.db-wal
+*.sqlite-journal
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite3-journal
+*.sqlite3-shm
+*.sqlite3-wal
+
+# Runtime data and protected backups
+/data/local/
+/data/uploads/
+/data/backups/
+/uploads/
 
 # ============================================================
 # MACHINE LEARNING / DATA SCIENCE

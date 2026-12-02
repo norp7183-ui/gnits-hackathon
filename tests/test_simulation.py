@@ -45,6 +45,115 @@ def control(client, path, action, status=200):
     return response.json()
 
 
+def test_incident_validation_retries_and_lifecycle(demo):
+    client, tick, mid, uav_a, uav_b, spare = demo
+    path = configure(client, mid, uav_a, uav_b)
+    incidents = f"{path}/incidents"
+    payload = {"epoch": 0, "category": "low_battery", "uav_id": uav_a, "request_id": str(uuid4())}
+    assert client.post(incidents, json=payload).status_code == 409
+    control(client, path, "start")
+    assert client.post(incidents, json={**payload, "uav_id": spare}).status_code == 409
+    assert client.post(incidents, json={**payload, "category": "unknown"}).status_code == 422
+    assert client.post(incidents, json={**payload, "uav_id": "invalid"}).status_code == 422
+    assert client.post(incidents, json={**payload, "epoch": 1}).status_code == 409
+    assert client.get(f"{incidents}/{uuid4()}").status_code == 404
+    assert client.get(f"{API}/{uuid4()}/incidents").status_code == 404
+
+    response = client.post(incidents, json=payload)
+    assert response.status_code == 201
+    created = response.json()
+    detail = f"{incidents}/{created['incident_id']}"
+    assert created["label"] == "[SIM]" and created["status"] == "active"
+    assert created["severity"] == "warning" and created["session_id"] == path.rsplit("/", 1)[1]
+    assert client.post(incidents, json=payload).json() == created
+    assert client.post(incidents, json={**payload, "request_id": str(uuid4())}).status_code == 409
+    assert client.post(incidents, json={**payload, "uav_id": uav_b}).status_code == 409
+    assert client.post(incidents, json={**payload, "uav_id": uav_b, "request_id": None}).status_code == 201
+    assert client.post(incidents, json={"epoch": 0, "category": "system_fault"}).json()["uav_id"] is None
+    assert client.post(f"{detail}/resolve").status_code == 409
+
+    tick[0] += 0.5
+    acknowledged = client.post(f"{detail}/acknowledge").json()
+    assert acknowledged["status"] == "acknowledged" and acknowledged["resolution"] is None
+    assert client.post(f"{detail}/acknowledge").status_code == 409
+    tick[0] += 0.5
+    resolved = client.post(f"{detail}/resolve").json()
+    assert resolved["status"] == "resolved"
+    assert resolved["acknowledgement"]["elapsed_seconds"] == 0.5
+    assert resolved["resolution"]["elapsed_seconds"] == 1
+    assert client.post(f"{detail}/resolve").status_code == 409
+    assert client.get(detail).json() == resolved
+    history = client.get(f"{incidents}/history").json()["events"]
+    assert [event["kind"] for event in history] == ["occurred"] * 3 + ["acknowledged", "resolved"]
+    assert [event["sequence"] for event in history] == list(range(1, 6))
+    assert all(event["label"] == "[SIM]" for event in history)
+
+
+def test_scripted_incidents_share_clock_and_are_replayed_once(demo):
+    client, tick, mid, uav_a, _, _ = demo
+    path = configure(client, mid, uav_a)
+    incidents = f"{path}/incidents"
+    control(client, path, "start")
+    tick[0] += 1
+    control(client, path, "pause")
+    tick[0] += 10
+    assert client.get(incidents).json()["incidents"] == []
+    client.put(f"{path}/speed", json={"speed": 4})
+    control(client, path, "resume")
+    tick[0] += 0.25
+    first = client.get(incidents).json()["incidents"][0]
+    assert first["source"] == "scripted" and first["uav_id"] == uav_a
+    assert first["occurrence"]["elapsed_seconds"] == 2
+    assert client.get(incidents).json()["incidents"] == [first]
+    tick[0] += 1.5
+    snapshot = client.get(f"{path}/snapshot").json()
+    assert snapshot["state"]["status"] == "finished"
+    assert snapshot["incidents"] == client.get(f"{incidents}/summary").json()
+    assert snapshot["incidents"]["clock"] == snapshot["coverage"]["clock"]
+    assert snapshot["incidents"]["counts"] == {"total": 3, "active": 3, "acknowledged": 0, "resolved": 0}
+    rows = client.get(incidents).json()["incidents"]
+    assert [row["occurrence"]["elapsed_seconds"] for row in rows] == [2, 4, 6]
+    assert rows[1]["uav_id"] is None
+    assert datetime.fromisoformat(snapshot["state"]["clock"]["timestamp"]) - datetime.fromisoformat(
+        rows[1]["occurrence"]["timestamp"]
+    ) == timedelta(seconds=4)
+
+    control(client, path, "reset")
+    assert client.get(f"{incidents}/{first['incident_id']}").status_code == 404
+    assert client.get(f"{incidents}/history").json()["events"] == []
+    assert client.get(f"{incidents}/summary").json()["counts"]["total"] == 0
+    control(client, path, "start")
+    tick[0] += 0.5
+    replay = client.get(incidents).json()["incidents"][0]
+    assert replay["epoch"] == 1 and replay["script_key"] == first["script_key"]
+    assert replay["incident_id"] != first["incident_id"]
+
+
+def test_incident_stop_and_session_cleanup_leave_domain_records_unchanged(demo):
+    client, tick, mid, uav_a, _, _ = demo
+    path = configure(client, mid, uav_a)
+    records = ["/api/fleet", f"/api/missions/{mid}", f"/api/coverage/{mid}", "/api/coordination"]
+    before = [client.get(record).json() for record in records]
+    control(client, path, "start")
+    incidents = f"{path}/incidents"
+    tick[0] += 3
+    control(client, path, "stop")
+    tick[0] += 20
+    assert client.get(incidents).json()["counts"]["total"] == 1
+    assert client.post(incidents, json={"epoch": 0, "category": "equipment_fault"}).status_code == 409
+    assert [client.get(record).json() for record in records] == before
+    assert client.delete(path).status_code == 204
+    assert client.get(incidents).status_code == 404
+
+    replacement = configure(client, mid, uav_a)
+    assert client.get(f"{replacement}/incidents").json()["incidents"] == []
+    assert TestClient(create_app()).get(replacement).status_code == 404
+    assignment = client.get("/api/coordination").json()["assignments"][0]
+    response = client.delete(f"/api/coordination/assignments/{uav_a}", params={"assignment_id": assignment["assignment_id"]})
+    assert response.status_code == 204
+    assert client.get(f"{replacement}/incidents/history").status_code == 404
+
+
 def test_clock_lifecycle_pause_speed_stop_and_reset(demo):
     client, tick, mid, uav_a, uav_b, _ = demo
     path = configure(client, mid, uav_a, uav_b)

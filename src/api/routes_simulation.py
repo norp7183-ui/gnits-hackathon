@@ -5,25 +5,29 @@ from uuid import UUID
 from fastapi import APIRouter, FastAPI, Query, Request, Response
 from fastapi.responses import JSONResponse
 
+from src.incidents import Incident, IncidentConflict, IncidentCreate, IncidentNotFound
 from src.simulation import (
     CoverageFrame, HistoryFrame, MovementFrame, SimulationConflict, SimulationControl,
     SimulationCreate, SimulationNotFound, SimulationSnapshot, SimulationSpeed, SimulationState, TelemetryFrame,
+    IncidentHistory, IncidentList, IncidentSummary,
 )
 
 router = APIRouter(prefix="/api/simulation", tags=["simulated playback"])
 
 
-async def missing_session(request: Request, exc: SimulationNotFound) -> JSONResponse:
+async def missing_session(request: Request, exc: SimulationNotFound | IncidentNotFound) -> JSONResponse:
     return JSONResponse(status_code=404, content={"detail": str(exc)})
 
 
-async def conflicting_operation(request: Request, exc: SimulationConflict) -> JSONResponse:
+async def conflicting_operation(request: Request, exc: SimulationConflict | IncidentConflict) -> JSONResponse:
     return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 
 def register_simulation_routes(app: FastAPI) -> None:
     app.add_exception_handler(SimulationNotFound, missing_session)
     app.add_exception_handler(SimulationConflict, conflicting_operation)
+    app.add_exception_handler(IncidentNotFound, missing_session)
+    app.add_exception_handler(IncidentConflict, conflicting_operation)
     app.include_router(router)
 
 
@@ -81,3 +85,38 @@ def read_history(session_id: UUID, request: Request) -> HistoryFrame:
 @router.get("/{session_id}/snapshot")
 def read_snapshot(session_id: UUID, request: Request) -> SimulationSnapshot:
     return request.app.state.simulation.read(session_id, "snapshot")
+
+
+@router.get("/{session_id}/incidents")
+def list_incidents(session_id: UUID, request: Request) -> IncidentList:
+    return request.app.state.simulation.list_incidents(session_id)
+
+
+@router.post("/{session_id}/incidents", status_code=201)
+def inject_incident(session_id: UUID, payload: IncidentCreate, request: Request) -> Incident:
+    return request.app.state.simulation.inject_incident(session_id, payload)
+
+
+@router.get("/{session_id}/incidents/summary")
+def incident_summary(session_id: UUID, request: Request) -> IncidentSummary:
+    return request.app.state.simulation.incident_summary(session_id)
+
+
+@router.get("/{session_id}/incidents/history")
+def incident_history(session_id: UUID, request: Request) -> IncidentHistory:
+    return request.app.state.simulation.incident_history(session_id)
+
+
+@router.get("/{session_id}/incidents/{incident_id}")
+def read_incident(session_id: UUID, incident_id: UUID, request: Request) -> Incident:
+    return request.app.state.simulation.get_incident(session_id, incident_id)
+
+
+@router.post("/{session_id}/incidents/{incident_id}/acknowledge")
+def acknowledge_incident(session_id: UUID, incident_id: UUID, request: Request) -> Incident:
+    return request.app.state.simulation.transition_incident(session_id, incident_id, "acknowledge")
+
+
+@router.post("/{session_id}/incidents/{incident_id}/resolve")
+def resolve_incident(session_id: UUID, incident_id: UUID, request: Request) -> Incident:
+    return request.app.state.simulation.transition_incident(session_id, incident_id, "resolve")

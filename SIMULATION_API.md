@@ -92,3 +92,11 @@ Lifecycle and scripted activity events use the same simulated clock. The combina
 - **Backend unreachable:** hold the last display as stale if desired and disable write controls. On reconnect, discover the session through the mission query. A full FastAPI restart clears all in-memory records. Normal frontend navigation leaves backend playback intact.
 
 One FastAPI process owns all temporary records. The existing mission, coordination, fleet, and coverage routes continue to supply their existing views. The frontend teammate owns integration and browser verification.
+
+## Pending browser verification
+
+- [ ] Verify session discovery, explicit participant selection, missing associations, and invalidated board bindings.
+- [ ] Verify manual controls and allowed actions, pause and resume, speed bounds, completion, and confirmed reset.
+- [ ] Compare movement, telemetry, coverage and history using one snapshot. Confirm visible `[SIM]` labels and fictional diagram coordinates.
+- [ ] Verify cleanup, stale displays during backend interruption, and session rediscovery after reconnect.
+- [ ] Confirm playback leaves mission planning, saved geography, fleet configuration, associations and the coverage board unchanged.
