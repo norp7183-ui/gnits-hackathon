@@ -147,6 +147,8 @@ Each scenario should configure suitable mission parameters, detection categories
 
 ## 🏗️ ARCHITECTURE PRINCIPLE — Modularity
 
+AURORA is a modular civilian geospatial intelligence web application for the GNITS–NRSC Hackathon. Keep development and operation at a ₹0 target and preserve laptop operation. Label fictional simulation clearly, report AI outputs only from genuine inference, and distinguish future hardware capabilities from the verified demo. See the [environment plan](ARCHITECTURE.md#zero-cost-environments-and-offline-fallback).
+
 The following components must be **independently replaceable**:
 
 | Component | Interface Boundary |

@@ -131,9 +131,15 @@ Keep Streamlit available for development and regression testing until the teamma
 
 ### Permanent persistence and deployment readiness
 
+Keep software, infrastructure and hosting expenditure at ₹0. Prefer appropriately licensed free and open-source tools. Avoid paid APIs, mandatory subscriptions, payment-method requirements, promotional credits and uncontrolled billing. Verify current eligibility, quotas, licensing and billing terms from official sources before selecting external services. Obtain explicit approval before spending, creating accounts, deploying or exposing local services. Keep core functionality runnable on a laptop.
+
 Plan durable backend storage with stable relationships, explicit transaction boundaries and unchanged frontend API contracts. Evaluate SQLite locally and PostgreSQL for shared environments. Keep runtime clocks and render state transient. Commit schema, migrations and reviewed fictional fixtures only. Keep databases, uploads, credentials and private data outside the public repository. Guardian backs up source. Plan separate protected database and media backups.
 
 Phase 7C owns persistence implementation. Phase 9A and Phase 12 own authorized staging and deployment work. Preserve independent offline development, isolated testing and configurable environments. Obtain approval before adding database infrastructure, creating cloud resources or deploying. See [the persistence plan](ARCHITECTURE.md#planned-persistence-and-deployment).
+
+Record backend implementation, automated tests, live API checks, frontend implementation, browser checks, cross-module integration, deployment and offline rehearsal separately. Carry forward verified evidence with its checkpoint. Fix significant backend defects before dependent work. Stable, verified backend contracts can support authorized backend development while browser checks remain open.
+
+Maintain technical evidence and genuine measured results for the separately requested academic report. Keep private registration information out of Git. Generate the report or evidence package only when explicitly requested. Maintain [research references](RESEARCH_REFERENCES.md) and the setup and recovery guides alongside project memory.
 
 - **Core functionality** (backend logic, APIs, data models, algorithms) must be developed and tested **independently** of any UI code.
 - **UI/UX design** (Streamlit/React components, layout, styling) is a separate track and should only consume the stable APIs exported by the core layer.

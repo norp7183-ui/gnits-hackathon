@@ -235,3 +235,7 @@ Phase 7C plans persistence implementation, Phase 9A plans staging, and Phase 12 
 ## Phase 7A — Session-local fictional incident ledger
 
 Keep incident history separate from the existing playback history so playback consumers retain their existing event contract. Use the shared playback clock for scripted and manual event timestamps. The snapshot adds synchronized counts. Reset starts a new epoch and discards the active ledger. Future persistence will need explicit history retention across epochs.
+
+## Permanent zero-cost operation and local fallback
+
+Target ₹0 for software, infrastructure and hosting. Evaluate free services at the relevant milestone using official terms and measured workload needs. Keep a fully local path and treat the online environment as optional. Provider selection and public deployment require approval. Retain genuine local inference if free hosting cannot run the AI workload. See the [environment plan](ARCHITECTURE.md#zero-cost-environments-and-offline-fallback).

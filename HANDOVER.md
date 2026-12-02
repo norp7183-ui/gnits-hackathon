@@ -158,6 +158,10 @@ Future simulation milestones use fictional scenarios and synthetic data. See TAS
 
 ## 6. Known Bugs, Deferred Items & Technical Notes
 
+The expenditure target is ₹0. Keep local development, authorized shared staging and the pinned demonstration environment separate. Online staging and judging are preferred, with a verified offline fallback. Candidate services require evaluation at the relevant milestone. See the [environment plan](ARCHITECTURE.md#zero-cost-environments-and-offline-fallback).
+
+Use GitHub Issues or an equivalent free workflow for teammate bug reports. Include the module, steps, expected and actual behavior, severity, application version or Git checkpoint, and sanitized screenshots or logs as relevant. Keep private evidence and registration information outside public issues and commits.
+
 Persistent storage is planned. Evaluate SQLite locally and PostgreSQL in shared environments. Use the existing service and identifier boundaries and preserve the frontend API contracts. Current state is process-local and clears on restart. Guardian protects reviewed source and schema. Plan protected database and media backups separately. See the [migration and deployment plan](ARCHITECTURE.md#planned-persistence-and-deployment).
 
 Project Guardian verifies the live branch, retries unpublished commits from a clean checkout, and stops on divergence or a security finding. See `SETUP.md` and `RECOVERY_GUIDE.md`. The operator approved Phase 6D backend work independently of the remaining Phase 6C browser checks.

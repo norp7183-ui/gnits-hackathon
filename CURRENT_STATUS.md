@@ -119,7 +119,21 @@ Approved planning additions are Phase 7C (persistence), Phase 9A (staging and co
 
 ---
 
+## Verification Register
+
+| Evidence | Phase 6D and Phase 7A status |
+| --- | --- |
+| Backend implementation | Complete for both phases |
+| Automated tests and Python compilation | Verified at `95834ea` |
+| Live API and backend cross-module integration | Verified on loopback, including shared clock and cleanup with prior modules |
+| Frontend implementation and cross-module browser integration | Pending for playback and incidents |
+| Browser verification | Phase 6D primary operator check and delegated regression evidence pending. Phase 7A checks pending. |
+| Deployment verification | Planned for Phase 9A and Phase 12 |
+| Offline demonstration verification | Planned for Phase 12 |
+
 ## ✔️ Last Completed Task
+
+The consolidation changed documentation only. The following code verification evidence is carried forward from checkpoint `95834ea`.
 
 - Phase 6D baseline rerun passed 116 repository tests. A loopback FastAPI instance verified discovery, playback completion, synchronized projections, reset and association removal. A fresh application instance had no sessions. The initial clean checkpoint `ff2ecdb` matched live main and included `94c9282`.
 - Phase 7A added temporary fictional incident presets, scripted playback timing, timestamped lifecycle events and an additive snapshot summary. Live loopback verification passed for manual injection, acknowledgement, resolution, authored timing, reset and removal. Frontend integration and browser verification are pending. See [INCIDENT_API.md](INCIDENT_API.md).

@@ -339,6 +339,24 @@ Plan automatic local schema initialization and versioned migrations, reproducibl
 
 Project Guardian backs up reviewed source, schema, migrations and safe fictional fixtures. Database backups and uploaded media require separate protected storage, retention and tested restores. Keep actual databases, uploads, credentials and private configuration out of Git.
 
+Use a configurable SQLite file location, document backup, restore and explicit reset, and verify initialization from a fresh clone using migrations and fictional seeds. Teammates should initialize their own datasets without needing the primary developer's database. Plan durable report metadata and user or team access records if authentication is introduced.
+
+#### Zero-cost environments and offline fallback
+
+Target ₹0 throughout development and operation. Shared online deployment is preferred for collaboration and judging. Local operation must remain independent of hosting and cloud authentication.
+
+| Environment | Required design |
+| --- | --- |
+| Development | Each teammate runs a local frontend, FastAPI and isolated test data. Future SQLite initialization and fictional seeds must work from a fresh clone. |
+| Staging | Provide authorized teammate access, isolated fictional data and protected credentials. Use one authoritative backend process until shared state is implemented and verified. |
+| Demonstration | Pin a verified checkpoint, rehearse recovery and freeze unverified changes before judging. Keep a local fallback available. |
+
+In Phase 9A, evaluate Render or alternatives for FastAPI, Supabase or alternatives for PostgreSQL, Vercel or Render Static Sites or alternatives for the frontend, and provider-generated free subdomains. Before selection, confirm free-tier availability, eligibility, licensing, billing conditions, CPU and RAM, persistent storage, database capacity, bandwidth, uploads, request timeouts, inactivity, cold starts and inference compatibility. These are candidates for later evaluation. Account creation, deployment and public exposure require explicit approval.
+
+In Phase 8, evaluate genuinely available pretrained weights and framework and dataset licenses. Test representative aerial imagery and video for detection quality and processing limits. Measure CPU and GPU compatibility, memory use and inference time on the target laptop before sizing online inference. Keep genuine inference local if free hosting cannot support it.
+
+For Phase 12, rehearse offline with the local frontend, FastAPI, SQLite, licensed cached weights and local demo media, and fictional diagrams. Document startup and any internet-dependent features, including external map tiles and remote map assets. Verify the demo with network access disabled.
+
 ---
 
 ### Module 12 — Report Generation

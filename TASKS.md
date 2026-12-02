@@ -140,6 +140,7 @@ Manual controls remain part of the product alongside scripted simulation and fut
 - [ ] Persist authoritative data and history behind existing services and API contracts. Verify relationships, transaction consistency, restart behavior, backup and restore.
 
 ### Phase 8 — Video/Image Analysis
+- [ ] Verify pretrained model, framework, weights and dataset licenses and availability. Measure inference time, memory use and detection quality on representative laptop workloads before evaluating online inference.
 - [ ] Implement `src/video/file_source.py`, `playback.py`, and frame extraction (`OpenCV`)
 - [ ] Integrate YOLOv8 (`src/vision/detector.py`, `annotator.py`, `pipeline.py`) for Mode A & Mode B
 - [ ] Enable `/api/video/upload`, `/api/video/analyse`, and `/api/detections` endpoints and frontend panels
@@ -152,7 +153,8 @@ Manual controls remain part of the product alongside scripted simulation and fut
 - [ ] Resolve search-area draft and preview needs and mission-create retry parity. Expose existing geospatial helpers through typed backend endpoints if shared or authoritative functionality is needed. Record schema and compatibility changes in the integration guide.
 - [ ] Mission history/report export (`src/reports/generator.py`)
 
-### Phase 9A — Staging Deployment and Collaborative Testing (planned, approval required)
+### Phase 9A — Free Staging Deployment and Collaborative Testing (planned, approval required)
+- [ ] Compare zero-cost provider candidates using current official terms and measured workloads. Establish the free teammate issue-reporting workflow.
 - [ ] Evaluate hosting and inference limits. Verify restricted origins, access control, isolated test data, migrations, backup and restore, separate media storage, and readiness checks in shared staging.
 
 ### Phase 10 — Reliability, Testing & Demo Preparation
@@ -178,6 +180,7 @@ Manual controls remain part of the product alongside scripted simulation and fut
 - [ ] Obtain separate approval before implementing real UAV integration.
 
 ### Phase 12 — Final Deployment and Offline Demonstration Backup (planned, approval required)
+- [ ] Rehearse the local frontend, FastAPI, SQLite, local model weights and demo media with the network disabled. Document startup and internet-dependent map features.
 - [ ] Verify a stable shared demonstration and rehearse migration, restore, and an offline fallback with fictional local data and required demo assets.
 - [ ] Obtain the college report template and vetted material tracked in RESEARCH_REFERENCES.md.
 

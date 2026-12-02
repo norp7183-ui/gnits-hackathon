@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-02] — Consolidated Permanent Project Requirements
+
+- Recorded the ₹0 constraint, free-provider evaluation, independent environments and offline rehearsal.
+- Clarified persistence portability, measured AI and licensing evidence, teammate bug reporting, and separate verification states. Kept the verified Phase 7A implementation intact.
+
 ## [2026-12-02] — Phase 6D Continuity Audit and Phase 7A Backend Incidents
 
 - Reverified the Phase 6D backend through the repository suite and isolated live FastAPI playback.
