@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-02] — Phase 8C Prerecorded Video Classification
+
+- Added bounded PyAV decoding, presentation-time sampling, shared CPU inference, and temporary scratch cleanup.
+- Verified MP4 and WebM over loopback FastAPI and recorded genuine outputs, timing and memory.
+
 ## [2026-12-02] — Phase 8B Local Image Classification
 
 - Added typed readiness and classification endpoints, verified local model assets, configurable resource limits and genuine CPU inference.

@@ -1,0 +1,71 @@
+# Phase 8C prerecorded video classification
+
+AURORA samples local MP4/H.264 and WebM/VP8 or VP9 video. It reuses the verified SqueezeNet CPU session and image preprocessing from [Phase 8B](IMAGE_ANALYSIS_API.md). Returned labels and softmax scores describe individual sampled frames.
+
+## Decoder and setup
+
+Check free disk space and estimate install, media and scratch costs before downloading. The PyAV 17.1.0 Windows x64 wheel was 28.0 MB and its installed footprint was about 69.37 MB. Install the optional `requirements-video.txt` in the project environment and stage the verified model and label assets as described in the image guide. Existing vision packages can be reused. Video and model assets are local and offline after setup.
+
+PyAV exposes presentation timestamps and decoder metadata directly. It avoids OpenCV's broader wheel and backend-dependent frame position properties, and avoids having to stage and coordinate separate FFmpeg and FFprobe executables. The Windows abi3 wheel was tested on CPython 3.14.0. PyAV's Python source uses BSD-3-Clause. The tested wheel's bundled libavcodec 62.28.101 reported LGPL v3 or later. Review the exact wheel's FFmpeg and third-party notices and redistribution obligations before packaging binaries. AURORA distributes source and dependency declarations. [PyAV installation](https://pyav.org/docs/stable/overview/installation.html) · [PyAV release](https://pypi.org/project/av/17.1.0/) · [FFmpeg license guidance](https://ffmpeg.org/legal.html)
+
+## API and limits
+
+- `GET /api/images/model` checks the shared model. The existing `GET /api/video/status` response remains compatible.
+- `POST /api/video/classify?interval_seconds=2&top_k=3` accepts raw bytes with `Content-Type: video/mp4` or `video/webm`. The server also checks the container signature, decoded codec and metadata. It accepts no filesystem paths, filenames, URLs or multipart forms.
+
+```powershell
+curl.exe -f -H 'Content-Type: video/webm' --data-binary '@demo.webm' 'http://127.0.0.1:8000/api/video/classify?interval_seconds=5&top_k=3'
+```
+
+| Setting | Default |
+| --- | ---: |
+| `AURORA_VIDEO_UPLOAD_BYTES`, `AURORA_VIDEO_SCRATCH_BYTES` per request | 24 MiB each, lower limit wins |
+| `AURORA_VIDEO_RESERVE_BYTES` on scratch volume | 20 GB plus capacity for configured job slots |
+| `AURORA_VIDEO_DURATION` | 60 seconds |
+| `AURORA_VIDEO_WIDTH`, `AURORA_VIDEO_HEIGHT` | 1,920 pixels each |
+| `AURORA_VIDEO_PIXELS` | 2,073,600 frame pixels |
+| `AURORA_VIDEO_FRAMES`, `AURORA_VIDEO_DECODE_FRAMES` | 12 samples and 2,400 decoded frames |
+| `AURORA_VIDEO_TIMEOUT` | 30 seconds including upload |
+| `AURORA_VIDEO_CONCURRENCY` | 1 local job, also subject to shared image-model capacity |
+| `AURORA_VIDEO_SCRATCH` | Ignored `data/local/video-scratch/` |
+
+The sampling interval accepts 0.25–15 seconds and top-K accepts 1–10. Sequential decoding retains one sampled frame at a time. Take the first decoded frame at or after each interval target, skip missed targets, and stop after the sample cap or end of stream. This naturally handles variable frame rates. Times are decoder presentation timestamps relative to stream start, or the first decoded presentation timestamp if stream start is absent. Missing, invalid or backward timestamps are rejected. Phase 8C does not interpolate times from frame rate. MP4/H.264 and WebM/VP9 were live-tested. VP8 is allowed by the same WebM path and was not part of the live sample set. Audio is ignored. A capped run may leave a tail unexamined.
+
+The synchronous result is typed and ephemeral. It includes an analysis UUID, model, video metadata, sampled and analyzed frame counts, actual timestamps, ranked labels and scores, and decoding, preprocessing, inference and total times. The summary counts how many sampled frames returned each top label. Those totals do not represent unique objects, events, damage severity, or outcomes. Failures return structured errors instead of partial results.
+
+Use `detail.code` and `detail.message` for media and processing errors. Typical statuses are 400 for empty or interrupted uploads, 413 for exceeded limits, 415 for unsupported content, 422 for bad media or query validation, 429 for busy capacity, 503 for unavailable dependencies or model, 504 for the deadline, and 507 for insufficient scratch space. Query errors use FastAPI's standard detail array.
+
+A request owns a single temporary upload file. The backend closes it on success, failure, timeout or disconnect. If a native decode or inference call is still running, cancellation takes effect at the next checkpoint and the slot and file remain owned by the worker until cleanup. Abrupt termination behavior depends on the OS and has not been verified. Only clean up owned scratch files after the backend has stopped. There are no SQLite media blobs, result archives, or background jobs in this phase.
+
+## Live CPU measurements
+
+Each clip ran against a fresh Uvicorn process on the same Windows 11, Core i5-13420H, CPython 3.14.0 laptop used for Phase 8B. Times are milliseconds and include a cold model session in worker total. Decode measures opening and actual frame decode. Preprocessing includes RGB conversion. HTTP time includes staging and transport. Windows GetProcessMemoryInfo measured whole-process peak working set. The scratch directory was empty after each request.
+
+| Clip | Duration and dimensions | Sampled / analyzed | Decode / preprocess / inference | Worker / HTTP | Peak RAM | Max scratch bytes |
+| --- | --- | ---: | --- | --- | ---: | ---: |
+| Kīlauea WebM / VP9 | 46.641 s, 1920 × 1080 | 5 / 5 | 7213.83 / 183.22 / 58.42 | 7514.53 / 7559.81 | 175.38 MiB | 12,852,742 |
+| Storm MP4 / H.264 derivative | 4.500 s, 540 × 960 | 5 / 5 | 123.75 / 72.33 / 39.73 | 267.63 / 277.87 | 147.64 MiB | 714,904 |
+
+Both used `CPUExecutionProvider`. The local timing supports a synchronous initial API with explicit bounds. Decode time outweighed model inference on both clips. Throughput for other clips, simultaneous jobs and hosted use remains unverified.
+
+| Clip and PTS (s) | Top two model scores |
+| --- | --- |
+| Kīlauea 0.000 | volcano 90.51%, alp 3.31% |
+| Kīlauea 10.010 | volcano 89.12%, alp 2.95% |
+| Kīlauea 20.020 | volcano 68.90%, goldfish 13.12% |
+| Kīlauea 30.030 | volcano 96.84%, book jacket 0.39% |
+| Kīlauea 40.007 | goldfish 47.79%, volcano 21.06% |
+| Storm 0.000 | cliff 8.37%, volcano 4.77% |
+| Storm 1.000 | cliff 7.07%, volcano 2.94% |
+| Storm 2.000 | volcano 9.49%, black widow 4.90% |
+| Storm 3.000 | black widow 8.82%, ant 6.16% |
+| Storm 4.000 | volcano 10.46%, great white shark 7.30% |
+
+The wrong labels expose clear domain mismatch. These two clips establish offline execution and API behavior. See [provenance and hashes](RESEARCH_REFERENCES.md#phase-8c-video-samples).
+
+## Pending browser verification
+
+- Upload a small licensed MP4 and WebM and compare displayed timestamps, labels and sample counts with the API.
+- Verify invalid format, oversize, busy, missing model, disk-space and timeout messages.
+- Cancel or navigate away during processing, then confirm a subsequent request succeeds and scratch becomes empty.
+- Verify offline classification and keep scores separate from fictional simulation and accuracy claims.

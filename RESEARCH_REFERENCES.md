@@ -33,6 +33,13 @@ See [the local benchmark](AI_FEASIBILITY.md) for measured timing, memory, scores
 
 Credit the originating agencies and creators. This sample collection supports feasibility checks. The [integrated benchmark](IMAGE_ANALYSIS_API.md#integrated-cpu-measurements) preserves all returned labels.
 
+## Phase 8C video samples
+
+- USGS (2018), [Kīlauea lava lake video](https://commons.wikimedia.org/wiki/File:Kilauea_volcano_eruption-_Watch_incredible_footage_of_lava_lake.webm), U.S. public domain. Tested the published VP9 WebM. SHA-256 `904f0ba16fda7af3762aafb1b170ea1927ac3cfc04e560efa251185baa488fe0`.
+- CSU/CIRA and NOAA GOES imagery (2025), [Thunderstorms Move Over Flooded Waters](https://commons.wikimedia.org/wiki/File:Thunderstorms_Move_Over_Flooded_Waters_(CIRA_2025-04-10_-_nolabels_portrait).webm), marked U.S. public domain in the file record. Source WebM SHA-256 `14876518d292f999b30a476cc45e138884e24b848b9926426d8b63224796f0f2`. The local test derivative resampled to 10 fps and 540 × 960 and encoded silent H.264 MP4. Derivative SHA-256 `56e70b506efcede991337a99764a57de7fef475704edebc4c4e48b1306258c10`.
+
+The clips support feasibility checks. The [live benchmark](VIDEO_ANALYSIS_API.md#live-cpu-measurements) preserves all returned ranked labels.
+
 ## Entry template
 
 Create one entry per verified source.

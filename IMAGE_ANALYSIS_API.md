@@ -1,5 +1,7 @@
 # Phase 8B image classification
 
+The [prerecorded video API](VIDEO_ANALYSIS_API.md) reuses this model and supports timestamped sampled-frame classification.
+
 AURORA performs genuine local, whole-image classification with SqueezeNet 1.1 ONNX. Predictions describe generic ImageNet classes. The service reports normalized softmax scores and makes no claim about calibration, aerial accuracy, damage severity or rescue outcomes.
 
 ## Local setup and offline operation

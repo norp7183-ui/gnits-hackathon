@@ -13,7 +13,7 @@
 - **Phase 4 — Geospatial Intelligence Core Functionality:** All seven primary operator browser checks passed, including polygon vertex editing. Final integration regression remains pending.
 - **Phase 5 — Mission Management:** Operator verified mission management and the create-form reset.
 - **Git / GitHub Continuity:** ✅ Live (`https://github.com/norp7183-ui/gnits-hackathon`, intentionally public)
-- **Development gate:** Phase 8B image classification backend and local CPU verification are complete. Phase 8C and deployment require explicit approval. Frontend integration and browser verification are open.
+- **Development gate:** Phase 8C bounded prerecorded video analysis is implemented and verified locally. Phase 8D and deployment require explicit approval. Frontend integration and browser verification are open.
 - **Project Guardian audit:** Complete. The first unattended run after the repairs started at 00:42:02 IST on 2026-12-02, returned result `0`, and independently verified the live GitHub branch. The 15-minute task remains active.
 - **Phase 6A — Dynamic Virtual Fleet Management:** Complete. The operator confirmed all nine browser checks passed.
 - **Phase 6B — Multi-Mission Coordination:** Complete. The operator verified assignments, concurrent missions, history, cleanup, and backend availability handling.
@@ -120,6 +120,10 @@ Approved planning additions are Phase 7C (persistence), Phase 9A (staging and co
 ---
 
 ## Verification Register
+
+Phase 8C verified real WebM and MP4 CPU classification over live FastAPI, with bounded scratch cleaned after each run. See [results and limitations](VIDEO_ANALYSIS_API.md#live-cpu-measurements).
+
+Phase 8C passed 153 tests including the staged image and video model tests. All 58 Python files compiled. The existing Starlette TestClient warning remains. C: had 28.08 GB free before work and about 28.14 GB after testing. The decoder footprint was 69.37 MB, and the two source clips plus the MP4 derivative totaled 16.76 MB. Existing model weights and runtime were reused.
 
 Phase 8B verified genuine CPU classification over loopback FastAPI on three documented environmental images. See the [image API](IMAGE_ANALYSIS_API.md) for input limits, model setup, actual labels, timings and memory. Frontend integration remains pending.
 

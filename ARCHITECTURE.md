@@ -256,6 +256,8 @@ Phase 8A selected SqueezeNet 1.1 ONNX on CPU as the provisional image-classifica
 
 Phase 8B implements the image service and typed API with streamed upload limits, decoded-image limits, a shared verified CPU session and bounded concurrency. Uploads and results are temporary. Before future model downloads or video work, measure available space, estimate peak usage and preserve the recommended 20 GB free-space buffer where practical. Bound video scratch usage and clean only application-owned temporary files. See the [image API](IMAGE_ANALYSIS_API.md) and [resource policy](AI_INSTRUCTIONS.md#permanent-ai-resource-management).
 
+Phase 8C implements synchronous prerecorded video classification with limited scratch, sequential PyAV decoding and presentation-time sampling. It shares the image model and preprocessing and returns temporary frame results. See the [video API](VIDEO_ANALYSIS_API.md).
+
 ---
 
 ### Module 8 — Geospatial Processing

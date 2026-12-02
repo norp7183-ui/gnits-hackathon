@@ -133,10 +133,11 @@ class VideoAnalysis:
         if not self.images.slots.acquire(blocking=False):
             raise AnalysisError(429, "image_busy", "The shared model is busy. Retry later.")
         try:
+            self._check_cancelled(stop)
             upload.seek(0)
             header = upload.read(256)
             upload.seek(0)
-            if header[4:8] == b"ftyp":
+            if header[4:8] == b"ftyp" and header[8:12] != b"qt  ":
                 demuxer, kind, codecs = "mov", "MP4", {"h264"}
             elif header.startswith(b"\x1a\x45\xdf\xa3") and b"\x42\x82\x84webm" in header:
                 demuxer, kind, codecs = "webm", "WebM", {"vp8", "vp9"}
@@ -145,6 +146,7 @@ class VideoAnalysis:
             try:
                 with self.decoder.open(upload, format=demuxer, options={
                     "enable_drefs": "0", "protocol_whitelist": "file", "err_detect": "explode",
+                    "probesize": "1048576", "analyzeduration": "2000000",
                 }) as container:
                     if not container.streams.video:
                         raise AnalysisError(422, "video_stream", "The file has no usable video stream.")
@@ -163,6 +165,7 @@ class VideoAnalysis:
                     codec.thread_count = 1
                     codec.options = {"max_pixels": str(self.limits.pixels), "err_detect": "explode"}
                     decoded_ms = (perf_counter() - started) * 1000
+                    self._check_cancelled(stop)
                     model = self.images.model.ready()
                     return self._classify_frames(container, stream, metadata, model, interval, top_k, stop,
                                                  started, decoded_ms)
@@ -183,6 +186,8 @@ class VideoAnalysis:
         for index, frame in enumerate(container.decode(stream), start=1):
             decoded_ms += (perf_counter() - decoded_at) * 1000
             self._check_cancelled(stop)
+            if getattr(frame, "is_corrupt", False):
+                raise AnalysisError(422, "video_decode", "The video contains a corrupt frame.")
             if index > self.limits.decode_frames:
                 raise AnalysisError(413, "video_decode_limit", "Video exceeds the decoded frame budget.")
             self._check_dimensions(frame.width, frame.height)

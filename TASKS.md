@@ -146,7 +146,8 @@ Manual controls remain part of the product alongside scripted simulation and fut
 - [x] Phase 8A — Model selection, licensing comparison and measured local CPU inference. See [AI_FEASIBILITY.md](AI_FEASIBILITY.md).
 - [x] Phase 8B — Image analysis backend with bounded CPU inference, validation and typed results. [API guide](IMAGE_ANALYSIS_API.md)
 - [ ] Verify image classification in the teammate's frontend and browser.
-- [ ] Phase 8C — Video analysis pipeline with bounded frame extraction and timestamped classification.
+- [x] Phase 8C — Video analysis pipeline with bounded frame extraction and timestamped classification. [API guide](VIDEO_ANALYSIS_API.md)
+- [ ] Verify the video API in the teammate's frontend and browser.
 - [ ] Phase 8D — Analysis persistence and result summaries using SQLite metadata and separate media storage.
 - [ ] Phase 8E — Integration and verification with representative licensed imagery, controlled resource measurements and offline rehearsal.
 
