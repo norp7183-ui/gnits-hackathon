@@ -13,7 +13,7 @@
 | **Repository URL** | `https://github.com/norp7183-ui/gnits-hackathon` (Public. Authorized contributors only can push.) |
 | **Local Workspace** | The local clone directory, for example `$env:USERPROFILE\Projects\gnits-hackathon` |
 | **Active Branch** | `main` |
-| **Phase Checkpoint** | Phase 6C stabilized. Operator browser recheck pending. |
+| **Phase Checkpoint** | Phase 6C functional audit repairs. Operator browser recheck pending. |
 | **Last Updated** | `2026-12-02` |
 
 > Run `git log --oneline -10` and `git status` to confirm the exact current `HEAD` and working tree state before making any edits.
@@ -139,8 +139,8 @@ Project Guardian verifies the live branch, retries unpublished commits from a cl
 
 **Guardian audit complete.** On 2026-12-02 the first unattended run started at 00:42:02 IST and returned `0`. At 00:42:05 IST, Guardian verified that live GitHub `main` matched repair checkpoint `35876c76263afdf9ab9234c193fa453a60663621`. The run correctly skipped an unnecessary push. The task stayed Ready on its existing 15-minute schedule.
 
-1. **Deferred — Browser-level Polygon Vertex Editing:**
-   - Interactive vertex dragging/editing via Leaflet.Draw in the browser remains unresolved.
+1. **Polygon vertex editing — repaired, operator recheck pending:**
+   - The audit reproduced Leaflet.Draw's missing edit-style error, repaired the edit options, and verified that a saved vertex drag updated area in the isolated browser.
    - **Do NOT work on this before Phase 5–10.** It is explicitly scheduled in the final integration/reliability stage.
 2. **Environment Note — Python 3.14 Windows Sandbox & `TestClient`:**
    - `tests/test_api.py` uses FastAPI/Starlette `TestClient`. Under Python 3.14 on Windows inside a network-restricted sandbox, `asyncio.ProactorEventLoop._make_self_pipe()` falls back to a local loopback TCP `socketpair()` which hangs if loopback sockets are blocked. Outside the network sandbox (normal Windows terminal / `BypassSandbox: true`), the complete suite under `tests/` passes.
