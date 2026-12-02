@@ -84,7 +84,8 @@
 | Automated synthetic playback, incidents, recovery, and mission comparisons | Future | Phases 6D–7B |
 | Genuine pretrained aerial image and video intelligence | Future | Phase 8 |
 | Full integration, reliability, and presentation overhaul | Future | Phases 9–11 |
-| Polygon vertex editing and expanded mission region structure | Deferred | Final verification and team approval respectively |
+| Polygon vertex editing | Repaired and demonstrated in an isolated browser | Operator recheck and final regression |
+| Expanded mission region structure | Deferred | Team approval |
 | Persistence and real UAV integration | Deferred | Separate architecture and approval gates |
 
 Manual controls remain part of the product alongside scripted simulation and future pretrained AI features.
@@ -110,6 +111,7 @@ Manual controls remain part of the product alongside scripted simulation and fut
 - [x] Preview and apply scripted scenarios with explicit UAV selections and reset the coverage board.
 - [x] Record evidence requirements in RESEARCH_REFERENCES.md.
 - [x] Stabilize navigation selections, provide a coverage diagram independent of external map assets, and clarify preview and reset controls.
+- [x] Repair Leaflet.Draw vertex editing, startup port handling, implicit selection, and the Coverage action-section rerun.
 - [ ] Operator rechecks the stabilized coverage workflow on their laptop. Obtain separate approval before Phase 6D.
 
 ### Phase 6D — Simulation Engine and Movement Playback
@@ -159,8 +161,8 @@ Manual controls remain part of the product alongside scripted simulation and fut
 - [ ] Obtain separate approval before implementing real UAV integration or database persistence.
 - [ ] Obtain the college report template and vetted material tracked in RESEARCH_REFERENCES.md.
 
-### Final Outstanding Task (Deferred from Phase 4)
-- [ ] **Resolve Geospatial Intelligence browser-level polygon vertex editing** (investigate Leaflet.Draw edit-mode behavior in `streamlit-folium` iframe and verify interactive vertex dragging/saving end-to-end in browser) and perform **final regression verification** across the full system.
+### Final Outstanding Task (Originally Deferred from Phase 4)
+- [ ] Recheck the repaired Leaflet.Draw vertex drag and save on the operator's laptop and repeat it during **final regression verification** across the full system.
 
 ---
 

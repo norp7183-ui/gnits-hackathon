@@ -110,6 +110,7 @@
 - Stabilization confirmed that Streamlit removed the coverage mission picker when leaving the page, hiding a board that was still stored by FastAPI. Remembered selections now restore the mission, region, walkthrough choices, and fleet record when returning.
 - The active board is a self-contained diagram, including when external tiles or Leaflet assets are unavailable. Optional Folium pan and zoom remain available. The original map rendered after selecting a mission in the test browser, so the operator's original network-dependent failure was not reproduced.
 - The stabilized build compiled 42 Python files and passed 102 repository-wide tests. Live browser checks covered board rendering, mission and page switches, preview and apply, manual association, reset confirmation, selected-polygon persistence and clearing, and backend-outage messaging.
+- The subsequent functional audit repaired startup, geographic vertex editing, explicit selection, and Coverage action-section retention. It passed 105 tests and compiled 43 Python files. See the audit register in CURRENT_STATUS.md for individual verification evidence and the unfinished browser checks.
 - See `RESEARCH_REFERENCES.md` for evidence to collect. The final college report awaits the template and vetted sources.
 
 ## 5. Development Roadmap & Exact Next Task
@@ -141,7 +142,7 @@ Project Guardian verifies the live branch, retries unpublished commits from a cl
 
 1. **Polygon vertex editing — repaired, operator recheck pending:**
    - The audit reproduced Leaflet.Draw's missing edit-style error, repaired the edit options, and verified that a saved vertex drag updated area in the isolated browser.
-   - **Do NOT work on this before Phase 5–10.** It is explicitly scheduled in the final integration/reliability stage.
+   - Recheck this repair on the operator's laptop and include it in final integration regression.
 2. **Environment Note — Python 3.14 Windows Sandbox & `TestClient`:**
    - `tests/test_api.py` uses FastAPI/Starlette `TestClient`. Under Python 3.14 on Windows inside a network-restricted sandbox, `asyncio.ProactorEventLoop._make_self_pipe()` falls back to a local loopback TCP `socketpair()` which hangs if loopback sockets are blocked. Outside the network sandbox (normal Windows terminal / `BypassSandbox: true`), the complete suite under `tests/` passes.
 3. **Environment Note (Git/GitHub CLI):** `git` and `gh` live at `C:\Program Files\Git\cmd` and `C:\Program Files\GitHub CLI`.

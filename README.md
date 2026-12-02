@@ -19,7 +19,7 @@ A software-only UAV mission planning and geospatial intelligence project. The lo
 
 ### What is available today?
 
-- **Operator verified:** Geospatial core, mission management, Phase 6A virtual fleet configuration, and Phase 6B fictional coordination. Polygon vertex editing remains deferred.
+- **Operator verified:** Geospatial core, mission management, Phase 6A virtual fleet configuration, and Phase 6B fictional coordination. The audited polygon vertex editing repair awaits the operator's recheck.
 - **Implemented and awaiting operator verification:** Phase 6C fictional coverage diagrams, manual associations, and predefined scenario previews.
 - **Planned:** Movement playback, timestamped telemetry, incident scenarios, and aerial imagery analysis. See `TASKS.md` for the milestone order and Phase 11 UI/UX and animation work.
 

@@ -7,6 +7,8 @@
 
 ## [2026-12-02] — Phase 6C Fictional Coverage Visualization
 
+- Functional audit reproduced and repaired Leaflet.Draw vertex editing, an unintended Coverage section switch, and implicit action selections. Hardened local startup with port checks and backend readiness. See the audit register in CURRENT_STATUS.md.
+
 - Stabilized the coverage workflow after operator feedback. Restore selections across navigation, render a self-contained board with optional Folium pan and zoom, and separate manual actions, walkthroughs, and confirmed resets.
 - Verified coverage and selected-polygon workflows in a live browser. All 102 repository tests passed. Operator recheck remains open.
 
