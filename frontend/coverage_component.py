@@ -152,12 +152,21 @@ def draw_coverage(fetch_api):
         st.info("Coverage boards for completed or cancelled missions are read-only.")
         return
 
-    manual, walkthrough, reset = st.tabs(["Manual associations", "Preview walkthrough", "Reset or change layout"])
-    with manual:
+    actions = ["Manual associations", "Preview walkthrough", "Reset or change layout"]
+    action_key = f"coverage_action_{mission_id}"
+    saved_action_key = f"remembered_{action_key}"
+
+    def remember_action():
+        st.session_state[saved_action_key] = st.session_state[action_key]
+
+    action = st.radio("Coverage actions", actions, horizontal=True,
+                      index=actions.index(st.session_state.get(saved_action_key, actions[0])),
+                      key=action_key, on_change=remember_action)
+    if action == actions[0]:
         _manual_controls(fetch_api, path, board, names, eligible)
-    with walkthrough:
+    elif action == actions[1]:
         _scenario_controls(fetch_api, path, mission_id, names, eligible)
-    with reset:
+    else:
         st.caption("Reset clears this board's region associations and scripted visits. Mission and fleet records are preserved.")
         layouts = {"square": "Square grid", "polygon": "Polygon subdivision"}
         layout = remembered_selectbox("Blank coverage layout", list(layouts), default=board["layout"],

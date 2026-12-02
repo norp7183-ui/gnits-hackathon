@@ -353,6 +353,7 @@ def test_draw_interactive_map_binds_editable_polygon_and_clears():
         map_js = streamlit_folium._get_map_string(captured["fig"])
         assert "L.polygon(" in map_js
         assert "options.edit.featureGroup = drawnItems;" in map_js
+        assert '"selectedPathOptions": {"maintainColor": true}' in map_js
         assert fake_state["search_area"] is None
         assert fake_state["geo_map_seed_area"] is None
         assert fake_state["geo_map_key"] == 1

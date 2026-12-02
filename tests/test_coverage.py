@@ -216,8 +216,10 @@ draw_coverage(test_fetch)
     view.session_state["search_area"] = AREA
     view.run()
     view.selectbox[0].select(first).run()
+    view.radio(key=f"coverage_action_{first}").set_value("Preview walkthrough").run()
     view.selectbox(key=f"coverage_scenario_{first}").select("polygon-demo").run()
     assert not view.exception
+    assert view.radio(key=f"coverage_action_{first}").value == "Preview walkthrough"
     assert next(button for button in view.button if button.label == "Apply fictional scenario").disabled
     assert client.get(f"{PATH}/{first}").json()["scenario"] is None
     view.selectbox(key=f"coverage_slot_{first}_polygon-demo_POLY-A").select(uav)
@@ -228,12 +230,13 @@ draw_coverage(test_fetch)
     next(button for button in view.button if button.label == "Apply fictional scenario").click().run()
     assert not view.exception
     assert client.get(f"{PATH}/{first}").json()["layout"] == "polygon"
+    assert next(button for button in view.button if button.label == "Apply fictional scenario").disabled
+    view.radio(key=f"coverage_action_{first}").set_value("Reset or change layout").run()
     view.checkbox(key=f"coverage_reset_{first}").check().run()
     next(button for button in view.button if button.label == "Reset coverage board").click().run()
     assert not view.exception
     assert client.get(f"{PATH}/{first}").json()["summary"]["visited"] == 0
     assert next(button for button in view.button if button.label == "Reset coverage board").disabled
-    assert next(button for button in view.button if button.label == "Apply fictional scenario").disabled
     assert view.session_state["search_area"] == AREA
 
 
@@ -271,11 +274,14 @@ else:
     view.run()
     view.selectbox(key="coverage_mission").select(first).run()
     view.selectbox(key=f"coverage_region_{first}_polygon").select("POLY-A").run()
+    view.radio(key=f"coverage_action_{first}").set_value("Preview walkthrough").run()
     view.selectbox(key=f"coverage_scenario_{first}").select("square-demo").run()
     assert client.get(f"{PATH}/{first}").json() == applied
     view.selectbox(key="coverage_mission").select(second).run()
     assert client.get(f"{PATH}/{second}").json() == other_board
     view.selectbox(key="coverage_mission").select(first).run()
+    assert view.radio(key=f"coverage_action_{first}").value == "Preview walkthrough"
+    view.radio(key=f"coverage_action_{first}").set_value("Manual associations").run()
     assert view.selectbox(key=f"coverage_region_{first}_polygon").value == "POLY-A"
     view.radio[0].set_value("Fleet").run()
     view.selectbox(key="fleet_selected_uav").select(other).run()
@@ -283,6 +289,7 @@ else:
     view.radio[0].set_value("Coverage").run()
     assert view.selectbox(key="coverage_mission").value == first
     assert view.selectbox(key=f"coverage_region_{first}_polygon").value == "POLY-A"
+    view.radio(key=f"coverage_action_{first}").set_value("Preview walkthrough").run()
     assert view.selectbox(key=f"coverage_scenario_{first}").value == "square-demo"
     assert client.get(f"{PATH}/{first}").json() == applied
     assert client.get(f"{PATH}/{second}").json() == other_board

@@ -16,6 +16,12 @@ py -3.14 -m venv .venv
 
 FastAPI listens on `http://127.0.0.1:8000` and Streamlit on `http://127.0.0.1:8501`. To override a local setting, copy `.env.example` to `.env` in the checkout and edit the copy. The default demo starts without credentials. Keep environment files, credential configurations, and local logs out of Git.
 
+The launcher checks both ports and waits for FastAPI health before starting Streamlit. If either default port is occupied, use a separate pair. The launcher connects Streamlit to that isolated backend automatically.
+
+```powershell
+.\scripts\start-aurora.ps1 -BackendPort 8860 -DashboardPort 8861
+```
+
 To run the services separately from the checkout root:
 
 ```powershell

@@ -198,9 +198,6 @@ def _draw_polygon_callback(returned_objects: Any, map_key: Optional[str] = None)
     polygon via Leaflet.Draw's delete control).
     """
     _init_state()
-    show_tiles = st.session_state.get("geo_tiles_enabled", True)
-    st.checkbox("Show OpenStreetMap street tiles", value=show_tiles, key="geo_tiles_toggle", on_change=_change_street_tiles)
-
     if map_key is not None and map_key != f"geo_map_{st.session_state['geo_map_key']}":
         return False
     if not isinstance(returned_objects, dict) or "all_drawings" not in returned_objects:
@@ -307,6 +304,8 @@ def draw_interactive_map(
     provides buttons to clear the polygon or all markers.
     """
     _init_state()
+    show_tiles = st.session_state.get("geo_tiles_enabled", True)
+    st.checkbox("Show OpenStreetMap street tiles", value=show_tiles, key="geo_tiles_toggle", on_change=_change_street_tiles)
     if st.session_state.get("geo_map_needs_sync"):
         st.session_state["geo_map_seed_area"] = copy.deepcopy(st.session_state["search_area"])
         st.session_state["geo_map_needs_sync"] = False
