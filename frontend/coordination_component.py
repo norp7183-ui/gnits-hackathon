@@ -1,6 +1,7 @@
 """Shared Streamlit controls for fictional UAV associations."""
 
 import streamlit as st
+from frontend.selection import distinct_labels, remembered_selectbox
 
 COORDINATION_PATH = "/api/coordination"
 
@@ -53,6 +54,8 @@ def render_assignment_controls(fetch_api, snapshot, *, mission_id=None, uav_id=N
     if st.session_state.pop(f"coord_reset_{scope}", False):
         st.session_state[target_key] = None
         st.session_state[example_key] = snapshot["examples"][0]
+        st.session_state.pop(f"remembered_{target_key}", None)
+        st.session_state.pop(f"remembered_{example_key}", None)
     missions = {mission["mission_id"]: mission for mission in snapshot["missions"]}
     uavs = {uav["uav_id"]: uav for uav in snapshot["fleet"]["uavs"]}
     assignments = [
@@ -68,14 +71,17 @@ def render_assignment_controls(fetch_api, snapshot, *, mission_id=None, uav_id=N
             st.text(f'{uav["display_name"]} → {mission["name"]} ({mission["mission_type"]})')
             st.caption(f'[SIM] Activity · {assignment["activity"]}')
         by_id = {assignment["assignment_id"]: assignment for assignment in assignments}
-        selected = st.selectbox(
+        selected = remembered_selectbox(
             "Association to unassign",
             list(by_id),
             format_func=lambda key: uavs[by_id[key]["uav_id"]]["display_name"],
             key=f"coord_remove_select_{scope}",
+            default=next(iter(by_id)) if uav_id and len(by_id) == 1 else None,
         )
-        confirmed = st.checkbox("Confirm unassignment", key=f"coord_confirm_{selected}")
-        if st.button("Unassign Virtual UAV", key=f"coord_remove_{scope}", disabled=not confirmed):
+        confirmed = st.checkbox("Confirm unassignment", key=f"coord_confirm_{selected}",
+                                disabled=selected not in by_id)
+        if st.button("Unassign Virtual UAV", key=f"coord_remove_{scope}",
+                     disabled=selected not in by_id or not confirmed):
             selected_uav = by_id[selected]["uav_id"]
             _save_assignment(
                 fetch_api, "DELETE", f"{COORDINATION_PATH}/assignments/{selected_uav}?assignment_id={selected}",
@@ -111,10 +117,11 @@ def render_assignment_controls(fetch_api, snapshot, *, mission_id=None, uav_id=N
 
     # Selection must reach Streamlit before the Assign button can be enabled.
     with st.container():
-        target = st.selectbox("Available virtual UAV" if mission_id else "Mission", list(options),
-                              index=None, placeholder="Select a virtual UAV" if mission_id else "Select a mission",
-                              format_func=lambda key: f"{options[key]} ({key})", key=target_key)
-        example = st.selectbox("Assignment example", snapshot["examples"], key=example_key)
+        labels = distinct_labels(options)
+        target = remembered_selectbox("Available virtual UAV" if mission_id else "Mission", list(options),
+                                      format_func=labels.__getitem__, key=target_key)
+        example = remembered_selectbox("Assignment example", snapshot["examples"], key=example_key,
+                                       default=snapshot["examples"][0])
         if st.button("Assign Virtual UAV", key=f"coord_assign_{scope}", disabled=target not in options):
             _save_assignment(
                 fetch_api, "POST", f"{COORDINATION_PATH}/assignments", "[SIM] Virtual UAV assigned.",

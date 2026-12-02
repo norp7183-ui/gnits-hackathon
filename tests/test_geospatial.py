@@ -400,6 +400,7 @@ def test_clear_polygon_prevents_reappearance_and_allows_redraw():
         # 3. Subsequent empty/default callback on geo_map_1 must not bring old polygon back
         assert mc._draw_polygon_callback({"all_drawings": None}, map_key="geo_map_1") is False
         assert mc._draw_polygon_callback({"all_drawings": []}, map_key="geo_map_1") is False
+        assert mc._draw_polygon_callback({"all_drawings": [poly_1]}, map_key="geo_map_0") is False
         assert fake_state["search_area"] is None
 
         # 4. Drawing a new polygon after clearing works cleanly

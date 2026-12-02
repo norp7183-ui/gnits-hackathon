@@ -81,7 +81,11 @@ def draw_virtual_fleet(fetch_api):
         return
 
     uav_id = remembered_selectbox("Select a virtual UAV", list(records), key="fleet_selected_uav",
-                                 default=next(iter(records)), format_func=lambda key: records[key]["display_name"])
+                                 format_func=lambda key: records[key]["display_name"])
+    if uav_id is None:
+        st.info("Select a UAV to review, rename, associate, or remove that record.")
+        render_assignment_history(snapshot)
+        return
     uav = records[uav_id]
     status, availability, battery = st.columns(3)
     status.metric("[SIM] Status", uav["status"])

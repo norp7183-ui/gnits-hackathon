@@ -1,11 +1,9 @@
 """Presentation and operator controls for fictional coverage boards."""
 
-from collections import Counter
-
 import streamlit as st
 
 from frontend.map_component import draw_coverage_diagram, draw_coverage_map
-from frontend.selection import remembered_selectbox
+from frontend.selection import distinct_labels, remembered_selectbox
 
 COVERAGE_PATH = "/api/coverage"
 
@@ -96,8 +94,7 @@ def draw_coverage(fetch_api):
     if not missions:
         st.info("Create a mission in Mission Management to open a fictional coverage board.")
         return
-    counts = Counter(missions.values())
-    labels = {key: name if counts[name] == 1 else f"{name} ({key})" for key, name in missions.items()}
+    labels = distinct_labels(missions)
     mission_id = remembered_selectbox("Mission for coverage", list(missions), key="coverage_mission",
                                       format_func=labels.__getitem__)
     if mission_id is None:

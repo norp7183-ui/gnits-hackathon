@@ -142,6 +142,11 @@ def _clear_markers_callback() -> None:
     st.session_state["geo_map_seen_drawings_key"] = None
     st.session_state["geo_map_key"] += 1
 
+
+def _change_street_tiles() -> None:
+    st.session_state["geo_tiles_enabled"] = st.session_state["geo_tiles_toggle"]
+    st.session_state["geo_map_needs_sync"] = True
+
 # ---------------------------------------------------------------------------
 # Marker management API
 # ---------------------------------------------------------------------------
@@ -193,7 +198,11 @@ def _draw_polygon_callback(returned_objects: Any, map_key: Optional[str] = None)
     polygon via Leaflet.Draw's delete control).
     """
     _init_state()
+    show_tiles = st.session_state.get("geo_tiles_enabled", True)
+    st.checkbox("Show OpenStreetMap street tiles", value=show_tiles, key="geo_tiles_toggle", on_change=_change_street_tiles)
 
+    if map_key is not None and map_key != f"geo_map_{st.session_state['geo_map_key']}":
+        return False
     if not isinstance(returned_objects, dict) or "all_drawings" not in returned_objects:
         return False
 
@@ -311,7 +320,7 @@ def draw_interactive_map(
             st.session_state.get("DEFAULT_LAT", 17.4126),
             st.session_state.get("DEFAULT_LON", 78.3977),
         ]
-    folium_map = folium.Map(location=center, zoom_start=zoom, tiles="OpenStreetMap")
+    folium_map = folium.Map(location=center, zoom_start=zoom, tiles="OpenStreetMap" if show_tiles else None)
 
     # Add existing markers from session state
     for mid, meta in st.session_state["map_markers"].items():
@@ -361,7 +370,7 @@ def draw_interactive_map(
                 "shapeOptions": {"color": "#9700ff"},
             },
         },
-        edit_options={"edit": True, "remove": True},
+        edit_options={"edit": {"selectedPathOptions": {"maintainColor": True}}, "remove": True},
     )
     draw.add_to(folium_map)
 

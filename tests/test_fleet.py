@@ -150,6 +150,9 @@ draw_virtual_fleet(test_fetch)
 """).run()
     assert not view.exception
     assert view.metric[0].value == "2"
+    assert view.selectbox(key="fleet_selected_uav").value is None
+    assert all(button.label != "Remove Virtual UAV" for button in view.button)
+    view.selectbox(key="fleet_selected_uav").select(first["uav_id"]).run()
     assert next(button for button in view.button if button.label == "Remove Virtual UAV").disabled
     view.number_input[0].set_value(1).run()
     assert next(button for button in view.button if button.label == "Apply fleet size").disabled
@@ -160,6 +163,8 @@ draw_virtual_fleet(test_fetch)
     assert not view.exception
     assert client.get("/api/fleet").json()["uavs"] == [second]
     assert view.metric[0].value == "1"
+    assert view.selectbox(key="fleet_selected_uav").value is None
+    assert "remembered_fleet_selected_uav" not in view.session_state
 
     available = False
     view.run()

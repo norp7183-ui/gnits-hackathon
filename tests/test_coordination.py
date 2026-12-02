@@ -208,12 +208,15 @@ if snapshot is not None:
     mission_page.button(key=assignment_key).click().run()
     records = client.get(PATH).json()["assignments"]
     assert {record["uav_id"] for record in records if record["mission_id"] == mission} == {uav, second}
+    assert mission_page.selectbox(key=f"coord_remove_select_{mission}").value is None
+    assert mission_page.button(key=f"coord_remove_{mission}").disabled
 
     fleet_page = AppTest.from_string("""
 from frontend.coordination_component import test_fetch
 from frontend.fleet_component import draw_virtual_fleet
 draw_virtual_fleet(test_fetch)
 """).run()
+    fleet_page.selectbox(key="fleet_selected_uav").select(uav).run()
     assert not fleet_page.exception
     assert any("Fictional survey (Search & Rescue)" in element.value for element in fleet_page.text)
     assert next(button for button in fleet_page.button if button.label == "Unassign Virtual UAV").disabled

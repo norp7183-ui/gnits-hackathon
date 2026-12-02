@@ -9,6 +9,7 @@ from uuid import uuid4
 import requests
 import streamlit as st
 from frontend.coordination_component import fetch_coordination, render_assignment_controls, render_assignment_history
+from frontend.selection import distinct_labels, remembered_selectbox, remembered_text_input
 
 from src.geo.utils import summarize_polygon
 from src.mission.models import (
@@ -315,6 +316,8 @@ def _render_mission_details(
 
     # Lifecycle Transition Controls
     allowed_transitions: List[str] = mission.get("allowed_transitions", [])
+    if st.session_state.pop(f"mission_reset_transition_{mission_id}", False):
+        st.session_state.pop(f"transition_select_{mission_id}", None)
     with st.container(border=True):
         st.markdown("**Mission Lifecycle Transition**")
         if not allowed_transitions:
@@ -324,13 +327,16 @@ def _render_mission_details(
             target_choice = t_col1.selectbox(
                 "Next Status",
                 options=allowed_transitions,
+                index=None,
                 key=f"transition_select_{mission_id}",
             )
-            if t_col2.button("Apply Status", key=f"transition_btn_{mission_id}", use_container_width=True, disabled=not client.available):
+            if t_col2.button("Apply Status", key=f"transition_btn_{mission_id}", use_container_width=True,
+                             disabled=not client.available or target_choice not in allowed_transitions):
                 updated, err = client.transition_status(mission_id, MissionStatus(target_choice))
                 if err:
                     st.error(err)
                 elif updated is not None:
+                    st.session_state[f"mission_reset_transition_{mission_id}"] = True
                     st.session_state["mission_flash_success"] = (
                         f"Mission `{mission_id}` moved to `{updated['status']}`."
                     )
@@ -436,10 +442,17 @@ def draw_mission_management(api_base_url: str, fetch_api) -> None:
 
     st.subheader("📂 Mission Registry")
     f1, f2, f3, f4 = st.columns([1, 1, 1, 2])
-    filter_status = f1.selectbox("Filter Status", options=["All"] + [s.value for s in MissionStatus])
-    filter_type = f2.selectbox("Filter Type", options=["All"] + [t.value for t in MissionType])
-    filter_priority = f3.selectbox("Filter Priority", options=["All"] + [p.value for p in MissionPriority])
-    search_text = f4.text_input("Search Missions", placeholder="Search ID, name, objective...")
+    with f1:
+        filter_status = remembered_selectbox("Filter Status", ["All"] + [s.value for s in MissionStatus],
+                                             key="mission_filter_status", default="All")
+    with f2:
+        filter_type = remembered_selectbox("Filter Type", ["All"] + [t.value for t in MissionType],
+                                           key="mission_filter_type", default="All")
+    with f3:
+        filter_priority = remembered_selectbox("Filter Priority", ["All"] + [p.value for p in MissionPriority],
+                                               key="mission_filter_priority", default="All")
+    with f4:
+        search_text = remembered_text_input("Search Missions", key="mission_filter_query")
 
     # The widget triggers a rerun and a fresh registry probe.
     st.button("Refresh Mission Registry")
@@ -470,26 +483,17 @@ def draw_mission_management(api_base_url: str, fetch_api) -> None:
         return
 
     mission_map = {m["mission_id"]: m for m in filtered_missions}
-    labels = {
-        m["mission_id"]: (
-            f"{m['mission_id']} — {m['name']} "
-            f"[{m['status']} | {m['priority']} | {m['mission_type']}]"
-        )
+    labels = distinct_labels({
+        m["mission_id"]: f"{m['name']} · {m['status']} · {m['priority']} · {m['mission_type']}"
         for m in filtered_missions
-    }
-
-    current_id = st.session_state.get("selected_mission_id")
-    if current_id not in mission_map:
-        current_id = filtered_missions[0]["mission_id"]
-        st.session_state["selected_mission_id"] = current_id
-
-    selected_id = st.selectbox(
-        f"Select Mission ({len(filtered_missions)} shown)",
-        options=list(mission_map.keys()),
-        index=list(mission_map.keys()).index(current_id),
-        format_func=lambda mid: labels[mid],
+    })
+    selected_id = remembered_selectbox(
+        "Select Mission", list(mission_map), key="mission_record_picker",
+        saved_key="selected_mission_id", format_func=labels.__getitem__,
     )
-    st.session_state["selected_mission_id"] = selected_id
+    if selected_id is None:
+        st.info("Select a mission to view its details and available actions.")
+        return
 
     _render_mission_details(
         client=client,
