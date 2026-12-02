@@ -1,0 +1,2 @@
+-r requirements-vision.txt
+av==17.1.0

@@ -195,6 +195,17 @@ def preprocess(payload: bytearray, limits: ImageLimits):
         raise AnalysisError(422, "image_decode", "The image is corrupt or incomplete.") from exc
 
     width, height = image.size
+    return rgb_tensor(image, limits), ImageMetadata(
+        format=image_format, width=width, height=height, bytes=len(payload),
+    )
+
+
+def rgb_tensor(image, limits: ImageLimits):
+    """Apply the same SqueezeNet preprocessing to decoded images and video frames."""
+    import numpy as np
+    from PIL import Image
+
+    width, height = image.size
     # Pillow's box resampling avoids allocating an extremely wide resized image.
     scale = 256 / min(width, height)
     resized_width, resized_height = (round(side * scale) for side in image.size)
@@ -208,9 +219,7 @@ def preprocess(payload: bytearray, limits: ImageLimits):
         crop = image.resize((224, 224), Image.Resampling.BILINEAR, box=box)
     pixels = np.asarray(crop, dtype=np.float32) / 255
     pixels = (pixels - np.array([.485, .456, .406], dtype=np.float32)) / np.array([.229, .224, .225], dtype=np.float32)
-    return np.ascontiguousarray(pixels.transpose(2, 0, 1)[None]), ImageMetadata(
-        format=image_format, width=width, height=height, bytes=len(payload),
-    )
+    return np.ascontiguousarray(pixels.transpose(2, 0, 1)[None])
 
 
 class ImageAnalysis:
@@ -225,15 +234,18 @@ class ImageAnalysis:
         decoded = perf_counter()
         model = self.model.ready()
         inference_start = perf_counter()
-        try:
-            predictions = self.model.predict(tensor, top_k)
-        except Exception as exc:
-            logger.warning("Image inference failed (%s)", type(exc).__name__)
-            raise AnalysisError(503, "inference_failed", "The local model could not classify this image.") from exc
+        predictions = self.predict(tensor, top_k)
         done = perf_counter()
         return ImageResult(analysis_id=uuid4(), model=model, image=metadata, predictions=predictions,
                            preprocessing_ms=(decoded - started) * 1000, inference_ms=(done - inference_start) * 1000,
                            total_ms=(done - started) * 1000)
+
+    def predict(self, tensor, top_k: int) -> list[Prediction]:
+        try:
+            return self.model.predict(tensor, top_k)
+        except Exception as exc:
+            logger.warning("Image inference failed (%s)", type(exc).__name__)
+            raise AnalysisError(503, "inference_failed", "The local model could not classify this frame or image.") from exc
 
     async def run(self, operation, read_payload=None):
         if not self.slots.acquire(blocking=False):
