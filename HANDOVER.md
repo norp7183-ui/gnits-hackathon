@@ -13,7 +13,7 @@
 | **Repository URL** | `https://github.com/norp7183-ui/gnits-hackathon` (Public. Authorized contributors only can push.) |
 | **Local Workspace** | The local clone directory, for example `$env:USERPROFILE\Projects\gnits-hackathon` |
 | **Active Branch** | `main` |
-| **Phase Checkpoint** | Phase 7C local SQLite persistence. Frontend integration and browser verification pending. |
+| **Phase Checkpoint** | Phase 8A model feasibility complete. Phase 8B requires approval. |
 | **Last Updated** | `2026-12-02` |
 
 > Run `git log --oneline -10` and `git status` to confirm the exact current `HEAD` and working tree state before making any edits.
@@ -27,7 +27,7 @@
 - **Core Objective:** A **100% software-only** UAV fleet simulation and AI aerial imagery analysis platform (no physical drones required).
 
 ### Three Operating Modes
-1. **Mode A — Pre-recorded Analysis:** Upload pre-recorded drone videos/images → frame-by-frame YOLOv8 object detection (people, vehicles, buildings, damaged infrastructure) → annotated frames, confidence scores, stored detections, mission reports.
+1. **Mode A — Pre-recorded Analysis:** Planned local analysis of civilian images and sampled video frames using a pretrained model. The first prototype will report environmental image labels and scores.
 2. **Mode B — Simulated Live UAV Operations:** Simulate multiple virtual UAVs on an interactive map with `[SIM]` telemetry (altitude, speed, battery, heading, status), progressive playback of pre-recorded footage synchronized with simulated flight, live AI detections, and **Start / Pause / Resume / Stop** controls.
 3. **Mode C — Future Real-Time Drone Integration (Architecture Only):** Clean adapter interfaces (`VideoInputAdapter`, `TelemetryInputAdapter`) so real camera streams and MAVLink/sensor telemetry can be plugged in later without rewriting AI or dashboard modules. **Do NOT claim Mode C is implemented.**
 
@@ -49,7 +49,7 @@
 | **Geospatial Core** | Pure-Python utilities (`src/geo/utils.py`) | Active (Phase 4) |
 | **Mission Management** | Modular domain models, lifecycle service & REST/UI adapters (`src/mission/`, `frontend/mission_component.py`) | Active (Phase 5) |
 | **Maps** | Leaflet.js + OpenStreetMap + Leaflet.Draw | Active (Phase 4) |
-| **Computer Vision** | Ultralytics YOLOv8 (`yolov8n.pt`) + OpenCV | Planned (Phase 8) |
+| **Computer Vision** | SqueezeNet 1.1 ONNX with CPU ONNX Runtime | Phase 8A feasibility verified. Image and video integration are planned. |
 | **Database** | FastAPI process memory is authoritative for missions. Restart clears mission records and retry keys. | Active |
 
 ---
@@ -139,7 +139,7 @@ The [dependency audit](ARCHITECTURE.md#frontend-independence) identifies the rem
 
 ## 5. Development Roadmap & Exact Next Task
 
-- **Current Stage:** Phases 5, 6A, and 6B are operator verified. Phase 6C browser verification remains open. Phase 6D through Phase 7C backend work is complete. Frontend integration remains pending. Phase 8 and deployment require explicit approval.
+- **Current Stage:** Phases 5, 6A, and 6B are operator verified. Phase 6C browser verification remains open. Phase 6D through Phase 7C backend work is complete. Phase 8A completed model feasibility. Phase 8B and deployment require explicit approval. See [AI_FEASIBILITY.md](AI_FEASIBILITY.md).
 - **Official Roadmap:**
   - **Phase 5:** Mission Management *(operator verified)*
   - Phase 6A — Dynamic Virtual Fleet Management

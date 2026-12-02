@@ -250,27 +250,9 @@ Both Mode A (file upload) and Mode B (simulated playback) implement this interfa
 
 ---
 
-### Module 7 — AI Object Detection Engine
+### Module 7 — Visual Analysis (planned)
 
-**File:** `src/vision/detector.py`  
-**Technology:** YOLOv8 (Ultralytics) — `yolov8n.pt` for speed, `yolov8s.pt` for accuracy  
-**Responsibility:** Receives a frame → returns a list of `Detection` objects.  
-**Completely decoupled from video source and simulation.**
-
-```python
-class Detection:
-    class_name: str        # "person", "car", "building", etc.
-    confidence: float      # 0.0 – 1.0
-    bbox: [x, y, w, h]    # pixel coordinates in source frame
-    frame_id: int
-    timestamp_ms: int
-```
-
-**Detection categories by scenario:**
-- Search & Rescue: person, backpack, boat, tent
-- Disaster Assessment: car, truck, building, fire (smoke detection if model allows)
-- Reconnaissance: person, car, truck, motorcycle, bicycle
-- Mapping: building, road, vegetation (may require fine-tuned model)
+Phase 8A selected SqueezeNet 1.1 ONNX on CPU as the provisional image-classification baseline. The planned backend will validate media, preprocess images, reuse a bounded local inference session and return typed image-level labels and scores. Video will reuse the same inference service with bounded, timestamped frame extraction. SQLite will hold metadata and results, with file bytes stored separately. The frontend will use FastAPI. See the [feasibility report and rollout](AI_FEASIBILITY.md).
 
 ---
 
@@ -405,7 +387,7 @@ gnits-hackathon/
 │   │   └── ingestion.py              # Frame extraction, preprocessing
 │   │
 │   ├── vision/
-│   │   ├── detector.py               # YOLOv8 wrapper
+│   │   ├── detector.py               # Planned model adapter
 │   │   ├── annotator.py              # Draws bounding boxes on frames
 │   │   └── pipeline.py               # Orchestrates detection on frame stream
 │   │
@@ -495,7 +477,7 @@ VideoInputAdapter (file_source.py)
        │  yields Frame objects
        ▼
 AI Detection Pipeline (pipeline.py)
-       │  calls YOLOv8 detector per frame
+       │  calls the visual analysis service for each sampled frame
        ▼
 Detection objects (class, confidence, bbox, frame_id)
        │

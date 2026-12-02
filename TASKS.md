@@ -143,12 +143,11 @@ Manual controls remain part of the product alongside scripted simulation and fut
 - [ ] Evaluate PostgreSQL and adapter tooling before shared deployment.
 
 ### Phase 8 — Video/Image Analysis
-- [ ] Verify pretrained model, framework, weights and dataset licenses and availability. Measure inference time, memory use and detection quality on representative laptop workloads before evaluating online inference.
-- [ ] Implement `src/video/file_source.py`, `playback.py`, and frame extraction (`OpenCV`)
-- [ ] Integrate YOLOv8 (`src/vision/detector.py`, `annotator.py`, `pipeline.py`) for Mode A & Mode B
-- [ ] Enable `/api/video/upload`, `/api/video/analyse`, and `/api/detections` endpoints and frontend panels
-- [ ] Map detections to GPS coordinates and plot detection markers cleanly
-- [ ] Report genuine detection confidence, annotations, and findings using vetted data and pretrained weights.
+- [x] Phase 8A — Model selection, licensing comparison and measured local CPU inference. See [AI_FEASIBILITY.md](AI_FEASIBILITY.md).
+- [ ] Phase 8B — Image analysis pipeline with reusable CPU inference, input validation and typed results.
+- [ ] Phase 8C — Video analysis pipeline with bounded frame extraction and timestamped classification.
+- [ ] Phase 8D — Analysis persistence and result summaries using SQLite metadata and separate media storage.
+- [ ] Phase 8E — Integration and verification with representative licensed imagery, controlled resource measurements and offline rehearsal.
 
 ### Phase 9 — Module Integration
 - [ ] End-to-end integration of Geospatial Search Area, Mission Management, Fleet Simulation, Telemetry, Video/AI Pipeline, and Alerts/Reports

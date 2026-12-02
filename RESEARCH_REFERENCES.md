@@ -12,6 +12,19 @@ This register tracks evidence to obtain for future modules. Each row is an open 
 | Pretrained computer-vision model cards, weights, and original benchmarks | Compare candidate models, validate inference on aerial imagery, and document confidence and annotations. | Weights and code licenses, data overlap, task and metric comparability, and laptop performance. |
 | Peer-reviewed UAV disaster management studies and public-agency case studies | Ground the problem statement and compare manual and fictional automated workflows. | Separate observations from proposed methods. Record scope, reproducibility, limitations, and practical relevance to the demo. |
 
+## Verified Phase 8A sources
+
+| Original source | Finding, license and relevance |
+| --- | --- |
+| [SqueezeNet](https://arxiv.org/abs/1602.07360), Iandola, Han, Moskewicz, Ashraf, Dally and Keutzer (2016) | Compact CNN for ImageNet classification. The paper's sub-megabyte figure concerns a compressed variant and does not describe the downloaded ONNX artifact. ImageNet results do not establish aerial accuracy. |
+| [SqueezeNet model specification](https://github.com/onnx/models/tree/main/validated/vision/classification/squeezenet) and [SqueezeNet 1.1 ONNX artifact](https://huggingface.co/onnxmodelzoo/squeezenet1.1-7/blob/main/squeezenet1.1-7.onnx), ONNX Model Zoo | Documents RGB normalization and 1,000 classes. Artifact is listed as Apache-2.0 and the published SHA-256 matched the downloaded model. Use the scores as generic image labels. Review licenses of additional assets separately. |
+| [ONNX Runtime CPU installation](https://onnxruntime.ai/docs/get-started/with-python.html) and [license](https://github.com/microsoft/onnxruntime/blob/main/LICENSE), Microsoft | Windows x64 CPU distribution with MIT license. Redistributed copies must retain the applicable license and notices. GPU acceleration and full-service concurrency were outside the run. |
+| [YOLO11](https://docs.ultralytics.com/models/yolo11) and [publisher distribution terms](https://github.com/ultralytics/yolo11), Ultralytics (2024) | YOLO11n predicts COCO boxes, with CPU ONNX results reported by the publisher. Its AGPL-3.0 or enterprise terms and aerial domain mismatch make it a comparison candidate. Review source disclosure and network-use terms before adoption. |
+| [SegFormer](https://github.com/NVlabs/SegFormer), Xie, Wang, Yu, Anandkumar, Alvarez and Luo (2021), and [NVIDIA B0 ADE checkpoint](https://huggingface.co/nvidia/segformer-b0-finetuned-ade-512-512) | Provides semantic scene masks. The B0 artifact is 15 MB and the reference terms restrict use to noncommercial research or evaluation. ADE20K classes and benchmarks do not validate aerial environmental segmentation. |
+| [North portion of Kilauea volcano](https://commons.wikimedia.org/wiki/File:North_portion_of_Kilauea_volcano.jpg), USGS (2018), and [USGS copyright and credit policy](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits) | USGS photograph marked U.S. public domain. Credit USGS. This is one provenance-checked feasibility image; representative held-out datasets and their licenses remain to be evaluated. |
+
+See [the local benchmark](AI_FEASIBILITY.md) for measured timing, memory, scores and artifact hashes.
+
 ## Entry template
 
 Create one entry per verified source.

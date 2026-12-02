@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-02] — Phase 8A Local AI Feasibility
+
+- Compared pretrained classifier, detector and segmentation candidates, and verified weight and runtime licensing for the selected SqueezeNet 1.1 ONNX artifact.
+- Recorded an isolated CPU benchmark on USGS imagery, artifact hashes, limitations, and the Phase 8B–8E rollout. All 128 regression tests passed.
+
 ## [2026-12-02] — Phase 7C Local SQLite Persistence
 
 - Added automatic database initialization, schema migrations, transactional durable records and a historical run API.

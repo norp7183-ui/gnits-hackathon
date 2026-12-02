@@ -84,7 +84,7 @@ Each decision includes:
 
 ---
 
-## [2026-11-29] — Computer Vision: YOLOv8 (Ultralytics)
+## [2026-11-29] — Original YOLOv8 proposal (superseded for Phase 8B baseline)
 
 | Field | Detail |
 |-------|--------|
@@ -247,3 +247,7 @@ Fictional walkthroughs use the existing playback clock. Keep demonstration statu
 ## Phase 7C — SQLite local workspace
 
 Use bundled SQLite and ordered SQL migrations for the local single-process workspace. Preserve service validation and API models. Commit related durable rows together and roll back on persistence errors. Restore saved configurations ready in a new epoch. Retain durable run summaries, incidents and safety history. PostgreSQL and its tooling require separate implementation and verification.
+
+## Phase 8A — CPU-first classification baseline
+
+Recommend the verified SqueezeNet 1.1 ONNX artifact with CPU ONNX Runtime for the initial image pipeline. Keep inference and safe media handling in reusable backend services. Object detection and segmentation remain separate evaluations. See [measured feasibility and limitations](AI_FEASIBILITY.md).
