@@ -121,6 +121,8 @@ Approved planning additions are Phase 7C (persistence), Phase 9A (staging and co
 
 ## Verification Register
 
+The [3 December recovery audit](AUDIT_2026-12-03.md) verified the Phase 8E.2A planning checkpoint and rechecked the existing backend without application changes. Phase 8E.2A is ready for acceptance. Phase 8E.2B remains approval-gated.
+
 Phase 8E.2A was documentation-only. Historical scope was checked against `48d1e78` and current services. Latest application verification remains 155 tests and 61 Python files at `dbfba0b`. Planned research and dataset acquisition are not implementation evidence.
 
 Phase 8E.1 was documentation-only. Verified source records and local diagnostics without installations or dataset downloads. C: had about 27.79 GB free. Application code, dependencies and schemas match the Phase 8D checkpoint. See [requirements, targets and feasibility](AI_RECOGNITION_REQUIREMENTS.md).
