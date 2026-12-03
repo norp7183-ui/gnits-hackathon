@@ -13,7 +13,7 @@
 | **Repository URL** | `https://github.com/norp7183-ui/gnits-hackathon` (Public. Authorized contributors only can push.) |
 | **Local Workspace** | The local clone directory, for example `$env:USERPROFILE\Projects\gnits-hackathon` |
 | **Active Branch** | `main` |
-| **Phase Checkpoint** | [Drone dataset quality gate](AI_DRONE_PILOT.md#independent-review-quality-gate). Initial reviews compared, with 7/16 agreements. Owner adjudication and partition acceptance pending. |
+| **Phase Checkpoint** | [Drone dataset quality gate](AI_DRONE_PILOT.md#independent-review-quality-gate). Initial agreement was 7/16. Third independent submission, human adjudication and partition acceptance pending. |
 | **Last Updated** | `2026-12-02` |
 
 > Run `git log --oneline -10` and `git status` to confirm the exact current `HEAD` and working tree state before making any edits.

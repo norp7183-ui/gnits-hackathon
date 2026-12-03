@@ -57,6 +57,14 @@ The drive had 77.40 GB free at entry and 56.68 GB at the closeout inventory. Bot
 
 Both UTF-8 CSV submissions contained one valid record per original, for 16 matched items. The second filename had an XLS suffix, but the bytes contained CSV text. All 16 original media sizes and SHA-256 hashes matched the manifest. Original review hashes and per-item comparisons are retained locally.
 
+### Third independent review
+
+The operator approved a third independent scene review before adjudication. The offline Reviewer C ZIP is under the ignored `data/processed/drone-pilot-review/` directory. It uses neutral visible identifiers, all 16 unchanged originals and separately accessible credits. Reviewer C returns `reviewer-C-completed.csv` privately. The package has no prior responses, proposals, dispute markers or provisional split information.
+
+Reviewer C received **AURORA drone scene guide C v1.0**, adapted from the [labeling guide](AI_DRONE_LABEL_GUIDE.md). The packaged `CLASSIFICATION-GUIDE.html` has SHA-256 `9c3e1bdb3100680f6f4491a0e9d52d2797ed5ce83443ec0c80aba38c03ea0d30`. It adds examples, video guidance and explicit confidence definitions. It requires notes for mixed, uncertain, unable-to-view and low-confidence responses. The initial two reviewers used shorter instructions. The three assessments therefore differ in instructional conditions. Preserve the original 43.75% agreement and κ 0.298 as the two-reviewer baseline. After the third CSV arrives, decide whether the initial reviewers should independently repeat their review under the same clarified guide. A majority is supporting evidence for human adjudication. No final labels or partitions are accepted.
+
+### Initial two-reviewer baseline
+
 | Measure | Result |
 | --- | --- |
 | Exact initial agreement | 7/16 (43.75%), with nine disagreements |
