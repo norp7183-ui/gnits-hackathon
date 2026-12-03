@@ -1,5 +1,7 @@
 # Architecture — SkyMind UAV Intelligence Platform
 
+The [drone-first backend contract and frontend handoff](AI_DRONE_ROADMAP.md#backend-contracts-and-frontend-handoff) specifies planned progressive jobs, timestamped overlays, reviews and mission linkage. Existing classification and history APIs remain the implemented contracts.
+
 > **CANONICAL ARCHITECTURE DOCUMENT**
 > AI assistants: Read this before making any structural changes.
 > Last Updated: 2026-11-29 18:33 IST

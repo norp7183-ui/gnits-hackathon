@@ -1,5 +1,7 @@
 # Phase 8E.1 visual intelligence requirements
 
+The four-class pilot below remains the initial baseline. The [drone-first capability matrix](AI_DRONE_ROADMAP.md#capabilities-and-workflows) governs scope beyond the baseline.
+
 The [8E.2A dataset plan](AI_DATASET_PLAN.md) records candidate selection, mapping, independent evaluation and resource budgets. The [master requirements](MASTER_REQUIREMENTS.md) keep mission workflows, geospatial intelligence, simulation and safety in scope alongside this initial visual pilot.
 
 ## Baseline and recommended scope

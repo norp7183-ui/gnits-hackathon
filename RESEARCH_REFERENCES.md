@@ -1,5 +1,7 @@
 # AURORA research evidence register
 
+The [drone-first dataset and checkpoint matrices](AI_DRONE_ROADMAP.md#dataset-qualification) link to publisher releases, original research and terms for the revised direction. They record research evidence for Level 2 reporting.
+
 This register tracks evidence to obtain for future modules. Each row is an open request, so findings, numerical parameters, and licensing remain unverified until recorded against an original source.
 
 | Evidence to obtain | Intended use | What to check before use |

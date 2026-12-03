@@ -1,5 +1,7 @@
 # Decisions Log — GNITS Hackathon Project
 
+**Revised Phase 8E.2.** Genuine drone data is primary. Independent drone stills and video both gate drone-specific claims. Preserve EuroSAT for exploratory transfer comparisons and retain NAIP findings as optional aerial evidence. Choose bounded polling for the initial progressive dashboard, preserve synchronous APIs and immutable historical summaries, and keep reviews separate from predictions. These decisions are planned. [Decision details](AI_DRONE_ROADMAP.md).
+
 > Every important technology, architecture, or workflow decision is recorded here.
 > This prevents repeating discussions and helps new team members or AI tools understand *why* choices were made.
 

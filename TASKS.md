@@ -151,7 +151,8 @@ Manual controls remain part of the product alongside scripted simulation and fut
 - [x] Phase 8D — Opt-in SQLite analysis metadata, provenance and result summaries. [API guide](ANALYSIS_HISTORY_API.md)
 - [x] Phase 8E.1 — [Recognition requirements and technical research](AI_RECOGNITION_REQUIREMENTS.md).
 - [x] Phase 8E.2A — [Dataset research, selection and preparation planning](AI_DATASET_PLAN.md) and [original-scope traceability](MASTER_REQUIREMENTS.md).
-- [ ] Phase 8E.2B — EuroSAT complete and accepted. Independent acquisition and manual review remain open. The [8E.2B.1 qualification](AI_AERIAL_QUALIFICATION.md) records the NAIP gate and fallback decisions.
+- [x] Revised Phase 8E.2 — [Drone-first capability, evaluation and integration plan](AI_DRONE_ROADMAP.md).
+- [ ] Phase 8E.2B — EuroSAT complete and accepted as supplementary. Await approval for the bounded drone image/video pilot. NAIP is optional. Retain the [8E.2B.1 findings](AI_AERIAL_QUALIFICATION.md).
 - [ ] Phase 8E.3 — Pretrained model evaluation against the baseline.
 - [ ] Phase 8E.4 — Training and fine-tuning if justified.
 - [ ] Phase 8E.5 — Independent model evaluation and validation.

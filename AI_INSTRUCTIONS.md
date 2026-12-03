@@ -1,5 +1,7 @@
 # AI Assistant Instructions — Project Guardian
 
+Follow the [drone-first plan](AI_DRONE_ROADMAP.md) for visual intelligence. Keep both final drone images and drone videos independent of tuning, preserve EuroSAT as supplementary and NAIP as optional, and acquire assets only with explicit approval. Keep typed observation provenance, operator review and SIM origin distinct across frontend clients.
+
 Consult [MASTER_REQUIREMENTS.md](MASTER_REQUIREMENTS.md) before beginning or closing any significant phase. Update its stable requirement rows and evidence whenever a requirement is implemented, verified, revised or deferred with approval. Preserve original scope, documented constraints and approval gates. Carry unresolved items forward explicitly.
 
 > **IMPORTANT: Read this file completely before modifying any code or files in this project.**

@@ -1,5 +1,7 @@
 # Project Context — SkyMind UAV Intelligence Platform
 
+The [drone-first visual intelligence plan](AI_DRONE_ROADMAP.md) extends the original four mission workflows and three operating modes, including future authorized hardware integration.
+
 [MASTER_REQUIREMENTS.md](MASTER_REQUIREMENTS.md) is the canonical scope and evidence register. AURORA integrates mission management, geospatial intelligence, virtual fleet coordination, simulation and visual intelligence. The four-class environmental pilot supports one part of that platform. The original Level 1 problem statement and registered hackathon theme await operator confirmation.
 
 Keep civilian Search and Rescue, Disaster Management, fictional Border Patrolling, and Infrastructure and Environmental Assessment as distinct workflows. Border Patrolling is an interactive software-only demonstration with fictional boundaries, predefined motion and simulated conditions. Future hardware adapter compatibility is a separate mode.

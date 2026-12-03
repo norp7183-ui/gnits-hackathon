@@ -1,8 +1,6 @@
 # Phase 8E environmental AI roadmap
 
-Phase 8E.1 and 8E.2A are complete. The [recognition requirements](AI_RECOGNITION_REQUIREMENTS.md) define an initial four-class overhead RGB baseline. Phase 8E.2B covers EuroSAT preparation and the still-open independent NAIP validation and test collection. See the [execution evidence and acquisition gate](AI_DATASET_PLAN.md).
-
-Phase 8E.2B.1 verified candidate NAIP identities. Acquisition remains blocked, and the alternative remains approval-gated. See the [qualification and model proposal](AI_AERIAL_QUALIFICATION.md).
+Phase 8E.1, 8E.2A and revised 8E.2 planning are complete. The [drone-first roadmap](AI_DRONE_ROADMAP.md) governs upcoming acquisition, independent validation, integration and the frontend handoff. [EuroSAT preparation](AI_DATASET_PLAN.md) is complete and supplementary. The [NAIP qualification](AI_AERIAL_QUALIFICATION.md) preserves the completed metadata investigation as optional aerial evidence.
 
 Phase 8B and 8C established genuine local image and sampled-video inference. SqueezeNet 1.1 is the baseline for comparison. Existing volcano, flood, glacier and storm examples include incorrect labels and do not establish environmental accuracy. The report deadline supplied by the operator is **10 December 2026**. Prioritize a small set of meaningful, validated capabilities within the available time.
 
@@ -35,4 +33,4 @@ The earlier laptop report identified a Core i5-13420H, about 16 GB RAM, a 6 GB R
 
 Keep expenditure at ₹0. Evaluate local CPU/GPU training first. Before selecting any optional free notebook service, verify current terms, availability, capacity, privacy and billing conditions. Keep the recommended 20 GB free where practical. Require approval before large downloads, large training jobs or destructive cleanup. Keep datasets, weights, checkpoints and private media outside Git and document reproducible setup. See the [permanent resource policy](AI_INSTRUCTIONS.md#permanent-ai-resource-management).
 
-Keep Phase 8E.2B open until the independent collection and manual review are resolved. Phase 8E.3 requires separate approval. Keep primary sources and measured evidence in [RESEARCH_REFERENCES.md](RESEARCH_REFERENCES.md) for the separate academic report.
+Keep Phase 8E.2B open for the rights-cleared, bounded drone pilot and manual review. Keep independent drone images and video sealed until final evaluation. Phase 8E.3 requires separate approval. Keep primary sources and measured evidence in [RESEARCH_REFERENCES.md](RESEARCH_REFERENCES.md) for the separate academic report.

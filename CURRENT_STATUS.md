@@ -13,7 +13,7 @@
 - **Phase 4 — Geospatial Intelligence Core Functionality:** All seven primary operator browser checks passed, including polygon vertex editing. Final integration regression remains pending.
 - **Phase 5 — Mission Management:** Operator verified mission management and the create-form reset.
 - **Git / GitHub Continuity:** ✅ Live (`https://github.com/norp7183-ui/gnits-hackathon`, intentionally public)
-- **Development gate:** EuroSAT preparation is accepted. Phase 8E.2B.1 verified NAIP catalog metadata and left acquisition blocked on item-level evidence and a bounded source list. Phase 8E.2B remains open. Phase 8E.3 requires separate approval. See the [qualification report](AI_AERIAL_QUALIFICATION.md).
+- **Development gate:** [Revised drone-first planning](AI_DRONE_ROADMAP.md) is complete. EuroSAT is accepted as supplementary. NAIP is optional. Phase 8E.2B remains open for a separately approved drone image/video pilot. Phase 8E.3 requires separate approval.
 - **Project Guardian audit:** Complete. The first unattended run after the repairs started at 00:42:02 IST on 2026-12-02, returned result `0`, and independently verified the live GitHub branch. The 15-minute task remains active.
 - **Phase 6A — Dynamic Virtual Fleet Management:** Complete. The operator confirmed all nine browser checks passed.
 - **Phase 6B — Multi-Mission Coordination:** Complete. The operator verified assignments, concurrent missions, history, cleanup, and backend availability handling.
@@ -123,11 +123,11 @@ Approved planning additions are Phase 7C (persistence), Phase 9A (staging and co
 
 Primary database clarification remains unresolved. The 3 December audit found no file at the default path and no designated backup. Phase 8E.2B did not create replacement production records or alter migrations.
 
-Phase 8E.2B verified the EuroSAT publisher checksum and generated a reproducible 300/100 exploratory split. The independent NAIP collection and manual review remain open. Verification passed 160 tests with the existing Starlette warning, compiled 63 Python files, and found no broken dependencies. See the [dataset evidence](AI_DATASET_PLAN.md#acquired-and-processed-on-3-december-2026).
+Phase 8E.2B verified the EuroSAT publisher checksum and generated a reproducible 300/100 exploratory split. Independent drone collection and manual review remain open. Prior verification passed 160 tests with the existing Starlette warning, compiled 63 Python files, and found no broken dependencies. See the [dataset evidence](AI_DATASET_PLAN.md#acquired-and-processed-on-3-december-2026).
 
 The [3 December recovery audit](AUDIT_2026-12-03.md) verified the Phase 8E.2A planning checkpoint and rechecked the existing backend without application changes. Phase 8E.2A is ready for acceptance. Phase 8E.2B remains approval-gated.
 
-Phase 8E.2A was documentation-only. Historical scope was checked against `48d1e78` and current services. Latest application verification remains 155 tests and 61 Python files at `dbfba0b`. Planned research and dataset acquisition are not implementation evidence.
+Phase 8E.2A was documentation-only. Historical scope was checked against `48d1e78` and current services. The historical `dbfba0b` verification recorded 155 tests and 61 Python files.
 
 Phase 8E.1 was documentation-only. Verified source records and local diagnostics without installations or dataset downloads. C: had about 27.79 GB free. Application code, dependencies and schemas match the Phase 8D checkpoint. See [requirements, targets and feasibility](AI_RECOGNITION_REQUIREMENTS.md).
 

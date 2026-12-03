@@ -13,7 +13,7 @@
 | **Repository URL** | `https://github.com/norp7183-ui/gnits-hackathon` (Public. Authorized contributors only can push.) |
 | **Local Workspace** | The local clone directory, for example `$env:USERPROFILE\Projects\gnits-hackathon` |
 | **Active Branch** | `main` |
-| **Phase Checkpoint** | EuroSAT preparation accepted. NAIP metadata verified in Phase 8E.2B.1. Independent acquisition and review remain open. |
+| **Phase Checkpoint** | [Revised drone-first plan complete](AI_DRONE_ROADMAP.md). EuroSAT supplementary, NAIP optional. Drone acquisition and review await approval. |
 | **Last Updated** | `2026-12-02` |
 
 > Run `git log --oneline -10` and `git status` to confirm the exact current `HEAD` and working tree state before making any edits.
@@ -139,7 +139,7 @@ The [dependency audit](ARCHITECTURE.md#frontend-independence) identifies the rem
 
 ## 5. Development Roadmap & Exact Next Task
 
-- **Current Stage:** Phases 5, 6A, and 6B are operator verified. Phase 6C browser verification remains open. Phase 8D is the latest application implementation checkpoint. Phase 8E.2B evidence and the open NAIP gate are in the [dataset plan](AI_DATASET_PLAN.md). Phase 8E.3, Phase 9 and deployment require explicit approval. The registered theme, original Level 1 submission and primary database location remain operator clarifications.
+- **Current Stage:** Phases 5, 6A, and 6B are operator verified. Phase 6C browser verification remains open. Phase 8D is the latest application implementation checkpoint. The [drone-first roadmap](AI_DRONE_ROADMAP.md) specifies the next approval gate and teammate contracts. Phase 8E.3, Phase 9 and deployment require explicit approval. The registered theme, original Level 1 submission and primary database location remain operator clarifications.
 - **Official Roadmap:**
   - **Phase 5:** Mission Management *(operator verified)*
   - Phase 6A — Dynamic Virtual Fleet Management

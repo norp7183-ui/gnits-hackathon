@@ -1,5 +1,7 @@
 # Phase 8E.2B.1 independent aerial qualification
 
+This document preserves the accepted 8E.2B.1 investigation. NAIP is optional. Independent drone images and video now gate drone-specific recognition claims. The [revised roadmap](AI_DRONE_ROADMAP.md) records the later OpenEarthMap file inventory and current priorities.
+
 **Result: blocked at the acquisition gate.** Verified catalog records for three USDA Farm Service Agency/APFO NAIP tiles. Download-option links redirected to USGS sign-in and did not provide item-specific rights metadata, an imagery response or byte lengths. A separate ImageServer lookup for exact raster identities timed out after 12 seconds. No imagery was acquired. EuroSAT holdings and manifests remain untouched.
 
 ## Verified candidate metadata

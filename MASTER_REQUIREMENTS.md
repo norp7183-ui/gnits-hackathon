@@ -41,7 +41,22 @@ Consult this register before starting or closing significant work. IDs are perma
 
 ## Original-scope gaps and proposed milestone gates
 
-AUR-17 remains planned for validated specialist recognition. Phase 8E.2B documents accepted EuroSAT exploratory preparation. [Phase 8E.2B.1](AI_AERIAL_QUALIFICATION.md) verified candidate aerial metadata and documented the blocked acquisition and manual-review gates. The pilot does not change any mission, scope or verification status.
+The operator's revised Phase 8E.2 adds the following planned requirements. AUR-01 through AUR-20 retain their existing traceability and status. The [drone-first roadmap](AI_DRONE_ROADMAP.md) provides evidence gates, milestone dependencies and frontend contracts.
+
+| ID | Planned requirement | Gate |
+| --- | --- | --- |
+| AUR-21 | Genuine UAV imagery and video first. EuroSAT supplementary, NAIP optional. | 8E.2B provenance, permissions and reproducible partitions. |
+| AUR-22 | Validated environmental boxes with categories, scores, evidence and frame alignment. | 8E.6 detection tests and browser overlay verification. |
+| AUR-23 | Validated environmental masks and overlay controls. | 8E.6 segmentation metrics and display verification. |
+| AUR-24 | Qualified disaster indicators with evidence, uncertainty and limited claims. | 8E.5 onward, independent event evaluation per supported category. |
+| AUR-25 | Progressive video, original playback, seek and timestamped sampled annotations. | 8E.6–8E.7 job recovery and synchronization tests. |
+| AUR-26 | Automatically updating dashboard with progress, observations, pending reviews and history. | 8E.6–9 revision and failure recovery verification. |
+| AUR-27 | Typed source-aware observations and immutable evidence provenance. | 8E.6–9 distinguish AI, operator and SIM records. |
+| AUR-28 | Operator review and durable review history separate from AI scores. | 8E.6–9 evidence, conflict and retention verification. |
+| AUR-29 | Mission-linked analysis history and workspace evidence with archive compatibility. | Phases 9/11 integrated teammate frontend testing. |
+| AUR-30 | Independent drone image and video evaluation before drone recognition claims. | 8E.5 and each new capability, grouped holdouts and frozen evaluation. |
+
+AUR-17 remains planned for validated specialist recognition. Phase 8E.2B documents accepted EuroSAT exploratory preparation. [Phase 8E.2B.1](AI_AERIAL_QUALIFICATION.md) preserves the completed optional NAIP investigation and its unresolved acquisition conditions.
 
 1. **Phase 9 workspace foundations:** Join current geographic selection, mission requirements and fleet association using stable identifiers. Confirm what can be reused from Streamlit for drafts. Define safe application-specific fictional settings, durations and initial conditions. No mission schema changes are approved here.
 2. **Phase 9 fictional playback and application flows:** Demonstrate SAR, disaster, fictional Border Patrolling and infrastructure/environment workflows. Connect predefined motion, synthetic telemetry and coverage to readable browser playback and to authored changing conditions. When a fictional state changes, preserve explicit event provenance and consistent snapshots. Treat synchronized progressive media playback and environmental observations as separate integration work. No operational control or adaptive patrol logic.
