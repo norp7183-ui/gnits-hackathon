@@ -70,6 +70,8 @@ The project requirements and evaluation protocol are in [AI_RECOGNITION_REQUIREM
 
 ## Entry template
 
+Phase 8E.2B.1 used the official [USGS NAIP imagery index](https://index.nationalmap.gov/arcgis/rest/services/USGSNAIPImageryIndex/MapServer/0), [USGS natural-color service](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer) and [OpenEarthMap source attribution](https://openaccess.thecvf.com/content/WACV2023/supplemental/Xia_OpenEarthMap_A_Benchmark_WACV_2023_supplemental.pdf#page=10). The [qualification report](AI_AERIAL_QUALIFICATION.md) records the exact checks and license limits.
+
 Phase 8E.2B used the publisher's [exact EuroSAT RGB v2 file endpoint](https://zenodo.org/api/records/7711810/files/EuroSAT_RGB.zip/content). The [USGS NAIP imagery index](https://index.nationalmap.gov/arcgis/rest/services/USGSNAIPImageryIndex/MapServer/0) is an official way to identify individual candidate tiles. Item-specific rights, sizes and independent grouping are still acquisition gates. See the [execution plan](AI_DATASET_PLAN.md).
 
 Create one entry per verified source.

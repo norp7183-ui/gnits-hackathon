@@ -2,6 +2,8 @@
 
 Phase 8E.1 and 8E.2A are complete. The [recognition requirements](AI_RECOGNITION_REQUIREMENTS.md) define an initial four-class overhead RGB baseline. Phase 8E.2B covers EuroSAT preparation and the still-open independent NAIP validation and test collection. See the [execution evidence and acquisition gate](AI_DATASET_PLAN.md).
 
+Phase 8E.2B.1 verified candidate NAIP identities. Acquisition remains blocked, and the alternative remains approval-gated. See the [qualification and model proposal](AI_AERIAL_QUALIFICATION.md).
+
 Phase 8B and 8C established genuine local image and sampled-video inference. SqueezeNet 1.1 is the baseline for comparison. Existing volcano, flood, glacier and storm examples include incorrect labels and do not establish environmental accuracy. The report deadline supplied by the operator is **10 December 2026**. Prioritize a small set of meaningful, validated capabilities within the available time.
 
 ## Proposed capabilities

@@ -41,7 +41,7 @@ Consult this register before starting or closing significant work. IDs are perma
 
 ## Original-scope gaps and proposed milestone gates
 
-AUR-17 remains planned for validated specialist recognition. Phase 8E.2B documents the EuroSAT exploratory preparation and still-open independent aerial collection in the [dataset plan](AI_DATASET_PLAN.md). The pilot does not change any mission, scope or verification status.
+AUR-17 remains planned for validated specialist recognition. Phase 8E.2B documents accepted EuroSAT exploratory preparation. [Phase 8E.2B.1](AI_AERIAL_QUALIFICATION.md) verified candidate aerial metadata and documented the blocked acquisition and manual-review gates. The pilot does not change any mission, scope or verification status.
 
 1. **Phase 9 workspace foundations:** Join current geographic selection, mission requirements and fleet association using stable identifiers. Confirm what can be reused from Streamlit for drafts. Define safe application-specific fictional settings, durations and initial conditions. No mission schema changes are approved here.
 2. **Phase 9 fictional playback and application flows:** Demonstrate SAR, disaster, fictional Border Patrolling and infrastructure/environment workflows. Connect predefined motion, synthetic telemetry and coverage to readable browser playback and to authored changing conditions. When a fictional state changes, preserve explicit event provenance and consistent snapshots. Treat synchronized progressive media playback and environmental observations as separate integration work. No operational control or adaptive patrol logic.

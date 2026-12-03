@@ -13,7 +13,7 @@
 | **Repository URL** | `https://github.com/norp7183-ui/gnits-hackathon` (Public. Authorized contributors only can push.) |
 | **Local Workspace** | The local clone directory, for example `$env:USERPROFILE\Projects\gnits-hackathon` |
 | **Active Branch** | `main` |
-| **Phase Checkpoint** | Phase 8E.2B data preparation in progress. Independent NAIP evidence and manual review remain open. |
+| **Phase Checkpoint** | EuroSAT preparation accepted. NAIP metadata verified in Phase 8E.2B.1. Independent acquisition and review remain open. |
 | **Last Updated** | `2026-12-02` |
 
 > Run `git log --oneline -10` and `git status` to confirm the exact current `HEAD` and working tree state before making any edits.

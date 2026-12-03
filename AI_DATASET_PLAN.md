@@ -2,6 +2,8 @@
 
 The sections below preserve the approved selection and preparation plan. Phase 8E.2B execution evidence is recorded separately at the end of this document. The four-class pilot is one part of [AURORA's broader scope](MASTER_REQUIREMENTS.md).
 
+The [8E.2B.1 aerial qualification](AI_AERIAL_QUALIFICATION.md) records exact NAIP catalog candidates, the unresolved acquisition checks, the review workflow, and the proposed Phase 8E.3 environment. It supersedes earlier estimates of the available disk space.
+
 ## Candidate screening
 
 | Candidate and version | Geometry, imagery and labels | Access, rights and storage | Splits, geography and pilot fit |
