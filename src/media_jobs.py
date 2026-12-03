@@ -5,23 +5,24 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from threading import Condition, Event, Thread
 from time import monotonic
-from typing import Callable, Literal
+from typing import Annotated, Callable, Literal
 from uuid import UUID, uuid4
 import logging
 import asyncio
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from src.analysis_history import Result
 from src.database import DatabaseError
-from src.image_analysis import AnalysisError, ModelInfo
+from src.image_analysis import AnalysisError, ImageResult, ModelInfo
 from src.video_analysis import VideoFrameResult, VideoResult
 from src.video_summary import VideoSummary, completed_summary, summarize
+from src.water_segmentation import WaterResult
 
 logger = logging.getLogger(__name__)
 MediaKind = Literal["image", "video"]
 JobState = Literal["queued", "processing", "completed", "failed", "cancelled"]
 JobStage = Literal["waiting", "classifying", "archiving", "finished"]
+Result = Annotated[ImageResult | VideoResult | WaterResult, Field(discriminator="kind")]
 
 
 class JobError(BaseModel):

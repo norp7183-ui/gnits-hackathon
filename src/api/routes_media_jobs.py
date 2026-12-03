@@ -138,9 +138,25 @@ def accepted(response: Response, status: JobStatus) -> JobStatus:
 @router.post("/image", status_code=202, responses=UPLOAD_ERRORS, openapi_extra=raw_body(IMAGE_TYPES))
 async def submit_image(request: Request, response: Response, top_k: TopK = 5,
                        archive: bool = False, mission_id: MissionId = None) -> JobStatus:
-    jobs = request.app.state.media_jobs
     service = request.app.state.image_analysis
     store = requested_archive(request, archive, mission_id)
+    return await enqueue_image(request, response, lambda payload: service.classify(payload, top_k),
+                               getattr(service.model, "info", None), store, mission_id)
+
+
+@router.post("/water", status_code=202, responses=UPLOAD_ERRORS, openapi_extra=raw_body(IMAGE_TYPES))
+async def submit_water(request: Request, response: Response, archive: bool = False,
+                       mission_id: MissionId = None) -> JobStatus:
+    if archive or mission_id is not None:
+        raise AnalysisError(400, "water_transient", "Experimental water masks are transient and cannot be archived.")
+    water = request.app.state.water_segmentation
+    limits = request.app.state.image_analysis.limits
+    return await enqueue_image(request, response, lambda payload: water.classify(payload, limits), water.info)
+
+
+async def enqueue_image(request, response, classify, model, store=None, mission_id=None):
+    jobs = request.app.state.media_jobs
+    service = request.app.state.image_analysis
     limit, timeout = service.limits.upload_bytes, service.limits.timeout_seconds
     await check_upload(request, IMAGE_TYPES, limit)
     await admit(request, jobs, limit)
@@ -154,14 +170,15 @@ async def submit_image(request: Request, response: Response, top_k: TopK = 5,
             control.acquire(service.slots)
             try:
                 control.check()
-                result = service.classify(payload, top_k)
+                result = classify(payload)
+                control.check()
                 control.advance()
                 return result
             finally:
                 service.slots.release()
 
         save = (lambda result: store.save(result, digest.hexdigest(), mission_id)) if store is not None else None
-        status = jobs.submit(Work("image", getattr(service.model, "info", None), size, timeout,
+        status = jobs.submit(Work("image", model, size, timeout,
                                   process, payload.clear, save))
         submitted = True
         return accepted(response, status)

@@ -9,6 +9,7 @@ AURORA accepts raw prerecorded environmental media and decouples classification 
 | Method and path | Contract |
 | --- | --- |
 | `POST /api/analysis/jobs/image` | Raw `image/jpeg` or `image/png`. `top_k` defaults to 5, range 1–10. Optional `archive=true` and `mission_id`. |
+| `POST /api/analysis/jobs/water` | Raw JPEG/PNG. Explicit experimental visible-water segmentation on the shared worker. Results contain a bounded binary PNG and are transient. Archiving and mission links return `400 water_transient`. |
 | `POST /api/analysis/jobs/video` | Raw `video/mp4` (H.264) or `video/webm` (VP8/VP9). `top_k` defaults to 3, range 1–10. `interval_seconds` defaults to 2, range 0.25–15. Optional `archive=true` and `mission_id`. |
 | `GET /api/analysis/jobs/limits` | Effective upload byte limits, video duration and sample/decode limits, per-phase timeout and disk reserve. |
 | `GET /api/analysis/jobs/models` | Typed discovery, default model, availability, ready media types and planned task families. |

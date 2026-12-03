@@ -42,6 +42,11 @@ async def model_status(request: Request) -> ModelReadiness:
     return ModelReadiness(model=await service.run(service.model.ready))
 
 
+@router.get("/water/model", responses={code: {"model": ImageErrorResponse} for code in (429, 503, 504)})
+async def water_model_status(request: Request) -> ModelReadiness:
+    return ModelReadiness(model=await request.app.state.image_analysis.run(request.app.state.water_segmentation.ready))
+
+
 @router.post(
     "/classify",
     responses={code: {"model": ImageErrorResponse} for code in (400, 413, 415, 429, 503, 504)},

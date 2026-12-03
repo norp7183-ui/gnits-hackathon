@@ -1,5 +1,6 @@
 """Streamlit reference client for local environmental media analysis."""
 
+import base64
 from dataclasses import dataclass, field
 from io import BytesIO
 from math import ceil
@@ -118,7 +119,7 @@ class Workspace:
             return
         self.media, self.name, self.mime = uploaded.getvalue(), uploaded.name, mime
 
-    def submit(self, api, *, name, mime, data, archive, interval):
+    def submit(self, api, *, name, mime, data, archive, interval, water=False):
         if self.job is not None or self.uncertain:
             return
         self.action_error = None
@@ -127,7 +128,8 @@ class Workspace:
         if kind == "video":
             params["interval_seconds"] = interval
         try:
-            job = api.call(f"{JOBS}/{kind}", method="POST", params=params, body=data, mime=mime, expected=202)
+            endpoint = "water" if water else kind
+            job = api.call(f"{JOBS}/{endpoint}", method="POST", params=params, body=data, mime=mime, expected=202)
             try:
                 UUID(job["job_id"])
                 if job["media_type"] != kind or job["state"] != "queued" or not isinstance(job["progress"], dict):
@@ -232,6 +234,12 @@ def _sample_label(sequence, sample):
 
 
 def _result(result, *, archived_detail=False):
+    if result["kind"] == "water_segmentation":
+        _model(result["model"])
+        st.caption(f"Experimental visible-water mask · {result['total_ms'] / 1000:.2f} s inside the model adapter")
+        st.caption(" ".join(result["limitations"]))
+        st.image(base64.b64decode(result["mask"]["data"]), caption="White pixels indicate predicted visible water.")
+        return
     st.caption(f"Analysis ID {result['analysis_id']} · Genuine local classification")
     _model(result["model"])
     st.caption(f"Processing took {result['total_ms'] / 1000:.2f} s inside the classifier.")
@@ -388,7 +396,8 @@ def _job(workspace, api):
                         workspace.preview_start = int(sample["timestamp_seconds"])
                         st.rerun()
         if workspace.result is not None:
-            st.success("Classification result available.")
+            is_water = workspace.result["result"]["kind"] == "water_segmentation"
+            st.success("Experimental water mask available." if is_water else "Classification result available.")
             st.caption("Archived" if workspace.result["archived"] else "Transient result")
             _result(workspace.result["result"])
         if job["media_type"] == "video" and (workspace.samples or workspace.result):
@@ -420,7 +429,8 @@ def render_media_analysis(base_url):
         for model in workspace.model_catalog["models"]:
             name = model["descriptor"]["identity"]["name"]
             availability = model["availability"].replace("_", " ")
-            st.caption(f"{name} · {availability.capitalize()}")
+            experimental = " · Experimental" if model["descriptor"]["validation"] == "experimental" else ""
+            st.caption(f"{name} · {availability.capitalize()}{experimental}")
             if model["message"]:
                 st.caption(model["message"])
         for capability in workspace.model_catalog["planned"]:
@@ -456,6 +466,13 @@ def render_media_analysis(base_url):
                              archive=archive, interval=interval)
             if workspace.job is not None:
                 st.rerun()
+        if workspace.mime.startswith("image/"):
+            st.caption("Experimental water masks are transient. The archive option applies to classification.")
+            if st.button("Generate experimental water mask", disabled=workspace.uncertain):
+                workspace.submit(api, name=workspace.name, mime=workspace.mime, data=workspace.media,
+                                 archive=False, interval=interval, water=True)
+                if workspace.job is not None:
+                    st.rerun()
         if workspace.action_error:
             st.error(workspace.action_error)
     _preview(workspace)

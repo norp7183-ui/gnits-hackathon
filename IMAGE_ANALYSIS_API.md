@@ -8,6 +8,8 @@ AURORA performs genuine local, whole-image classification with SqueezeNet 1.1 ON
 
 The [discovery endpoint](FRONTEND_INTEGRATION.md#model-discovery-and-video-summaries) describes SqueezeNet’s stable `model_id`, version, runtime, vocabulary, integrity, provenance and readiness. The existing readiness endpoint still reports direct load failures. The configured model owns its preprocessing and score decoding. Saved results created before the model ID was added remain readable.
 
+The optional experimental water adapter exposes `GET /api/images/water/model` and the asynchronous [water-mask submission route](FRONTEND_INTEGRATION.md#experimental-water-masks). An explicit water request uses the pinned local model or returns its own failure. Existing classification forms and APIs continue using SqueezeNet.
+
 ## Local setup and offline operation
 
 Check free space on the installation and cache volumes first. Prefer at least 20 GB free where practical. The ONNX Runtime wheel used for Windows x64 was about 17 MB. A fresh setup also needs the dependencies in the optional requirements file, their download cache and the staged model assets. Reuse an existing environment and model files where possible. Request approval before large downloads.

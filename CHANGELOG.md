@@ -5,6 +5,10 @@
 
 ---
 
+## [2026-12-03] — Experimental Visible-Water Masks
+
+- Added explicit JPEG/PNG water-mask jobs with a pinned CPU model, independent readiness, shared cancellation and typed transient output. Preserved the default image and video workflow. Recorded bounded CAID intake and applicability limits. [Qualification report](ENVIRONMENTAL_MODEL_QUALIFICATION.md)
+
 ## [2026-12-03] — Modular Environmental Media Analysis
 
 - Separated model preprocessing from media decoding and added backend discovery with model identity, integrity metadata and readiness. SqueezeNet remains the sole operational baseline.

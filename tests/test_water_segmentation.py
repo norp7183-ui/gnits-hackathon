@@ -1,0 +1,82 @@
+import base64
+from io import BytesIO
+from threading import Event
+
+import numpy as np
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from src.app import create_app
+from src.water_segmentation import WaterSegmentation, resize_linear
+from test_image_analysis import image_bytes
+from test_media_jobs import poll
+
+
+def test_water_mask_output_is_binary_aligned_and_transient(tmp_path):
+    app = create_app(database_path=tmp_path / "test.db")
+    water = WaterSegmentation(tmp_path / "absent")
+
+    class Session:
+        def run(self, outputs, inputs):
+            assert outputs == ["output"] and inputs["input"].shape == (1, 3, 384, 384)
+            logits = np.zeros((1, 4, 384, 384), np.float32)
+            logits[0, 2, :, :192] = 4  # water
+            logits[0, 3, :, 192:] = 9  # any other class maps to black
+            return [logits]
+
+    water.session = Session()
+    app.state.water_segmentation = app.state.model_registry.water = water
+    with TestClient(app) as client:
+        assert client.get("/api/images/water/model").json()["model"]["model_id"] == "skywater-b2"
+        catalog = client.get("/api/analysis/jobs/models").json()
+        assert catalog["default_model_id"] == "squeezenet-1.1"
+        descriptor = catalog["models"][1]
+        assert descriptor["availability"] == "operational" and descriptor["descriptor"]["validation"] == "experimental"
+        assert client.post("/api/analysis/jobs/water?archive=true").json()["detail"]["code"] == "water_transient"
+        response = client.post("/api/analysis/jobs/water", headers={"content-type": "image/png"},
+                               content=image_bytes(size=(1024, 32)))
+        assert response.status_code == 202
+        url = response.headers["location"]
+        done = poll(client, url, lambda status: status["state"] == "completed")
+        assert done["model"]["model_id"] == "skywater-b2" and done["progress"]["classified_units"] == 1
+        envelope = client.get(url + "/result").json()
+        result = envelope["result"]
+        assert not envelope["archived"] and result["kind"] == "water_segmentation" and result["validation"] == "experimental"
+        with Image.open(BytesIO(base64.b64decode(result["mask"]["data"]))) as mask:
+            assert mask.size == (768, 24) and mask.mode == "L"
+            assert set(np.unique(np.asarray(mask))) == {0, 255}
+            assert mask.getpixel((0, 0)) == 255 and mask.getpixel((767, 0)) == 0
+        assert client.get("/api/analysis/history").json()["items"] == []
+
+
+def test_missing_water_model_and_cooperative_cancellation(tmp_path, monkeypatch):
+    app = create_app()
+    water = WaterSegmentation(tmp_path / "absent")
+    app.state.water_segmentation = water
+    request = {"headers": {"content-type": "image/png"}, "content": image_bytes()}
+    with TestClient(app) as client:
+        assert client.get("/api/images/water/model").json()["detail"]["code"] == "model_missing"
+        failed_url = client.post("/api/analysis/jobs/water", **request).headers["location"]
+        assert poll(client, failed_url, lambda status: status["state"] == "failed")["error"]["code"] == "model_missing"
+        gate, entered = Event(), Event()
+
+        def blocked(payload, limits):
+            entered.set()
+            assert gate.wait(5)
+
+        monkeypatch.setattr(water, "classify", blocked)
+        url = client.post("/api/analysis/jobs/water", **request).headers["location"]
+        try:
+            assert entered.wait(5)
+            assert client.get("/api/health").status_code == 200
+            assert client.get("/api/images/water/model").status_code == 429
+            assert client.post(url + "/cancel").json()["cancellation_requested"]
+        finally:
+            gate.set()
+        assert poll(client, url, lambda status: status["state"] == "cancelled")["progress"]["classified_units"] == 0
+        assert client.get(url + "/result").status_code == 409
+
+
+def test_half_pixel_resize_replicates_edges():
+    row = np.array([[[0.0], [1.0]]], dtype=np.float32)
+    np.testing.assert_allclose(resize_linear(row, 2, 4)[0, :, 0], [0, .25, .75, 1])
