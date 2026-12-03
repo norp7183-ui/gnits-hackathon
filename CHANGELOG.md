@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-03] — Modular Environmental Media Analysis
+
+- Separated model preprocessing from media decoding and added backend discovery with model identity, integrity metadata and readiness. SqueezeNet remains the sole operational baseline.
+- Added live and archived sampled-video summaries, elapsed progress and a Streamlit overview. Added the offline demo, dataset expansion research and replacement-client contracts. [Milestone and evidence](ENVIRONMENTAL_AI_MILESTONE.md)
+
 ## [2026-12-03] — Owner Acceptance of Media Workspace Fixes
 
 - Closed the media-workspace bug-fixing milestone after the owner reported all 10 manual checks passed following `640bb86`. [Owner-reported results](UNATTENDED_DEVELOPMENT.md#owner-reported-manual-acceptance)

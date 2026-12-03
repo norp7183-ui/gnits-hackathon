@@ -122,6 +122,8 @@ def test_invalid_failures_and_missing_model(app, tmp_path, monkeypatch):
         assert discovered["default_model_id"] == "squeezenet-1.1"
         assert discovered["models"][0]["availability"] == "missing_assets"
         assert {row["task"] for row in discovered["planned"]} == {"classification", "segmentation"}
+        assert discovered["models"][0]["descriptor"]["output_schema"] == "ranked_classification_v1"
+        assert discovered["planned"][1]["output_schema"] == "semantic_segmentation_v1"
         assert str(tmp_path) not in str(discovered)
         url = submit(client)
         state = poll(client, url, lambda row: row["state"] == "failed")

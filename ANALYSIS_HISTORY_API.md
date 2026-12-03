@@ -15,6 +15,10 @@ Migration 3 creates the archive and indexes. Existing archives and SQLite backup
 
 Archive mode rejects missing missions with 404, requires SQLite (503 in memory mode), and returns 503 on write failure. A mission link requires `archive=true`. Invalid inputs and failed inferences create no rows. Classification deadlines cover inference and upload, after which an opt-in archival commit runs before success is returned. If the transport disconnects around commit, check history before retrying. Requests are not deduplicated by media hash. Unarchived calls remain transient.
 
-Browser verification is pending. Verify explicit archival selection, list and detail views after a backend restart, pagination and mission filters, original model provenance, and clear results when archival is disabled or fails.
+The Streamlit archival workflow, result provenance and restart recovery have local verification evidence. Replacement-client verification remains open. See the [media milestone](ENVIRONMENTAL_AI_MILESTONE.md) and [system verification](SYSTEM_VERIFICATION.md).
 
 [Background jobs](BACKGROUND_ANALYSIS_API.md) reuse the same archive on opt-in. Job UUIDs are temporary. Saved analysis UUIDs remain valid after restart.
+
+## Video summary read endpoint
+
+`GET /api/analysis/history/{analysis_id}/summary` derives complete video statistics from the saved result. This works with older schema-1 snapshots and adds no database fields. Saved images return `409 analysis_not_video`. See the [client contract](FRONTEND_INTEGRATION.md#model-discovery-and-video-summaries).

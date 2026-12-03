@@ -1,5 +1,7 @@
 # Architecture — SkyMind UAV Intelligence Platform
 
+The [environmental media milestone](ENVIRONMENTAL_AI_MILESTONE.md) separates generic media decoding from the classifier adapter’s preprocessing and inference. A small backend registry exposes identity, runtime, readiness and planned tasks. The configured adapter remains fixed for the application process, and job and archive metadata preserve the version and artifact hash. Video summaries are computed from authoritative sample snapshots or immutable archived results. Streamlit consumes the typed API. Segmentation remains a planned task with a distinct output schema.
+
 [Background media analysis](BACKGROUND_ANALYSIS_API.md) adds a single lifespan-owned, bounded worker in FastAPI. It reuses the shared inference and video staging semaphores alongside the synchronous routes. Queue, status and [progressive video samples](BACKGROUND_ANALYSIS_API.md#progressive-video-samples) are temporary. Samples publish under the worker lock using the existing inference pass. Opt-in archival persists the existing completed result in SQLite. The [Streamlit reference client](MEDIA_WORKSPACE.md) exercises the API without storing authoritative state. Exact playback synchronization and replacement-client integration remain planned.
 
 The [drone-first backend contract and frontend handoff](AI_DRONE_ROADMAP.md#backend-contracts-and-frontend-handoff) specifies planned progressive jobs, timestamped overlays, reviews and mission linkage. Existing classification and history APIs remain the implemented contracts.

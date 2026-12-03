@@ -1,5 +1,8 @@
 # Task Tracker — AURORA UAV Intelligence Platform
 
+- [x] [Modular environmental media analysis](ENVIRONMENTAL_AI_MILESTONE.md) with SqueezeNet discovery, sampled summaries, elapsed progress and a local offline demonstration.
+- [ ] Owner acceptance and replacement-client verification of the new model catalog and sampled video summary views. [Client contract](FRONTEND_INTEGRATION.md#model-discovery-and-video-summaries)
+
 - [x] [December 3 media reliability and readiness](UNATTENDED_DEVELOPMENT.md) implementation and isolated launcher inference.
 - [x] Close the media-workspace bug-fixing milestone. The owner reported 10 of 10 [manual acceptance checks](UNATTENDED_DEVELOPMENT.md#owner-reported-manual-acceptance) passed after `640bb86`.
 - [ ] Minor startup convenience issue. The browser did not open automatically during owner acceptance. The displayed dashboard URL worked when opened manually.

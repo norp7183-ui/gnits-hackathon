@@ -1,5 +1,7 @@
 # Phase 8E.2 drone-first visual intelligence plan
 
+The [modular media milestone](ENVIRONMENTAL_AI_MILESTONE.md) adds a model adapter seam and typed discovery for the existing generic baseline. Its dataset-screening and implementation sections add source-based options for scene, segmentation, flood and smoke work. Model adaptation and held-out evaluation remain approval-gated.
+
 The [background API](BACKGROUND_ANALYSIS_API.md#progressive-video-samples) now publishes existing sampled classifier results through a bounded cursor. The proposed annotations, observation review and browser playback below remain separate work.
 
 Status as of 3 December 2026 — planning complete and the approved [bounded drone pilot](AI_DRONE_PILOT.md) is prepared. Label review and independent partitions remain open. The research estimates below preserve the planning baseline. [Master requirements](MASTER_REQUIREMENTS.md) · [Prior feasibility evidence](AI_FEASIBILITY.md) · [Existing API guides](ARCHITECTURE.md)

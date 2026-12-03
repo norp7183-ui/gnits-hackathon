@@ -2,6 +2,31 @@
 
 Use `GET /openapi.json` and `/docs` from the running FastAPI backend. Configure the client API base URL explicitly, for example `http://127.0.0.1:8000`. The Streamlit launcher uses `API_BASE_URL` for server-side calls. Keep it as a fallback until the replacement is independently verified.
 
+## Model discovery and video summaries
+
+| Action | Contract |
+| --- | --- |
+| Discover model and capabilities | `GET /api/analysis/jobs/models` returns `default_model_id`, `models` and `planned`. Each model has `descriptor.identity` (ID, name, version, SHA-256, provider), task, runtime, input/output, `output_schema`, media types, vocabulary, public asset metadata, provenance, license, validation and limitations. Render `availability`, `code`, `message` and `ready_media_types` from each entry. The availability values are `operational`, `missing_assets`, `corrupt_assets`, `unsupported_runtime`, `unavailable` and `busy`. Validation can express `baseline`, `experimental` or `awaiting_validation`. The planned list describes task families without instantiated models. |
+| Check readiness | `GET /api/images/model` returns `{status, model}` for the configured model and structured errors when it cannot load. Discovery can return 200 while showing a non-operational model. `busy` is transient. |
+| Submit | POST raw JPEG/PNG to `/api/analysis/jobs/image` or raw MP4/H.264 or WebM/VP8/VP9 to `/api/analysis/jobs/video`. Parameters include `top_k`, optional video `interval_seconds`, `archive` and optional `mission_id`. Only `202` confirms admission. Use `/api/analysis/jobs/limits` for effective bounds. The backend uses its configured SqueezeNet adapter. Model selection is outside this contract. |
+| Poll and cancel | `GET /api/analysis/jobs/{job_id}` gives state, progress, model and error. `GET …/{job_id}/frames?after_sequence=0&limit=12` pages ordered samples. `POST …/{job_id}/cancel` requests cooperation. Cancellation during archive commit can return `409 job_committing`. `GET …/{job_id}/result` gives final results for completed jobs only. |
+| Summarize a job | `GET /api/analysis/jobs/{job_id}/summary` returns `{job_id, state, revision, summary}` for any retained video job. Active results are `partial`, failed or cancelled results `incomplete`, and completed results `complete`. A 409 with `job_not_video` identifies an image, and an expired job returns `404 job_not_found`. |
+| Read history | `GET /api/analysis/history?offset=0&limit=10` pages opt-in summaries. `GET /api/analysis/history/{analysis_id}` returns `{summary, result}`. `GET /api/analysis/history/{analysis_id}/summary` derives complete statistics from stored video samples, including schema-1 archives. Images return `409 analysis_not_video`. Missing records return `404 analysis_not_found`. |
+
+The examples show abbreviated responses.
+
+```json
+{"default_model_id":"squeezenet-1.1","models":[{"availability":"missing_assets","code":"model_missing","ready_media_types":[]}],"planned":[{"task":"segmentation","name":"Validated environmental land-cover segmentation","output_schema":"semantic_segmentation_v1","availability":"planned"}]}
+```
+
+```json
+{"state":"processing","revision":4,"summary":{"completeness":"partial","classified_samples":1,"ranked_samples":1,"first_timestamp_seconds":0.0,"last_timestamp_seconds":0.0,"duration_seconds":null,"processing_ms":null,"first_ranked_labels":[{"class_id":"n09472597","label":"volcano","count":1,"fraction_of_ranked_samples":1.0,"mean_score":0.81}],"highest_scoring_observations":[{"sample_number":1,"timestamp_seconds":0.0,"first_prediction":{"class_id":"n09472597","label":"volcano","score":0.81}}]}}
+```
+
+Progress gives actual `classified_units`, `elapsed_seconds` since worker start when available, and a null video `total_units` during processing. Treat elapsed time as a clock reading independent of revision. Video duration, variable frame timing, frame budgets and early termination make a current denominator unreliable. Keep the UI indeterminate until completion. Compare summary and cursor snapshots by revision and use `sample_number` to resolve an observation. Keep generic labels and sample-only proportions explicit. Allow a missing `model_id` on historical results.
+
+Errors use `detail.code` and `detail.message`. Parameter validation can use FastAPI’s detail array. Retry a known 429 deliberately after `Retry-After` when present. An interrupted submission without a 202 is uncertain. On outage, retain the job ID and uploaded local media for review, retry status with backoff, and look up committed archives by `analysis_id` after restart. Full and progressive job payloads are bounded and ephemeral. Use [background and archive API details](BACKGROUND_ANALYSIS_API.md).
+
 ## Health and access
 
 - `GET /api/health` describes process availability. Example fields include `status: "ok"`, `is_simulated: true`, `hardware_connected: false` and an ISO 8601 UTC `timestamp`. Its phase string is application metadata. Query optional model readiness separately at `GET /api/images/model`.

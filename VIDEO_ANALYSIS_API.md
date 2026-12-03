@@ -1,6 +1,8 @@
 # Phase 8C prerecorded video classification
 
-The [background job API](BACKGROUND_ANALYSIS_API.md#progressive-video-samples) exposes genuine sampled predictions as they finish using the same decoder and inference pass. The synchronous route and final/archive JSON remain unchanged. Both use source-relative presentation timestamps in seconds.
+The [background job API](BACKGROUND_ANALYSIS_API.md#progressive-video-samples) exposes genuine sampled predictions as they finish using the same decoder and inference pass. The synchronous and archive routes keep their result contracts with an additive model ID field. Both use source-relative presentation timestamps in seconds.
+
+The [summary endpoints](FRONTEND_INTEGRATION.md#model-discovery-and-video-summaries) derive statistics from observed frames on demand. They report first-ranked counts, shares of samples with a first-ranked prediction, and mean scores for the subset where each label ranked first. They also report up to five highest-scoring first-ranked samples with source-relative timestamps. Count ties sort by class ID then label. Score ties sort by earliest timestamp then sample number. Missing predictions are excluded from the ranking denominator. Partial or incomplete jobs carry null duration and classifier total until a completed result exists. `Complete` describes the job outcome. Its statistics still cover only sampled frames. The summary does not change archived payloads or re-run inference.
 
 AURORA samples local MP4/H.264 and WebM/VP8 or VP9 video. It reuses the verified SqueezeNet CPU session and image preprocessing from [Phase 8B](IMAGE_ANALYSIS_API.md). Returned labels and softmax scores describe individual sampled frames.
 

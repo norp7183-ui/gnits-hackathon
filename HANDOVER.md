@@ -1,5 +1,7 @@
 # 🔄 Project Handover — Single Source of Truth
 
+For the next owner media check, use the [offline demonstration](ENVIRONMENTAL_AI_MILESTONE.md#offline-demonstration). The existing staged SqueezeNet is the default. The backend now provides model discovery and video summaries for retained jobs and archived analyses. Give Veda the [typed contract](FRONTEND_INTEGRATION.md#model-discovery-and-video-summaries) for independent client work. Keep Phase 8E.2B open and await Reviewer C’s private submission before adjudication or dataset qualification.
+
 The media-workspace bug-fixing milestone is closed with 10 of 10 [owner-reported manual checks](UNATTENDED_DEVELOPMENT.md#owner-reported-manual-acceptance) passed after `640bb86`. If the browser does not open at startup, open the dashboard URL shown by the launcher. Keep the stable, ignored media runtime and the owner’s SQLite data. Reopen results by archived analysis ID after a restart. Phase 8E.2B remains open pending Reviewer C’s submission and dataset qualification. Phase 8E.3 still requires approval. [Setup guide](SETUP.md)
 
 Use the [background media job API](BACKGROUND_ANALYSIS_API.md) for the additive model-independent 8E.6 engineering work. Continue to hold Phase 8E.3 until the dataset gates and separate approval are satisfied.

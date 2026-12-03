@@ -11,9 +11,11 @@ AURORA accepts raw prerecorded environmental media and decouples classification 
 | `POST /api/analysis/jobs/image` | Raw `image/jpeg` or `image/png`. `top_k` defaults to 5, range 1–10. Optional `archive=true` and `mission_id`. |
 | `POST /api/analysis/jobs/video` | Raw `video/mp4` (H.264) or `video/webm` (VP8/VP9). `top_k` defaults to 3, range 1–10. `interval_seconds` defaults to 2, range 0.25–15. Optional `archive=true` and `mission_id`. |
 | `GET /api/analysis/jobs/limits` | Effective upload byte limits, video duration and sample/decode limits, per-phase timeout and disk reserve. |
+| `GET /api/analysis/jobs/models` | Typed discovery, default model, availability, ready media types and planned task families. |
 | `GET /api/analysis/jobs/{job_id}` | Return current typed status, UTC timestamps, model metadata, progress and any structured terminal error. |
 | `GET /api/analysis/jobs/{job_id}/frames` | Return a cursor page of already classified video samples while the job runs or while its terminal record is retained. |
-| `GET /api/analysis/jobs/{job_id}/result` | Return `job_id`, `archived`, and the unchanged synchronous result shape as `result`. This contains a distinct `analysis_id`. |
+| `GET /api/analysis/jobs/{job_id}/result` | Return `job_id`, `archived`, and the synchronous result shape as `result`. The result has its own `analysis_id` and the optional additive `model.model_id` field. |
+| `GET /api/analysis/jobs/{job_id}/summary` | Return `job_id`, `state`, `revision` and observed video statistics. Available for retained active and terminal video jobs. |
 | `POST /api/analysis/jobs/{job_id}/cancel` | Request cancellation or return the current terminal status unchanged. No request body. |
 
 Send bytes directly, without a multipart form, source path, or URL. A submission returns **202** only after the entire bounded upload has been staged and admitted. Use `job_id` from the JSON response to build the status URL. The 202 also includes a relative `Location` and `Retry-After: 2`; the body works with cross-origin clients regardless of header visibility.
@@ -41,6 +43,7 @@ Example excerpt while classifying a video (other status fields omitted):
 - `queued` means the upload finished. One worker dequeues in arrival order after successful upload. The stored timestamps begin at queue admission.
 - `processing` covers model-slot wait and classification, then optional `archiving`. `classified_units` counts completed image inference or classified video samples, not decoded frames. Video totals are unknown until completion. Image total is one. The frontend should never infer a percentage or an ETA from the video count. Status `revision` increases when state or progress changes.
 - `completed` means result retrieval is possible and an explicitly requested archive write succeeded. Result PTS values continue to refer to the media timeline. Job timestamps describe wall-clock processing.
+- `elapsed_seconds` is null before processing begins and otherwise measures wall time since the worker started, including slot wait and optional archival. A clock update alone does not change the revision. Active video totals remain indeterminate because source duration does not reliably predict sampled frame availability or early termination.
 - `failed` carries `error.code`, `error.message` and the mapped HTTP status in `error.status`. `cancelled` confirms this job will publish no result. The status endpoint returns 200 for known jobs even when those jobs failed.
 
 Only `queued → processing → completed/failed/cancelled` and `queued → cancelled` are permitted. Cancellation of queued work closes its media and frees capacity before returning. During processing a cancellation request sets `cancellation_requested: true`. The job remains `processing` until the current native call returns and owned media is released. Image inference cannot be preempted. Video checks for cancellation and deadline between bounded decoding and inference stages. An archive commit already in progress is an explicit boundary and rejects cancellation with `409 job_committing`.

@@ -1,5 +1,7 @@
 # Streamlit media-analysis reference workspace
 
+Use **Check model availability** to see SqueezeNet readiness and planned model tasks. Completed videos show a sampled summary with first-ranked frequencies, shares, mean scores when first and a timestamped shortlist. Active summaries are partial. Failed or cancelled samples are incomplete. A top score below 0.30 is a presentation heuristic. It provides no validation or accuracy estimate. [Offline demonstration](ENVIRONMENTAL_AI_MILESTONE.md#offline-demonstration)
+
 Open **Video Analysis** in the existing Streamlit sidebar. Choose one JPEG, PNG, MP4/H.264 or WebM/VP8 or VP9 file. The fallback reads effective limits from the backend. The normal defaults are 8 MiB for images and 80 MiB for videos up to 120 seconds. The backend still enforces its own configured byte, content, decoder and processing constraints. Preview depends on what the browser can play. A local image preview failure does not bypass backend validation.
 
 Select **Archive completed result** if you want SQLite history. For video you can change the sample interval. Click **Submit for analysis** explicitly. The client confirms a job only after a usable 202 receipt. A transport failure without a receipt is ambiguous. The workspace prevents another submission until you explicitly clear that state. Known capacity and validation rejections can be retried manually.

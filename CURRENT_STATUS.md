@@ -1,5 +1,7 @@
 # Current Status — AURORA UAV Intelligence Platform
 
+The [modular environmental media milestone](ENVIRONMENTAL_AI_MILESTONE.md) adds model discovery, sampled video summaries, elapsed job progress and a local offline demonstration. SqueezeNet is the operational generic baseline. Replacement-client and owner acceptance for this new milestone remain open. Phase 8E.2B still awaits Reviewer C and qualified independent data.
+
 The media-workspace bug-fixing milestone is closed. The owner reported all 10 manual checks passed after `640bb86`. The [owner acceptance record](UNATTENDED_DEVELOPMENT.md#owner-reported-manual-acceptance) is separate from the earlier automated and browser evidence. Opening the dashboard URL manually worked when the browser did not open automatically. Phase 8E.2B remains open pending Reviewer C’s submission and dataset qualification.
 
 The [background media job foundation](BACKGROUND_ANALYSIS_API.md) implements bounded uploads, status, cancellation and final results with the existing CPU classifier. Specialized recognition and the dataset quality gates remain unchanged.
