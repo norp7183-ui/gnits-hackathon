@@ -5,6 +5,13 @@
 
 ---
 
+## [2026-12-03] — Environmental Media Reliability and Readiness
+
+- Preserve pending media and sample selection across navigation and refresh archive history after a confirmed write.
+- Increase bounded video defaults and surface configured limits. Return readable rejections for tested admission and near-limit bodies.
+- Stage verified local assets without duplicating model payloads. Add graceful launcher shutdown and offline evaluation checks for accepted data.
+- See the [milestone record](UNATTENDED_DEVELOPMENT.md) for verification and the environmental model shortlist.
+
 ## [2026-12-03] — Normal Startup Media Assets
 
 - Reuse an existing complete SqueezeNet stage when neither canonical asset exists and no model override is configured. Fall back to existing optional runtime stages for missing ONNX Runtime and PyAV imports.

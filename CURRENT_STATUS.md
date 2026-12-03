@@ -1,5 +1,7 @@
 # Current Status — AURORA UAV Intelligence Platform
 
+The [December 3 media reliability milestone](UNATTENDED_DEVELOPMENT.md) records workspace and archive fixes, above-24-MiB video evidence, stable offline assets and the launcher recovery path. Specialized environmental evaluation remains gated by Reviewer C, adjudication and accepted independent data.
+
 The [background media job foundation](BACKGROUND_ANALYSIS_API.md) implements bounded uploads, status, cancellation and final results with the existing CPU classifier. Specialized recognition and the dataset quality gates remain unchanged.
 
 The [progressive video cursor](BACKGROUND_ANALYSIS_API.md#progressive-video-samples) exposes completed samples during active processing. The [Streamlit reference workspace](MEDIA_WORKSPACE.md) supports upload, polling, session navigation, timestamp review and archive history. The replacement-client integration remains pending.
@@ -9,7 +11,7 @@ The [parallel system verification](SYSTEM_VERIFICATION.md) records current brows
 The [full audit](PROJECT_FULL_AUDIT_2026-12-03.md) retains the earlier browser evidence, verifies a partial simulation-status correction, and records the measured local runtime and remaining acceptance gaps.
 
 > **AI assistants: Always read this file first. Update it after every significant task.**
-> Last Updated: 2026-12-02
+> Last Updated: 2026-12-03
 
 ---
 

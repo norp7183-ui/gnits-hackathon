@@ -29,6 +29,10 @@ def test_evaluation_scores_abstention_and_requires_approved_disjoint_groups():
         leak[-1][field] = leak[0][field]
         with pytest.raises(ValueError, match="crosses"):
             audit(leak, 1)
+    duplicate = deepcopy(rows)
+    duplicate[1]["sha256"] = duplicate[0]["sha256"]
+    with pytest.raises(ValueError, match="within a partition"):
+        audit(duplicate, 1)
     rows[0]["review_status"] = "pending"
     with pytest.raises(ValueError, match="accepted"):
         audit(rows, 1)

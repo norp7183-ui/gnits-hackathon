@@ -16,7 +16,7 @@ py -3.14 -m venv .venv
 
 FastAPI listens on `http://127.0.0.1:8000` and Streamlit on `http://127.0.0.1:8501`. To override a local setting, copy `.env.example` to `.env` in the checkout and edit the copy. The default demo starts without credentials. Keep environment files, credential configurations, and local logs out of Git.
 
-The launcher checks both ports and waits for FastAPI health before starting Streamlit. If either default port is occupied, use a separate pair. The launcher connects Streamlit to that isolated backend automatically.
+The launcher checks both ports and waits for FastAPI health before starting Streamlit. If either default port is occupied, use a separate pair. The launcher connects Streamlit to that isolated backend automatically. If a port is occupied, the launcher reports its PID when Windows makes it available. Stop this launcher with Ctrl+C and wait for its jobs and scratch files to close. Automated local runs can pass an unused `-StopSignalPath` and create that file when ready to stop both services. An archive write already under way can finish.
 
 ```powershell
 .\scripts\start-aurora.ps1 -BackendPort 8860 -DashboardPort 8861
@@ -40,7 +40,7 @@ SQLite initializes automatically at `data/aurora.db`. Set `AURORA_DB_PATH` for a
 
 The base application starts without model assets. To enable local CPU classification, use the [image API setup guide](IMAGE_ANALYSIS_API.md) to install the optional pinned requirements and stage the verified model and label files.
 
-An existing checkout can reuse the complete earlier model stage in `.tmp/phase8a/` when the canonical model directory has neither expected file and no model override is set. Missing optional ONNX Runtime and PyAV imports also use existing local stages when available. Follow the [asset and runtime precedence](IMAGE_ANALYSIS_API.md#local-setup-and-offline-operation) for details. After changing the assets or startup code, stop the existing launcher when ready and start it again. Check `GET /api/images/model` for `status: ready`. The health endpoint also works when the optional model is missing.
+If the earlier assets and optional runtime stages already exist on the project volume, run `.\.venv\Scripts\python.exe -m scripts.stage_local_media` once. This verifies both pinned asset hashes and hard-links them and the existing Python runtime files under ignored `data/local/` without downloading or replacing files. Runtime files must come from the existing trusted stages for this Python version. A prior stage can still be reused directly. An existing checkout can reuse the complete earlier model stage in `.tmp/phase8a/` when the canonical model directory has neither expected file and no model override is set. Missing optional ONNX Runtime and PyAV imports also use existing local stages when available. Follow the [asset and runtime precedence](IMAGE_ANALYSIS_API.md#local-setup-and-offline-operation) for details. After changing the assets or startup code, stop the existing launcher when ready and start it again. Check `GET /api/images/model` for `status: ready`. The health endpoint also works when the optional model is missing.
 
 For prerecorded video, install the optional decoder and keep the same model assets. See the [video API setup and scratch limits](VIDEO_ANALYSIS_API.md).
 

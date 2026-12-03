@@ -1,5 +1,7 @@
 # 🔄 Project Handover — Single Source of Truth
 
+Start with the [December 3 media milestone](UNATTENDED_DEVELOPMENT.md) and [setup guide](SETUP.md). This checkout has a stable, ignored media runtime. Keep the existing staged assets and owner's SQLite data. Reopen completed results by their archived analysis IDs after a restart. The environmental evaluation utility uses a separate accepted manifest and Phase 8E.3 still requires approval.
+
 Use the [background media job API](BACKGROUND_ANALYSIS_API.md) for the additive model-independent 8E.6 engineering work. Continue to hold Phase 8E.3 until the dataset gates and separate approval are satisfied.
 
 The [progressive video cursor and playback contract](BACKGROUND_ANALYSIS_API.md#progressive-video-samples) are ready for client verification. Fetch the terminal page after processing ends and keep any failed or cancelled partial results visibly incomplete.

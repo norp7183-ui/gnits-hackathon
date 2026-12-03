@@ -4,12 +4,14 @@ The [background API](BACKGROUND_ANALYSIS_API.md#progressive-video-samples) now p
 
 Status as of 3 December 2026 — planning complete and the approved [bounded drone pilot](AI_DRONE_PILOT.md) is prepared. Label review and independent partitions remain open. The research estimates below preserve the planning baseline. [Master requirements](MASTER_REQUIREMENTS.md) · [Prior feasibility evidence](AI_FEASIBILITY.md) · [Existing API guides](ARCHITECTURE.md)
 
+See the [December 3 research and evaluation readiness](UNATTENDED_DEVELOPMENT.md#environmental-model-recommendation) for a lightweight scene-first shortlist and the independent dataset gates.
+
 ## Current implementation
 
 | Reusable implementation | Boundaries |
 | --- | --- |
 | `src/image_analysis.py` and `src/api/routes_images.py` serve a bounded SqueezeNet CPU ONNX classifier with ranked ImageNet scores and shared model capacity. | Domain mismatch is documented. Scores describe the whole image. |
-| `src/video_analysis.py` and `src/api/routes_video_analysis.py` decode local uploads with PyAV, sample actual source-relative presentation timestamps (PTS) and reuse image inference. | Synchronous response, temporary input, up to 24 MiB and 60 s, 12 samples and one job by default. No progress stream, replay media, boxes or masks. |
+| `src/video_analysis.py` and `src/api/routes_video_analysis.py` decode local uploads with PyAV, sample actual source-relative presentation timestamps (PTS) and reuse image inference. | Synchronous response, temporary input, up to 80 MiB and 120 s, 32 samples and one job by default. No progress stream, replay media, boxes or masks. |
 | `src/analysis_history.py` and `src/api/routes_analysis_history.py` retain opt-in typed schema-1 summaries in SQLite with optional mission links. | Historical summaries contain sampled results. Original media and review evidence are unavailable from these records. |
 | `src/mission/service.py`, `src/api/routes_mission.py`, `src/simulation.py`, `src/incidents.py` and `src/safety.py` provide authoritative mission IDs, virtual playback and fictional events. | Simulation has a separate clock and event origin. No AI hazard feed or live hardware. |
 

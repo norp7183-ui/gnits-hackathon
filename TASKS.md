@@ -1,5 +1,8 @@
 # Task Tracker — AURORA UAV Intelligence Platform
 
+- [x] [December 3 media reliability and readiness](UNATTENDED_DEVELOPMENT.md) implementation and isolated launcher inference.
+- [ ] Keep Phase 8E.2B open for Reviewer C and adjudication. Qualify independent data and obtain approval before specialized evaluation or training.
+
 - [x] [Background media job foundation](BACKGROUND_ANALYSIS_API.md) with bounded inference, status and cancellation.
 - [x] [Progressive sampled video results](BACKGROUND_ANALYSIS_API.md#progressive-video-samples) with cursor polling and terminal partial evidence.
 - [x] [Streamlit media reference workspace](MEDIA_WORKSPACE.md) for uploads, progressive review and archive history.
@@ -10,7 +13,7 @@
 - [ ] Verify the replacement client against the [current frontend contracts](FRONTEND_INTEGRATION.md) after its owner supplies run settings. Keep operator checks and approval gates open.
 
 > Canonical task list in development priority order.
-> Last Updated: 2026-12-02
+> Last Updated: 2026-12-03
 
 ---
 

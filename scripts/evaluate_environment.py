@@ -25,6 +25,8 @@ def audit(rows, min_groups):
     groups = defaultdict(set)
     fingerprints = defaultdict(list)
     for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("Each manifest item must be an object.")
         item, group, kind, split, label = (row.get(key) for key in ("item_id", "capture_group", "kind", "split", "label"))
         if (row.get("review_status") != "accepted" or not isinstance(item, str) or not item or item in ids
                 or not isinstance(group, str) or not group or kind not in ("image", "video")
@@ -36,6 +38,8 @@ def audit(rows, min_groups):
         if (not valid_hex(sha, 64) or not isinstance(hashes, list) or not 1 <= len(hashes) <= 8
                 or not all(valid_hex(value, 16) for value in hashes)):
             raise ValueError("The manifest must provide SHA-256 and 1–8 reviewed dHash fingerprints per item.")
+        if owners.get(("sha256", sha)) == split:
+            raise ValueError("An exact duplicate occurs within a partition.")
         for identity in (("group", group), ("sha256", sha)):
             if owners.setdefault(identity, split) != split:
                 raise ValueError("A capture group or exact duplicate crosses partitions.")

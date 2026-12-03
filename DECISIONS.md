@@ -1,5 +1,7 @@
 # Decisions Log — GNITS Hackathon Project
 
+**December 3 media reliability.** Streamlit retains one bounded upload and the selected sample per workspace. FastAPI owns media limits, job status and archival. Keep the single worker, bounded disk staging and 20 GB reserve. Stage trusted local assets by verified hard link when possible and preserve the existing fallback. Score only accepted, capture-group-separated data. [Evidence and rationale](UNATTENDED_DEVELOPMENT.md)
+
 **Revised Phase 8E.2.** Genuine drone data is primary. Independent drone stills and video both gate drone-specific claims. Preserve EuroSAT for exploratory transfer comparisons and retain NAIP findings as optional aerial evidence. Choose bounded polling for the initial progressive dashboard, preserve synchronous APIs and immutable historical summaries, and keep reviews separate from predictions. These decisions are planned. [Decision details](AI_DRONE_ROADMAP.md).
 
 > Every important technology, architecture, or workflow decision is recorded here.

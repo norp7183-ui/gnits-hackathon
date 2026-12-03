@@ -329,6 +329,7 @@ def _job(workspace, api):
                                       on_change=remember_sample)
                 if chosen in samples:
                     sample = samples[chosen]
+                    st.caption(f"Selected {_sample_label(chosen, sample)}")
                     st.caption(f"{sample['provenance'].replace('_', ' ').capitalize()} · Processed {sample['processed_at']}")
                     _predictions(sample["predictions"])
                     if st.button("Start preview at selected sample", disabled=workspace.media is None):
@@ -359,7 +360,8 @@ def render_media_analysis(base_url):
     limits = workspace.limits or {"image_bytes": 8 * MIB, "video_bytes": 24 * MIB}
     forget = st.checkbox("Allow clearing while this job continues in the backend", value=False) if workspace.active else False
     if st.button("Clear current workspace", disabled=workspace.active and not forget):
-        st.session_state.media_workspace = Workspace(upload_key=workspace.upload_key + 1)
+        st.session_state.media_workspace = Workspace(upload_key=workspace.upload_key + 1, limits=workspace.limits,
+                                                     history=workspace.history, history_offset=workspace.history_offset)
         st.rerun()
     if workspace.job is None:
         upload_key = f"media_upload_{workspace.upload_key}"

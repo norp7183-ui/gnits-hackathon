@@ -10,7 +10,7 @@ Phase 8D supports optional SQLite result archival with `archive=true`. The bound
 
 Check free disk space and estimate install, media and scratch costs before downloading. The PyAV 17.1.0 Windows x64 wheel was 28.0 MB and its installed footprint was about 69.37 MB. Install the optional `requirements-video.txt` in the project environment and stage the verified model and label assets as described in the image guide. Existing vision packages can be reused. Video and model assets are local and offline after setup.
 
-When PyAV is already importable it takes precedence. If it is absent from the Python environment, normal FastAPI startup can reuse a PyAV package already staged under `.tmp/phase8c/decoder/`. This checkout-local fallback performs no installation or download. See the [image setup](IMAGE_ANALYSIS_API.md#local-setup-and-offline-operation) for the shared model and ONNX Runtime resolution rules.
+When PyAV is already importable it takes precedence. If it is absent from the Python environment, normal FastAPI startup searches the marked `data/local/runtime/video/` stage first, then `.tmp/phase8c/decoder/`. This checkout-local fallback performs no installation or download. See the [image setup](IMAGE_ANALYSIS_API.md#local-setup-and-offline-operation) for the shared model and ONNX Runtime resolution rules.
 
 PyAV exposes presentation timestamps and decoder metadata directly. It avoids OpenCV's broader wheel and backend-dependent frame position properties, and avoids having to stage and coordinate separate FFmpeg and FFprobe executables. The Windows abi3 wheel was tested on CPython 3.14.0. PyAV's Python source uses BSD-3-Clause. The tested wheel's bundled libavcodec 62.28.101 reported LGPL v3 or later. Review the exact wheel's FFmpeg and third-party notices and redistribution obligations before packaging binaries. AURORA distributes source and dependency declarations. [PyAV installation](https://pyav.org/docs/stable/overview/installation.html) · [PyAV release](https://pypi.org/project/av/17.1.0/) · [FFmpeg license guidance](https://ffmpeg.org/legal.html)
 
@@ -25,13 +25,13 @@ curl.exe -f -H 'Content-Type: video/webm' --data-binary '@demo.webm' 'http://127
 
 | Setting | Default |
 | --- | ---: |
-| `AURORA_VIDEO_UPLOAD_BYTES`, `AURORA_VIDEO_SCRATCH_BYTES` per request | 24 MiB each, lower limit wins |
+| `AURORA_VIDEO_UPLOAD_BYTES`, `AURORA_VIDEO_SCRATCH_BYTES` per request | 80 MiB each, lower limit wins |
 | `AURORA_VIDEO_RESERVE_BYTES` on scratch volume | 20 GB plus capacity for configured job slots |
-| `AURORA_VIDEO_DURATION` | 60 seconds |
+| `AURORA_VIDEO_DURATION` | 120 seconds |
 | `AURORA_VIDEO_WIDTH`, `AURORA_VIDEO_HEIGHT` | 1,920 pixels each |
 | `AURORA_VIDEO_PIXELS` | 2,073,600 frame pixels |
-| `AURORA_VIDEO_FRAMES`, `AURORA_VIDEO_DECODE_FRAMES` | 12 samples and 2,400 decoded frames |
-| `AURORA_VIDEO_TIMEOUT` | 30 seconds including upload |
+| `AURORA_VIDEO_FRAMES`, `AURORA_VIDEO_DECODE_FRAMES` | 32 samples and 7,200 decoded frames |
+| `AURORA_VIDEO_TIMEOUT` | 60 seconds including upload |
 | `AURORA_VIDEO_CONCURRENCY` | 1 local job, also subject to shared image-model capacity |
 | `AURORA_VIDEO_SCRATCH` | Ignored `data/local/video-scratch/` |
 

@@ -83,7 +83,7 @@ def test_workspace_real_api_and_streamlit_reruns(tmp_path, monkeypatch):
             assert view.session_state.media_workspace.job is None
             assert button(view, "Submit for analysis").disabled
 
-        button(view, "Load archive history").click().run()
+        button(view, "Refresh archive history").click().run()
         chooser = next(item for item in view.selectbox if item.label == "Archived analysis")
         assert len(chooser.options) == 2
         chooser.select(chooser.options[0]).run()
