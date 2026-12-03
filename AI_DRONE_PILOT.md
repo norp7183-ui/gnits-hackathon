@@ -1,6 +1,6 @@
 # Phase 8E.2B bounded drone pilot
 
-The [continuation and review package](#continuation-and-review-package) extends the initial results below. Phase 8E.2B remains open for independent review and partition acceptance.
+The [continuation and review package](#continuation-and-review-package) extends the initial results below. Both independent reviews have been received. Phase 8E.2B remains open for [human adjudication and partition acceptance](#independent-review-quality-gate).
 
 The acquisition and preparation run produced five stills and two clips from six conservative source groups. All seven are exploratory. The collection exercises the preparation workflow and covers four proposed scene categories. It has no human-verified labels or usable training, development, independent image or independent video partitions. EuroSAT remains supplementary and was preserved.
 
@@ -52,6 +52,25 @@ PyAV 17.1.0 decoded 664 VP8 frames and 1,009 VP9 frames. Sampled source-relative
 The original files total 112,789,012 bytes (34,925,158 stills and 77,863,854 video). The manifest is 9,893 bytes and the blank review worksheet is 1,090 bytes, for 112,799,995 bytes of persistent local pilot data. No derived media or disk video scratch was written. A manifest replacement briefly staged a single 9,893-byte copy. Windows reported 126,423,040 bytes peak working set in the repeat preparation process. Both inventory orders produced the same manifest and an independent repeat matched the canonical SHA-256 `251c7d47a59878c1c531dbd9b918d61e20a1753b4eea5231629bf22c60a68bc0`. The EuroSAT archive still matches its published MD5.
 
 The drive had 77.40 GB free at entry and 56.68 GB at the closeout inventory. Both readings exceed the 20 GB reserve. Drive-wide changes exceeded the size of the pilot and remain unexplained.
+
+## Independent review quality gate
+
+Both UTF-8 CSV submissions contained one valid record per original, for 16 matched items. The second filename had an XLS suffix, but the bytes contained CSV text. All 16 original media sizes and SHA-256 hashes matched the manifest. Original review hashes and per-item comparisons are retained locally.
+
+| Measure | Result |
+| --- | --- |
+| Exact initial agreement | 7/16 (43.75%), with nine disagreements |
+| Stills | 6/13 agreements (46.15%) |
+| Clips | 1/3 agreement (33.33%) |
+| Unweighted Cohen's kappa | 0.298 across the response categories, including mixed and uncertain |
+
+Five stills had agreement on a dominant category, two forest/vegetation, two built-up and one agriculture. There was no water agreement, and the clip agreement was mixed. The grouped, small convenience sample and low counts per class limit inference. Agreement measures consistency of initial human labels. It is not ground truth or AI recognition performance.
+
+Disagreements clustered around agriculture and vegetation, water and adjacent land cover, built-up evidence in mixed scenes, and whether a mixed or uncertain label best describes the evidence. The initial forms all asked for a clearly dominant scene and allowed mixed and uncertain responses. They gave short definitions but few examples for competing features, cultivation cues or scene changes over a clip. The [adjudication guide](AI_DRONE_LABEL_GUIDE.md) clarifies these cases without adding a numerical cutoff or changing the class taxonomy.
+
+Open the private `data/processed/drone-pilot-review/adjudication.html` from the checkout. It shows both independent responses, disputed originals first, and no prefilled human decisions. Play or seek through original clips where supported. Explicitly select the outcome and compatible label and confidence. Explain disputes and exclusions, and record an exclusion reason where applicable. Further-review requests remain pending. Save and restore a private JSON draft as needed. Export a CSV only to the private review folder or another private location, and retain the initial submissions separately. The comparison, notes, detailed statistics, media and exports remain Git-excluded.
+
+The local workflow passed strict CSV validation, intentional missing/invalid/duplicate input checks, media hash checks and Node tests for blank defaults, reason enforcement, statuses, filtering, draft round-trip and 16-row CSV export. No production code or dependencies changed. No additional media were acquired. There are zero adjudicated items or accepted partitions. After the owner returns adjudication, recalculate usable class and capture-group counts by split. Prioritize any water gaps still present after review and new unrelated clips with timestamp-level labels. Retain the five provisional training stills (including the mixed companion), four development stills, four independent stills and three independent clips as provisional. Phase 8E.3 requires sufficient reviewed coverage and separate approval.
 
 ## Readiness and next gate
 

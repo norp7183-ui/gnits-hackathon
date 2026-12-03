@@ -154,7 +154,8 @@ Manual controls remain part of the product alongside scripted simulation and fut
 - [x] Revised Phase 8E.2 — [Drone-first capability, evaluation and integration plan](AI_DRONE_ROADMAP.md).
 - [x] Phase 8E.2B bounded drone acquisition and preparation — [five stills and two clips, exploratory only](AI_DRONE_PILOT.md). EuroSAT remains supplementary and NAIP optional.
 - [x] Phase 8E.2B continuation — [Bounded public follow-up and independent reviewer packages](AI_DRONE_PILOT.md#continuation-and-review-package).
-- [ ] Phase 8E.2B data readiness — Receive both independent reviews, adjudicate mixed/uncertain items, verify coverage and accept distinct grouped partitions. Phase 8E.3 awaits separate approval.
+- [x] Phase 8E.2B independent comparison — Verify both submissions and prepare the private adjudication interface and [labeling guide](AI_DRONE_LABEL_GUIDE.md).
+- [ ] Phase 8E.2B data readiness — Collect the owner's adjudication export, then verify coverage and accept distinct grouped partitions. Phase 8E.3 awaits separate approval.
 - [ ] Phase 8E.3 — Pretrained model evaluation against the baseline.
 - [ ] Phase 8E.4 — Training and fine-tuning if justified.
 - [ ] Phase 8E.5 — Independent model evaluation and validation.
