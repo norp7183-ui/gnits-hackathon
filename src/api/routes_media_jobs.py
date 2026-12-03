@@ -6,6 +6,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Query, Request, Response
+from pydantic import BaseModel
 from starlette.requests import ClientDisconnect
 
 from src.analysis_history import requested_archive
@@ -20,6 +21,54 @@ MissionId = Annotated[str | None, Query(min_length=1, max_length=80)]
 TopK = Annotated[int, Query(ge=1, le=10)]
 Interval = Annotated[float, Query(ge=.25, le=15, allow_inf_nan=False)]
 UPLOAD_ERRORS = {code: {"model": ImageErrorResponse} for code in (400, 413, 415, 429, 503, 504, 507)}
+
+
+class MediaLimits(BaseModel):
+    image_bytes: int
+    video_bytes: int
+    video_duration_seconds: float
+    video_samples: int
+    video_decode_frames: int
+    video_timeout_seconds: float
+    reserve_bytes: int
+
+
+@router.get("/limits")
+def media_limits(request: Request) -> MediaLimits:
+    video = request.app.state.video_analysis.limits
+    return MediaLimits(image_bytes=request.app.state.image_analysis.limits.upload_bytes, video_bytes=video.input_limit,
+                       video_duration_seconds=video.duration, video_samples=video.frames,
+                       video_decode_frames=video.decode_frames, video_timeout_seconds=video.timeout,
+                       reserve_bytes=video.reserve_bytes)
+
+
+async def discard_rejected_body(request: Request, maximum: int) -> None:
+    """Finish small in-flight bodies so a local client can read its rejection."""
+    length = request.headers.get("content-length", "")
+    if not length.isdecimal() or int(length) > maximum or request.headers.get("expect"):
+        return
+    slots = request.app.state.media_jobs.rejection_drains
+    if slots.locked():
+        return
+    async with slots:
+        try:
+            received = 0
+            async with asyncio.timeout(2):
+                async for chunk in request.stream():
+                    received += len(chunk)
+                    if received > int(length):
+                        break
+        except (ClientDisconnect, TimeoutError):
+            pass
+
+
+async def admit(request, jobs, maximum):
+    try:
+        jobs.reserve()
+    except AnalysisError as exc:
+        if exc.status == 429:
+            await discard_rejected_body(request, maximum)
+        raise
 
 
 def raw_body(types):
@@ -41,6 +90,15 @@ def validate_headers(request: Request, types, maximum: int) -> None:
             raise AnalysisError(400, "job_length", "Invalid Content-Length.")
         if declared > maximum:
             raise AnalysisError(413, "job_upload", "The media exceeds the upload limit.")
+
+
+async def check_upload(request, types, maximum):
+    try:
+        validate_headers(request, types, maximum)
+    except AnalysisError as exc:
+        if exc.status == 413:
+            await discard_rejected_body(request, min(250 * 1024 * 1024, maximum + 1024 * 1024))
+        raise
 
 
 async def receive_media(request, write, maximum, timeout, digest):
@@ -78,8 +136,8 @@ async def submit_image(request: Request, response: Response, top_k: TopK = 5,
     service = request.app.state.image_analysis
     store = requested_archive(request, archive, mission_id)
     limit, timeout = service.limits.upload_bytes, service.limits.timeout_seconds
-    validate_headers(request, IMAGE_TYPES, limit)
-    jobs.reserve()
+    await check_upload(request, IMAGE_TYPES, limit)
+    await admit(request, jobs, limit)
     payload = bytearray()
     submitted = False
     try:
@@ -113,13 +171,14 @@ async def submit_video(request: Request, response: Response, top_k: TopK = 3, in
     service = request.app.state.video_analysis
     store = requested_archive(request, archive, mission_id)
     limit, timeout = service.limits.input_limit, service.limits.timeout
-    validate_headers(request, VIDEO_TYPES, limit)
-    jobs.reserve()
+    await check_upload(request, VIDEO_TYPES, limit)
+    await admit(request, jobs, limit)
     upload = None
     slot = submitted = False
     try:
         slot = service.slots.acquire(blocking=False)
         if not slot:
+            await discard_rejected_body(request, limit)
             raise AnalysisError(429, "video_busy", "Video staging capacity is full. Retry later.")
         upload = service.open_upload()
         digest = hashlib.sha256() if store is not None else None

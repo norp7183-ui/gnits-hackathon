@@ -8,6 +8,7 @@ from time import monotonic
 from typing import Callable, Literal
 from uuid import UUID, uuid4
 import logging
+import asyncio
 
 from pydantic import BaseModel
 
@@ -171,6 +172,7 @@ class MediaJobs:
         self._admitted = 0
         self._closing = True
         self._thread: Thread | None = None
+        self.rejection_drains = asyncio.Semaphore(2)
 
     def start(self) -> None:
         with self._lock:

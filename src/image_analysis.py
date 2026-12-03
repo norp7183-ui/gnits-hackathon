@@ -40,6 +40,8 @@ class ImageLimits:
     def __post_init__(self):
         if min(self.upload_bytes, self.dimension, self.pixels, self.concurrency) < 1:
             raise ValueError("Image limits must be positive.")
+        if self.upload_bytes > 25 * 1024 * 1024:
+            raise ValueError("Image uploads cannot exceed 25 MiB.")
         if not math.isfinite(self.timeout_seconds) or self.timeout_seconds <= 0:
             raise ValueError("Image timeout must be positive and finite.")
 

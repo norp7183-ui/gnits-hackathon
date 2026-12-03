@@ -90,6 +90,8 @@ def test_analysis_progress_result_sync_and_archive_compatibility(app, kind):
 
 def test_invalid_failures_and_missing_model(app, tmp_path):
     with TestClient(app) as client:
+        limits = client.get(ROOT + "/limits").json()
+        assert limits["video_bytes"] == 80 * 1024 * 1024 and limits["video_samples"] == 32
         assert client.get(ROOT + "/bad").status_code == 422
         assert client.get(f"{ROOT}/{uuid4()}").json()["detail"]["code"] == "job_not_found"
         assert client.post(ROOT + "/image", content=b"").status_code == 415
@@ -121,6 +123,7 @@ def test_concurrent_admission_queued_cancellation_and_shutdown(app):
             with ThreadPoolExecutor(max_workers=5) as pool:
                 responses = list(pool.map(lambda _: client.post(ROOT + "/image", content=image_bytes(), headers=PNG), range(5)))
             assert sorted(r.status_code for r in responses) == [202, 202, 202, 429, 429]
+            assert all(r.headers["Retry-After"] == "2" for r in responses if r.status_code == 429)
             urls = [r.headers["Location"] for r in responses if r.status_code == 202]
             active = next(url for url in urls if client.get(url).json()["state"] == "processing")
             queued = next(url for url in urls if url != active)

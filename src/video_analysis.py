@@ -26,16 +26,16 @@ class StopSignal(Protocol):
 
 @dataclass(frozen=True)
 class VideoLimits:
-    upload_bytes: int = 24 * 1024 * 1024
-    scratch_bytes: int = 24 * 1024 * 1024
+    upload_bytes: int = 80 * 1024 * 1024
+    scratch_bytes: int = 80 * 1024 * 1024
     reserve_bytes: int = 20_000_000_000
-    duration: float = 60
+    duration: float = 120
     width: int = 1920
     height: int = 1920
     pixels: int = 2_073_600
-    frames: int = 12
-    decode_frames: int = 2400
-    timeout: float = 30
+    frames: int = 32
+    decode_frames: int = 7200
+    timeout: float = 60
     concurrency: int = 1
 
     def __post_init__(self):
@@ -43,6 +43,9 @@ class VideoLimits:
             raise ValueError("Video limits must be finite and positive.")
         if self.reserve_bytes < 0:
             raise ValueError("The disk reserve cannot be negative.")
+        if (max(self.upload_bytes, self.scratch_bytes) > 250 * 1024 * 1024 or self.duration > 300
+                or self.frames > 60 or self.decode_frames > 18_000 or self.timeout > 180):
+            raise ValueError("Video limits exceed the supported local safety envelope.")
 
     @classmethod
     def from_environment(cls):

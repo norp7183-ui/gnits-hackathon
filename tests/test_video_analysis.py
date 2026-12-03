@@ -88,7 +88,7 @@ def test_sampling_and_cleanup(video):
 
 @pytest.mark.parametrize(("decoder", "code"), [
     (FakeDecoder(fail=True), "video_decode"),
-    (FakeDecoder(duration=61), "video_duration"),
+    (FakeDecoder(duration=121), "video_duration"),
     (FakeDecoder(width=2048), "video_dimensions"),
     (FakeDecoder(timestamps=(7.0, None)), "video_timestamp"),
     (FakeDecoder(timestamps=(7.0, 8.1, 7.8)), "video_timestamp"),

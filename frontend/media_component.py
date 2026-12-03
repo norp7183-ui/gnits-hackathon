@@ -1,6 +1,8 @@
 """Streamlit reference client for local environmental media analysis."""
 
 from dataclasses import dataclass, field
+from io import BytesIO
+from math import ceil
 from pathlib import Path
 from time import monotonic
 from uuid import UUID
@@ -32,9 +34,10 @@ class MediaAPI:
     def call(self, path, *, method="GET", params=None, body=None, mime=None, expected=200):
         try:
             response = requests.request(
-                method, self.base_url + path, params=params, data=body,
+                method, self.base_url + path, params=params,
+                data=BytesIO(body) if body is not None and mime and mime.startswith("video/") else body,
                 headers={"Content-Type": mime} if mime else None,
-                timeout=(3, 35 if body is not None else 5),
+                timeout=(3, 185 if body is not None else 5),
             )
         except requests.RequestException as exc:
             raise MediaError("The backend connection failed or timed out.") from exc
@@ -73,10 +76,12 @@ class Workspace:
     next_poll: float = 0
     backoff: int = 2
     preview_start: int = 0
+    selected_sample: int | None = None
     history: dict | None = None
     history_offset: int = 0
     history_detail: dict | None = None
     history_error: str | None = None
+    limits: dict | None = None
 
     @property
     def active(self):
@@ -96,6 +101,18 @@ class Workspace:
     @property
     def job_url(self):
         return f"{JOBS}/{self.job['job_id']}"
+
+    def select_upload(self, uploaded, image_limit=8 * MIB, video_limit=24 * MIB):
+        if uploaded is None:
+            return  # Widget teardown must not clear the independent preview.
+        self.media, self.name, self.mime = None, "", ""
+        self.action_error = None
+        mime = TYPES.get(Path(uploaded.name).suffix.lower())
+        limit = video_limit if mime and mime.startswith("video/") else image_limit
+        if not mime or not 0 < uploaded.size <= limit:
+            self.action_error = f"Choose a supported, nonempty file within the {limit / MIB:g} MiB upload limit."
+            return
+        self.media, self.name, self.mime = uploaded.getvalue(), uploaded.name, mime
 
     def submit(self, api, *, name, mime, data, archive, interval):
         if self.job is not None or self.uncertain:
@@ -141,6 +158,8 @@ class Workspace:
                 self.samples = self.samples[-SAMPLE_CACHE:]
             if self.job["state"] == "completed" and self.result is None:
                 self.result = api.call(self.job_url + "/result")
+                if self.result["archived"]:
+                    self.load_history(api, 0)
         except MediaError as exc:
             self.expired = exc.status == 404
             self.poll_error = ("This job expired or was lost after a backend restart. Archived results can still be searched."
@@ -185,6 +204,8 @@ def _model(model):
 def _predictions(predictions):
     st.table([{"Rank": rank, "Label": row["label"], "Model score": f"{row['score']:.4f}"}
               for rank, row in enumerate(predictions, 1)])
+    if predictions and predictions[0]["score"] < .30:
+        st.caption("Low top score (below 0.30). Inspect the source before relying on this label. Model scores are uncalibrated.")
 
 
 def _sample_label(sequence, sample):
@@ -194,12 +215,13 @@ def _sample_label(sequence, sample):
 def _result(result, *, archived_detail=False):
     st.caption(f"Analysis ID {result['analysis_id']} · Genuine local classification")
     _model(result["model"])
+    st.caption(f"Processing took {result['total_ms'] / 1000:.2f} s inside the classifier.")
     if result["kind"] == "image_classification":
         image = result["image"]
         st.caption(f"Image · {image['width']} × {image['height']}")
         _predictions(result["predictions"])
     else:
-        st.caption(f"Video · {result['analyzed_frames']} classified samples · Source-relative timestamps")
+        st.caption(f"Video · {result['video']['duration_seconds']:.2f} s · {result['analyzed_frames']} classified samples · Source-relative timestamps")
         if archived_detail:
             frames = result["frames"]
             selected = st.selectbox("Archived video sample", range(1, len(frames) + 1),
@@ -242,19 +264,17 @@ def _history(workspace, api):
         _result(workspace.history_detail["result"], archived_detail=True)
 
 
-def _preview(workspace, uploaded):
-    data = workspace.media if workspace.media is not None else uploaded
+def _preview(workspace):
+    data = workspace.media
     if data is None:
         return
-    mime = workspace.mime if workspace.media is not None else TYPES[Path(uploaded.name).suffix.lower()]
-    size = len(data) if isinstance(data, bytes) else data.size
-    name = workspace.name if workspace.media is not None else uploaded.name
-    st.caption(f"{name} · {mime} · {size:,} bytes")
+    mime = workspace.mime
+    st.caption(f"{workspace.name} · {mime} · {len(data):,} bytes")
     try:
         if mime.startswith("image/"):
             st.image(data)
         else:
-            st.video(data if isinstance(data, bytes) else data.getvalue(), format=mime, start_time=workspace.preview_start)
+            st.video(data, format=mime, start_time=workspace.preview_start)
             st.caption(f"Preview start {workspace.preview_start} s · Streamlit uses whole seconds and does not report playback position.")
     except (OSError, ValueError):
         st.info("This file cannot be previewed locally. The backend will validate it when submitted.")
@@ -297,8 +317,16 @@ def _job(workspace, api):
                 if workspace.cursor > len(workspace.samples):
                     st.caption(f"Showing the latest {len(workspace.samples)} samples. Earlier samples may be available in the completed archive.")
                 samples = {sample["sequence"]: sample for sample in workspace.samples}
-                chosen = st.selectbox("Video sample", list(samples), key=f"media_sample_{job['job_id']}",
-                                      format_func=lambda sequence: _sample_label(sequence, samples[sequence]))
+                key = f"media_sample_{job['job_id']}"
+                sequences = list(samples)
+                preferred = workspace.selected_sample if workspace.selected_sample in samples else sequences[0]
+
+                def remember_sample():
+                    workspace.selected_sample = st.session_state[key]
+
+                chosen = st.selectbox("Video sample", sequences, index=sequences.index(preferred), key=key,
+                                      format_func=lambda sequence: _sample_label(sequence, samples[sequence]),
+                                      on_change=remember_sample)
                 if chosen in samples:
                     sample = samples[chosen]
                     st.caption(f"{sample['provenance'].replace('_', ' ').capitalize()} · Processed {sample['processed_at']}")
@@ -323,32 +351,38 @@ def render_media_analysis(base_url):
         st.session_state.media_workspace = Workspace()
     workspace = st.session_state.media_workspace
     api = MediaAPI(base_url)
+    if workspace.limits is None:
+        try:
+            workspace.limits = api.call(JOBS + "/limits")
+        except MediaError:
+            pass  # An older or offline backend leaves conservative local limits in place.
+    limits = workspace.limits or {"image_bytes": 8 * MIB, "video_bytes": 24 * MIB}
     forget = st.checkbox("Allow clearing while this job continues in the backend", value=False) if workspace.active else False
     if st.button("Clear current workspace", disabled=workspace.active and not forget):
         st.session_state.media_workspace = Workspace(upload_key=workspace.upload_key + 1)
         st.rerun()
     if workspace.job is None:
-        uploaded = st.file_uploader("Upload an image or prerecorded video", type=[suffix[1:] for suffix in TYPES],
-                                    max_upload_size=24, key=f"media_upload_{workspace.upload_key}")
-        mime = TYPES.get(Path(uploaded.name).suffix.lower()) if uploaded is not None else None
-        limit = 24 if mime and mime.startswith("video/") else 8
-        allowed = bool(mime and 0 < uploaded.size <= limit * MIB)
-        if uploaded is not None and not allowed:
-            st.warning(f"Provide a supported, nonempty file within the {limit} MiB fallback limit.")
+        upload_key = f"media_upload_{workspace.upload_key}"
+        st.file_uploader("Upload an image or prerecorded video", type=[suffix[1:] for suffix in TYPES],
+                         max_upload_size=ceil(max(limits["image_bytes"], limits["video_bytes"]) / MIB), key=upload_key,
+                         help="Use Clear current workspace to remove the retained preview.",
+                         on_change=lambda: workspace.select_upload(st.session_state[upload_key],
+                                                                   limits["image_bytes"], limits["video_bytes"]))
+        st.caption(f"Upload limits · Images {limits['image_bytes'] / MIB:g} MiB · Videos {limits['video_bytes'] / MIB:g} MiB")
+        allowed = workspace.media is not None
         archive = st.checkbox("Archive completed result", key=f"media_archive_{workspace.upload_key}")
         interval = 2.0
-        if mime and mime.startswith("video/"):
+        if workspace.mime.startswith("video/"):
             interval = st.number_input("Sample interval (seconds)", min_value=.25, max_value=15.0, value=2.0,
-                                       step=.25, key=f"media_interval_{workspace.upload_key}")
+                                       step=.25, key=f"media_interval_{workspace.upload_key}",
+                                       help="Use 5 s for a quick scan, 2 s for standard review, or 1 s for denser sampling.")
         if st.button("Submit for analysis", disabled=not allowed or workspace.uncertain):
-            workspace.submit(api, name=uploaded.name, mime=mime, data=uploaded.getvalue(), archive=archive, interval=interval)
+            workspace.submit(api, name=workspace.name, mime=workspace.mime, data=workspace.media,
+                             archive=archive, interval=interval)
             if workspace.job is not None:
                 st.rerun()
         if workspace.action_error:
             st.error(workspace.action_error)
-        if allowed:
-            _preview(workspace, uploaded)
-    else:
-        _preview(workspace, None)
+    _preview(workspace)
     _job(workspace, api)
     _history(workspace, api)

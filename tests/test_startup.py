@@ -71,3 +71,11 @@ def test_media_runtime_staging_uses_installed_precedence(tmp_path, monkeypatch):
         marker.touch()
     app_module.configure_staged_media_runtimes(tmp_path)
     assert sys.path == paths + [str(av.parents[1])]
+
+    stable = tmp_path / "data/local/runtime/video"
+    (stable / "av").mkdir(parents=True)
+    (stable / "av/__init__.py").touch()
+    (stable / ".aurora-ready").touch()
+    monkeypatch.setattr(sys, "path", paths.copy())
+    app_module.configure_staged_media_runtimes(tmp_path)
+    assert sys.path == paths + [str(stable)]

@@ -31,7 +31,9 @@ router = APIRouter(prefix="/api/images", tags=["image classification"])
 
 
 async def analysis_error(request: Request, exc: AnalysisError):
-    return JSONResponse(status_code=exc.status, content={"detail": {"code": exc.code, "message": str(exc)}})
+    headers = {"Retry-After": "2"} if exc.status == 429 else None
+    return JSONResponse(status_code=exc.status, headers=headers,
+                        content={"detail": {"code": exc.code, "message": str(exc)}})
 
 
 @router.get("/model", responses={code: {"model": ImageErrorResponse} for code in (429, 503, 504)})

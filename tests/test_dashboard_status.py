@@ -11,8 +11,8 @@ def test_fallback_dashboard_describes_actual_backend_capabilities(monkeypatch):
         "name": "Fictional workspace", "mission_type": "Search & Rescue", "objective": "Test registry copy",
     }).json()
 
-    def respond(method, url, *, json, timeout):
-        return api.request(method, url, json=json)
+    def respond(method, url, *, timeout, **kwargs):
+        return api.request(method, url, **kwargs)
 
     monkeypatch.setattr(requests, "request", respond)
     monkeypatch.setattr(requests, "get", lambda url, **kwargs: api.get(url, params=kwargs.get("params")))

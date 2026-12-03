@@ -18,6 +18,8 @@ def button(view, label):
 
 
 def backend_request(backend, method, url, *, timeout=None, data=None, **kwargs):
+    if hasattr(data, "read"):
+        data = data.read()
     return backend.request(method, url, content=data, **kwargs)
 
 
@@ -42,6 +44,11 @@ def test_workspace_real_api_and_streamlit_reruns(tmp_path, monkeypatch):
 
         for name, payload, kind in (("test.png", image_bytes(), "image"), ("test.mp4", PAYLOAD, "video")):
             view.get("file_uploader")[0].upload(name, payload).run()
+            if kind == "video":
+                view.sidebar.radio[0].set_value("Dashboard").run()
+                view.sidebar.radio[0].set_value("Video Analysis").run()
+                assert view.session_state.media_workspace.media == payload
+                assert submissions == ["image"]
             next(item for item in view.checkbox if item.label == "Archive completed result").check()
             if kind == "video":
                 next(item for item in view.number_input if item.label == "Sample interval (seconds)").set_value(1.0)
@@ -54,6 +61,7 @@ def test_workspace_real_api_and_streamlit_reruns(tmp_path, monkeypatch):
             view.run()
             button(view, "Refresh job status").click().run()
             assert workspace.result["archived"]
+            assert workspace.history["items"][0]["analysis_id"] == workspace.result["result"]["analysis_id"]
             assert any("Classification result available" in item.value for item in view.success)
             view.sidebar.radio[0].set_value("Dashboard").run()
             view.sidebar.radio[0].set_value("Video Analysis").run()
@@ -63,6 +71,9 @@ def test_workspace_real_api_and_streamlit_reruns(tmp_path, monkeypatch):
                 sequences = [sample["sequence"] for sample in workspace.samples]
                 assert sequences == [1, 2, 3]
                 next(item for item in view.selectbox if item.label == "Video sample").set_value(2).run()
+                view.sidebar.radio[0].set_value("Dashboard").run()
+                view.sidebar.radio[0].set_value("Video Analysis").run()
+                assert next(item for item in view.selectbox if item.label == "Video sample").value == 2
                 button(view, "Start preview at selected sample").click().run()
                 assert workspace.preview_start == 1
                 assert any("Preview start 1 s" in item.value for item in view.caption)
