@@ -189,9 +189,13 @@ def render_uav_simulation() -> None:
         return
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("[SIM] Active UAVs", drones_data.get("count", 0))
-    c2.metric("[SIM] Mission State", (mission_data or {}).get("status", "idle").upper())
-    c3.metric("[SIM] Area Coverage", f"{(mission_data or {}).get('coverage_pct', 0.0):.1f}%")
+    mission_state = (mission_data or {}).get("status")
+    coverage = (mission_data or {}).get("coverage_pct")
+    c2.metric("[SIM] Mission State", mission_state.upper() if isinstance(mission_state, str) else "Unavailable")
+    c3.metric("[SIM] Area Coverage", f"{coverage:.1f}%" if isinstance(coverage, (int, float)) else "Unavailable")
     c4.metric("Hardware Link", "None (Software Sim)")
+    if mission_err:
+        st.warning(mission_err)
     st.subheader("Simulation Controls")
     ctrl1, ctrl2, ctrl3, ctrl4 = st.columns(4)
     ctrl1.button("Start", disabled=True, use_container_width=True, help="Enabled in Phase 7/8")

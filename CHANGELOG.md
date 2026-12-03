@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-03] — Full Project Audit and Diagnostics
+
+- Added the [full audit](PROJECT_FULL_AUDIT_2026-12-03.md), measured runtime/storage evidence, requirements matrix, findings and integration readiness.
+- Exposed partial simulation status outages as unavailable in the fallback rather than showing a false idle reading. Verified dataset and private evidence remained unchanged.
+
 ## [2026-12-03] — Parallel System Verification
 
 - Verified live loopback media inference, SQLite backup and restore, and fallback browser outage recovery. Recorded measured evidence in [system verification](SYSTEM_VERIFICATION.md).

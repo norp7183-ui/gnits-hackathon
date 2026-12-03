@@ -4,7 +4,7 @@
 
 A software-only UAV mission planning and geospatial intelligence project. The long-term vision includes fictional fleet simulation and analysis of pre-recorded aerial imagery.
 
-**No physical drones required — 100% software simulation.**
+**No physical drones required.** Virtual fleet activity is explicitly simulated. Prerecorded media classification runs locally on CPU.
 
 ---
 
@@ -23,16 +23,17 @@ A software-only UAV mission planning and geospatial intelligence project. The lo
 - **Implemented and awaiting operator verification:** Phase 6C fictional coverage diagrams, manual associations, and predefined scenario previews.
 - **Backend implemented:** Fictional playback, motion samples, telemetry, visits, and history. Frontend integration and browser verification are pending. See `SIMULATION_API.md`.
 - **Phase 7A backend:** Fictional incident injection, scripted incidents, acknowledgement, resolution, and history. Playback and incident frontend integration and browser verification remain pending.
-- **Planned:** Movement rendering and genuine aerial imagery analysis. See `TASKS.md` for the milestone order and Phase 11 UI/UX and animation work.
+- **Backend implemented:** Local SqueezeNet image and sampled video classification with optional SQLite history. The model uses generic ImageNet labels. See the [frontend integration handoff](FRONTEND_INTEGRATION.md) for the existing contracts.
+- **Planned:** Integrated movement rendering, specialized environmental recognition, and unified browser workflows. See [TASKS.md](TASKS.md) and the [project audit](PROJECT_FULL_AUDIT_2026-12-03.md).
 
 ### Target applications
 
 | Application | Description |
 |---|---|
-| 🔍 Search & Rescue | Coordinate drone fleets to locate missing persons in large areas |
-| 🌊 Disaster Assessment | Rapid aerial survey of flood, fire or earthquake damage zones |
-| 🎯 Aerial Reconnaissance | Automated zone coverage and object detection reporting |
-| 🗺️ Geospatial Mapping | Build coverage maps and annotated satellite-style views |
+| Search & Rescue | Civilian mission planning and fictional search progress |
+| Disaster Assessment | Fictional incident demonstrations and future review of validated environmental observations |
+| Fictional Border Patrolling | Planned non-operational demonstration using synthetic boundaries and scripted activity |
+| Infrastructure and Environmental Assessment | Geospatial planning and environmental imagery review |
 
 ---
 
@@ -50,7 +51,7 @@ A software-only UAV mission planning and geospatial intelligence project. The lo
 
 - **Backend:** Python and FastAPI
 - **Frontend / Dashboard:** Streamlit
-- **Planned computer vision:** OpenCV and YOLOv8 (Ultralytics)
+- **Local computer vision:** SqueezeNet ONNX Runtime on CPU, Pillow and PyAV
 - **Geospatial / Maps:** Leaflet.js or Folium
 - **Database:** Local SQLite by default. Saved records survive restart, and playback returns to zero in a new ready epoch. See the [database guide](DATABASE_GUIDE.md).
 
@@ -122,7 +123,7 @@ gnits-hackathon/
 ## 🔒 Security
 
 - **Never** commit `.env` files, API keys or model weights with sensitive data.
-- Copy `.env.example` to `.env` and fill in your own keys locally.
+- Copy `.env.example` to `.env` only if you need local overrides. The loopback demo requires no credentials.
 - All secrets stay on your machine only.
 
 ---

@@ -2,6 +2,8 @@
 
 See the latest [system verification](SYSTEM_VERIFICATION.md) and [frontend integration handoff](FRONTEND_INTEGRATION.md) for tested fallback behavior, SQLite recovery and existing API contracts.
 
+The [full audit](PROJECT_FULL_AUDIT_2026-12-03.md) adds diagnostics, the 30-ID requirements matrix, severity-rated findings and the integration acceptance gate.
+
 > **NEW AI CODING AGENT? START HERE.**
 > This file gives any AI assistant (or human teammate) everything needed to resume development immediately using only the GitHub repository:
 > **`https://github.com/norp7183-ui/gnits-hackathon`** (Public. Anonymous HTTPS cloning.)
