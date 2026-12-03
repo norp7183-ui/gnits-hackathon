@@ -40,6 +40,8 @@ SQLite initializes automatically at `data/aurora.db`. Set `AURORA_DB_PATH` for a
 
 The base application starts without model assets. To enable local CPU classification, use the [image API setup guide](IMAGE_ANALYSIS_API.md) to install the optional pinned requirements and stage the verified model and label files.
 
+An existing checkout can reuse the complete earlier model stage in `.tmp/phase8a/` when the canonical model directory has neither expected file and no model override is set. Missing optional ONNX Runtime and PyAV imports also use existing local stages when available. Follow the [asset and runtime precedence](IMAGE_ANALYSIS_API.md#local-setup-and-offline-operation) for details. After changing the assets or startup code, stop the existing launcher when ready and start it again. Check `GET /api/images/model` for `status: ready`. The health endpoint also works when the optional model is missing.
+
 For prerecorded video, install the optional decoder and keep the same model assets. See the [video API setup and scratch limits](VIDEO_ANALYSIS_API.md).
 
 ## Authorized contributors

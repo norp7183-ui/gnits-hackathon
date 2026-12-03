@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-03] — Normal Startup Media Assets
+
+- Reuse an existing complete SqueezeNet stage when neither canonical asset exists and no model override is configured. Fall back to existing optional runtime stages for missing ONNX Runtime and PyAV imports.
+- Verified genuine background image and video inference through the regular launcher on unused loopback ports. Existing user services require a restart to load the change.
+
 ## [2026-12-03] — Functional Media Analysis Reference Workspace
 
 - Connected Streamlit Video Analysis to explicit background submission, progressive samples, cancellation and paginated SQLite history.

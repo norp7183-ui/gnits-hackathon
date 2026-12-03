@@ -14,6 +14,8 @@ Check free space on the installation and cache volumes first. Prefer at least 20
 2. Stage [squeezenet1.1-7.onnx](https://huggingface.co/onnxmodelzoo/squeezenet1.1-7/blob/main/squeezenet1.1-7.onnx) and [synset.txt](https://github.com/onnx/models/blob/main/validated/vision/classification/synset.txt) in ignored `data/local/models/`, or set `AURORA_IMAGE_MODEL_DIR` to their existing directory.
 3. Match the exact filenames and SHA-256 hashes below. Start FastAPI normally, then check the readiness endpoint. It verifies both assets and loads the CPU session once per backend process. Restart the backend after replacing staged assets. Once installed, the endpoint and inference work offline. API calls never download weights.
 
+If neither expected file is present in `data/local/models/` and both exist in this checkout's earlier `.tmp/phase8a/` staging directory, normal FastAPI startup reuses that pair and applies the same hash checks. An explicit `AURORA_IMAGE_MODEL_DIR` takes precedence. For a partial canonical installation, complete that pair or select its intended directory. The project environment's importable packages take precedence. If ONNX Runtime is absent, startup can reuse the existing `.tmp/phase8a/runtime/` stage. Fresh clones require a deliberate optional setup because local model files and staged runtimes are Git-excluded.
+
 | Asset | SHA-256 |
 | --- | --- |
 | `squeezenet1.1-7.onnx` (4,956,208 bytes) | `1eeff551a67ae8d565ca33b572fc4b66e3ef357b0eb2863bb9ff47a918cc4088` |

@@ -3,9 +3,11 @@
 import asyncio
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
+from importlib.util import find_spec
 import logging
 import os
 from pathlib import Path
+import sys
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -34,6 +36,23 @@ from src.simulation import SimulationService
 from src.database import DEFAULT_PATH, DatabaseError, SQLiteWorkspace
 from src.workspace import Workspace
 from src.media_jobs import MediaJobs
+
+
+def model_directory(default: Path, staging: Path, override: str | None) -> Path:
+    if override:
+        return Path(override)
+    assets = ("squeezenet1.1-7.onnx", "synset.txt")
+    if not any((default / name).exists() for name in assets) and all((staging / name).is_file() for name in assets):
+        return staging
+    return default
+
+
+def configure_staged_media_runtimes(project_root: Path) -> None:
+    """Reuse this checkout's optional runtimes behind normal Python imports."""
+    for package, relative in (("onnxruntime", ".tmp/phase8a/runtime"), ("av", ".tmp/phase8c/decoder")):
+        directory = project_root / relative
+        if (directory / package / "__init__.py").is_file() and find_spec(package) is None:
+            sys.path.append(str(directory))
 
 
 def create_app(mission_manager: MissionManager | None = None, *, database_path: Path | None = None,
@@ -118,8 +137,12 @@ def create_app(mission_manager: MissionManager | None = None, *, database_path: 
     register_simulation_routes(app)
     app.include_router(video_router)
     app.include_router(detections_router)
+    project_root = Path(__file__).resolve().parent.parent
+    if image_analysis is None or video_analysis is None:
+        configure_staged_media_runtimes(project_root)
     app.state.image_analysis = image_analysis if image_analysis is not None else ImageAnalysis(
-        SqueezeNet(Path(os.getenv("AURORA_IMAGE_MODEL_DIR") or MODEL_DIR)), ImageLimits.from_environment(),
+        SqueezeNet(model_directory(MODEL_DIR, project_root / ".tmp/phase8a", os.getenv("AURORA_IMAGE_MODEL_DIR"))),
+        ImageLimits.from_environment(),
     )
     app.add_exception_handler(AnalysisError, analysis_error)
     app.include_router(images_router)
