@@ -13,7 +13,7 @@
 | **Repository URL** | `https://github.com/norp7183-ui/gnits-hackathon` (Public. Authorized contributors only can push.) |
 | **Local Workspace** | The local clone directory, for example `$env:USERPROFILE\Projects\gnits-hackathon` |
 | **Active Branch** | `main` |
-| **Phase Checkpoint** | [Bounded drone pilot acquired and prepared](AI_DRONE_PILOT.md). Seven exploratory originals. Label review and independent holdouts pending. |
+| **Phase Checkpoint** | [Bounded drone pilot continuation](AI_DRONE_PILOT.md#continuation-and-review-package). Sixteen originals with provisional roles. Independent review and partition acceptance pending. |
 | **Last Updated** | `2026-12-02` |
 
 > Run `git log --oneline -10` and `git status` to confirm the exact current `HEAD` and working tree state before making any edits.

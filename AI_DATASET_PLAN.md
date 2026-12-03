@@ -2,7 +2,7 @@
 
 Drone captures are primary. The accepted EuroSAT acquisition and 300/100 exploratory split remain unchanged as supplementary evidence. The NAIP proposal below is optional and historical. See the [current dataset matrix and acquisition gate](AI_DRONE_ROADMAP.md#dataset-qualification).
 
-See the [bounded drone pilot results](AI_DRONE_PILOT.md) for acquired media, manifest generation and outstanding review and independence gates.
+See the [bounded drone pilot results and reviewer instructions](AI_DRONE_PILOT.md#continuation-and-review-package). The continued collection provides provisional groups for all four drone partitions. No partition is accepted before independent review and reconciliation.
 
 The sections below preserve the approved selection and preparation plan. Phase 8E.2B execution evidence is recorded separately at the end of this document. The four-class pilot is one part of [AURORA's broader scope](MASTER_REQUIREMENTS.md).
 

@@ -1,5 +1,7 @@
 # Phase 8E.2B bounded drone pilot
 
+The [continuation and review package](#continuation-and-review-package) extends the initial results below. Phase 8E.2B remains open for independent review and partition acceptance.
+
 The acquisition and preparation run produced five stills and two clips from six conservative source groups. All seven are exploratory. The collection exercises the preparation workflow and covers four proposed scene categories. It has no human-verified labels or usable training, development, independent image or independent video partitions. EuroSAT remains supplementary and was preserved.
 
 ## Sources and permissions
@@ -54,3 +56,40 @@ The drive had 77.40 GB free at entry and 56.68 GB at the closeout inventory. Bot
 ## Readiness and next gate
 
 The next data step is manual review plus a bounded follow-up of public sources in distinct groups, starting with additional water, forest and built-up locations, and clips from unrelated sites. Build separate training and development pools and hold back independent drone stills and videos before model selection. No physical drone, paid source or larger archive is required by this plan. Phase 8E.3 still requires explicit approval and a sufficient reviewed data split. The [frontend handoff](AI_DRONE_ROADMAP.md#backend-contracts-and-frontend-handoff) remains applicable.
+
+## Continuation and review package
+
+Before acquisition the cumulative allowance was 115 stills and 233,510,298 still bytes, four clips and 73,131,090 video bytes, 306,641,388 total media bytes and 960,941,829 additional persistent bytes. The downloader checked the existing directory and applied known per-original download bounds. The [follow-up source inventory](scripts/drone_pilot_followup_sources.json) records original creator links, artifact URLs, license, capture group, exact bytes and SHA-256. Eight stills added 30,262,830 bytes and one clip added 69,784,920 bytes. The original seven files and their manifests remain intact.
+
+| Added source group | Proposal and license |
+| --- | --- |
+| Northumberland woodland and Vosges forest | Forest/vegetation. CC BY-SA 4.0 and CC0 1.0 respectively. |
+| Lake Willoughby and Lac de Joux | Water. Both CC BY-SA 4.0. |
+| Batad terraces and Pomar harvested fields | Agriculture. Both CC BY 4.0. |
+| Pendren village and De Beauvoir Square, London | Built-up. Both CC BY-SA 4.0. |
+| Kakerdi lake and Kakerdaja bog | Mixed clip. CC0 1.0. |
+
+Cumulative originals total 13 stills (65,187,988 bytes) and three videos (147,648,774 bytes), for 212,836,762 media bytes across 15 conservative capture groups. The remaining video allowance is 3,346,170 bytes. The stills have three proposals per category and one mixed scene. The videos have one agriculture proposal and two mixed items. No human reviews have been supplied.
+
+The combined manifest SHA-256 is `b81216e354abc3a6408a1c5a1e953eb3f2c274bde91139f3d56f8f4a7702ed80`. It reproduced byte for byte in reversed inventory order. The existing preparation utility checked all 16 hashes and decoded every original, and found zero exact duplicates or sampled near-duplicate candidates. The provisional assignments passed group and duplicate checks. One attempted allocation put the mixed Chapultepec companion outside its Mexico City group. The validator rejected it, and both records now share the provisional training role. The mixed companion remains outside the four-class counts. The two source inventories can reproduce the combined manifest by applying `previous_candidate_roles` as `candidate_partition` to the original entries and appending the follow-up `sources`. Leave the actual `partition` values exploratory until the owner accepts the reviewed split.
+
+| Role | Provisional candidates | Accepted |
+| --- | ---: | ---: |
+| Training | 5 stills in 4 groups. Four class proposals and one mixed companion kept with its Mexico City group. | 0 |
+| Development | 4 stills in 4 groups, one proposal per class. | 0 |
+| Independent image | 4 stills in 4 groups, one proposal per class. | 0 |
+| Independent video | 3 clips in 3 groups. Scene-level review only. | 0 |
+
+In `data/processed/drone-pilot-review/`, the owner opens `reviewer-A.html` and the teammate opens `reviewer-B.html`. Use a normal browser with the files in their existing folder structure. If working on another computer, give the teammate the reviewer B page and the originals with the same relative paths, or use the public-original links with internet access. Respect the listed attribution and license. Each reviewer chooses a scene and confidence, gives a reason for mixed, uncertain or unviewable items, and exports their CSV before closing. The blank reviewer CSVs are an alternate worksheet. Return files privately to the owner, or place both independently completed files in the ignored review folder with distinct names. The owner compares them only after both have submitted. Use `adjudication-blank.csv` to record agreement or disagreement, the resolved label and the rationale. Keep unresolved cases marked mixed or uncertain and retain both original reviewer files.
+
+Provisional roles are grouping reservations. Keep the proposed independent files out of model development and tuning. At best there is one candidate per class in each still split. After review, the smallest useful still expansion toward two groups per class per split is one additional unrelated group for each class in each split (12 stills if the current proposals all hold). Even that is a feasibility collection. Independent video needs timestamp-level labels and more unrelated clips for class coverage. Qualify brief originals under the remaining video cap or request a separately bounded cap change with exact sources and sizes. No physical drone or paid imagery is required.
+
+### Video compatibility plan
+
+Rapsfeld remains at 68,224,867 bytes and the new Estonia original is 69,784,920 bytes. Both exceed the current 24 MiB upload limit. The local PyAV 17.1.0 runtime exposes the libvpx-vp9 encoder. For a later approved application fixture, use one WebM VP9 derivative at 960×540, without audio, with presentation times carried through and a target bitrate of 2 Mbit/s. For Rapsfeld that is about 10.1 MB of encoded video before overhead. Allocate at most 24 MiB for the derivative and validate the final size, duration, decode, frame count and source-to-output PTS alignment before use. Record source and derivative hashes, encoder/version/settings, actual dimensions and timeline mapping. Preserve the original and creator credit and mark changes. Reduced detail and added compression limit use for small visible features. Use the derivative for application compatibility, with the original retained for evaluation. No new derivative was generated and none of the three clips has timestamp-level ground truth. [FFmpeg codec documentation](https://ffmpeg.org/ffmpeg-codecs.html)
+
+Estonia decoded as 1920×1080 WebM VP9, duration 52.586 seconds, with 1,576 frames. Actual sampled PTS were 0, 10.01, 20.02 and 30.03 seconds. The last frame was at 52.553 seconds.
+
+### Storage investigation
+
+Entry free space was 41,493,667,840 bytes. Inspected project-owned directories without deletion. The project venv is 410,654,586 bytes, matching the earlier 410.65 MB inventory. The Phase 8C tree is 86,122,750 bytes, matching 86.12 MB. The Phase 8A tree is 130,686,901 bytes against the earlier 125.73 MB, a roughly 4.96 MB difference. Logs are about 0.12 MB and the pytest cache about 0.015 MB. The new review package occupies 74,075 bytes, for cumulative persistent pilot storage of 212,921,820 bytes including the original manifest and worksheet. These totals cannot explain the prior multi-gigabyte drive-wide changes. The cause remains unresolved. The 20 GB reserve remains available.
