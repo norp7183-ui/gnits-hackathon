@@ -279,15 +279,12 @@ def _render_mission_details(
     st.markdown(
         f"**Description:** {mission['description'] if mission['description'] else '_Not specified yet_'}"
     )
-    st.caption(
-        f"Created: `{mission['created_at']}` · Last Updated: `{mission['updated_at']}` · "
-        "Persistence: Temporary in-memory state (no database)"
-    )
+    st.caption(f"Created: `{mission['created_at']}` · Last Updated: `{mission['updated_at']}`")
 
     if status_val in {MissionStatus.IN_PROGRESS.value, MissionStatus.COMPLETED.value}:
         st.info(
-            "🧪 **Planning Lifecycle Only:** In Phase 5, `In Progress` and `Completed` reflect "
-            "mission-plan status only. Virtual UAV movement playback is planned for Phase 6D."
+            "🧪 **Planning Lifecycle Only:** `In Progress` and `Completed` describe the mission plan. "
+            "Fictional playback has its own state."
         )
 
     readiness = mission.get("readiness", {})
@@ -477,7 +474,7 @@ def draw_mission_management(api_base_url: str, fetch_api) -> None:
     if not client.available:
         st.caption("Mission writes are paused. Refresh the registry to reconnect.")
         return
-    st.caption("Mission records are temporary. Restarting the FastAPI backend clears the registry.")
+    st.caption("Mission records persist in SQLite mode. In-memory workspaces clear the registry on backend restart.")
     if not filtered_missions:
         st.info("No missions match the current filters." if params else "No missions exist yet.")
         return

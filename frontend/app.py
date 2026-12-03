@@ -149,9 +149,9 @@ def render_dashboard(health_data: Optional[Dict[str, Any]]) -> None:
 def render_video_analysis() -> None:
     """Mode A — Pre‑recorded Video & Image Analysis view."""
     st.header("🎥 Video Analysis (Mode A — Pre‑recorded)")
-    st.caption("Upload pre‑recorded drone videos or images for frame‑by‑frame AI object detection.")
+    st.caption("Local image and sampled video classification are available through the backend API.")
     with st.spinner("Checking video analysis service..."):
-        video_data, video_err = fetch_api("/api/video/status")
+        _, video_err = fetch_api("/api/video/status")
         det_data, det_err = fetch_api("/api/detections")
     if video_err:
         st.error(video_err)
@@ -159,15 +159,12 @@ def render_video_analysis() -> None:
     col1, col2 = st.columns([1, 1])
     with col1:
         st.subheader("Media Ingestion")
-        st.info(
-            "📭 **Empty State:** Video upload and OpenCV frame extraction will be enabled in **Phase 4**.\n"
-            f"Backend status: `{video_data.get('message', 'Pending Phase 4')}`"
-        )
+        st.info("This dashboard has no upload or analysis history integration yet.")
         st.file_uploader(
-            "Upload drone image or video (enabled in Phase 4)",
-            type=["mp4", "avi", "mov", "jpg", "jpeg", "png"],
+            "Upload an image or video",
+            type=["mp4", "webm", "jpg", "jpeg", "png"],
             disabled=True,
-            help="File processing pipeline is scheduled for Phase 4.",
+            help="Use the backend classification API for processing.",
         )
     with col2:
         st.subheader("AI Detection Results")
@@ -176,8 +173,7 @@ def render_video_analysis() -> None:
         elif not det_data or det_data.get("count", 0) == 0:
             st.info(
                 "📭 **No detections yet.**\n"
-                "YOLOv8 object detection will be integrated in **Phase 5**. "
-                "No fake or placeholder detections are generated."
+                "The current classifier provides whole-image or sampled-frame labels through the API."
             )
 
 def render_uav_simulation() -> None:

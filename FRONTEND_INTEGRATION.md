@@ -1,0 +1,31 @@
+# Local frontend integration readiness
+
+Use `GET /openapi.json` and `/docs` from the running FastAPI backend. Configure the client API base URL explicitly, for example `http://127.0.0.1:8000`. The Streamlit launcher uses `API_BASE_URL` for server-side calls. Keep it as a fallback until the replacement is independently verified.
+
+## Health and access
+
+- `GET /api/health` describes process availability. Example fields include `status: "ok"`, `is_simulated: true`, `hardware_connected: false` and an ISO 8601 UTC `timestamp`. Its phase string is application metadata. Query optional model readiness separately at `GET /api/images/model`.
+- Set `CORS_ORIGINS` before backend startup to a comma-separated list of exact client origins. `http://localhost:3000` and `http://127.0.0.1:3000` are distinct. Source defaults allow localhost and loopback on port 8501. The example environment opts in to localhost 3000.
+- The API has no application authentication or authorization. Keep it bound to loopback. Set a dedicated `AURORA_DB_PATH` for isolated persistent testing or use `DATA_STORE=memory` for disposable work. History requires SQLite.
+
+## Classification and history
+
+| Interface | Existing contract |
+| --- | --- |
+| `GET /api/images/model` | Returns `status: "ready"` and model metadata including provider, or a structured readiness error. |
+| `POST /api/images/classify` | Raw JPEG or PNG bytes and matching Content-Type. `top_k` 1–10, default 5. Default 8 MiB, 6000 pixels per dimension, 16 million pixels and 15-second deadline. |
+| `POST /api/video/classify` | Raw MP4/H.264 or WebM/VP8 or VP9. `top_k` 1–10, default 3. `interval_seconds` 0.25–15, default 2. Defaults are 24 MiB upload and scratch, 60 seconds, 2,073,600 frame pixels, 12 sampled and 2,400 decoded frames, and 30 seconds processing. |
+| `GET /api/analysis/history` | Newest-first `items` with nullable `next_offset`. Optional `kind` (`image` or `video`), `mission_id`, `offset` from 0 to 100000 and `limit` from 1 to 100 (default 20). |
+| `GET /api/analysis/history/{analysis_id}` | Returns `summary` and typed `result`. A missing UUID returns 404. An invalid UUID yields a validation error. |
+
+Upload raw bytes in the request body. Results are synchronous. Video frame timestamps are seconds relative to stream start or the first PTS and describe sampled frames. `archive=true` optionally stores the result under the same analysis UUID, with an optional existing `mission_id`. History uses UTC archival timestamps. Original media, filenames and filesystem paths are unavailable from the archive. Check history before retrying an ambiguous write. Repeated successful archival requests can create separate UUIDs.
+
+`summary.kind` is `image` or `video`. The embedded `result.kind` is `image_classification` or `video_classification`. `summary.is_simulated` is false. Keep genuine CPU classification separate from fictional SIM outputs. ImageNet scores describe whole images or sampled frames. Specialized environmental labels, boxes and masks are outside the current contract.
+
+Example optional-model response is HTTP 503 with `{"detail":{"code":"model_missing","message":"Local model assets are missing. Follow the model setup guide."}}`. FastAPI validation returns a `detail` array with fields such as `loc` and `msg`. Some domain errors and the database error handler return a string `detail`. Preserve the HTTP status and handle transport timeouts separately. See the [image API](IMAGE_ANALYSIS_API.md), [video API](VIDEO_ANALYSIS_API.md) and [history API](ANALYSIS_HISTORY_API.md).
+
+## Remaining client integration
+
+The Streamlit Video Analysis and UAV Simulation screens use legacy endpoints. They lack the implemented media upload and history workflows and the modern playback, incident and safety controls. Legacy `GET /api/video/status` reports stub readiness. Use the model endpoint and classifier routes above for actual media integration.
+
+Confirm the new client's local command, port and environment convention with its owner. Then verify media submission and archive views, scripted simulation and incident/safety controls, offline/retry and restart behavior before replacement. [Simulation API](SIMULATION_API.md) · [Incident API](INCIDENT_API.md) · [Safety API](SAFETY_API.md) · [SQLite guide](DATABASE_GUIDE.md)

@@ -1,5 +1,7 @@
 # Current Status — AURORA UAV Intelligence Platform
 
+The [parallel system verification](SYSTEM_VERIFICATION.md) records current browser evidence, SQLite recovery and two fallback status-text corrections. See the [frontend integration handoff](FRONTEND_INTEGRATION.md) for the remaining client dependencies.
+
 > **AI assistants: Always read this file first. Update it after every significant task.**
 > Last Updated: 2026-12-02
 

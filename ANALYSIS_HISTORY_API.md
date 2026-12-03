@@ -7,7 +7,7 @@ SQLite mode supports opt-in archival of completed image and video classification
 | `POST /api/images/classify?archive=true` | Save a completed image result alongside its media SHA-256. |
 | `POST /api/video/classify?archive=true` | Save completed sampled results and frame summary. Temp upload cleanup remains unchanged. |
 | `GET /api/analysis/history` | Newest-first summaries. Optional filters are `kind` and `mission_id`. `limit` defaults to 20 and is capped at 100. Use `offset` and the returned `next_offset` to page. |
-| `GET /api/analysis/history/{analysis_id}` | Summary and full archived result. `result.kind` distinguishes the original API shapes. |
+| `GET /api/analysis/history/{analysis_id}` | Summary and full archived result. `summary.kind` is `image` or `video`. The embedded `result.kind` is `image_classification` or `video_classification`. |
 
 Summaries include UTC archival time, a stable identifier, schema version, optional mission link, source dimensions, byte count, media hash, processing time and original model identity. Images include the top prediction. Videos include sampled-frame totals and counts of top labels. These counts describe sampled frames. The stored snapshots preserve original model metadata and scores after runtime upgrades. Old schema versions must stay readable as the API grows.
 

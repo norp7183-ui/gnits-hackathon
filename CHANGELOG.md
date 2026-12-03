@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-03] — Parallel System Verification
+
+- Verified live loopback media inference, SQLite backup and restore, and fallback browser outage recovery. Recorded measured evidence in [system verification](SYSTEM_VERIFICATION.md).
+- Corrected fallback mission persistence and legacy media messages. Documented [frontend integration contracts](FRONTEND_INTEGRATION.md) and the archive discriminators. Phase 8E.2B continues to await Reviewer C.
+
 ## [2026-12-03] Phase 8E.2B EuroSAT Acquisition and Preparation
 
 - Verified and processed the official EuroSAT RGB v2 archive with a reproducible, archive-backed exploratory split. Kept image data and manifests local.
