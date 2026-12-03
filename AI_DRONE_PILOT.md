@@ -63,6 +63,8 @@ The operator approved a third independent scene review before adjudication. The 
 
 Reviewer C received **AURORA drone scene guide C v1.0**, adapted from the [labeling guide](AI_DRONE_LABEL_GUIDE.md). The packaged `CLASSIFICATION-GUIDE.html` has SHA-256 `9c3e1bdb3100680f6f4491a0e9d52d2797ed5ce83443ec0c80aba38c03ea0d30`. It adds examples, video guidance and explicit confidence definitions. It requires notes for mixed, uncertain, unable-to-view and low-confidence responses. The initial two reviewers used shorter instructions. The three assessments therefore differ in instructional conditions. Preserve the original 43.75% agreement and κ 0.298 as the two-reviewer baseline. After the third CSV arrives, decide whether the initial reviewers should independently repeat their review under the same clarified guide. A majority is supporting evidence for human adjudication. No final labels or partitions are accepted.
 
+The ZIP contains 20 entries and all 16 originals match the manifest hashes. Headless Edge tested the extracted page with HTTP(S) blocked, using same-volume hard links to avoid duplicating media for testing. All 13 images rendered, all three videos played and sought, and blank defaults, required notes, draft restoration and CSV download with all 16 stable IDs passed. The test used synthetic entries and did not produce human labels.
+
 ### Initial two-reviewer baseline
 
 | Measure | Result |
