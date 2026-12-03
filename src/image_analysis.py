@@ -19,6 +19,11 @@ from pydantic import BaseModel, Field
 MODEL_DIR = Path(__file__).resolve().parent.parent / "data" / "local" / "models"
 MODEL_HASH = "1eeff551a67ae8d565ca33b572fc4b66e3ef357b0eb2863bb9ff47a918cc4088"
 LABEL_HASH = "acf75ef0abe89694b19056e0796401068b459c457baa30335f240c7692857355"
+SQUEEZENET_LIMITATIONS = (
+    "Generic ImageNet labels. Scores are uncalibrated model outputs.",
+    "Aerial recognition and disaster severity are unvalidated.",
+    "Classification describes the supplied image or sampled frame.",
+)
 logger = logging.getLogger(__name__)
 
 
@@ -62,6 +67,7 @@ class ModelInfo(BaseModel):
     version: str
     sha256: str
     execution_provider: str
+    model_id: str | None = None
 
 
 class ImageMetadata(BaseModel):
@@ -88,19 +94,18 @@ class ImageResult(BaseModel):
     preprocessing_ms: float
     inference_ms: float
     total_ms: float
-    limitations: tuple[str, ...] = (
-        "Generic ImageNet labels. Scores are uncalibrated model outputs.",
-        "Aerial recognition and disaster severity are unvalidated.",
-        "Classification describes the whole image.",
-    )
+    limitations: tuple[str, ...] = SQUEEZENET_LIMITATIONS
 
 
 class ImageClassifier(Protocol):
     def ready(self) -> ModelInfo: ...
+    def prepare(self, image, limits: ImageLimits): ...
     def predict(self, tensor, top_k: int) -> list[Prediction]: ...
 
 
 class SqueezeNet:
+    limitations = SQUEEZENET_LIMITATIONS
+
     def __init__(self, directory: Path):
         self.directory = directory
         self.lock = Lock()
@@ -108,7 +113,8 @@ class SqueezeNet:
         self.labels = ()
         self.runtime = None
         self.info = ModelInfo(name="SqueezeNet 1.1", version="onnx-opset-7",
-                              sha256=MODEL_HASH, execution_provider="CPUExecutionProvider")
+                              sha256=MODEL_HASH, execution_provider="CPUExecutionProvider",
+                              model_id="squeezenet-1.1")
         if (directory / "squeezenet1.1-7.onnx").is_file() and (directory / "synset.txt").is_file():
             try:
                 # Initialize native dependencies on the application construction thread.
@@ -131,13 +137,15 @@ class SqueezeNet:
             try:
                 model = self._verified_file(self.directory / "squeezenet1.1-7.onnx", 4_956_208, MODEL_HASH)
                 labels = self._verified_file(self.directory / "synset.txt", 31_675, LABEL_HASH)
-                if self.runtime is None:
+                if self.runtime is None or importlib.util.find_spec("PIL") is None or importlib.util.find_spec("numpy") is None:
                     raise AnalysisError(503, "vision_dependencies",
                                         "Install the optional image-analysis requirements and restart FastAPI.")
+                if self.info.execution_provider not in self.runtime.get_available_providers():
+                    raise AnalysisError(503, "vision_dependencies", "The required CPU execution provider is unavailable.")
                 options = self.runtime.SessionOptions()
                 options.intra_op_num_threads = 1
                 options.inter_op_num_threads = 1
-                session = self.runtime.InferenceSession(model, sess_options=options, providers=["CPUExecutionProvider"])
+                session = self.runtime.InferenceSession(model, sess_options=options, providers=[self.info.execution_provider])
                 self.labels = tuple(tuple(line.split(" ", 1)) for line in labels.decode().splitlines())
                 self.session = session
             except AnalysisError:
@@ -163,9 +171,12 @@ class SqueezeNet:
         ]
 
 
-def preprocess(payload: bytearray, limits: ImageLimits):
+    def prepare(self, image, limits: ImageLimits):
+        return rgb_tensor(image, limits)
+
+
+def decode_image(payload: bytearray, limits: ImageLimits):
     try:
-        import numpy as np
         from PIL import Image, ImageOps, UnidentifiedImageError
     except ImportError as exc:
         raise AnalysisError(503, "vision_dependencies", "Install the optional image-analysis requirements.") from exc
@@ -197,15 +208,18 @@ def preprocess(payload: bytearray, limits: ImageLimits):
         raise AnalysisError(422, "image_decode", "The image is corrupt or incomplete.") from exc
 
     width, height = image.size
-    return rgb_tensor(image, limits), ImageMetadata(
+    return image, ImageMetadata(
         format=image_format, width=width, height=height, bytes=len(payload),
     )
 
 
 def rgb_tensor(image, limits: ImageLimits):
     """Apply the same SqueezeNet preprocessing to decoded images and video frames."""
-    import numpy as np
-    from PIL import Image
+    try:
+        import numpy as np
+        from PIL import Image
+    except ImportError as exc:
+        raise AnalysisError(503, "vision_dependencies", "Install the optional image-analysis requirements.") from exc
 
     width, height = image.size
     # Pillow's box resampling avoids allocating an extremely wide resized image.
@@ -232,7 +246,8 @@ class ImageAnalysis:
 
     def classify(self, payload: bytearray, top_k: int) -> ImageResult:
         started = perf_counter()
-        tensor, metadata = preprocess(payload, self.limits)
+        image, metadata = decode_image(payload, self.limits)
+        tensor = self.prepare(image)
         decoded = perf_counter()
         model = self.model.ready()
         inference_start = perf_counter()
@@ -240,7 +255,14 @@ class ImageAnalysis:
         done = perf_counter()
         return ImageResult(analysis_id=uuid4(), model=model, image=metadata, predictions=predictions,
                            preprocessing_ms=(decoded - started) * 1000, inference_ms=(done - inference_start) * 1000,
-                           total_ms=(done - started) * 1000)
+                           total_ms=(done - started) * 1000, limitations=self.limitations)
+
+    def prepare(self, image):
+        return self.model.prepare(image, self.limits)
+
+    @property
+    def limitations(self) -> tuple[str, ...]:
+        return getattr(self.model, "limitations", ("Model scores are uncalibrated outputs for the supplied sample.",))
 
     def predict(self, tensor, top_k: int) -> list[Prediction]:
         try:

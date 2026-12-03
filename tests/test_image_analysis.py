@@ -12,10 +12,12 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from src.app import create_app
-from src.image_analysis import AnalysisError, ImageAnalysis, ImageLimits, ModelInfo, Prediction, SqueezeNet, preprocess
+from src.image_analysis import AnalysisError, ImageAnalysis, ImageLimits, ModelInfo, Prediction, SqueezeNet, decode_image, rgb_tensor
 
 
 class StubClassifier:
+    prepare = staticmethod(rgb_tensor)
+
     def ready(self):
         return ModelInfo(name="test stub", version="test", sha256="", execution_provider="test")
 
@@ -48,7 +50,8 @@ def test_valid_image_and_ranked_response(format):
 
 
 def test_pixel_normalization_and_layout():
-    tensor, _ = preprocess(bytearray(image_bytes()), ImageLimits())
+    image, _ = decode_image(bytearray(image_bytes()), ImageLimits())
+    tensor = rgb_tensor(image, ImageLimits())
     assert tensor.flags.c_contiguous and tensor.dtype == np.float32
     assert tensor[0, :, 112, 112] == pytest.approx([(1-.485)/.229, -.456/.224, -.406/.225])
 

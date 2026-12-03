@@ -16,6 +16,7 @@ from src.analysis_history import Result
 from src.database import DatabaseError
 from src.image_analysis import AnalysisError, ModelInfo
 from src.video_analysis import VideoFrameResult, VideoResult
+from src.video_summary import VideoSummary, completed_summary, summarize
 
 logger = logging.getLogger(__name__)
 MediaKind = Literal["image", "video"]
@@ -34,6 +35,7 @@ class JobProgress(BaseModel):
     uploaded_bytes: int
     classified_units: int
     total_units: int | None
+    elapsed_seconds: float | None = None
 
 
 class JobStatus(BaseModel):
@@ -75,6 +77,13 @@ class FramePage(BaseModel):
     next_after_sequence: int
     has_more: bool
     frames: list[ProgressiveFrame]
+
+
+class JobVideoSummary(BaseModel):
+    job_id: UUID
+    state: JobState
+    revision: int
+    summary: VideoSummary
 
 
 @dataclass(frozen=True)
@@ -120,11 +129,13 @@ class Work:
         total = 1 if self.media_type == "image" else None
         if isinstance(self.result, VideoResult):
             total = self.result.analyzed_frames
+        elapsed = max(0, ((self.finished or utcnow()) - self.started).total_seconds()) if self.started else None
         return JobStatus(
             job_id=self.id, media_type=self.media_type, state=self.state, created_at=self.created,
             updated_at=self.updated, started_at=self.started, finished_at=self.finished,
             model=self.result.model if self.result is not None else self.model,
-            progress=JobProgress(stage=self.stage, uploaded_bytes=self.size, classified_units=self.units, total_units=total),
+            progress=JobProgress(stage=self.stage, uploaded_bytes=self.size, classified_units=self.units, total_units=total,
+                                 elapsed_seconds=elapsed),
             archive_requested=self.archive is not None, cancellation_requested=self.stop.is_set(),
             error=self.error, revision=self.revision,
         )
@@ -246,6 +257,21 @@ class MediaJobs:
             return FramePage(job_id=job_id, state=status.state, revision=status.revision,
                              total_available=len(frames), next_after_sequence=cursor, has_more=cursor < len(frames),
                              frames=[frame.model_copy(deep=True) for frame in batch])
+
+    def video_summary(self, job_id: UUID) -> JobVideoSummary:
+        with self._lock:
+            job = self._active.get(job_id)
+            if job is None:
+                record = self._terminal_record(job_id)
+                status, frames, result = record.status, record.frames, record.result
+            else:
+                status, frames, result = job.status(), tuple(job.frames), None
+        if status.media_type != "video":
+            raise AnalysisError(409, "job_not_video", "A video summary is available only for video jobs.")
+        summary = completed_summary(result) if isinstance(result, VideoResult) else summarize(
+            frames, status.model, "partial" if status.state in {"queued", "processing"} else "incomplete",
+        )
+        return JobVideoSummary(job_id=job_id, state=status.state, revision=status.revision, summary=summary)
 
     def cancel(self, job_id: UUID) -> JobStatus:
         with self._lock:

@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from src.app import create_app
-from src.image_analysis import AnalysisError, ImageAnalysis, ImageLimits, ModelInfo, Prediction, SqueezeNet
+from src.image_analysis import AnalysisError, ImageAnalysis, ImageLimits, ModelInfo, Prediction, SqueezeNet, rgb_tensor
 from src.video_analysis import VideoAnalysis, VideoLimits
 
 PAYLOAD = b"\x00\x00\x00\x18ftypisom" + bytes(12)
@@ -21,6 +21,8 @@ URL = "/api/video/classify?interval_seconds=1"
 
 
 class StubModel:
+    prepare = staticmethod(rgb_tensor)
+
     def ready(self):
         return ModelInfo(name="test", version="test", sha256="", execution_provider="test")
 

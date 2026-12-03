@@ -13,7 +13,8 @@ from src.analysis_history import requested_archive
 from src.api.routes_images import ImageErrorResponse
 from src.api.routes_video_analysis import VIDEO_TYPES
 from src.image_analysis import AnalysisError
-from src.media_jobs import FramePage, JobResult, JobStatus, Work
+from src.media_jobs import FramePage, JobResult, JobStatus, JobVideoSummary, Work
+from src.model_registry import ModelCatalog
 
 router = APIRouter(prefix="/api/analysis/jobs", tags=["background media analysis"])
 IMAGE_TYPES = ("image/jpeg", "image/png")
@@ -40,6 +41,11 @@ def media_limits(request: Request) -> MediaLimits:
                        video_duration_seconds=video.duration, video_samples=video.frames,
                        video_decode_frames=video.decode_frames, video_timeout_seconds=video.timeout,
                        reserve_bytes=video.reserve_bytes)
+
+
+@router.get("/models")
+async def media_models(request: Request) -> ModelCatalog:
+    return await request.app.state.model_registry.discover(request.app.state.video_analysis.decoder is not None)
 
 
 async def discard_rejected_body(request: Request, maximum: int) -> None:
@@ -218,6 +224,11 @@ def job_status(job_id: UUID, request: Request) -> JobStatus:
 @router.get("/{job_id}/result", responses={code: {"model": ImageErrorResponse} for code in (404, 409)})
 def job_result(job_id: UUID, request: Request) -> JobResult:
     return request.app.state.media_jobs.result(job_id)
+
+
+@router.get("/{job_id}/summary", responses={code: {"model": ImageErrorResponse} for code in (404, 409)})
+def job_video_summary(job_id: UUID, request: Request) -> JobVideoSummary:
+    return request.app.state.media_jobs.video_summary(job_id)
 
 
 @router.get("/{job_id}/frames", responses={code: {"model": ImageErrorResponse} for code in (404, 409)})

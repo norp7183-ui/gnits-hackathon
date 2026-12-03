@@ -80,8 +80,12 @@ class Workspace:
     history: dict | None = None
     history_offset: int = 0
     history_detail: dict | None = None
+    history_summary: dict | None = None
     history_error: str | None = None
     limits: dict | None = None
+    summary: dict | None = None
+    model_catalog: dict | None = None
+    model_error: str | None = None
 
     @property
     def active(self):
@@ -160,6 +164,9 @@ class Workspace:
                 self.result = api.call(self.job_url + "/result")
                 if self.result["archived"]:
                     self.load_history(api, 0)
+            if self.job["media_type"] == "video" and (self.cursor or self.result):
+                if self.summary is None or self.summary["revision"] != self.job["revision"] or force:
+                    self.summary = self.optional_summary(api, self.job_url + "/summary")
         except MediaError as exc:
             self.expired = exc.status == 404
             self.poll_error = ("This job expired or was lost after a backend restart. Archived results can still be searched."
@@ -186,14 +193,26 @@ class Workspace:
             self.history_error = f"History unavailable. {exc}"
             return
         self.history, self.history_offset, self.history_detail = page, offset, None
+        self.history_summary = None
 
     def load_detail(self, api, analysis_id):
         self.history_error = None
+        self.history_summary = None
         try:
             self.history_detail = api.call(f"{HISTORY}/{analysis_id}")
         except MediaError as exc:
             self.history_detail = None
             self.history_error = f"Could not load that analysis. {exc}"
+        else:
+            if self.history_detail["result"]["kind"] == "video_frame_classification":
+                self.history_summary = self.optional_summary(api, f"{HISTORY}/{analysis_id}/summary")
+
+    @staticmethod
+    def optional_summary(api, path):
+        try:
+            return api.call(path)
+        except MediaError:
+            return None
 
 
 def _model(model):
@@ -205,7 +224,7 @@ def _predictions(predictions):
     st.table([{"Rank": rank, "Label": row["label"], "Model score": f"{row['score']:.4f}"}
               for rank, row in enumerate(predictions, 1)])
     if predictions and predictions[0]["score"] < .30:
-        st.caption("Low top score (below 0.30). Inspect the source before relying on this label. Model scores are uncalibrated.")
+        st.caption("Low top score by a display heuristic (below 0.30). Model scores are uncalibrated.")
 
 
 def _sample_label(sequence, sample):
@@ -216,12 +235,16 @@ def _result(result, *, archived_detail=False):
     st.caption(f"Analysis ID {result['analysis_id']} · Genuine local classification")
     _model(result["model"])
     st.caption(f"Processing took {result['total_ms'] / 1000:.2f} s inside the classifier.")
+    if result.get("limitations"):
+        st.caption(" ".join(result["limitations"]))
     if result["kind"] == "image_classification":
         image = result["image"]
-        st.caption(f"Image · {image['width']} × {image['height']}")
+        st.caption(f"{image['format']} · {image['width']} × {image['height']} · {image['bytes']:,} bytes")
         _predictions(result["predictions"])
     else:
-        st.caption(f"Video · {result['video']['duration_seconds']:.2f} s · {result['analyzed_frames']} classified samples · Source-relative timestamps")
+        video = result["video"]
+        st.caption(f"{video['container']} · {video['width']} × {video['height']} · {video['bytes']:,} bytes · "
+                   f"{video['duration_seconds']:.2f} s · {result['analyzed_frames']} classified samples")
         if archived_detail:
             frames = result["frames"]
             selected = st.selectbox("Archived video sample", range(1, len(frames) + 1),
@@ -229,6 +252,27 @@ def _result(result, *, archived_detail=False):
                                     key=f"media_history_sample_{result['analysis_id']}") if frames else None
             if selected is not None:
                 _predictions(frames[selected - 1]["predictions"])
+
+
+def _video_summary(summary, *, archive=False):
+    if summary is None:
+        st.caption("Video summary unavailable. Individual samples remain available.")
+        return
+    with st.expander("Archived video summary" if archive else "Sampled video summary", expanded=not archive):
+        st.caption(f"{summary['completeness'].capitalize()} · {summary['classified_samples']} classified samples")
+        start, end = summary["first_timestamp_seconds"], summary["last_timestamp_seconds"]
+        if start is not None and end is not None:
+            st.caption(f"Observed timestamps {start:.3f}–{end:.3f} s. Shares and means use ranked samples only.")
+        labels = summary["first_ranked_labels"]
+        if labels:
+            st.table([{"First-ranked label": row["label"], "Samples": row["count"],
+                       "Share of ranked samples": f"{row['fraction_of_ranked_samples']:.1%}",
+                       "Mean score when first": f"{row['mean_score']:.4f}"} for row in labels])
+            st.table([{"Sample": row["sample_number"], "Time (s)": f"{row['timestamp_seconds']:.3f}",
+                       "Top score": f"{row['first_prediction']['score']:.4f}", "Label": row["first_prediction"]["label"]}
+                      for row in summary["highest_scoring_observations"]])
+        else:
+            st.caption("No ranked predictions are available for these samples.")
 
 
 def _history(workspace, api):
@@ -261,7 +305,10 @@ def _history(workspace, api):
     if workspace.history_error:
         st.warning(workspace.history_error)
     if workspace.history_detail is not None:
-        _result(workspace.history_detail["result"], archived_detail=True)
+        result = workspace.history_detail["result"]
+        _result(result, archived_detail=True)
+        if result["kind"] == "video_frame_classification":
+            _video_summary(workspace.history_summary, archive=True)
 
 
 def _preview(workspace):
@@ -309,6 +356,11 @@ def _job(workspace, api):
             st.error(f"{error['message']} ({error['code']})")
         if job["media_type"] == "video":
             st.write(f"Received {workspace.cursor} sampled predictions.")
+            if job["progress"]["classified_units"] > workspace.cursor:
+                st.caption(f"Backend has classified {job['progress']['classified_units']} samples. More predictions are available.")
+            elapsed = job["progress"].get("elapsed_seconds")
+            if elapsed is not None:
+                st.caption(f"Elapsed job processing · {elapsed:.1f} s")
             if workspace.active:
                 st.caption("The total sample count is unknown while processing.")
             if workspace.samples:
@@ -339,6 +391,9 @@ def _job(workspace, api):
             st.success("Classification result available.")
             st.caption("Archived" if workspace.result["archived"] else "Transient result")
             _result(workspace.result["result"])
+        if job["media_type"] == "video" and (workspace.samples or workspace.result):
+            snapshot = workspace.summary
+            _video_summary(snapshot["summary"] if snapshot and snapshot["state"] == job["state"] else None)
         if auto_poll and not workspace.needs_poll:
             st.rerun()
 
@@ -352,6 +407,24 @@ def render_media_analysis(base_url):
         st.session_state.media_workspace = Workspace()
     workspace = st.session_state.media_workspace
     api = MediaAPI(base_url)
+    if st.button("Check model availability"):
+        workspace.model_catalog = None
+        workspace.model_error = None
+        try:
+            workspace.model_catalog = api.call(JOBS + "/models")
+        except MediaError as exc:
+            workspace.model_error = f"Model discovery unavailable. {exc}"
+    if workspace.model_error:
+        st.warning(workspace.model_error)
+    if workspace.model_catalog is not None:
+        for model in workspace.model_catalog["models"]:
+            name = model["descriptor"]["identity"]["name"]
+            availability = model["availability"].replace("_", " ")
+            st.caption(f"{name} · {availability.capitalize()}")
+            if model["message"]:
+                st.caption(model["message"])
+        for capability in workspace.model_catalog["planned"]:
+            st.caption(f"Planned · {capability['name']}")
     if workspace.limits is None:
         try:
             workspace.limits = api.call(JOBS + "/limits")

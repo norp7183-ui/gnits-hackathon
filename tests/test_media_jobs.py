@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 import src.media_jobs as media_jobs
 from src.app import create_app
-from src.image_analysis import ImageAnalysis, ImageLimits, SqueezeNet
+from src.image_analysis import AnalysisError, ImageAnalysis, ImageLimits, SqueezeNet
 from src.video_analysis import VideoAnalysis, VideoLimits, VideoResult
 from test_image_analysis import StubClassifier, image_bytes
 from test_video_analysis import FakeDecoder, HEADERS, PAYLOAD
@@ -74,12 +74,20 @@ def test_analysis_progress_result_sync_and_archive_compatibility(app, kind):
             assert client.get(url + "/result").json() == envelope
         assert len(client.get(history).json()["items"]) == 1
         assert client.post(url + "/cancel").json() == done
+        assert done["progress"]["elapsed_seconds"] >= 0
         if kind == "video":
             assert [row["timestamp_seconds"] for row in result["frames"]] == [0, 1.05, 2.15]
             page = client.get(url + "/frames").json()
             assert page["state"] == "completed" and page["revision"] == done["revision"]
             assert [{key: frame[key] for key in ("timestamp_seconds", "predictions")} for frame in page["frames"]] == result["frames"]
             assert list(app.state.video_analysis.scratch.iterdir()) == []
+            summary = client.get(url + "/summary").json()
+            assert summary["state"] == "completed" and summary["revision"] == done["revision"]
+            assert summary["summary"] == client.get(f"{history}/{result['analysis_id']}/summary").json()
+            assert summary["summary"]["classified_samples"] == 3
+        else:
+            assert client.get(url + "/summary").status_code == 409
+            assert client.get(f"{history}/{result['analysis_id']}/summary").status_code == 409
         synchronous = client.post(f"/api/{'images' if kind == 'image' else 'video'}/classify", params=params,
                                   content=image_bytes() if kind == "image" else PAYLOAD,
                                   headers=PNG if kind == "image" else HEADERS)
@@ -88,7 +96,7 @@ def test_analysis_progress_result_sync_and_archive_compatibility(app, kind):
         assert synchronous.json()["kind"] == result["kind"]
 
 
-def test_invalid_failures_and_missing_model(app, tmp_path):
+def test_invalid_failures_and_missing_model(app, tmp_path, monkeypatch):
     with TestClient(app) as client:
         limits = client.get(ROOT + "/limits").json()
         assert limits["video_bytes"] == 80 * 1024 * 1024 and limits["video_samples"] == 32
@@ -110,9 +118,23 @@ def test_invalid_failures_and_missing_model(app, tmp_path):
         assert state["error"]["code"] == "video_decode" and client.get(url + "/result").status_code == 409
         assert list(video.scratch.iterdir()) == []
         app.state.image_analysis.model = SqueezeNet(tmp_path / "missing")
+        discovered = client.get(ROOT + "/models").json()
+        assert discovered["default_model_id"] == "squeezenet-1.1"
+        assert discovered["models"][0]["availability"] == "missing_assets"
+        assert {row["task"] for row in discovered["planned"]} == {"classification", "segmentation"}
+        assert str(tmp_path) not in str(discovered)
         url = submit(client)
         state = poll(client, url, lambda row: row["state"] == "failed")
         assert state["error"]["code"] == "model_missing" and state["model"]["name"] == "SqueezeNet 1.1"
+        (app.state.image_analysis.model.directory).mkdir()
+        (app.state.image_analysis.model.directory / "squeezenet1.1-7.onnx").write_bytes(b"bad")
+        assert client.get(ROOT + "/models").json()["models"][0]["availability"] == "corrupt_assets"
+
+        def missing_runtime():
+            raise AnalysisError(503, "vision_dependencies", "The required CPU execution provider is unavailable.")
+
+        monkeypatch.setattr(app.state.image_analysis.model, "ready", missing_runtime)
+        assert client.get(ROOT + "/models").json()["models"][0]["availability"] == "unsupported_runtime"
 
 
 def test_concurrent_admission_queued_cancellation_and_shutdown(app):
@@ -161,6 +183,8 @@ def test_video_progress_and_cancellation_wait_for_native_call(app, monkeypatch):
             assert entered.wait(5)
             before = client.get(url).json()
             assert before["progress"]["classified_units"] == 1 and before["progress"]["total_units"] is None
+            assert before["progress"]["elapsed_seconds"] >= 0
+            assert client.get(url + "/summary").json()["summary"]["completeness"] == "partial"
             page = client.get(url + "/frames").json()
             assert page["state"] == "processing" and page["total_available"] == 1
             cancelled = client.post(url + "/cancel").json()
@@ -173,6 +197,8 @@ def test_video_progress_and_cancellation_wait_for_native_call(app, monkeypatch):
         assert end["state"] == "cancelled" and end["progress"]["classified_units"] == 1
         retained = client.get(url + "/frames").json()
         assert retained["state"] == "cancelled" and retained["frames"] == page["frames"]
+        incomplete = client.get(url + "/summary").json()["summary"]
+        assert incomplete["completeness"] == "incomplete" and incomplete["classified_samples"] == 1
         assert client.get(url + "/result").status_code == 409
         assert list(app.state.video_analysis.scratch.iterdir()) == []
         assert client.get("/api/analysis/history").json()["items"] == []

@@ -36,6 +36,7 @@ from src.simulation import SimulationService
 from src.database import DEFAULT_PATH, DatabaseError, SQLiteWorkspace
 from src.workspace import Workspace
 from src.media_jobs import MediaJobs
+from src.model_registry import ModelRegistry
 
 
 def model_directory(default: Path, staging: Path, override: str | None) -> Path:
@@ -156,6 +157,7 @@ def create_app(mission_manager: MissionManager | None = None, *, database_path: 
     app.include_router(video_analysis_router)
     app.include_router(analysis_history_router)
     app.state.media_jobs = media_jobs
+    app.state.model_registry = ModelRegistry(app.state.image_analysis)
     app.include_router(media_jobs_router)
 
     return app

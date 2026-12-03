@@ -15,7 +15,7 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel
 
-from src.image_analysis import AnalysisError, ImageAnalysis, ModelInfo, Prediction, rgb_tensor
+from src.image_analysis import AnalysisError, ImageAnalysis, ModelInfo, Prediction
 
 SCRATCH = Path(__file__).resolve().parent.parent / "data" / "local" / "video-scratch"
 
@@ -215,7 +215,7 @@ class VideoAnalysis:
             previous = timestamp
             if timestamp + 0.000001 >= next_time:
                 before = perf_counter()
-                tensor = rgb_tensor(frame.to_image(), self.images.limits)
+                tensor = self.images.prepare(frame.to_image())
                 ready_at = perf_counter()
                 predictions = self.images.predict(tensor, top_k)
                 finished = perf_counter()
@@ -241,4 +241,5 @@ class VideoAnalysis:
                 for key, count in totals.most_common()
             ], decoding_ms=decoded_ms, preprocessing_ms=preprocess_ms, inference_ms=inference_ms,
             total_ms=(perf_counter() - started) * 1000, temporary_bytes=metadata.bytes,
+            limitations=(*self.images.limitations, "Only sampled moments were classified. Label frequencies count sampled frames."),
         )

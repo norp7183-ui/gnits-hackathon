@@ -70,6 +70,8 @@ def test_workspace_real_api_and_streamlit_reruns(tmp_path, monkeypatch):
             if kind == "video":
                 sequences = [sample["sequence"] for sample in workspace.samples]
                 assert sequences == [1, 2, 3]
+                assert workspace.summary["summary"]["completeness"] == "complete"
+                assert workspace.summary["summary"]["ranked_samples"] == 3
                 next(item for item in view.selectbox if item.label == "Video sample").set_value(2).run()
                 view.sidebar.radio[0].set_value("Dashboard").run()
                 view.sidebar.radio[0].set_value("Video Analysis").run()
@@ -89,6 +91,7 @@ def test_workspace_real_api_and_streamlit_reruns(tmp_path, monkeypatch):
         chooser.select(chooser.options[0]).run()
         button(view, "Open archived result").click().run()
         assert view.session_state.media_workspace.history_detail["result"]["kind"] == "video_frame_classification"
+        assert view.session_state.media_workspace.history_summary["classified_samples"] == 3
         assert submissions == ["image", "video"]
         assert list(video.scratch.iterdir()) == []
 
@@ -151,17 +154,19 @@ def test_workspace_deduplicates_cursor_and_paginates_history():
             self.calls.append((path, params))
             if path.endswith("/frames"):
                 return {"frames": [{"sequence": 2}, {"sequence": 3}, {"sequence": 3}]}
+            if path.endswith("/summary"):
+                raise MediaError("unavailable", 404)
             if path.endswith("/history"):
                 if params["offset"] > 10:
                     raise MediaError("unavailable", 503)
                 return {"items": [{"analysis_id": "id"}], "next_offset": 10 if params["offset"] == 0 else None}
             return {"job_id": "job", "media_type": "video", "state": "processing",
-                    "progress": {"classified_units": 3}}
+                    "revision": 1, "progress": {"classified_units": 3}}
 
     workspace, api = Workspace(cursor=2, samples=[{"sequence": 2}]), Client()
     workspace.job = api.call("/initial")
     workspace.poll(api, force=True)
-    assert api.calls[-1][1] == {"after_sequence": 2, "limit": 12}
+    assert next(params for path, params in api.calls if path.endswith("/frames")) == {"after_sequence": 2, "limit": 12}
     assert workspace.cursor == 3 and workspace.samples == [{"sequence": 2}, {"sequence": 3}]
     workspace.poll(api, force=True)
     assert not api.calls[-1][0].endswith("/frames")
