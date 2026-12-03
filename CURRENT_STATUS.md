@@ -1,5 +1,7 @@
 # Current Status — AURORA UAV Intelligence Platform
 
+The [background media job foundation](BACKGROUND_ANALYSIS_API.md) implements bounded uploads, status, cancellation and final results with the existing CPU classifier. Specialized recognition and the dataset quality gates remain unchanged.
+
 The [parallel system verification](SYSTEM_VERIFICATION.md) records current browser evidence, SQLite recovery and two fallback status-text corrections. See the [frontend integration handoff](FRONTEND_INTEGRATION.md) for the remaining client dependencies.
 
 The [full audit](PROJECT_FULL_AUDIT_2026-12-03.md) retains the earlier browser evidence, verifies a partial simulation-status correction, and records the measured local runtime and remaining acceptance gaps.

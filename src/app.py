@@ -1,5 +1,7 @@
 """AURORA FastAPI application entry point."""
 
+import asyncio
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 import logging
 import os
@@ -24,21 +26,34 @@ from src.api.routes_simulation import register_simulation_routes
 from src.api.routes_images import analysis_error, router as images_router
 from src.api.routes_video_analysis import router as video_analysis_router
 from src.api.routes_analysis_history import router as analysis_history_router
+from src.api.routes_media_jobs import router as media_jobs_router
 from src.analysis_history import AnalysisArchive
 from src.image_analysis import MODEL_DIR, AnalysisError, ImageAnalysis, ImageLimits, SqueezeNet
 from src.video_analysis import SCRATCH, VideoAnalysis, VideoLimits
 from src.simulation import SimulationService
 from src.database import DEFAULT_PATH, DatabaseError, SQLiteWorkspace
 from src.workspace import Workspace
+from src.media_jobs import MediaJobs
 
 
 def create_app(mission_manager: MissionManager | None = None, *, database_path: Path | None = None,
                image_analysis: ImageAnalysis | None = None, video_analysis: VideoAnalysis | None = None) -> FastAPI:
     """Create and configure the AURORA FastAPI application."""
+    media_jobs = MediaJobs()
+
+    @asynccontextmanager
+    async def lifespan(_app):
+        media_jobs.start()
+        try:
+            yield
+        finally:
+            await asyncio.to_thread(media_jobs.close)
+
     app = FastAPI(
         title=settings.app_name,
         description=settings.app_title,
         version="0.3.0",
+        lifespan=lifespan,
     )
 
     app.add_middleware(
@@ -114,6 +129,8 @@ def create_app(mission_manager: MissionManager | None = None, *, database_path: 
     )
     app.include_router(video_analysis_router)
     app.include_router(analysis_history_router)
+    app.state.media_jobs = media_jobs
+    app.include_router(media_jobs_router)
 
     return app
 

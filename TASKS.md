@@ -1,5 +1,8 @@
 # Task Tracker — AURORA UAV Intelligence Platform
 
+- [x] [Background media job foundation](BACKGROUND_ANALYSIS_API.md) with bounded inference, status and cancellation.
+- [ ] After approval, verify the teammate client's upload, polling and results. Keep incremental predictions and playback integration staged separately.
+
 - [x] [Parallel system verification](SYSTEM_VERIFICATION.md) of existing civilian workflows, isolated recovery and fallback status wording.
 - [x] [Project-wide audit and diagnostics](PROJECT_FULL_AUDIT_2026-12-03.md) with a complete requirements snapshot and findings register.
 - [ ] Verify the replacement client against the [current frontend contracts](FRONTEND_INTEGRATION.md) after its owner supplies run settings. Keep operator checks and approval gates open.

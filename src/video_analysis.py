@@ -8,9 +8,9 @@ import tempfile
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
-from threading import BoundedSemaphore, Event
+from threading import BoundedSemaphore
 from time import perf_counter
-from typing import BinaryIO, Literal
+from typing import BinaryIO, Callable, Literal, Protocol
 from uuid import UUID, uuid4
 
 from pydantic import BaseModel
@@ -18,6 +18,10 @@ from pydantic import BaseModel
 from src.image_analysis import AnalysisError, ImageAnalysis, ModelInfo, Prediction, rgb_tensor
 
 SCRATCH = Path(__file__).resolve().parent.parent / "data" / "local" / "video-scratch"
+
+
+class StopSignal(Protocol):
+    def is_set(self) -> bool: ...
 
 
 @dataclass(frozen=True)
@@ -124,13 +128,17 @@ class VideoAnalysis:
             raise AnalysisError(413, "video_dimensions", "Video exceeds the allowed frame dimensions or pixel count.")
 
     @staticmethod
-    def _check_cancelled(stop: Event) -> None:
+    def _check_cancelled(stop: StopSignal) -> None:
         if stop.is_set():
             raise AnalysisError(504, "video_cancelled", "Video analysis was cancelled before completion.")
 
-    def classify(self, upload: BinaryIO, size: int, interval: float, top_k: int, stop: Event) -> VideoResult:
+    def classify(self, upload: BinaryIO, size: int, interval: float, top_k: int, stop: StopSignal,
+                 *, on_frame: Callable[[], None] | None = None,
+                 acquire_model: Callable[[BoundedSemaphore], None] | None = None) -> VideoResult:
         started = perf_counter()
-        if not self.images.slots.acquire(blocking=False):
+        if acquire_model is not None:
+            acquire_model(self.images.slots)
+        elif not self.images.slots.acquire(blocking=False):
             raise AnalysisError(429, "image_busy", "The shared model is busy. Retry later.")
         try:
             self._check_cancelled(stop)
@@ -168,13 +176,14 @@ class VideoAnalysis:
                     self._check_cancelled(stop)
                     model = self.images.model.ready()
                     return self._classify_frames(container, stream, metadata, model, interval, top_k, stop,
-                                                 started, decoded_ms)
+                                                 started, decoded_ms, on_frame)
             except self.decoder.error.FFmpegError as exc:
                 raise AnalysisError(422, "video_decode", "The video could not be decoded safely.") from exc
         finally:
             self.images.slots.release()
 
-    def _classify_frames(self, container, stream, metadata, model, interval, top_k, stop, started, decoded_ms):
+    def _classify_frames(self, container, stream, metadata, model, interval, top_k, stop, started, decoded_ms,
+                         on_frame=None):
         rows = []
         totals = Counter()
         preprocess_ms = inference_ms = 0.0
@@ -211,6 +220,8 @@ class VideoAnalysis:
                 preprocess_ms += (ready_at - before) * 1000
                 inference_ms += (finished - ready_at) * 1000
                 rows.append(VideoFrameResult(timestamp_seconds=round(max(0, timestamp), 6), predictions=predictions))
+                if on_frame is not None:
+                    on_frame()
                 label = predictions[0]
                 totals[(label.class_id, label.label)] += 1
                 next_time = (math.floor((timestamp + 0.000001) / interval) + 1) * interval

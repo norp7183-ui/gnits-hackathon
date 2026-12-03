@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-03] — Background Media Analysis Foundation
+
+- Added bounded process-local image and video jobs reusing the synchronous CPU classifier and optional SQLite history. Added status, counted sample progress, cancellation, result retrieval and cleanup tests.
+- Published the [background API contract](BACKGROUND_ANALYSIS_API.md). Reviewer C, Phase 8E.3, specialized evaluation and progressive playback remain separate.
+
 ## [2026-12-03] — Full Project Audit and Diagnostics
 
 - Added the [full audit](PROJECT_FULL_AUDIT_2026-12-03.md), measured runtime/storage evidence, requirements matrix, findings and integration readiness.

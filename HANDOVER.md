@@ -1,5 +1,7 @@
 # 🔄 Project Handover — Single Source of Truth
 
+Use the [background media job API](BACKGROUND_ANALYSIS_API.md) for the additive model-independent 8E.6 engineering work. Continue to hold Phase 8E.3 until the dataset gates and separate approval are satisfied.
+
 See the latest [system verification](SYSTEM_VERIFICATION.md) and [frontend integration handoff](FRONTEND_INTEGRATION.md) for tested fallback behavior, SQLite recovery and existing API contracts.
 
 The [full audit](PROJECT_FULL_AUDIT_2026-12-03.md) adds diagnostics, the 30-ID requirements matrix, severity-rated findings and the integration acceptance gate.
