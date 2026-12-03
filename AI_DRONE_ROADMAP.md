@@ -1,6 +1,6 @@
 # Phase 8E.2 drone-first visual intelligence plan
 
-Status as of 3 December 2026 — planning complete, acquisition and implementation await separate approval. [Master requirements](MASTER_REQUIREMENTS.md) · [Prior feasibility evidence](AI_FEASIBILITY.md) · [Existing API guides](ARCHITECTURE.md)
+Status as of 3 December 2026 — planning complete and the approved [bounded drone pilot](AI_DRONE_PILOT.md) is prepared. Label review and independent partitions remain open. The research estimates below preserve the planning baseline. [Master requirements](MASTER_REQUIREMENTS.md) · [Prior feasibility evidence](AI_FEASIBILITY.md) · [Existing API guides](ARCHITECTURE.md)
 
 ## Current implementation
 

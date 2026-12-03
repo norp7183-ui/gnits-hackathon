@@ -13,7 +13,7 @@
 - **Phase 4 — Geospatial Intelligence Core Functionality:** All seven primary operator browser checks passed, including polygon vertex editing. Final integration regression remains pending.
 - **Phase 5 — Mission Management:** Operator verified mission management and the create-form reset.
 - **Git / GitHub Continuity:** ✅ Live (`https://github.com/norp7183-ui/gnits-hackathon`, intentionally public)
-- **Development gate:** [Revised drone-first planning](AI_DRONE_ROADMAP.md) is complete. EuroSAT is accepted as supplementary. NAIP is optional. Phase 8E.2B remains open for a separately approved drone image/video pilot. Phase 8E.3 requires separate approval.
+- **Development gate:** [Bounded drone pilot](AI_DRONE_PILOT.md) acquisition and preparation finished with five stills and two clips. All are exploratory and labels await review. Separate grouped pools and independent holdouts remain open. EuroSAT remains supplementary and NAIP optional. Phase 8E.3 requires separate approval.
 - **Project Guardian audit:** Complete. The first unattended run after the repairs started at 00:42:02 IST on 2026-12-02, returned result `0`, and independently verified the live GitHub branch. The 15-minute task remains active.
 - **Phase 6A — Dynamic Virtual Fleet Management:** Complete. The operator confirmed all nine browser checks passed.
 - **Phase 6B — Multi-Mission Coordination:** Complete. The operator verified assignments, concurrent missions, history, cleanup, and backend availability handling.
