@@ -4,6 +4,8 @@ Use the [background media job API](BACKGROUND_ANALYSIS_API.md) for the additive 
 
 The [progressive video cursor and playback contract](BACKGROUND_ANALYSIS_API.md#progressive-video-samples) are ready for client verification. Fetch the terminal page after processing ends and keep any failed or cancelled partial results visibly incomplete.
 
+The [Streamlit reference workspace](MEDIA_WORKSPACE.md) implements the media workflow under Video Analysis. Keep the replacement branch independent. Streamlit preview starts use whole seconds while displayed sample times remain source-relative and precise.
+
 See the latest [system verification](SYSTEM_VERIFICATION.md) and [frontend integration handoff](FRONTEND_INTEGRATION.md) for tested fallback behavior, SQLite recovery and existing API contracts.
 
 The [full audit](PROJECT_FULL_AUDIT_2026-12-03.md) adds diagnostics, the 30-ID requirements matrix, severity-rated findings and the integration acceptance gate.

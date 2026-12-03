@@ -2,6 +2,7 @@
 
 - [x] [Background media job foundation](BACKGROUND_ANALYSIS_API.md) with bounded inference, status and cancellation.
 - [x] [Progressive sampled video results](BACKGROUND_ANALYSIS_API.md#progressive-video-samples) with cursor polling and terminal partial evidence.
+- [x] [Streamlit media reference workspace](MEDIA_WORKSPACE.md) for uploads, progressive review and archive history.
 - [ ] After approval, verify the teammate client's upload, progressive polling, cancellation, results and playback timestamp alignment.
 
 - [x] [Parallel system verification](SYSTEM_VERIFICATION.md) of existing civilian workflows, isolated recovery and fallback status wording.

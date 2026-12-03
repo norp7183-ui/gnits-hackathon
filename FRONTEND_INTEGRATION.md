@@ -28,6 +28,6 @@ Example optional-model response is HTTP 503 with `{"detail":{"code":"model_missi
 
 ## Remaining client integration
 
-The Streamlit Video Analysis and UAV Simulation screens use legacy endpoints. They lack the implemented media upload and history workflows and the modern playback, incident and safety controls. Legacy `GET /api/video/status` reports stub readiness. Use the model endpoint and classifier routes above for actual media integration.
+The [Streamlit media workspace](MEDIA_WORKSPACE.md) is a reference client for uploads, status/cancellation, progressive video samples, timestamp review and archive history. The UAV Simulation fallback still uses legacy display endpoints and lacks the modern playback, incident and safety controls. Legacy `GET /api/video/status` reports stub readiness. Use the model endpoint and classifier routes above for actual media integration.
 
 Confirm the new client's local command, port and environment convention with its owner. Then verify media submission and archive views, scripted simulation and incident/safety controls, offline/retry and restart behavior before replacement. [Simulation API](SIMULATION_API.md) · [Incident API](INCIDENT_API.md) · [Safety API](SAFETY_API.md) · [SQLite guide](DATABASE_GUIDE.md)

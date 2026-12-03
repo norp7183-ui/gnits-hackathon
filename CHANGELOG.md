@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-03] — Functional Media Analysis Reference Workspace
+
+- Connected Streamlit Video Analysis to explicit background submission, progressive samples, cancellation and paginated SQLite history.
+- Added a [timestamp review workflow](MEDIA_WORKSPACE.md) using the existing player and whole-second preview starts. No replacement frontend or specialized model work was started.
+
 ## [2026-12-03] — Progressive Sampled Video Analysis
 
 - Added cursor paging for completed sampled frames while a background video job runs. Preserved final results, archive schemas, media limits and cancellation semantics.

@@ -1,0 +1,354 @@
+"""Streamlit reference client for local environmental media analysis."""
+
+from dataclasses import dataclass, field
+from pathlib import Path
+from time import monotonic
+from uuid import UUID
+
+import requests
+import streamlit as st
+
+JOBS = "/api/analysis/jobs"
+HISTORY = "/api/analysis/history"
+MIB = 1024 * 1024
+TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+         ".mp4": "video/mp4", ".webm": "video/webm"}
+ACTIVE = {"queued", "processing"}
+PAGE_SIZE = 10
+SAMPLE_CACHE = 120
+
+
+class MediaError(Exception):
+    def __init__(self, message, status=None, code=None):
+        super().__init__(message)
+        self.status = status
+        self.code = code
+
+
+class MediaAPI:
+    def __init__(self, base_url):
+        self.base_url = base_url.rstrip("/")
+
+    def call(self, path, *, method="GET", params=None, body=None, mime=None, expected=200):
+        try:
+            response = requests.request(
+                method, self.base_url + path, params=params, data=body,
+                headers={"Content-Type": mime} if mime else None,
+                timeout=(3, 35 if body is not None else 5),
+            )
+        except requests.RequestException as exc:
+            raise MediaError("The backend connection failed or timed out.") from exc
+        try:
+            payload = response.json()
+        except ValueError:
+            payload = None
+        if response.status_code != expected:
+            detail = payload.get("detail") if isinstance(payload, dict) else None
+            code = None
+            if isinstance(detail, dict):
+                code, detail = detail.get("code"), detail.get("message")
+            elif isinstance(detail, list):
+                detail = " ".join(item.get("msg", "") for item in detail if isinstance(item, dict))
+            raise MediaError(f"HTTP {response.status_code}: {detail or response.reason or 'Request rejected'}",
+                             response.status_code, code)
+        if not isinstance(payload, dict):
+            raise MediaError("The backend returned an unreadable response.")
+        return payload
+
+
+@dataclass
+class Workspace:
+    upload_key: int = 0
+    media: bytes | None = None
+    name: str = ""
+    mime: str = ""
+    job: dict | None = None
+    cursor: int = 0
+    samples: list[dict] = field(default_factory=list)
+    result: dict | None = None
+    expired: bool = False
+    uncertain: bool = False
+    action_error: str | None = None
+    poll_error: str | None = None
+    next_poll: float = 0
+    backoff: int = 2
+    preview_start: int = 0
+    history: dict | None = None
+    history_offset: int = 0
+    history_detail: dict | None = None
+    history_error: str | None = None
+
+    @property
+    def active(self):
+        return not self.expired and self.job is not None and self.job["state"] in ACTIVE
+
+    @property
+    def has_unread_samples(self):
+        return (self.job is not None and self.job["media_type"] == "video" and
+                self.job["progress"]["classified_units"] > self.cursor)
+
+    @property
+    def needs_poll(self):
+        return not self.expired and self.job is not None and (
+            self.active or self.has_unread_samples or (self.job["state"] == "completed" and self.result is None)
+        )
+
+    @property
+    def job_url(self):
+        return f"{JOBS}/{self.job['job_id']}"
+
+    def submit(self, api, *, name, mime, data, archive, interval):
+        if self.job is not None or self.uncertain:
+            return
+        self.action_error = None
+        kind = mime.split("/", 1)[0]
+        params = {"archive": archive}
+        if kind == "video":
+            params["interval_seconds"] = interval
+        try:
+            job = api.call(f"{JOBS}/{kind}", method="POST", params=params, body=data, mime=mime, expected=202)
+            try:
+                UUID(job["job_id"])
+                if job["media_type"] != kind or job["state"] != "queued" or not isinstance(job["progress"], dict):
+                    raise ValueError
+            except (KeyError, TypeError, AttributeError, ValueError) as exc:
+                raise MediaError("The backend did not return a usable job receipt.") from exc
+        except MediaError as exc:
+            self.uncertain = exc.status is None or (exc.status >= 500 and not exc.code)
+            suffix = (" No job ID was confirmed. Clear the workspace before deliberately submitting again."
+                      if self.uncertain else " The upload was rejected.")
+            self.action_error = str(exc) + suffix
+            return
+        self.job = job
+        self.media, self.name, self.mime = data, name, mime
+
+    def poll(self, api, *, force=False):
+        if self.job is None or self.expired or (not force and (not self.needs_poll or monotonic() < self.next_poll)):
+            return
+        try:
+            self.job = api.call(self.job_url)
+            if self.has_unread_samples:
+                page = api.call(self.job_url + "/frames", params={"after_sequence": self.cursor, "limit": 12})
+                # Only apply the contiguous new prefix, including during repeated responses.
+                for sample in page["frames"]:
+                    sequence = sample["sequence"]
+                    if sequence <= self.cursor:
+                        continue
+                    if sequence != self.cursor + 1:
+                        raise MediaError("The video sample page was incomplete. Refresh to retry from the last sample.")
+                    self.samples.append(sample)
+                    self.cursor = sequence
+                self.samples = self.samples[-SAMPLE_CACHE:]
+            if self.job["state"] == "completed" and self.result is None:
+                self.result = api.call(self.job_url + "/result")
+        except MediaError as exc:
+            self.expired = exc.status == 404
+            self.poll_error = ("This job expired or was lost after a backend restart. Archived results can still be searched."
+                               if self.expired else f"Status update failed. {exc}")
+            self.backoff = min(30, self.backoff * 2)
+        else:
+            self.poll_error = None
+            self.backoff = 2
+        self.next_poll = monotonic() + self.backoff
+
+    def cancel(self, api):
+        self.action_error = None
+        try:
+            self.job = api.call(self.job_url + "/cancel", method="POST")
+        except MediaError as exc:
+            self.action_error = f"Cancellation was not confirmed. {exc}"
+        self.next_poll = 0
+
+    def load_history(self, api, offset):
+        self.history_error = None
+        try:
+            page = api.call(HISTORY, params={"offset": offset, "limit": PAGE_SIZE})
+        except MediaError as exc:
+            self.history_error = f"History unavailable. {exc}"
+            return
+        self.history, self.history_offset, self.history_detail = page, offset, None
+
+    def load_detail(self, api, analysis_id):
+        self.history_error = None
+        try:
+            self.history_detail = api.call(f"{HISTORY}/{analysis_id}")
+        except MediaError as exc:
+            self.history_detail = None
+            self.history_error = f"Could not load that analysis. {exc}"
+
+
+def _model(model):
+    if model:
+        st.caption(f"Model {model['name']} · {model['version']} · {model['execution_provider']}")
+
+
+def _predictions(predictions):
+    st.table([{"Rank": rank, "Label": row["label"], "Model score": f"{row['score']:.4f}"}
+              for rank, row in enumerate(predictions, 1)])
+
+
+def _sample_label(sequence, sample):
+    return f"Sample {sequence} · {sample['timestamp_seconds']:.3f} s"
+
+
+def _result(result, *, archived_detail=False):
+    st.caption(f"Analysis ID {result['analysis_id']} · Genuine local classification")
+    _model(result["model"])
+    if result["kind"] == "image_classification":
+        image = result["image"]
+        st.caption(f"Image · {image['width']} × {image['height']}")
+        _predictions(result["predictions"])
+    else:
+        st.caption(f"Video · {result['analyzed_frames']} classified samples · Source-relative timestamps")
+        if archived_detail:
+            frames = result["frames"]
+            selected = st.selectbox("Archived video sample", range(1, len(frames) + 1),
+                                    format_func=lambda index: _sample_label(index, frames[index - 1]),
+                                    key=f"media_history_sample_{result['analysis_id']}") if frames else None
+            if selected is not None:
+                _predictions(frames[selected - 1]["predictions"])
+
+
+def _history(workspace, api):
+    st.subheader("Analysis history")
+    st.caption("Opt-in results and metadata only. Original uploads are not archived.")
+    if st.button("Load archive history" if workspace.history is None else "Refresh archive history"):
+        workspace.load_history(api, workspace.history_offset)
+    page = workspace.history
+    if page is not None:
+        controls = st.columns(2)
+        next_offset = page.get("next_offset")
+        if controls[0].button("Previous page", disabled=workspace.history_offset == 0):
+            workspace.load_history(api, max(0, workspace.history_offset - PAGE_SIZE))
+        if controls[1].button("Next page", disabled=next_offset is None):
+            workspace.load_history(api, next_offset)
+        items = workspace.history["items"]
+        if not items:
+            st.info("No archived analyses on this page.")
+        else:
+            entries = {item["analysis_id"]: item for item in items}
+
+            def label(analysis_id):
+                entry = entries[analysis_id]
+                kind = "Image" if entry["kind"] == "image_classification" else "Video"
+                return f"{kind} · {entry['recorded_at']} · {analysis_id[:8]}"
+
+            picked = st.selectbox("Archived analysis", list(entries), index=None, format_func=label)
+            if st.button("Open archived result", disabled=picked is None):
+                workspace.load_detail(api, picked)
+    if workspace.history_error:
+        st.warning(workspace.history_error)
+    if workspace.history_detail is not None:
+        _result(workspace.history_detail["result"], archived_detail=True)
+
+
+def _preview(workspace, uploaded):
+    data = workspace.media if workspace.media is not None else uploaded
+    if data is None:
+        return
+    mime = workspace.mime if workspace.media is not None else TYPES[Path(uploaded.name).suffix.lower()]
+    size = len(data) if isinstance(data, bytes) else data.size
+    name = workspace.name if workspace.media is not None else uploaded.name
+    st.caption(f"{name} · {mime} · {size:,} bytes")
+    try:
+        if mime.startswith("image/"):
+            st.image(data)
+        else:
+            st.video(data if isinstance(data, bytes) else data.getvalue(), format=mime, start_time=workspace.preview_start)
+            st.caption(f"Preview start {workspace.preview_start} s · Streamlit uses whole seconds and does not report playback position.")
+    except (OSError, ValueError):
+        st.info("This file cannot be previewed locally. The backend will validate it when submitted.")
+
+
+def _job(workspace, api):
+    if workspace.job is None:
+        return
+    auto_poll = workspace.needs_poll
+
+    @st.fragment(run_every=2 if auto_poll else None)
+    def watch():
+        workspace.poll(api)
+        if st.button("Refresh job status", disabled=workspace.expired):
+            workspace.poll(api, force=True)
+        if workspace.active and st.button("Cancel analysis", disabled=workspace.job["cancellation_requested"]):
+            workspace.cancel(api)
+        if workspace.action_error:
+            st.warning(workspace.action_error)
+        if workspace.poll_error:
+            st.warning(workspace.poll_error)
+
+        job = workspace.job
+        state = "Expired" if workspace.expired else job["state"].capitalize()
+        st.subheader(f"Job status · {state}")
+        st.caption(f"Job ID {job['job_id']}")
+        _model(job.get("model"))
+        if job.get("cancellation_requested") and workspace.active:
+            st.info("Cancellation requested. Waiting for the current operation to return.")
+        if job.get("error"):
+            error = job["error"]
+            st.error(f"{error['message']} ({error['code']})")
+        if job["media_type"] == "video":
+            st.write(f"Received {workspace.cursor} sampled predictions.")
+            if workspace.active:
+                st.caption("The total sample count is unknown while processing.")
+            if workspace.samples:
+                if workspace.expired or job["state"] in {"failed", "cancelled"}:
+                    st.warning("Incomplete analysis. These are partial sampled predictions.")
+                if workspace.cursor > len(workspace.samples):
+                    st.caption(f"Showing the latest {len(workspace.samples)} samples. Earlier samples may be available in the completed archive.")
+                samples = {sample["sequence"]: sample for sample in workspace.samples}
+                chosen = st.selectbox("Video sample", list(samples), key=f"media_sample_{job['job_id']}",
+                                      format_func=lambda sequence: _sample_label(sequence, samples[sequence]))
+                if chosen in samples:
+                    sample = samples[chosen]
+                    st.caption(f"{sample['provenance'].replace('_', ' ').capitalize()} · Processed {sample['processed_at']}")
+                    _predictions(sample["predictions"])
+                    if st.button("Start preview at selected sample", disabled=workspace.media is None):
+                        workspace.preview_start = int(sample["timestamp_seconds"])
+                        st.rerun()
+        if workspace.result is not None:
+            st.success("Classification result available.")
+            st.caption("Archived" if workspace.result["archived"] else "Transient result")
+            _result(workspace.result["result"])
+        if auto_poll and not workspace.needs_poll:
+            st.rerun()
+
+    watch()
+
+
+def render_media_analysis(base_url):
+    st.header("Video and Image Analysis")
+    st.caption("Generic ImageNet baseline classifications. Video results cover sampled timestamps only.")
+    if "media_workspace" not in st.session_state:
+        st.session_state.media_workspace = Workspace()
+    workspace = st.session_state.media_workspace
+    api = MediaAPI(base_url)
+    forget = st.checkbox("Allow clearing while this job continues in the backend", value=False) if workspace.active else False
+    if st.button("Clear current workspace", disabled=workspace.active and not forget):
+        st.session_state.media_workspace = Workspace(upload_key=workspace.upload_key + 1)
+        st.rerun()
+    if workspace.job is None:
+        uploaded = st.file_uploader("Upload an image or prerecorded video", type=[suffix[1:] for suffix in TYPES],
+                                    max_upload_size=24, key=f"media_upload_{workspace.upload_key}")
+        mime = TYPES.get(Path(uploaded.name).suffix.lower()) if uploaded is not None else None
+        limit = 24 if mime and mime.startswith("video/") else 8
+        allowed = bool(mime and 0 < uploaded.size <= limit * MIB)
+        if uploaded is not None and not allowed:
+            st.warning(f"Provide a supported, nonempty file within the {limit} MiB fallback limit.")
+        archive = st.checkbox("Archive completed result", key=f"media_archive_{workspace.upload_key}")
+        interval = 2.0
+        if mime and mime.startswith("video/"):
+            interval = st.number_input("Sample interval (seconds)", min_value=.25, max_value=15.0, value=2.0,
+                                       step=.25, key=f"media_interval_{workspace.upload_key}")
+        if st.button("Submit for analysis", disabled=not allowed or workspace.uncertain):
+            workspace.submit(api, name=uploaded.name, mime=mime, data=uploaded.getvalue(), archive=archive, interval=interval)
+            if workspace.job is not None:
+                st.rerun()
+        if workspace.action_error:
+            st.error(workspace.action_error)
+        if allowed:
+            _preview(workspace, uploaded)
+    else:
+        _preview(workspace, None)
+    _job(workspace, api)
+    _history(workspace, api)

@@ -2,7 +2,7 @@
 
 The [background media job foundation](BACKGROUND_ANALYSIS_API.md) implements bounded uploads, status, cancellation and final results with the existing CPU classifier. Specialized recognition and the dataset quality gates remain unchanged.
 
-The [progressive video cursor](BACKGROUND_ANALYSIS_API.md#progressive-video-samples) now exposes completed samples during active processing. Payloads retain the original ranked labels and timestamps. Final results and SQLite archival stay compatible. Frontend integration remains pending.
+The [progressive video cursor](BACKGROUND_ANALYSIS_API.md#progressive-video-samples) exposes completed samples during active processing. The [Streamlit reference workspace](MEDIA_WORKSPACE.md) supports upload, polling, session navigation, timestamp review and archive history. The replacement-client integration remains pending.
 
 The [parallel system verification](SYSTEM_VERIFICATION.md) records current browser evidence, SQLite recovery and two fallback status-text corrections. See the [frontend integration handoff](FRONTEND_INTEGRATION.md) for the remaining client dependencies.
 

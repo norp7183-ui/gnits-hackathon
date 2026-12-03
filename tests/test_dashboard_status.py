@@ -12,21 +12,15 @@ def test_fallback_dashboard_describes_actual_backend_capabilities(monkeypatch):
     }).json()
 
     def respond(method, url, *, json, timeout):
-        if not url.endswith("/api/video/status"):
-            return api.request(method, url, json=json)
-        response = requests.Response()
-        response.status_code = 200
-        response._content = b'{"message":"Legacy placeholder"}'
-        return response
+        return api.request(method, url, json=json)
 
     monkeypatch.setattr(requests, "request", respond)
     monkeypatch.setattr(requests, "get", lambda url, **kwargs: api.get(url, params=kwargs.get("params")))
     view = AppTest.from_file("../frontend/app.py").run()
     view.sidebar.radio[0].set_value("Video Analysis").run()
     assert not view.exception
-    assert any("sampled video classification" in item.value for item in view.caption)
-    assert any("no upload or analysis history integration" in item.value for item in view.info)
-    assert all("Legacy placeholder" not in item.value for item in view.info)
+    assert any("Generic ImageNet baseline" in item.value for item in view.caption)
+    assert any(item.value == "Analysis history" for item in view.subheader)
 
     view.sidebar.radio[0].set_value("Mission Management").run()
     assert not view.exception

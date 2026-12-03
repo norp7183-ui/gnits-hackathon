@@ -11,6 +11,7 @@ from streamlit_folium import st_folium
 from frontend.coverage_component import draw_coverage
 from frontend.fleet_component import draw_virtual_fleet
 from frontend.map_component import draw_interactive_map
+from frontend.media_component import render_media_analysis
 from frontend.mission_component import draw_mission_management
 
 load_dotenv()
@@ -146,36 +147,6 @@ def render_dashboard(health_data: Optional[Dict[str, Any]]) -> None:
     st.info("No activity yet – simulated data will appear here once the UAV simulation runs.")
     st.markdown("---")
 
-def render_video_analysis() -> None:
-    """Mode A — Pre‑recorded Video & Image Analysis view."""
-    st.header("🎥 Video Analysis (Mode A — Pre‑recorded)")
-    st.caption("Local image and sampled video classification are available through the backend API.")
-    with st.spinner("Checking video analysis service..."):
-        _, video_err = fetch_api("/api/video/status")
-        det_data, det_err = fetch_api("/api/detections")
-    if video_err:
-        st.error(video_err)
-        return
-    col1, col2 = st.columns([1, 1])
-    with col1:
-        st.subheader("Media Ingestion")
-        st.info("This dashboard has no upload or analysis history integration yet.")
-        st.file_uploader(
-            "Upload an image or video",
-            type=["mp4", "webm", "jpg", "jpeg", "png"],
-            disabled=True,
-            help="Use the backend classification API for processing.",
-        )
-    with col2:
-        st.subheader("AI Detection Results")
-        if det_err:
-            st.error(det_err)
-        elif not det_data or det_data.get("count", 0) == 0:
-            st.info(
-                "📭 **No detections yet.**\n"
-                "The current classifier provides whole-image or sampled-frame labels through the API."
-            )
-
 def render_uav_simulation() -> None:
     """Mode B — Simulated Live UAV Operations view."""
     st.header("🛰️ UAV Simulation `[SIM]` (Mode B)")
@@ -269,7 +240,7 @@ def main() -> None:
     if page == "Dashboard":
         render_dashboard(health_data)
     elif page == "Video Analysis":
-        render_video_analysis()
+        render_media_analysis(API_BASE_URL)
     elif page == "UAV Simulation":
         render_uav_simulation()
     elif page == "Virtual UAV Fleet":

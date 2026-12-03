@@ -1,5 +1,7 @@
 # Background image and video classification
 
+The existing Streamlit fallback includes a [reference workspace](MEDIA_WORKSPACE.md) for the contracts on this page.
+
 AURORA accepts raw prerecorded environmental media and decouples classification from the upload request. The worker reuses the existing CPU SqueezeNet classifier, image preprocessing, PyAV decoder, timestamp sampling and optional SQLite archive. Model output remains generic ImageNet scene or frame scores. Results provide no validated environmental detections or spatial annotations.
 
 ## Endpoints
