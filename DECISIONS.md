@@ -271,3 +271,7 @@ Recommend dominant-scene classification for water, forest/vegetation, agricultur
 ## Phase 8E.2A — Dataset and full-scope planning
 
 Recommend EuroSAT RGB v2 for development, NWPU-RESISC45 as a conditional noncommercial fallback, and a bounded, independently labeled NAIP aerial collection for testing. Group leakage, source licenses, class rules and resource ceilings are acceptance gates. Preserve distinct mission applications and the three operating modes in the [master requirements](MASTER_REQUIREMENTS.md). Acquisition, training and Phase 9 implementation require separate approval.
+
+## Phase 8E.2B — Archive-backed preparation
+
+Retain the verified EuroSAT ZIP as the source of record. Use member references and local manifests so image copies are unnecessary. Treat the development split as exploratory until separately grouped validation and test imagery is available. Keep NAIP acquisition paused pending item verification and bounded download evidence. See the [dataset plan](AI_DATASET_PLAN.md).

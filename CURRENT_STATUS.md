@@ -13,7 +13,7 @@
 - **Phase 4 — Geospatial Intelligence Core Functionality:** All seven primary operator browser checks passed, including polygon vertex editing. Final integration regression remains pending.
 - **Phase 5 — Mission Management:** Operator verified mission management and the create-form reset.
 - **Git / GitHub Continuity:** ✅ Live (`https://github.com/norp7183-ui/gnits-hackathon`, intentionally public)
-- **Development gate:** Phase 8E.2A dataset research and original-scope review are complete. Phase 8E.2B acquisition and preparation require separate approval. Phase 8D remains the latest verified application-code checkpoint. Frontend integration and browser verification remain open. See the [dataset plan](AI_DATASET_PLAN.md) and [scope register](MASTER_REQUIREMENTS.md).
+- **Development gate:** Phase 8E.2B work is limited to approved data and preparation. The independent NAIP collection remains open. Phase 8D remains the latest application implementation checkpoint. Phase 8E.3 and frontend integration remain pending. See the [dataset plan](AI_DATASET_PLAN.md).
 - **Project Guardian audit:** Complete. The first unattended run after the repairs started at 00:42:02 IST on 2026-12-02, returned result `0`, and independently verified the live GitHub branch. The 15-minute task remains active.
 - **Phase 6A — Dynamic Virtual Fleet Management:** Complete. The operator confirmed all nine browser checks passed.
 - **Phase 6B — Multi-Mission Coordination:** Complete. The operator verified assignments, concurrent missions, history, cleanup, and backend availability handling.
@@ -120,6 +120,10 @@ Approved planning additions are Phase 7C (persistence), Phase 9A (staging and co
 ---
 
 ## Verification Register
+
+Primary database clarification remains unresolved. The 3 December audit found no file at the default path and no designated backup. Phase 8E.2B did not create replacement production records or alter migrations.
+
+Phase 8E.2B verified the EuroSAT publisher checksum and generated a reproducible 300/100 exploratory split. The independent NAIP collection and manual review remain open. Verification passed 160 tests with the existing Starlette warning, compiled 63 Python files, and found no broken dependencies. See the [dataset evidence](AI_DATASET_PLAN.md#acquired-and-processed-on-3-december-2026).
 
 The [3 December recovery audit](AUDIT_2026-12-03.md) verified the Phase 8E.2A planning checkpoint and rechecked the existing backend without application changes. Phase 8E.2A is ready for acceptance. Phase 8E.2B remains approval-gated.
 

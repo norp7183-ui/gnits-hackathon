@@ -70,6 +70,8 @@ The project requirements and evaluation protocol are in [AI_RECOGNITION_REQUIREM
 
 ## Entry template
 
+Phase 8E.2B used the publisher's [exact EuroSAT RGB v2 file endpoint](https://zenodo.org/api/records/7711810/files/EuroSAT_RGB.zip/content). The [USGS NAIP imagery index](https://index.nationalmap.gov/arcgis/rest/services/USGSNAIPImageryIndex/MapServer/0) is an official way to identify individual candidate tiles. Item-specific rights, sizes and independent grouping are still acquisition gates. See the [execution plan](AI_DATASET_PLAN.md).
+
 Create one entry per verified source.
 
 - **Title**

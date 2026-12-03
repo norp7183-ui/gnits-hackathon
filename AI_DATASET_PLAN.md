@@ -1,6 +1,6 @@
 # Phase 8E.2A overhead RGB dataset plan
 
-This is the selection and preparation plan. Acquisition and preparation execution belong to **8E.2B after separate approval**. No archive was downloaded. The four-class pilot is one part of [AURORA's broader scope](MASTER_REQUIREMENTS.md).
+The sections below preserve the approved selection and preparation plan. Phase 8E.2B execution evidence is recorded separately at the end of this document. The four-class pilot is one part of [AURORA's broader scope](MASTER_REQUIREMENTS.md).
 
 ## Candidate screening
 
@@ -62,4 +62,47 @@ Measured in this phase: **27.61 GB free** on C:, i5-13420H, 15.64 GiB RAM, RTX 3
 
 Minimal estimates assume a small frozen encoder and linear head, provisional 6–10 GiB system RAM and CPU-first, with 0 VRAM required for CPU. Expanded estimates assume an approved lightweight partial fine-tune at small batch sizes, provisional 10–14 GiB RAM and 3–5 GiB VRAM if compatible. Benchmark a small approved workload before estimating wall time or committing GPU capacity. Expanded requires at least **31 GB free** before starting, plus practical margin. These are ceilings and planning estimates rather than measured usage. No packages or datasets were acquired.
 
-Additional capabilities and their technique, data, compute and validation dependencies stay in [the recognition matrix](AI_RECOGNITION_REQUIREMENTS.md). Work stops at 8E.2A. Approval for the exact EuroSAT RGB archive and a bounded independent collection is the next decision. Fallback access, license verification and any training or model installation require separate review.
+Additional capabilities and their technique, data, compute and validation dependencies stay in [the recognition matrix](AI_RECOGNITION_REQUIREMENTS.md). Fallback access, license verification and any training or model installation require separate review.
+
+## Phase 8E.2B preparation procedure
+
+Use the existing project Python with Pillow. Acquire only the approved [official RGB archive](https://zenodo.org/api/records/7711810/files/EuroSAT_RGB.zip/content) and store it under ignored `data/raw/eurosat/v2/`. The archive is the source of record and members stay inside it. No extracted image tree is needed. The script checks the publisher MD5, checks ZIP metadata and member CRCs, rejects unsafe paths, validates decoded RGB JPEGs, retains the original labels, and writes a reproducible manifest and a summary to the selected output directory.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/prepare_eurosat.py data/raw/eurosat/v2/EuroSAT_RGB.zip data/processed/eurosat-rgb-v2
+```
+
+Use the pinned archive and a dedicated ignored output directory. Seed 80201 orders candidate membership via SHA-256. The exploratory split rejects exact duplicates and screens selected images using a 64-bit difference hash at Hamming distance ≤2. This detects some near copies. It cannot establish scene-level geographic independence or exclude all visual near duplicates. Each manifest row records its source member and SHA-256; retain the summary's archive identity with it.
+
+### Independent aerial collection gate
+
+The [USGS NAIP index](https://index.nationalmap.gov/arcgis/rest/services/USGSNAIPImageryIndex/MapServer/0) publishes tile metadata. The [USGS delivery guide](https://www.usgs.gov/the-national-map-data-delivery/gis-data-download) describes individual NAIP downloads and recommends EarthExplorer for bulk access. The approved plan did not identify a fixed list of eligible tiles/crops, their item-level rights, or a verified total byte count. The required multi-group independent collection could therefore not be verified before acquisition. No NAIP media was downloaded and no ground-truth labels were assigned. The publicly documented thumbnail is a single example and cannot fulfill the independent sample plan.
+
+Use the [NAIP review template](NAIP_REVIEW_TEMPLATE.md) after confirming item identifiers, dated acquisitions, resolutions, geographic groups, item-specific rights and fetch/crop caps. Keep the completed CSV under ignored `data/processed/`. Plan 30 independently reviewed samples per class across at least three groups per class, and 30 ambiguous or unsupported samples. Reserve a separate geographically grouped validation collection before opening the final test. Populate reviewer columns with two independent manual labels and a resolved label before counting any ground truth. Keep all NAIP rows outside the EuroSAT development manifests.
+
+### Acquired and processed on 3 December 2026
+
+Acquired the original Helber, Bischke, Dengel and Borth EuroSAT RGB **v2** ZIP from the official Zenodo endpoint above. The publisher lists MIT and references the Copernicus Sentinel data terms. Retain the dataset creator credit, license notice and applicable Copernicus attribution for any later distribution. Verified **94,658,721 bytes**, publisher MD5 `f46e308c4d50d4bf32fedad2d3d62f3b`, and local SHA-256 `b4f5b234ecb7d7ff9c6cddb046543b4717c53fd6e9815be6c0e80cc614f51b90`. The expanded ZIP members total **91,844,360 bytes**. Extraction wrote **zero** image bytes to disk. Archive members are decoded one at a time with a 64 kB member cap.
+
+| Original label | Count | Treatment |
+| --- | ---: | --- |
+| AnnualCrop | 3,000 | Agriculture candidate |
+| PermanentCrop | 2,500 | Agriculture candidate |
+| Forest | 3,000 | Forest or vegetation candidate |
+| River | 2,500 | Water candidate |
+| SeaLake | 3,000 | Water candidate |
+| Industrial | 2,500 | Built-up candidate |
+| Residential | 3,000 | Built-up candidate |
+| HerbaceousVegetation | 3,000 | Excluded as ambiguous |
+| Highway | 2,500 | Excluded as ambiguous |
+| Pasture | 2,000 | Excluded as ambiguous |
+
+All 27,000 JPEGs were valid. No exact byte duplicates were found. Seven inspected candidates were excluded by the difference-hash screen, and 19,093 eligible rows remained outside the sample quota. The remaining 7,500 exclusions are the three unmapped labels. The **300 train / 100 exploratory validation / 0 independent test** partitions each contain **75 train and 25 validation per class**, with no test membership. These labels come from the original corpus and mapping. Individual dominance has not been manually adjudicated. No geographic grouping metadata was available in this archive, so the split cannot support independent aerial or UAV claims.
+
+Local output is `data/processed/eurosat-rgb-v2/manifest.csv` and `summary.json`. Manifest SHA-256 is `a9108af7e9c881068c4b7bb0bb881da8ad1271d2b444d4599619d9a65922cc39`. The archive and all output records are excluded from Git. Independent collection size and labels are currently zero. Phase 8E.2B remains open.
+
+The archive and 4,614,697 bytes of generated manifests occupied **99,273,418 bytes** in total. The identical rerun recreated only these manifests and wrote no separate extraction or disk scratch files. C: held 65.81 GB free before acquisition and was still above the 20 GB buffer after preparation. Drive-wide free-space differences exceeded this phase's measured footprint, so they are not attributed to the dataset. No dependencies were added. The existing environment is Windows 11, CPython 3.14.0, Intel Core i5-13420H, 15.64 GiB RAM and RTX 3050 Laptop GPU with 6 GiB VRAM, NVIDIA driver 610.91. GPU training remains unverified.
+
+### Future Phase 8E.3 proposal
+
+Start by comparing the pinned SqueezeNet baseline and majority baseline with a four-class linear probe over frozen features from TorchGeo `ResNet18_Weights.SENTINEL2_RGB_MOCO` (publisher lists CC BY 4.0). Consider TorchVision `MobileNet_V3_Small_Weights.IMAGENET1K_V1` (9.8 MB per publisher) as a lightweight generic comparison. Neither encoder provides the four approved decision labels by itself. A fitted probe, new dependency or weight requires separate approval. Confirm test-source overlap, ranges and license notices first. Use an isolated CPU PyTorch/TorchVision environment only if approved, with TorchGeo or a reviewed checkpoint adapter. Reserve the existing minimal 4.40 GB peak budget, including up to 50 MB of weights at one time, and recheck disk before proceeding. PyTorch lists Windows Python 3.14 support, while the specific wheel and GPU training path remain untested here. [TorchGeo model documentation](https://docs.torchgeo.org/en/v0.8.0/api/models.html) · [TorchVision model documentation](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.mobilenet_v3_small.html) · [PyTorch platform requirements](https://pytorch.org/get-started/locally/)

@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-03] Phase 8E.2B EuroSAT Acquisition and Preparation
+
+- Verified and processed the official EuroSAT RGB v2 archive with a reproducible, archive-backed exploratory split. Kept image data and manifests local.
+- Recorded the unresolved independent NAIP acquisition gate and the manual review template. Training and Phase 8E.3 remain approval-gated.
+
 ## [2026-12-02] Phase 8E.2A Dataset and Original Scope Planning
 
 - Recovered original requirements and documented current evidence, deferred features and mission integration gaps in the canonical master register.
