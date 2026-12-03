@@ -1,5 +1,7 @@
 # Phase 8C prerecorded video classification
 
+The [background job API](BACKGROUND_ANALYSIS_API.md#progressive-video-samples) exposes genuine sampled predictions as they finish using the same decoder and inference pass. The synchronous route and final/archive JSON remain unchanged. Both use source-relative presentation timestamps in seconds.
+
 AURORA samples local MP4/H.264 and WebM/VP8 or VP9 video. It reuses the verified SqueezeNet CPU session and image preprocessing from [Phase 8B](IMAGE_ANALYSIS_API.md). Returned labels and softmax scores describe individual sampled frames.
 
 Phase 8D supports optional SQLite result archival with `archive=true`. The bounded upload file is still removed. See the [analysis history API](ANALYSIS_HISTORY_API.md).

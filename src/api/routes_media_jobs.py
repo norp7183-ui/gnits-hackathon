@@ -12,7 +12,7 @@ from src.analysis_history import requested_archive
 from src.api.routes_images import ImageErrorResponse
 from src.api.routes_video_analysis import VIDEO_TYPES
 from src.image_analysis import AnalysisError
-from src.media_jobs import JobResult, JobStatus, Work
+from src.media_jobs import FramePage, JobResult, JobStatus, Work
 
 router = APIRouter(prefix="/api/analysis/jobs", tags=["background media analysis"])
 IMAGE_TYPES = ("image/jpeg", "image/png")
@@ -127,7 +127,7 @@ async def submit_video(request: Request, response: Response, top_k: TopK = 3, in
 
         def process(control):
             return service.classify(upload, size, interval_seconds, top_k, control,
-                                    on_frame=control.advance, acquire_model=control.acquire)
+                                    on_frame=control.publish, acquire_model=control.acquire)
 
         def release():
             try:
@@ -159,6 +159,12 @@ def job_status(job_id: UUID, request: Request) -> JobStatus:
 @router.get("/{job_id}/result", responses={code: {"model": ImageErrorResponse} for code in (404, 409)})
 def job_result(job_id: UUID, request: Request) -> JobResult:
     return request.app.state.media_jobs.result(job_id)
+
+
+@router.get("/{job_id}/frames", responses={code: {"model": ImageErrorResponse} for code in (404, 409)})
+def job_frames(job_id: UUID, request: Request, after_sequence: Annotated[int, Query(ge=0)] = 0,
+               limit: Annotated[int, Query(ge=1, le=50)] = 12) -> FramePage:
+    return request.app.state.media_jobs.frames(job_id, after_sequence, limit)
 
 
 @router.post("/{job_id}/cancel", responses={code: {"model": ImageErrorResponse} for code in (404, 409)})

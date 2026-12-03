@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-03] — Progressive Sampled Video Analysis
+
+- Added cursor paging for completed sampled frames while a background video job runs. Preserved final results, archive schemas, media limits and cancellation semantics.
+- Documented [progressive playback contracts](BACKGROUND_ANALYSIS_API.md#progressive-video-samples) and terminal partial evidence. No specialized AI or replacement frontend changes.
+
 ## [2026-12-03] — Background Media Analysis Foundation
 
 - Added bounded process-local image and video jobs reusing the synchronous CPU classifier and optional SQLite history. Added status, counted sample progress, cancellation, result retrieval and cleanup tests.

@@ -14,7 +14,7 @@ from pydantic import BaseModel
 from src.analysis_history import Result
 from src.database import DatabaseError
 from src.image_analysis import AnalysisError, ModelInfo
-from src.video_analysis import VideoResult
+from src.video_analysis import VideoFrameResult, VideoResult
 
 logger = logging.getLogger(__name__)
 MediaKind = Literal["image", "video"]
@@ -57,6 +57,33 @@ class JobResult(BaseModel):
     result: Result
 
 
+class ProgressiveFrame(VideoFrameResult):
+    job_id: UUID
+    sequence: int
+    processed_at: datetime
+    model: ModelInfo
+    provenance: Literal["sampled_video_classification"] = "sampled_video_classification"
+    is_simulated: Literal[False] = False
+
+
+class FramePage(BaseModel):
+    job_id: UUID
+    state: JobState
+    revision: int
+    total_available: int
+    next_after_sequence: int
+    has_more: bool
+    frames: list[ProgressiveFrame]
+
+
+@dataclass(frozen=True)
+class RetainedJob:
+    expires_at: float
+    status: JobStatus
+    result: Result | None
+    frames: tuple[ProgressiveFrame, ...]
+
+
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -82,6 +109,7 @@ class Work:
     revision: int = field(default=0, init=False)
     error: JobError | None = field(default=None, init=False)
     result: Result | None = field(default=None, init=False)
+    frames: list[ProgressiveFrame] = field(default_factory=list, init=False)
 
     def changed(self) -> None:
         self.updated = utcnow()
@@ -104,10 +132,16 @@ class Work:
 class Processing:
     """Cooperative stop and deadline, including time waiting for shared model slots."""
 
-    def __init__(self, stop: Event, timeout: float, advance: Callable[[], None]):
+    def __init__(self, stop: Event, timeout: float, advance: Callable[[], None],
+                 publish: Callable[[VideoFrameResult, ModelInfo], None]):
         self.stop = stop
         self.deadline = monotonic() + timeout
         self.advance = advance
+        self._publish = publish
+
+    def publish(self, frame: VideoFrameResult, model: ModelInfo) -> None:
+        self.check()
+        self._publish(frame, model)
 
     def is_set(self) -> bool:
         return self.stop.is_set() or monotonic() >= self.deadline
@@ -132,7 +166,7 @@ class MediaJobs:
         self.ttl = ttl
         self._lock = Condition()
         self._active: dict[UUID, Work] = {}
-        self._terminal: OrderedDict[UUID, tuple[float, JobStatus, Result | None]] = OrderedDict()
+        self._terminal: OrderedDict[UUID, RetainedJob] = OrderedDict()
         self._queue: deque[Work] = deque()
         self._admitted = 0
         self._closing = True
@@ -168,11 +202,11 @@ class MediaJobs:
     def _prune(self) -> None:
         while self._terminal:
             key = next(iter(self._terminal))
-            if len(self._terminal) <= self.retention and self._terminal[key][0] > monotonic():
+            if len(self._terminal) <= self.retention and self._terminal[key].expires_at > monotonic():
                 break
             del self._terminal[key]
 
-    def _terminal_record(self, job_id: UUID):
+    def _terminal_record(self, job_id: UUID) -> RetainedJob:
         self._prune()
         record = self._terminal.get(job_id)
         if record is None:
@@ -182,22 +216,40 @@ class MediaJobs:
     def get(self, job_id: UUID) -> JobStatus:
         with self._lock:
             job = self._active.get(job_id)
-            return job.status() if job is not None else self._terminal_record(job_id)[1]
+            return job.status() if job is not None else self._terminal_record(job_id).status
 
     def result(self, job_id: UUID) -> JobResult:
         with self._lock:
             if job_id in self._active:
                 raise AnalysisError(409, "job_active", "The job is still active. Poll its status before retrieving the result.")
-            _, status, result = self._terminal_record(job_id)
-            if result is None:
+            record = self._terminal_record(job_id)
+            if record.result is None:
                 raise AnalysisError(409, "job_no_result", "This terminal job has no result. See its status.")
-            return JobResult(job_id=job_id, archived=status.archive_requested, result=result)
+            return JobResult(job_id=job_id, archived=record.status.archive_requested, result=record.result)
+
+    def frames(self, job_id: UUID, after_sequence: int, limit: int) -> FramePage:
+        with self._lock:
+            job = self._active.get(job_id)
+            if job is None:
+                record = self._terminal_record(job_id)
+                status, frames = record.status, record.frames
+            else:
+                status, frames = job.status(), job.frames
+            if status.media_type != "video":
+                raise AnalysisError(409, "job_not_video", "Sampled frames are available only for video jobs.")
+            if after_sequence > len(frames):
+                raise AnalysisError(409, "job_cursor_ahead", "The cursor is ahead of the last published sample.")
+            batch = frames[after_sequence:after_sequence + limit]
+            cursor = after_sequence + len(batch)
+            return FramePage(job_id=job_id, state=status.state, revision=status.revision,
+                             total_available=len(frames), next_after_sequence=cursor, has_more=cursor < len(frames),
+                             frames=[frame.model_copy(deep=True) for frame in batch])
 
     def cancel(self, job_id: UUID) -> JobStatus:
         with self._lock:
             job = self._active.get(job_id)
             if job is None:
-                return self._terminal_record(job_id)[1]
+                return self._terminal_record(job_id).status
             if job.stage == "archiving":
                 raise AnalysisError(409, "job_committing", "The archive write has started and cannot be cancelled.")
             self._request_stop(job)
@@ -244,7 +296,8 @@ class MediaJobs:
                 job.units += 1
                 job.changed()
 
-        control = Processing(job.stop, job.timeout, advance)
+        control = Processing(job.stop, job.timeout, advance,
+                             lambda frame, model: self._publish(job, frame, model))
         result = error = None
         try:
             result = job.process(control)
@@ -281,11 +334,24 @@ class MediaJobs:
         except OSError as exc:
             logger.warning("Background upload cleanup failed (%s)", type(exc).__name__)
 
+    def _publish(self, job: Work, frame: VideoFrameResult, model: ModelInfo) -> None:
+        with self._lock:
+            if job.state != "processing" or job.stage != "classifying" or job.stop.is_set():
+                return
+            job.frames.append(ProgressiveFrame(
+                job_id=job.id, sequence=len(job.frames) + 1, processed_at=utcnow(),
+                timestamp_seconds=frame.timestamp_seconds,
+                predictions=[prediction.model_copy() for prediction in frame.predictions], model=model.model_copy(),
+            ))
+            job.model = model
+            job.units = len(job.frames)
+            job.changed()
+
     def _finish(self, job: Work, state: JobState) -> None:
         job.state, job.stage = state, "finished"
         job.changed()
         job.finished = job.updated
         del self._active[job.id]
         self._admitted -= 1
-        self._terminal[job.id] = (monotonic() + self.ttl, job.status(), job.result)
+        self._terminal[job.id] = RetainedJob(monotonic() + self.ttl, job.status(), job.result, tuple(job.frames))
         self._prune()

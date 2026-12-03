@@ -1,6 +1,6 @@
 # Architecture — SkyMind UAV Intelligence Platform
 
-[Background media analysis](BACKGROUND_ANALYSIS_API.md) adds a single lifespan-owned, bounded worker in FastAPI. It reuses the shared inference and video staging semaphores alongside the synchronous routes. Queue and job status are temporary. Opt-in archival persists the existing typed result in SQLite. Sample progress counters are implemented. Incremental predictions and frontend integration remain planned.
+[Background media analysis](BACKGROUND_ANALYSIS_API.md) adds a single lifespan-owned, bounded worker in FastAPI. It reuses the shared inference and video staging semaphores alongside the synchronous routes. Queue, status and [progressive video samples](BACKGROUND_ANALYSIS_API.md#progressive-video-samples) are temporary. Samples publish under the worker lock using the existing inference pass. Opt-in archival persists the existing completed result in SQLite. Playback and frontend integration remain planned.
 
 The [drone-first backend contract and frontend handoff](AI_DRONE_ROADMAP.md#backend-contracts-and-frontend-handoff) specifies planned progressive jobs, timestamped overlays, reviews and mission linkage. Existing classification and history APIs remain the implemented contracts.
 

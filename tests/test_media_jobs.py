@@ -3,14 +3,15 @@ from dataclasses import replace
 from datetime import datetime
 from threading import Event
 from time import monotonic, sleep
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
 
+import src.media_jobs as media_jobs
 from src.app import create_app
 from src.image_analysis import ImageAnalysis, ImageLimits, SqueezeNet
-from src.video_analysis import VideoAnalysis, VideoLimits
+from src.video_analysis import VideoAnalysis, VideoLimits, VideoResult
 from test_image_analysis import StubClassifier, image_bytes
 from test_video_analysis import FakeDecoder, HEADERS, PAYLOAD
 
@@ -75,6 +76,9 @@ def test_analysis_progress_result_sync_and_archive_compatibility(app, kind):
         assert client.post(url + "/cancel").json() == done
         if kind == "video":
             assert [row["timestamp_seconds"] for row in result["frames"]] == [0, 1.05, 2.15]
+            page = client.get(url + "/frames").json()
+            assert page["state"] == "completed" and page["revision"] == done["revision"]
+            assert [{key: frame[key] for key in ("timestamp_seconds", "predictions")} for frame in page["frames"]] == result["frames"]
             assert list(app.state.video_analysis.scratch.iterdir()) == []
         synchronous = client.post(f"/api/{'images' if kind == 'image' else 'video'}/classify", params=params,
                                   content=image_bytes() if kind == "image" else PAYLOAD,
@@ -154,6 +158,8 @@ def test_video_progress_and_cancellation_wait_for_native_call(app, monkeypatch):
             assert entered.wait(5)
             before = client.get(url).json()
             assert before["progress"]["classified_units"] == 1 and before["progress"]["total_units"] is None
+            page = client.get(url + "/frames").json()
+            assert page["state"] == "processing" and page["total_available"] == 1
             cancelled = client.post(url + "/cancel").json()
             assert cancelled["state"] == "processing" and cancelled["cancellation_requested"]
             assert cancelled["revision"] > before["revision"]
@@ -162,6 +168,9 @@ def test_video_progress_and_cancellation_wait_for_native_call(app, monkeypatch):
             gate.set()
         end = poll(client, url, lambda row: row["state"] in TERMINAL)
         assert end["state"] == "cancelled" and end["progress"]["classified_units"] == 1
+        retained = client.get(url + "/frames").json()
+        assert retained["state"] == "cancelled" and retained["frames"] == page["frames"]
+        assert client.get(url + "/result").status_code == 409
         assert list(app.state.video_analysis.scratch.iterdir()) == []
         assert client.get("/api/analysis/history").json()["items"] == []
 
@@ -211,3 +220,104 @@ def test_archive_commit_boundary_and_rollback(app, monkeypatch):
         state = poll(client, failed, lambda row: row["state"] == "failed")
         assert state["error"]["code"] == "job_archive"
         assert len(client.get("/api/analysis/history").json()["items"]) == 1
+
+
+def test_progressive_incremental_polling_and_independent_snapshots(app, monkeypatch):
+    video = app.state.video_analysis
+    original_classify = video.classify
+    ready, advance = Event(), Event()
+    published = []
+    callbacks = []
+
+    def classify(*args, on_frame, **kwargs):
+        callbacks.append(on_frame)
+
+        def gate(frame, model):
+            on_frame(frame, model)
+            published.append(frame.timestamp_seconds)
+            if len(published) == 2:
+                ready.set()
+                assert advance.wait(5)
+        return original_classify(*args, on_frame=gate, **kwargs)
+
+    monkeypatch.setattr(video, "classify", classify)
+    with TestClient(app) as client:
+        url = submit(client, "video", interval_seconds=1)
+        try:
+            assert ready.wait(5)
+            assert client.get(url + "/result").status_code == 409
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                pages = list(pool.map(lambda _: client.get(url + "/frames?limit=1").json(), range(4)))
+            first = pages[0]
+            assert all(page == first for page in pages)
+            status = client.get(url).json()
+            assert first["state"] == "processing" and first["revision"] == status["revision"]
+            assert first["total_available"] == status["progress"]["classified_units"] == 2
+            assert first["next_after_sequence"] == 1 and first["has_more"]
+            second = client.get(url + "/frames?after_sequence=1").json()
+            assert second["next_after_sequence"] == 2 and not second["has_more"]
+            empty = client.get(url + "/frames?after_sequence=2").json()
+            assert empty["frames"] == [] and empty["next_after_sequence"] == 2
+            assert client.get(url + "/frames?after_sequence=3").json()["detail"]["code"] == "job_cursor_ahead"
+            samples = first["frames"] + second["frames"]
+            assert [frame["sequence"] for frame in samples] == [1, 2]
+            assert [frame["timestamp_seconds"] for frame in samples] == [0, 1.05]
+            assert all(datetime.fromisoformat(frame["processed_at"]).tzinfo is not None for frame in samples)
+            assert all(frame["job_id"] == status["job_id"] and frame["provenance"] == "sampled_video_classification"
+                       and not frame["is_simulated"] for frame in samples)
+            read = app.state.media_jobs.frames(UUID(status["job_id"]), 0, 1)
+            read.frames[0].predictions[0].label = "mutated caller copy"
+            assert client.get(url + "/frames?limit=1").json() == first
+        finally:
+            advance.set()
+        poll(client, url, lambda row: row["state"] == "completed")
+        last = client.get(url + "/frames?after_sequence=2").json()
+        result = VideoResult.model_validate(client.get(url + "/result").json()["result"])
+        callbacks[0](result.frames[-1], result.model)
+        assert client.get(url + "/frames?after_sequence=2").json() == last
+        assert last["frames"][0]["sequence"] == 3 and last["total_available"] == 3
+        assert published == [0, 1.05, 2.15]
+
+
+def test_empty_frames_invalid_parameters_and_retention(app, monkeypatch):
+    images = app.state.image_analysis
+    assert images.slots.acquire(blocking=False)
+    released = False
+    try:
+        with TestClient(app) as client:
+            url = submit(client, "video")
+            empty = client.get(url + "/frames").json()
+            assert empty["total_available"] == 0 and empty["next_after_sequence"] == 0 and empty["frames"] == []
+            for query in ("?after_sequence=-1", "?after_sequence=abc", "?limit=0", "?limit=51"):
+                assert client.get(url + "/frames" + query).status_code == 422
+            assert client.get(ROOT + "/invalid/frames").status_code == 422
+            assert client.get(f"{ROOT}/{uuid4()}/frames").status_code == 404
+            image = submit(client)
+            assert client.get(image + "/frames").json()["detail"]["code"] == "job_not_video"
+            images.slots.release()
+            released = True
+            poll(client, url, lambda row: row["state"] == "completed")
+            poll(client, image, lambda row: row["state"] == "completed")
+            now = monotonic()
+            monkeypatch.setattr(media_jobs, "monotonic", lambda: now + app.state.media_jobs.ttl + 1)
+            assert client.get(url + "/frames").status_code == 404
+            assert client.get(url + "/result").status_code == 404
+    finally:
+        if not released:
+            images.slots.release()
+
+
+def test_failure_after_partial_samples_keeps_only_evidence(app):
+    app.state.video_analysis.decoder = FakeDecoder(timestamps=(7.0, 8.05, None))
+    with TestClient(app) as client:
+        url = submit(client, "video", interval_seconds=1, archive=True)
+        status = poll(client, url, lambda row: row["state"] == "failed")
+        page = client.get(url + "/frames").json()
+        assert page["state"] == "failed" and page["revision"] == status["revision"]
+        assert status["error"]["code"] == "video_timestamp"
+        assert page["total_available"] == status["progress"]["classified_units"] == 2
+        assert status["progress"]["total_units"] is None
+        assert [frame["timestamp_seconds"] for frame in page["frames"]] == [0, 1.05]
+        assert client.get(url + "/result").status_code == 409
+        assert client.get("/api/analysis/history").json()["items"] == []
+        assert list(app.state.video_analysis.scratch.iterdir()) == []

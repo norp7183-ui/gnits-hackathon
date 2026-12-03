@@ -133,7 +133,7 @@ class VideoAnalysis:
             raise AnalysisError(504, "video_cancelled", "Video analysis was cancelled before completion.")
 
     def classify(self, upload: BinaryIO, size: int, interval: float, top_k: int, stop: StopSignal,
-                 *, on_frame: Callable[[], None] | None = None,
+                 *, on_frame: Callable[[VideoFrameResult, ModelInfo], None] | None = None,
                  acquire_model: Callable[[BoundedSemaphore], None] | None = None) -> VideoResult:
         started = perf_counter()
         if acquire_model is not None:
@@ -219,9 +219,10 @@ class VideoAnalysis:
                 self._check_cancelled(stop)
                 preprocess_ms += (ready_at - before) * 1000
                 inference_ms += (finished - ready_at) * 1000
-                rows.append(VideoFrameResult(timestamp_seconds=round(max(0, timestamp), 6), predictions=predictions))
+                result = VideoFrameResult(timestamp_seconds=round(max(0, timestamp), 6), predictions=predictions)
+                rows.append(result)
                 if on_frame is not None:
-                    on_frame()
+                    on_frame(result, model)
                 label = predictions[0]
                 totals[(label.class_id, label.label)] += 1
                 next_time = (math.floor((timestamp + 0.000001) / interval) + 1) * interval
