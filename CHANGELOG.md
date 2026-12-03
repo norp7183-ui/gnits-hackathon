@@ -5,6 +5,11 @@
 
 ---
 
+## [2026-12-03] — Owner Acceptance of Media Workspace Fixes
+
+- Closed the media-workspace bug-fixing milestone after the owner reported all 10 manual checks passed following `640bb86`. [Owner-reported results](UNATTENDED_DEVELOPMENT.md#owner-reported-manual-acceptance)
+- Recorded a minor startup convenience issue with automatic browser opening. The dashboard URL worked when opened manually. Phase 8E.2B remains open pending Reviewer C and dataset qualification.
+
 ## [2026-12-03] — Environmental Media Reliability and Readiness
 
 - Preserve pending media and sample selection across navigation and refresh archive history after a confirmed write.

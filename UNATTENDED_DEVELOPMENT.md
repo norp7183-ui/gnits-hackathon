@@ -48,6 +48,29 @@ The player review is sampled and uses whole-second preview starts. Exact continu
 
 ## Verification record
 
+### Owner-reported manual acceptance
+
+The project owner reported **10 of 10 checks passed** after checkpoint `640bb86b2a32831e4fbb0abddc90176fef87ee6d`. This closes the media-workspace bug-fixing milestone. These are owner-reported results, recorded separately from the automated suite and the earlier Edge run.
+
+| Manual check | Owner-reported result |
+| --- | --- |
+| Application startup | Pass |
+| Larger video upload | Pass |
+| Video retention before submission | Pass |
+| Video analysis | Pass |
+| Progressive predictions | Pass |
+| Timestamp playback | Pass |
+| Video retention after analysis | Pass |
+| Automatic archive refresh | Pass |
+| Workspace clearing | Pass |
+| Archive retrieval | Pass |
+
+The browser did not open automatically at startup. Opening the dashboard URL manually worked and startup passed. This remains a minor convenience issue.
+
+Manual acceptance covers the sampled playback workflow. Continuous synchronization and the configured maximum upload ceilings remain unverified. Large rejected requests can still close early under the documented transport conditions. SqueezeNet remains a generic ImageNet classifier with unvalidated environmental recognition quality. Phase 8E.2B remains open pending Reviewer C’s submission and dataset qualification.
+
+### Earlier browser and automated evidence
+
 Headless Edge used the actual Streamlit workspace, the staged native CPU runtimes, a loopback FastAPI server and isolated SQLite. Genuine JPEG and 68,224,867-byte WebM uploads completed. In the final run, the browser showed video progress in 2,658 ms and the final result in 18,957 ms. Peak backend working set was 262,365,184 bytes. The pending video preview survived navigation. Returning to the submitted job preserved its ID and selected sample 3 at 4.000 s. A play/pause observation read 4.2542 s after opening that sample. The backend logged exactly one archived submission per media type and the two jobs created exactly two archives. The history list refreshed automatically, and an archived video reopened after clearing the workspace. A corrupt PNG failed visibly, a 12,852,742-byte WebM received a visible structured 429 when the video slot was busy, and a subsequent browser cancellation released scratch. An outage refresh reported unavailability. Restart expired the old ID and preserved both archives. The cancellation check used a test-only delay after each real sample.
 
 An earlier browser harness run reported a Windows access violation in its custom restarted process after Uvicorn logged shutdown complete. The final browser run used the production entry point for the restarted process and exited zero. The normal launcher separately exited zero for both an active-job stop and an idle SQLite stop. The interactive Ctrl+C path remains for operator verification.

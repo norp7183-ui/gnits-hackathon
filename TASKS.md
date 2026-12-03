@@ -1,6 +1,8 @@
 # Task Tracker — AURORA UAV Intelligence Platform
 
 - [x] [December 3 media reliability and readiness](UNATTENDED_DEVELOPMENT.md) implementation and isolated launcher inference.
+- [x] Close the media-workspace bug-fixing milestone. The owner reported 10 of 10 [manual acceptance checks](UNATTENDED_DEVELOPMENT.md#owner-reported-manual-acceptance) passed after `640bb86`.
+- [ ] Minor startup convenience issue. The browser did not open automatically during owner acceptance. The displayed dashboard URL worked when opened manually.
 - [ ] Keep Phase 8E.2B open for Reviewer C and adjudication. Qualify independent data and obtain approval before specialized evaluation or training.
 
 - [x] [Background media job foundation](BACKGROUND_ANALYSIS_API.md) with bounded inference, status and cancellation.

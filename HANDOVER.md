@@ -1,6 +1,6 @@
 # 🔄 Project Handover — Single Source of Truth
 
-Start with the [December 3 media milestone](UNATTENDED_DEVELOPMENT.md) and [setup guide](SETUP.md). This checkout has a stable, ignored media runtime. Keep the existing staged assets and owner's SQLite data. Reopen completed results by their archived analysis IDs after a restart. The environmental evaluation utility uses a separate accepted manifest and Phase 8E.3 still requires approval.
+The media-workspace bug-fixing milestone is closed with 10 of 10 [owner-reported manual checks](UNATTENDED_DEVELOPMENT.md#owner-reported-manual-acceptance) passed after `640bb86`. If the browser does not open at startup, open the dashboard URL shown by the launcher. Keep the stable, ignored media runtime and the owner’s SQLite data. Reopen results by archived analysis ID after a restart. Phase 8E.2B remains open pending Reviewer C’s submission and dataset qualification. Phase 8E.3 still requires approval. [Setup guide](SETUP.md)
 
 Use the [background media job API](BACKGROUND_ANALYSIS_API.md) for the additive model-independent 8E.6 engineering work. Continue to hold Phase 8E.3 until the dataset gates and separate approval are satisfied.
 
