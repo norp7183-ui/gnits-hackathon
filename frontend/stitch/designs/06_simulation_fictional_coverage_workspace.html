@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>GUARDIAN GIS — 06 Simulation: Fictional Coverage Workspace</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "outline-variant": "#c2c7d1",
+            "secondary": "#545f72",
+            "surface-container-high": "#dfe8ff",
+            "surface-container-highest": "#d9e3fb",
+            "primary-fixed": "#d2e4ff",
+            "surface-dim": "#d0daf2",
+            "secondary-fixed": "#d8e3fa",
+            "surface-tint": "#23619c",
+            "on-primary": "#ffffff",
+            "on-primary-fixed-variant": "#00487f",
+            "inverse-on-surface": "#ecf0ff",
+            "outline": "#727781",
+            "on-surface": "#111c2d",
+            "on-tertiary-fixed": "#00210c",
+            "on-tertiary-container": "#a8eeb6",
+            "on-secondary-fixed": "#111c2c",
+            "on-error": "#ffffff",
+            "surface": "#f9f9ff",
+            "surface-bright": "#f9f9ff",
+            "primary-fixed-dim": "#a1c9ff",
+            "on-error-container": "#93000a",
+            "on-tertiary": "#ffffff",
+            "on-primary-fixed": "#001c37",
+            "background": "#f9f9ff",
+            "primary-container": "#2864a0",
+            "surface-container-low": "#f0f3ff",
+            "inverse-surface": "#273143",
+            "tertiary": "#0f552b",
+            "tertiary-fixed-dim": "#92d6a0",
+            "on-primary-container": "#cadfff",
+            "error-container": "#ffdad6",
+            "surface-variant": "#d9e3fb",
+            "tertiary-container": "#2d6e41",
+            "secondary-container": "#d5e0f7",
+            "on-secondary-container": "#586377",
+            "error": "#ba1a1a",
+            "on-tertiary-fixed-variant": "#095228",
+            "surface-container-lowest": "#ffffff",
+            "inverse-primary": "#a1c9ff",
+            "secondary-fixed-dim": "#bcc7dd",
+            "primary": "#004c85",
+            "on-surface-variant": "#424750",
+            "on-background": "#111c2d",
+            "on-secondary": "#ffffff",
+            "tertiary-fixed": "#adf3ba",
+            "surface-container": "#e8eeff",
+            "on-secondary-fixed-variant": "#3c475a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-lg": "0.75rem",
+            "space-md": "0.5rem",
+            "gutter": "0.5rem",
+            "space-sm": "0.375rem",
+            "margin": "0.75rem",
+            "space-xl": "1rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "body-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "data-mono-bold": ["JetBrains Mono"],
+            "headline-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "data-mono": ["JetBrains Mono"],
+            "label-md": ["Inter"],
+            "headline-sm": ["Inter"]
+          },
+          "fontSize": {
+            "body-md": ["0.8125rem", { "lineHeight": "1.125rem", "fontWeight": "400" }],
+            "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "headline-lg": ["1.25rem", { "lineHeight": "1.5rem", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-sm": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }],
+            "data-mono-bold": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "600" }],
+            "headline-md": ["1.125rem", { "lineHeight": "1.375rem", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["0.875rem", { "lineHeight": "1.25rem", "fontWeight": "400" }],
+            "data-mono": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }],
+            "label-md": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "headline-sm": ["0.9375rem", { "lineHeight": "1.25rem", "letterSpacing": "-0.005em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+  </style>
+<link rel="stylesheet" href="../stitch.css"><script defer src="../app.js"></script></head>
+<body class="bg-surface text-on-surface font-body-md text-body-md h-screen w-screen overflow-hidden flex flex-col select-none">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center w-full px-3 h-10 shrink-0">
+<div class="flex items-center gap-4">
+<span class="text-headline-sm font-headline-sm font-semibold text-on-surface tracking-tight">GUARDIAN GIS</span>
+<span class="h-4 w-px bg-outline-variant"></span>
+<nav class="flex items-center gap-3">
+<a class="text-primary font-label-md font-semibold border-b-2 border-primary pb-1 pt-1 transition-colors duration-150" href="#">Project: Alpha-Sector-04</a>
+</nav>
+</div>
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1.5 px-2 py-0.5 rounded border border-outline bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+<span>SIMULATION MODE: NO PHYSICAL AIRCRAFT CONNECTED</span>
+</div>
+<button class="w-7 h-7 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" title="System Health" type="button">
+<span class="material-symbols-outlined" data-icon="health_and_safety">health_and_safety</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" title="Settings" type="button">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Workspace Shell -->
+<div class="flex flex-1 min-h-0 overflow-hidden">
+<!-- SideNavBar -->
+<aside class="bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between w-64 h-full py-2 shrink-0">
+<div class="flex flex-col">
+<!-- Header -->
+<div class="px-3 py-2 mb-2 border-b border-outline-variant flex items-center gap-2.5">
+<div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-label-sm text-label-sm shrink-0">
+            TV
+          </div>
+<div class="min-w-0">
+<div class="text-headline-sm font-headline-sm font-semibold text-on-surface tracking-tight truncate">PROJECT GUARDIAN</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant truncate">Team VICI</div>
+</div>
+</div>
+<!-- Nav Tabs -->
+<nav class="flex flex-col gap-0.5">
+<a class="flex items-center gap-2.5 px-3 py-2 text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="map">map</span>
+<span>Geospatial Intelligence</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="route">route</span>
+<span>Mission Management</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="flight">flight</span>
+<span>Virtual UAV Fleet</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 text-label-md font-label-md text-primary font-semibold border-l-2 border-primary bg-surface-container-low transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="play_circle">play_circle</span>
+<span>Simulation</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="warning">warning</span>
+<span>Safety and Alerts</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="image_search">image_search</span>
+<span>Image and Video Analysis</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer Info -->
+<div class="px-3 pt-2 border-t border-outline-variant text-label-sm font-label-sm text-on-surface-variant flex items-center justify-between">
+<span>SIM ENGINE v2.4</span>
+<span class="font-data-mono text-data-mono text-tertiary">READY</span>
+</div>
+</aside>
+<!-- Center Workspace -->
+<main class="flex-1 flex flex-col min-w-0 bg-surface overflow-hidden">
+<!-- Contextual Tabs -->
+<div class="bg-surface-container-lowest border-b border-outline-variant px-4 flex items-center justify-between h-9 shrink-0">
+<div class="flex items-center gap-4 h-full">
+<button class="h-full flex items-center text-label-md font-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-150" type="button">
+            Scenario Playback
+          </button>
+<button class="h-full flex items-center text-label-md font-label-md text-primary font-semibold border-b-2 border-primary transition-colors duration-150" type="button">
+            Fictional Coverage Workspace
+          </button>
+</div>
+<div class="flex items-center gap-2 text-data-mono font-data-mono text-on-surface-variant">
+<span>GRID: 10×8</span>
+<span class="text-outline-variant">|</span>
+<span>CELL: 0.40 km²</span>
+</div>
+</div>
+<!-- Non-Operational Banner -->
+<div class="bg-error-container border-b border-outline-variant px-4 py-1.5 flex items-center justify-between shrink-0">
+<div class="flex items-center gap-2 text-on-error-container font-label-sm text-label-sm">
+<span class="material-symbols-outlined" data-icon="science">science</span>
+<span>FICTIONAL SCENARIO DEMONSTRATION — NON-OPERATIONAL</span>
+</div>
+<span class="font-data-mono text-data-mono text-on-error-container">SYNTHETIC GRID A1–H10</span>
+</div>
+<!-- Workspace Content: Metrics + 10x8 Coverage Board -->
+<div class="flex-1 p-3 flex flex-col gap-3 overflow-y-auto min-h-0">
+<!-- Scenario Coverage Metrics -->
+<div class="grid grid-cols-4 gap-2 shrink-0">
+<div class="bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 flex flex-col justify-between">
+<span class="text-label-sm font-label-sm text-on-surface-variant">VISITED CELLS</span>
+<div class="flex items-baseline justify-between mt-1">
+<span class="font-data-mono-bold text-headline-md text-on-surface" id="metric-visited">0 / 80</span>
+<span class="text-label-sm font-label-sm text-primary">A1–H10</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 flex flex-col justify-between">
+<span class="text-label-sm font-label-sm text-on-surface-variant">COVERAGE %</span>
+<div class="flex items-baseline justify-between mt-1">
+<span class="font-data-mono-bold text-headline-md text-primary" id="metric-coverage">0.0%</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">TARGET 100%</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 flex flex-col justify-between">
+<span class="text-label-sm font-label-sm text-on-surface-variant">SYNTHETIC AREA</span>
+<div class="flex items-baseline justify-between mt-1">
+<span class="font-data-mono-bold text-headline-md text-on-surface" id="metric-area">0.0 km²</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">OF 32.0 km²</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 flex flex-col justify-between">
+<span class="text-label-sm font-label-sm text-on-surface-variant">ELAPSED SIM TIME</span>
+<div class="flex items-baseline justify-between mt-1">
+<span class="font-data-mono-bold text-headline-md text-on-surface" id="metric-time">00:00</span>
+<span class="text-label-sm font-label-sm px-1.5 py-0.5 rounded bg-surface-container-low text-on-surface-variant border border-outline-variant" id="sim-state-badge">IDLE</span>
+</div>
+</div>
+</div>
+<!-- 10x8 Fictional Coverage Board -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-3 flex-1 flex flex-col min-h-0">
+<div class="flex items-center justify-between mb-2 shrink-0">
+<div class="flex items-center gap-3">
+<span class="font-headline-sm text-headline-sm text-on-surface">Abstract Fictional Coverage Board (10×8)</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">Scripted region-visit visualization</span>
+</div>
+<div class="flex items-center gap-4 text-label-sm font-label-sm">
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded-sm bg-primary-container inline-block"></span>
+<span class="text-on-surface">AUR-01 Visited</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded-sm bg-tertiary-container inline-block"></span>
+<span class="text-on-surface">AUR-02 Visited</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded-sm bg-surface-container-low border border-outline-variant inline-block"></span>
+<span class="text-on-surface-variant">Unvisited</span>
+</div>
+</div>
+</div>
+<!-- Grid Container -->
+<div class="flex-1 flex flex-col justify-center min-h-0">
+<!-- Column Headers 1-10 -->
+<div class="grid grid-cols-[24px_repeat(10,minmax(0,1fr))] gap-1 mb-1">
+<div></div>
+<div class="text-center font-data-mono text-data-mono text-on-surface-variant">1</div>
+<div class="text-center font-data-mono text-data-mono text-on-surface-variant">2</div>
+<div class="text-center font-data-mono text-data-mono text-on-surface-variant">3</div>
+<div class="text-center font-data-mono text-data-mono text-on-surface-variant">4</div>
+<div class="text-center font-data-mono text-data-mono text-on-surface-variant">5</div>
+<div class="text-center font-data-mono text-data-mono text-on-surface-variant">6</div>
+<div class="text-center font-data-mono text-data-mono text-on-surface-variant">7</div>
+<div class="text-center font-data-mono text-data-mono text-on-surface-variant">8</div>
+<div class="text-center font-data-mono text-data-mono text-on-surface-variant">9</div>
+<div class="text-center font-data-mono text-data-mono text-on-surface-variant">10</div>
+</div>
+<!-- 8 Rows A-H -->
+<div class="flex-1 grid grid-rows-8 gap-1 min-h-0" id="coverage-grid">
+<!-- Populated by JS -->
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Right Inspector -->
+<aside class="w-80 bg-surface-container-lowest border-l border-outline-variant flex flex-col h-full shrink-0 overflow-y-auto">
+<div class="px-3 py-2 border-b border-outline-variant flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-surface">Simulation Inspector</span>
+<span class="font-data-mono text-data-mono text-on-surface-variant">SYNC</span>
+</div>
+<!-- Predefined Synthetic Scenarios -->
+<div class="p-3 border-b border-outline-variant flex flex-col gap-2">
+<label class="text-label-sm font-label-sm text-on-surface-variant" for="scenario-select">PREDEFINED SYNTHETIC SCENARIOS</label>
+<select class="w-full h-8 px-2 text-body-sm font-body-sm bg-surface-container-lowest border border-outline-variant rounded text-on-surface focus:outline-none focus:border-primary" id="scenario-select">
+<option value="sweeping">Dual-Asset Sweeping Grid (A1–H10)</option>
+<option value="perimeter">Perimeter &amp; Sector Recon</option>
+<option value="crosshatch">High-Density Crosshatch</option>
+</select>
+<p class="text-body-sm font-body-sm text-on-surface-variant" id="scenario-desc">
+          AUR-01 sweeps northern rows A–D while AUR-02 sweeps southern rows E–H in parallel.
+        </p>
+</div>
+<!-- Synthetic Equipment Status -->
+<div class="p-3 border-b border-outline-variant flex flex-col gap-2.5">
+<div class="flex items-center justify-between">
+<span class="text-label-sm font-label-sm text-on-surface-variant">SYNTHETIC EQUIPMENT STATUS</span>
+<span class="font-data-mono text-data-mono text-on-surface-variant">2 ASSETS</span>
+</div>
+<!-- AUR-01 -->
+<div class="p-2.5 rounded border border-outline-variant bg-surface-container-low flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-sm bg-primary-container"></span>
+<span class="font-data-mono-bold text-data-mono-bold text-on-surface">AUR-01</span>
+</div>
+<span class="px-1.5 py-0.5 rounded text-label-sm font-label-sm bg-primary-fixed text-on-primary-fixed" id="aur01-status">STANDBY</span>
+</div>
+<div class="grid grid-cols-3 gap-1 text-data-mono font-data-mono text-on-surface-variant pt-1 border-t border-outline-variant">
+<div>CELL: <span class="text-on-surface font-semibold" id="aur01-cell">--</span></div>
+<div>ALT: <span class="text-on-surface">120m</span></div>
+<div>BAT: <span class="text-tertiary font-semibold">94%</span></div>
+</div>
+</div>
+<!-- AUR-02 -->
+<div class="p-2.5 rounded border border-outline-variant bg-surface-container-low flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-sm bg-tertiary-container"></span>
+<span class="font-data-mono-bold text-data-mono-bold text-on-surface">AUR-02</span>
+</div>
+<span class="px-1.5 py-0.5 rounded text-label-sm font-label-sm bg-tertiary-fixed text-on-tertiary-fixed" id="aur02-status">STANDBY</span>
+</div>
+<div class="grid grid-cols-3 gap-1 text-data-mono font-data-mono text-on-surface-variant pt-1 border-t border-outline-variant">
+<div>CELL: <span class="text-on-surface font-semibold" id="aur02-cell">--</span></div>
+<div>ALT: <span class="text-on-surface">135m</span></div>
+<div>BAT: <span class="text-tertiary font-semibold">91%</span></div>
+</div>
+</div>
+</div>
+<!-- Playback Controls -->
+<div class="p-3 flex flex-col gap-3">
+<span class="text-label-sm font-label-sm text-on-surface-variant">PLAYBACK CONTROLS</span>
+<div class="grid grid-cols-2 gap-1.5">
+<button class="h-7 px-2 rounded bg-primary-container text-on-primary font-label-md text-label-md flex items-center justify-center gap-1 hover:bg-primary transition-colors duration-150" id="btn-start" type="button">
+<span class="material-symbols-outlined" data-icon="play_arrow">play_arrow</span>
+<span>Start</span>
+</button>
+<button class="h-7 px-2 rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label-md text-label-md flex items-center justify-center gap-1 hover:bg-surface-container-low transition-colors duration-150" id="btn-pause" type="button">
+<span class="material-symbols-outlined" data-icon="pause">pause</span>
+<span>Pause</span>
+</button>
+<button class="h-7 px-2 rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label-md text-label-md flex items-center justify-center gap-1 hover:bg-surface-container-low transition-colors duration-150" id="btn-resume" type="button">
+<span class="material-symbols-outlined" data-icon="resume">resume</span>
+<span>Resume</span>
+</button>
+<button class="h-7 px-2 rounded border border-outline-variant bg-surface-container-lowest text-error font-label-md text-label-md flex items-center justify-center gap-1 hover:bg-error-container transition-colors duration-150" id="btn-stop" type="button">
+<span class="material-symbols-outlined" data-icon="stop">stop</span>
+<span>Stop</span>
+</button>
+</div>
+<button class="w-full h-7 px-2 rounded border border-outline-variant bg-surface-container-low text-on-surface font-label-md text-label-md flex items-center justify-center gap-1 hover:bg-surface-container transition-colors duration-150" id="btn-reset" type="button">
+<span class="material-symbols-outlined" data-icon="restart_alt">restart_alt</span>
+<span>Reset</span>
+</button>
+<!-- Speed Selector -->
+<div class="flex flex-col gap-1.5 pt-1">
+<span class="text-label-sm font-label-sm text-on-surface-variant">SIMULATION SPEED</span>
+<div class="grid grid-cols-5 gap-1">
+<button class="speed-btn h-7 rounded border border-outline-variant bg-surface-container-lowest text-on-surface-variant font-data-mono text-data-mono hover:bg-surface-container-low transition-colors duration-150" data-speed="0.25" type="button">0.25x</button>
+<button class="speed-btn h-7 rounded border border-outline-variant bg-surface-container-lowest text-on-surface-variant font-data-mono text-data-mono hover:bg-surface-container-low transition-colors duration-150" data-speed="0.5" type="button">0.5x</button>
+<button class="speed-btn h-7 rounded border border-primary bg-primary-fixed text-on-primary-fixed font-data-mono-bold text-data-mono-bold transition-colors duration-150" data-speed="1" type="button">1x</button>
+<button class="speed-btn h-7 rounded border border-outline-variant bg-surface-container-lowest text-on-surface-variant font-data-mono text-data-mono hover:bg-surface-container-low transition-colors duration-150" data-speed="2" type="button">2x</button>
+<button class="speed-btn h-7 rounded border border-outline-variant bg-surface-container-lowest text-on-surface-variant font-data-mono text-data-mono hover:bg-surface-container-low transition-colors duration-150" data-speed="4" type="button">4x</button>
+</div>
+</div>
+</div>
+</aside>
+</div>
+<!-- Footer -->
+<footer class="bg-surface-container-lowest border-t border-outline-variant flex justify-between items-center w-full px-3 h-7 shrink-0">
+<div class="text-data-mono font-data-mono text-on-surface-variant">
+      WGS84 EPSG:4326 | LAT 37.7749° N LON 122.4194° W | ALT 120.4m MSL
+    </div>
+<div class="flex items-center gap-4 text-data-mono font-data-mono">
+<span class="text-primary font-semibold">SIMULATED TELEMETRY</span>
+<span class="text-on-surface-variant">LINK: 99.8%</span>
+<span class="text-on-surface-variant">UTC 14:22:05</span>
+</div>
+</footer>
+
+</body></html>

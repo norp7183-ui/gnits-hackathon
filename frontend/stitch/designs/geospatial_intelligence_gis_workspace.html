@@ -1,0 +1,401 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary-container": "#d5e0f7", "inverse-on-surface": "#ecf0ff", "on-tertiary-container": "#a8eeb6", "tertiary-fixed-dim": "#92d6a0", "surface-variant": "#d9e3fb", "on-secondary-container": "#586377", "on-primary-fixed-variant": "#00487f", "on-tertiary-fixed-variant": "#095228", "primary-container": "#2864a0", "surface-container-low": "#f0f3ff", "on-primary": "#ffffff", "inverse-surface": "#273143", "on-secondary": "#ffffff", "outline": "#727781", "on-tertiary": "#ffffff", "on-background": "#111c2d", "surface-container-highest": "#d9e3fb", "on-primary-container": "#cadfff", "background": "#f9f9ff", "inverse-primary": "#a1c9ff", "surface-tint": "#23619c", "secondary-fixed": "#d8e3fa", "tertiary-container": "#2d6e41", "tertiary": "#0f552b", "error": "#ba1a1a", "on-secondary-fixed": "#111c2c", "surface-container-high": "#dfe8ff", "on-error": "#ffffff", "surface-bright": "#f9f9ff", "surface-dim": "#d0daf2", "surface": "#f9f9ff", "tertiary-fixed": "#adf3ba", "primary-fixed-dim": "#a1c9ff", "surface-container-lowest": "#ffffff", "on-tertiary-fixed": "#00210c", "on-surface-variant": "#424750", "secondary": "#545f72", "secondary-fixed-dim": "#bcc7dd", "outline-variant": "#c2c7d1", "error-container": "#ffdad6", "on-error-container": "#93000a", "on-secondary-fixed-variant": "#3c475a", "primary-fixed": "#d2e4ff", "on-primary-fixed": "#001c37", "primary": "#004c85", "on-surface": "#111c2d", "surface-container": "#e8eeff" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-xl": "1rem", "space-md": "0.5rem", "space-sm": "0.375rem", "gutter": "0.5rem", "space-xs": "0.25rem", "space-lg": "0.75rem", "margin": "0.75rem" }, "fontFamily": { "headline-md": [ "Inter" ], "headline-lg": [ "Inter" ], "body-md": [ "Inter" ], "data-mono": [ "JetBrains Mono" ], "body-lg": [ "Inter" ], "body-sm": [ "Inter" ], "headline-sm": [ "Inter" ], "label-md": [ "Inter" ], "data-mono-bold": [ "JetBrains Mono" ], "label-sm": [ "Inter" ] }, "fontSize": { "headline-md": [ "1.125rem", { "lineHeight": "1.375rem", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "headline-lg": [ "1.25rem", { "lineHeight": "1.5rem", "letterSpacing": "-0.015em", "fontWeight": "600" } ], "body-md": [ "0.8125rem", { "lineHeight": "1.125rem", "fontWeight": "400" } ], "data-mono": [ "0.75rem", { "lineHeight": "1rem", "fontWeight": "400" } ], "body-lg": [ "0.875rem", { "lineHeight": "1.25rem", "fontWeight": "400" } ], "body-sm": [ "0.75rem", { "lineHeight": "1rem", "fontWeight": "400" } ], "headline-sm": [ "0.9375rem", { "lineHeight": "1.25rem", "letterSpacing": "-0.005em", "fontWeight": "600" } ], "label-md": [ "0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.01em", "fontWeight": "500" } ], "data-mono-bold": [ "0.75rem", { "lineHeight": "1rem", "fontWeight": "600" } ], "label-sm": [ "0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.02em", "fontWeight": "600" } ] } } } }</script><link rel="stylesheet" href="../stitch.css"><script defer src="../app.js"></script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between select-none"><div class="flex flex-col"><div class="h-12 px-space-lg flex items-center justify-between bg-surface-container-low"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-primary text-[20px]">radar</span><span class="font-headline-sm text-headline-sm text-primary uppercase tracking-tight">GUARDIAN GIS</span></div><span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container-highest px-space-xs py-0.5 rounded">v4.2</span></div><div class="px-space-md py-space-sm"><div class="font-label-sm text-label-sm text-on-surface-variant uppercase px-space-sm py-space-xs tracking-wider">Workspace Modules</div></div><nav class="flex flex-col gap-space-xs px-space-md" data-active-classes="bg-primary-container text-on-primary font-medium rounded-lg"><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="overview" href="#"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-label-md text-label-md">Overview</span></a><a aria-current="page" class="flex items-center gap-space-md px-space-md py-space-sm transition-colors bg-primary-container text-on-primary font-medium rounded-lg" data-path="geospatial-intelligence" href="#"><span class="material-symbols-outlined text-[18px]">layers</span><span class="font-label-md text-label-md">Geospatial Intelligence</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="mission-management" href="#"><span class="material-symbols-outlined text-[18px]">alt_route</span><span class="font-label-md text-label-md">Mission Management</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="virtual-uav-fleet" href="#"><span class="material-symbols-outlined text-[18px]">flight</span><span class="font-label-md text-label-md">Virtual UAV Fleet</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="simulation" href="#"><span class="material-symbols-outlined text-[18px]">play_circle</span><span class="font-label-md text-label-md">Simulation</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="safety-and-alerts" href="#"><span class="material-symbols-outlined text-[18px]">shield</span><span class="font-label-md text-label-md">Safety and Alerts</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="image-and-video-analysis" href="#"><span class="material-symbols-outlined text-[18px]">photo_camera</span><span class="font-label-md text-label-md">Image and Video Analysis</span></a></nav></div><div class="p-space-md bg-surface-container-low flex flex-col gap-space-sm"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant">EPSG:4326 (WGS84) | GEOMETRY VALIDATED</span></div><div class="flex items-center justify-between text-on-surface-variant"><span class="font-data-mono text-data-mono">LAT 37.7749° N</span><span class="font-data-mono text-data-mono">LON 122.4194° W</span></div></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-12 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg select-none"><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-xs bg-surface-container-low px-space-md py-space-xs rounded-lg"><span class="material-symbols-outlined text-on-surface-variant text-[16px]">corporate_fare</span><span class="font-label-md text-label-md text-on-surface font-semibold">PROJECT GUARDIAN (Team VICI)</span><span class="material-symbols-outlined text-on-surface-variant text-[16px]">unfold_more</span></div><div class="flex items-center gap-space-xs bg-surface-container-low px-space-md py-space-xs rounded-lg"><span class="material-symbols-outlined text-primary text-[16px]">folder</span><span class="font-label-md text-label-md text-on-surface">Project: Alpha-Sector-04</span></div></div><div class="flex items-center gap-space-xl"><div class="flex items-center gap-space-xs bg-amber-50 border border-amber-300 px-space-md py-space-xs rounded"><span class="font-data-mono-bold text-data-mono-bold text-amber-800 tracking-wide">SIMULATION MODE: NO PHYSICAL AIRCRAFT CONNECTED</span></div><div class="flex items-center gap-space-md"><button class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">terminal</span></button><button class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">help</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-12 bg-surface min-h-[calc(100vh-3rem)] flex-1"><div class="flex flex-col w-full h-[calc(100vh-3rem)] overflow-hidden select-none bg-surface">
+<!-- TOP GIS WORKBENCH TOOLBAR -->
+<div class="h-10 bg-surface-container-low px-space-md flex items-center justify-between shadow-sm z-30 shrink-0">
+<!-- Basemap & Layer Controllers -->
+<div class="flex items-center gap-space-sm">
+<div class="flex items-center bg-surface-container-lowest px-space-sm py-1 rounded shadow-sm">
+<span class="material-symbols-outlined text-[16px] text-primary mr-1">layers</span>
+<label class="sr-only" for="basemap-select">Base Map Selection</label>
+<select class="bg-transparent font-label-md text-label-md text-on-surface focus:outline-none cursor-pointer pr-2" id="basemap-select">
+<option value="ortho">High-Res Orthomosaic (0.15m GSD)</option>
+<option value="satellite">USGS Landsat-9 Panchromatic</option>
+<option value="topo">USGS Topographic 1:24k DLG</option>
+<option value="osm">OpenStreetMap Carto Vector</option>
+</select>
+</div>
+<!-- Quick Layer Overlays Popover Trigger -->
+<div class="relative group">
+<button class="flex items-center gap-1 bg-surface-container-lowest hover:bg-surface-container px-space-sm py-1 rounded shadow-sm text-on-surface font-label-md text-label-md transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px] text-tertiary">check_circle</span>
+<span>Active Layers (4)</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">expand_more</span>
+</button>
+<div class="absolute left-0 top-full mt-1 w-72 bg-surface-container-lowest rounded shadow-md p-space-sm hidden group-hover:flex flex-col gap-space-xs z-50">
+<div class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider px-1 pb-1">Vector Overlays &amp; Opacity</div>
+<div class="flex items-center justify-between p-1 hover:bg-surface-container-low rounded">
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="w-3.5 h-3.5 accent-primary rounded" type="checkbox">
+<span class="font-body-sm text-body-sm text-on-surface">Flood Inundation Polygon</span>
+</label>
+<input class="w-16 h-1 accent-primary bg-surface-container-highest rounded" max="100" min="0" type="range" value="85">
+</div>
+<div class="flex items-center justify-between p-1 hover:bg-surface-container-low rounded">
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="w-3.5 h-3.5 accent-primary rounded" type="checkbox">
+<span class="font-body-sm text-body-sm text-on-surface">Critical Infrastructure</span>
+</label>
+<input class="w-16 h-1 accent-primary bg-surface-container-highest rounded" max="100" min="0" type="range" value="100">
+</div>
+<div class="flex items-center justify-between p-1 hover:bg-surface-container-low rounded">
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="w-3.5 h-3.5 accent-primary rounded" type="checkbox">
+<span class="font-body-sm text-body-sm text-on-surface">UAV Flight Vectors</span>
+</label>
+<input class="w-16 h-1 accent-primary bg-surface-container-highest rounded" max="100" min="0" type="range" value="90">
+</div>
+<div class="flex items-center justify-between p-1 hover:bg-surface-container-low rounded">
+<label class="flex items-center gap-2 cursor-pointer">
+<input class="w-3.5 h-3.5 accent-primary rounded" type="checkbox">
+<span class="font-body-sm text-body-sm text-on-surface">Thermal FLIR Heatmap</span>
+</label>
+<input class="w-16 h-1 accent-primary bg-surface-container-highest rounded" max="100" min="0" type="range" value="40">
+</div>
+</div>
+</div>
+<div class="w-px h-5 bg-surface-container-highest mx-0.5"></div>
+<!-- Geometry Vector Tools -->
+<div class="flex items-center bg-surface-container-lowest p-0.5 rounded shadow-sm gap-0.5">
+<button class="w-7 h-7 flex items-center justify-center rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" title="Draw Bounding Box (AOI)" type="button">
+<span class="material-symbols-outlined text-[16px]">crop_square</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center rounded bg-primary text-on-primary shadow-sm" title="Polygon Drawing Tool" type="button">
+<span class="material-symbols-outlined text-[16px]">polyline</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" title="Measure Polyline Distance" type="button">
+<span class="material-symbols-outlined text-[16px]">straighten</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" title="Drop Coordinate Pin" type="button">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center rounded text-on-surface-variant hover:text-error hover:bg-error-container transition-colors" title="Clear Active Selection" type="button">
+<span class="material-symbols-outlined text-[16px]">ink_eraser</span>
+</button>
+</div>
+</div>
+<!-- Spatial Reference Info & Map Projection Control -->
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-1 bg-surface-container-lowest px-space-sm py-1 rounded shadow-sm font-data-mono text-data-mono text-on-surface-variant">
+<span class="text-primary font-semibold">CRS:</span>
+<span>EPSG:32610 (WGS 84 / UTM 10N)</span>
+</div>
+<div class="flex items-center gap-1 bg-surface-container-lowest px-space-sm py-1 rounded shadow-sm font-data-mono text-data-mono text-on-surface-variant">
+<span class="text-on-surface font-semibold">45.3712° N, 121.8011° W</span>
+<span class="text-on-surface-variant/50">|</span>
+<span>ZOOM 14.5x</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="w-7 h-7 flex items-center justify-center rounded bg-surface-container-lowest text-on-surface-variant hover:text-on-surface shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">file_download</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center rounded bg-surface-container-lowest text-on-surface-variant hover:text-on-surface shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">fullscreen</span>
+</button>
+</div>
+</div>
+</div>
+<!-- MAIN CANVAS & RIGHT DOCKED INSPECTOR -->
+<div class="flex-1 flex overflow-hidden relative">
+<!-- GIS MAP VIEWPORT (72% Width Flow) -->
+<div class="relative flex-1 h-full overflow-hidden bg-surface-container cursor-crosshair" id="gis-canvas-container">
+<!-- High-Resolution Mountain Valley Orthomosaic Base Map Image Placeholder -->
+<!-- VECTOR OVERLAY CANVAS (SVG High Precision Layer) -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none" viewBox="0 0 1000 700">
+<defs>
+<!-- Grid Pattern -->
+<pattern height="125" id="survey-grid" patternUnits="userSpaceOnUse" width="125">
+<path d="M 125 0 L 0 0 0 125" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="0.7"></path>
+</pattern>
+<!-- Flood Polygon Hatch Pattern -->
+<pattern height="8" id="flood-hatch" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse" width="8">
+<line opacity="0.65" stroke="#2864a0" stroke-width="1.8" x1="0" x2="0" y1="0" y2="8"></line>
+</pattern>
+</defs>
+<!-- Coordinate Grid Lines -->
+<rect fill="url(#survey-grid)" height="700" width="1000"></rect>
+<!-- Grid Cell Identifiers -->
+<text class="fill-surface-container-lowest/70 font-mono text-[10px] tracking-wider font-semibold" x="30" y="35">CELL B-1</text>
+<text class="fill-surface-container-lowest/70 font-mono text-[10px] tracking-wider font-semibold" x="155" y="35">CELL B-2</text>
+<text class="fill-surface-container-lowest/70 font-mono text-[10px] tracking-wider font-semibold" x="280" y="35">CELL B-3</text>
+<text class="fill-surface-container-lowest/70 font-mono text-[10px] tracking-wider font-semibold" x="405" y="35">CELL B-4</text>
+<text class="fill-surface-container-lowest/70 font-mono text-[10px] tracking-wider font-semibold" x="530" y="35">CELL B-5</text>
+<text class="fill-surface-container-lowest/70 font-mono text-[10px] tracking-wider font-semibold" x="655" y="35">CELL B-6</text>
+<!-- River Vector Flow Path (Dashed Primary Water Vector) -->
+<path d="M 150 0 C 180 180, 320 220, 390 350 C 470 500, 620 540, 710 700" fill="none" opacity="0.8" stroke="#2864a0" stroke-width="4"></path>
+<!-- Mudslide Inundation Zone (Sector Bravo AOI Polygon) -->
+<polygon fill="url(#flood-hatch)" points="260,190 440,160 560,280 610,430 490,520 340,490 280,330" stroke="#004c85" stroke-width="2"></polygon>
+<!-- Bounding Box Enclosing Active Sector -->
+<rect fill="none" height="380" opacity="0.85" stroke="#004c85" stroke-dasharray="4 3" stroke-width="1.2" width="370" x="250" y="150"></rect>
+<!-- Flight Path Waypoint Vectors -->
+<polyline fill="none" points="290,210 390,190 480,240 540,320 510,440 370,460 310,360" stroke="#0f552b" stroke-dasharray="3 3" stroke-width="2"></polyline>
+<!-- GPS Waypoint Nodes -->
+<g fill="#0f552b">
+<circle cx="290" cy="210" r="4.5" stroke="#ffffff" stroke-width="1.5"></circle>
+<text class="fill-white font-mono text-[9px] font-bold" x="300" y="208">WP-01</text>
+<circle cx="390" cy="190" r="4" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="480" cy="240" r="4" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="540" cy="320" r="4" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="510" cy="440" r="4.5" stroke="#ffffff" stroke-width="1.5"></circle>
+<text class="fill-white font-mono text-[9px] font-bold" x="520" y="443">WP-05</text>
+</g>
+<!-- Dynamic Drone Fleet Position Indicator -->
+<g transform="translate(480, 240)">
+<circle cx="0" cy="0" fill="rgba(40,100,160,0.2)" r="16"></circle>
+<circle cx="0" cy="0" fill="#004c85" r="7" stroke="#ffffff" stroke-width="2"></circle>
+<!-- Heading Vector -->
+<line stroke="#ffffff" stroke-width="2" x1="0" x2="16" y1="0" y2="14"></line>
+</g>
+<!-- Centroid Marker -->
+<circle cx="435" cy="335" fill="#ba1a1a" r="5" stroke="#ffffff" stroke-width="1.5"></circle>
+<text class="fill-surface-container-lowest font-mono text-[10px] font-bold" x="445" y="339">CENTROID BRAVO</text>
+</svg>
+<!-- FLOATING HUD INSTRUMENTS (Edge Overlays) -->
+<!-- Top-Right Cartographic Compass & Zoom Controller -->
+<div class="absolute top-space-md right-space-md flex flex-col items-center gap-space-xs z-20">
+<!-- North Arrow Instrument -->
+<div class="w-10 h-10 bg-surface-container-lowest rounded shadow-md flex items-center justify-center flex-col text-on-surface">
+<span class="font-headline-sm text-[11px] font-bold leading-none text-primary">N</span>
+<span class="material-symbols-outlined text-[18px] text-error -mt-0.5">navigation</span>
+</div>
+<!-- Vertical Zoom Increment Controls -->
+<div class="flex flex-col bg-surface-container-lowest rounded shadow-md overflow-hidden">
+<button class="w-8 h-8 flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+<div class="w-full h-px bg-surface-container-high"></div>
+<button class="w-8 h-8 flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<div class="w-full h-px bg-surface-container-high"></div>
+<button class="w-8 h-8 flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors" title="Fit AOI Extent" type="button">
+<span class="material-symbols-outlined text-[15px]">crop_free</span>
+</button>
+</div>
+</div>
+<!-- Top-Left Status Overlay: Drone Telemetry Feed -->
+<div class="absolute top-space-md left-space-md bg-surface-container-lowest/95 backdrop-blur-sm rounded shadow-sm px-space-md py-space-sm flex items-center gap-space-lg z-20">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary"></span>
+<div class="flex flex-col"><span class="font-label-sm text-label-sm text-on-surface font-semibold">SIMULATED OVERLAY</span><span class="font-data-mono text-[10px] text-tertiary">GEOSPATIAL AOI PREVIEW</span></div>
+</div>
+<div class="w-px h-6 bg-surface-container-high"></div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">ALTITUDE (AGL)</span>
+<span class="font-data-mono-bold text-data-mono-bold text-on-surface">118.4 m</span>
+</div>
+<div class="w-px h-6 bg-surface-container-high"></div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">SPEED</span>
+<span class="font-data-mono-bold text-data-mono-bold text-on-surface">14.2 m/s</span>
+</div>
+</div>
+<!-- Bottom-Left Precise Crosshair Coordinate Telemetry HUD -->
+<div class="absolute bottom-space-md left-space-md bg-surface-container-lowest/95 backdrop-blur-sm rounded shadow-sm px-space-md py-space-sm flex items-center gap-space-md z-20 font-data-mono text-data-mono">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[15px] text-primary">my_location</span>
+<span class="text-on-surface font-semibold">45.3941° N, 121.8167° W</span>
+</div>
+<div class="w-px h-4 bg-surface-container-high"></div>
+<div class="text-on-surface-variant">
+<span class="text-on-surface-variant/70">MGRS:</span> 10TEV6394225114
+        </div>
+<div class="w-px h-4 bg-surface-container-high"></div>
+<div class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-secondary">terrain</span>
+<span>+412m ASL</span>
+</div>
+<div class="w-px h-4 bg-surface-container-high"></div>
+<div class="text-tertiary font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+<span>GSD: 2.1cm/px</span>
+</div>
+</div>
+<!-- Bottom-Right Cartographic Scale Bar & Elevation Ramp Legend -->
+<div class="absolute bottom-space-md right-space-md flex flex-col items-end gap-1.5 z-20">
+<!-- Elevation Legend Pill -->
+<div class="bg-surface-container-lowest/95 backdrop-blur-sm rounded shadow-sm px-space-sm py-1 flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">ELEVATION</span>
+<div class="w-20 h-2 rounded bg-gradient-to-r from-primary-container via-surface-variant to-error"></div>
+<span class="font-data-mono text-[10px] text-on-surface">180m - 840m</span>
+</div>
+<!-- Scale Bar -->
+<div class="bg-surface-container-lowest/95 backdrop-blur-sm rounded shadow-sm px-space-sm py-1 flex flex-col items-center">
+<div class="flex justify-between w-28 text-[9px] font-data-mono text-on-surface">
+<span>0</span>
+<span>250m</span>
+<span>500m</span>
+</div>
+<div class="w-28 h-1 bg-surface-container-highest flex">
+<div class="w-1/2 h-full bg-on-surface"></div>
+<div class="w-1/2 h-full bg-surface-container-lowest"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT DOCKED PANEL: GEOSPATIAL REGION MANAGEMENT (28% Fixed-width Architecture) -->
+<aside class="w-[380px] bg-surface-container-lowest shadow-[-1px_0_4px_rgba(0,0,0,0.03)] flex flex-col justify-between shrink-0 z-20">
+<!-- Panel Header & Region Title -->
+<div class="p-space-md bg-surface-container-low flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-primary uppercase font-bold tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">tune</span>
+            Region Inspector
+          </span>
+<div class="flex items-center gap-1">
+<span class="bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-[10px] px-1.5 py-0.5 rounded font-bold uppercase">In Progress</span>
+<button class="w-6 h-6 flex items-center justify-center rounded hover:bg-surface-container-high text-on-surface-variant" type="button">
+<span class="material-symbols-outlined text-[16px]">more_vert</span>
+</button>
+</div>
+</div>
+<div class="font-headline-sm text-headline-sm text-on-surface">Sector Bravo (Mudslide &amp; Silt)</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Zone 10N • Primary Watershed Inundation Hazard</div>
+</div>
+<!-- Scrollable Region Metrics & Tools -->
+<div class="flex-1 overflow-y-auto p-space-md flex flex-col gap-space-md">
+<!-- Area & Spatial Geometry Summary Grid -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Spatial Geometry</span>
+<div class="grid grid-cols-2 gap-space-xs">
+<div class="bg-surface-container-low p-space-sm rounded">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Calculated Area</span>
+<span class="font-data-mono-bold text-headline-sm text-primary">18.42 <span class="text-[11px] font-normal text-on-surface">km²</span></span>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Perimeter</span>
+<span class="font-data-mono-bold text-headline-sm text-on-surface">24.18 <span class="text-[11px] font-normal text-on-surface-variant">km</span></span>
+</div>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded flex flex-col gap-0.5 mt-0.5"><div class="flex flex-wrap justify-between items-center gap-x-2 text-body-sm py-0.5"><span class="text-on-surface-variant font-label-sm text-label-sm">Centroid Coordinates</span><span class="font-data-mono text-[11px] text-on-surface text-right">45°22'41"N 121°47'55"W</span></div><div class="flex flex-wrap justify-between items-center gap-x-2 text-body-sm py-0.5"><span class="text-on-surface-variant font-label-sm text-label-sm">Max / Min Elevation</span><span class="font-data-mono text-[11px] text-on-surface-variant text-right">Unavailable</span></div><div class="flex flex-wrap justify-between items-center gap-x-2 text-body-sm py-0.5"><span class="text-on-surface-variant font-label-sm text-label-sm">River Flow Vector</span><span class="font-data-mono text-[11px] text-on-surface-variant text-right">Unavailable</span></div><div class="flex flex-wrap justify-between items-center gap-x-2 text-body-sm py-0.5"><span class="text-on-surface-variant font-label-sm text-label-sm">Vertex Count</span><span class="font-data-mono text-[11px] text-on-surface text-right">7 Vertices (Closed)</span></div><div class="flex flex-wrap justify-between items-center gap-x-2 text-body-sm py-0.5"><span class="text-on-surface-variant font-label-sm text-label-sm">Bounding Box</span><span class="font-data-mono text-[10px] text-on-surface text-right">45.3510°–45.3921°N, 121.8214°–121.7820°W</span></div><div class="flex flex-wrap justify-between items-center gap-x-2 text-body-sm py-0.5"><span class="text-on-surface-variant font-label-sm text-label-sm">Mission Record</span><span class="font-data-mono text-[11px] text-primary font-semibold text-right">MSN-2025-042 (Attached)</span></div><div class="flex flex-wrap justify-between items-center gap-x-2 text-body-sm pt-1 mt-1"><span class="text-on-surface-variant font-label-sm text-label-sm">Geometry Validation</span><span class="font-data-mono text-[11px] text-tertiary flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">check_circle</span>Valid Polygon</span></div></div>
+</div>
+<!-- Hydrological & Silt Accumulation Metrics -->
+<div class="bg-surface-container-low p-space-md rounded flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface uppercase font-semibold">Sediment Inundation Risk</span>
+<span class="text-error font-data-mono-bold text-[11px] uppercase">High Severity</span>
+</div>
+<!-- Progress Bar Representation of Risk -->
+<div class="w-full bg-surface-container-highest h-2 rounded overflow-hidden">
+<div class="bg-error h-full rounded" style="width: 78%;"></div>
+</div>
+<div class="grid grid-cols-2 gap-2 pt-1 text-body-sm">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Estimated Water Volume</span>
+<span class="font-data-mono text-on-surface">4.82 × 10⁶ m³</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Affected Infrastructure</span>
+<span class="font-data-mono text-on-surface">2 Bridges, 1 Power Sub.</span>
+</div>
+</div>
+</div>
+<!-- Saved Survey Sectors / Partition List -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Survey Regions</span>
+<button class="text-primary font-label-sm text-label-sm hover:underline flex items-center gap-0.5" type="button">
+<span class="material-symbols-outlined text-[14px]">add</span> Add Sector
+            </button>
+</div>
+<div class="flex flex-col gap-1">
+<!-- Region 1 -->
+<div class="p-space-sm rounded bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-tertiary">check_circle</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Sector Alpha (Canyon Rim)</span>
+<span class="font-data-mono text-[10px] text-on-surface-variant">12.1 km² • Survey Complete</span>
+</div>
+</div>
+<span class="font-data-mono text-[11px] text-on-surface-variant">100%</span>
+</div>
+<!-- Region 2 (Active) -->
+<div class="p-space-sm rounded bg-primary-container/10 border-l-2 border-primary flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">radio_button_checked</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-primary font-semibold">Sector Bravo (River Basin)</span>
+<span class="font-data-mono text-[10px] text-on-surface-variant">18.42 km² • Multi-rotor Scan</span>
+</div>
+</div>
+<span class="font-data-mono-bold text-[11px] text-primary">64%</span>
+</div>
+<!-- Region 3 -->
+<div class="p-space-sm rounded bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">pending</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Sector Charlie (Lower Delta)</span>
+<span class="font-data-mono text-[10px] text-on-surface-variant">9.7 km² • Standby UAV Atlas-02</span>
+</div>
+</div>
+<span class="font-data-mono text-[11px] text-on-surface-variant">Queued</span>
+</div>
+</div>
+</div>
+<!-- Technical Geometry Accordion -->
+<details class="group bg-surface-container-low rounded p-space-sm" open="">
+<summary class="font-label-sm text-label-sm text-on-surface font-semibold uppercase tracking-wider cursor-pointer list-none flex items-center justify-between">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-primary">terminal</span>
+              GeoJSON Vector Payload
+            </span>
+<span class="material-symbols-outlined text-[16px] transition-transform group-open:rotate-180 text-on-surface-variant">expand_more</span>
+</summary>
+<div class="mt-space-sm flex flex-col gap-2">
+<div class="font-label-sm text-[10px] text-on-surface-variant font-mono">BBOX: [-121.8214, 45.3510, -121.7820, 45.3921]</div>
+<pre class="bg-surface-container-lowest p-2 rounded font-data-mono text-[10px] text-on-surface overflow-x-auto max-h-24 scrollbar-none leading-relaxed">{
+  "type": "Feature",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [[
+      [-121.815, 45.385],
+      [-121.789, 45.391],
+      [-121.775, 45.368],
+      [-121.802, 45.353],
+      [-121.815, 45.385]
+    ]]
+  },
+  "properties": {
+    "sector": "Bravo",
+    "hazard": "Silt Inundation"
+  }
+}</pre>
+<div class="flex items-center gap-space-xs mt-1">
+<button class="flex-1 bg-surface-container-lowest hover:bg-surface-container px-2 py-1.5 rounded shadow-sm text-on-surface font-label-sm text-label-sm flex items-center justify-center gap-1" type="button">
+<span class="material-symbols-outlined text-[14px]">code</span>
+                Export GeoJSON
+              </button>
+<button class="flex-1 bg-surface-container-lowest hover:bg-surface-container px-2 py-1.5 rounded shadow-sm text-on-surface font-label-sm text-label-sm flex items-center justify-center gap-1" type="button">
+<span class="material-symbols-outlined text-[14px]">shape_line</span>
+                Shapefile (.shp)
+              </button>
+</div>
+</div>
+</details>
+</div>
+<!-- Action Execution Dock Footer -->
+<div class="p-space-md bg-surface-container-low flex flex-col gap-space-sm">
+<button class="w-full bg-primary hover:bg-primary-container text-on-primary py-2 px-space-md rounded font-label-md text-label-md font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">flight_takeoff</span>
+          Assign Autonomous UAV Mission
+        </button>
+<div class="flex items-center gap-space-xs">
+<button class="flex-1 bg-surface-container-lowest hover:bg-surface-container-high text-on-surface py-1.5 rounded font-label-sm text-label-sm flex items-center justify-center gap-1 shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px] text-secondary">satellite_alt</span>
+            Export GeoTIFF
+          </button>
+<button class="flex-1 bg-surface-container-lowest hover:bg-surface-container-high text-on-surface py-1.5 rounded font-label-sm text-label-sm flex items-center justify-center gap-1 shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px] text-secondary">transform</span>
+            Reproject Layer
+          </button>
+</div>
+</div>
+</aside>
+</div>
+</div>
+</main></div>
+
+
+
+</body></html>

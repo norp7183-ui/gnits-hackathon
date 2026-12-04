@@ -1,0 +1,563 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>GUARDIAN GIS — Virtual UAV Fleet</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-container": "#cadfff",
+            "primary-container": "#2864a0",
+            "background": "#f9f9ff",
+            "error-container": "#ffdad6",
+            "tertiary-fixed-dim": "#92d6a0",
+            "on-surface-variant": "#424750",
+            "on-background": "#111c2d",
+            "surface-container-highest": "#d9e3fb",
+            "on-surface": "#111c2d",
+            "on-tertiary-container": "#a8eeb6",
+            "on-tertiary-fixed": "#00210c",
+            "on-primary": "#ffffff",
+            "secondary-fixed-dim": "#bcc7dd",
+            "primary-fixed-dim": "#a1c9ff",
+            "on-secondary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "surface-bright": "#f9f9ff",
+            "tertiary-fixed": "#adf3ba",
+            "surface-variant": "#d9e3fb",
+            "on-secondary-fixed": "#111c2c",
+            "inverse-on-surface": "#ecf0ff",
+            "on-primary-fixed-variant": "#00487f",
+            "error": "#ba1a1a",
+            "primary-fixed": "#d2e4ff",
+            "secondary-fixed": "#d8e3fa",
+            "secondary": "#545f72",
+            "surface-container": "#e8eeff",
+            "on-error-container": "#93000a",
+            "on-primary-fixed": "#001c37",
+            "inverse-surface": "#273143",
+            "surface-tint": "#23619c",
+            "surface-dim": "#d0daf2",
+            "on-error": "#ffffff",
+            "surface": "#f9f9ff",
+            "tertiary": "#0f552b",
+            "outline": "#727781",
+            "secondary-container": "#d5e0f7",
+            "outline-variant": "#c2c7d1",
+            "surface-container-low": "#f0f3ff",
+            "on-secondary-fixed-variant": "#3c475a",
+            "surface-container-high": "#dfe8ff",
+            "on-secondary-container": "#586377",
+            "on-tertiary-fixed-variant": "#095228",
+            "inverse-primary": "#a1c9ff",
+            "on-tertiary": "#ffffff",
+            "primary": "#004c85",
+            "tertiary-container": "#2d6e41"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "0.75rem",
+            "gutter": "0.5rem",
+            "space-md": "0.5rem",
+            "space-xl": "1rem",
+            "space-sm": "0.375rem",
+            "space-xs": "0.25rem",
+            "space-lg": "0.75rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "data-mono-bold": ["JetBrains Mono"],
+            "headline-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "data-mono": ["JetBrains Mono"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["1.25rem", { "lineHeight": "1.5rem", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "data-mono-bold": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "600" }],
+            "headline-sm": ["0.9375rem", { "lineHeight": "1.25rem", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "label-md": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "body-lg": ["0.875rem", { "lineHeight": "1.25rem", "fontWeight": "400" }],
+            "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "headline-md": ["1.125rem", { "lineHeight": "1.375rem", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "data-mono": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }],
+            "body-md": ["0.8125rem", { "lineHeight": "1.125rem", "fontWeight": "400" }],
+            "body-sm": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 16px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c2c7d1;
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #727781;
+    }
+  </style>
+<link rel="stylesheet" href="../stitch.css"><script defer src="../app.js"></script></head>
+<body class="bg-background text-on-background font-body-sm text-body-sm h-screen w-screen overflow-hidden flex flex-col select-none">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline flex justify-between items-center w-full px-3 h-10 shrink-0">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary dark:text-inverse-primary" style="font-size: 18px;">satellite_alt</span>
+<span class="text-headline-sm font-headline-sm font-semibold text-on-surface dark:text-inverse-on-surface tracking-tight">GUARDIAN GIS</span>
+</div>
+<div class="h-4 w-px bg-outline-variant"></div>
+<nav class="flex items-center gap-2">
+<button class="flex items-center gap-1.5 px-2 py-1 rounded-lg text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150">
+<span class="material-symbols-outlined text-primary">folder_open</span>
+<span>Project: Alpha-Sector-04</span>
+<span class="material-symbols-outlined">expand_more</span>
+</button>
+</nav>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-1.5 px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed border border-outline-variant font-data-mono text-data-mono">
+<span class="material-symbols-outlined text-primary" style="font-size: 14px;">schedule</span>
+<span id="top-utc-clock">18:04:18 UTC</span>
+</div>
+<div class="flex items-center gap-1.5 px-2 py-0.5 rounded bg-error-container text-on-error-container border border-outline-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined" style="font-size: 14px;">warning</span>
+<span>SIMULATION MODE: NO PHYSICAL AIRCRAFT CONNECTED</span>
+</div>
+<div class="h-4 w-px bg-outline-variant"></div>
+<div class="flex items-center gap-1">
+<button class="w-7 h-7 flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" title="Safety &amp; Health">
+<span class="material-symbols-outlined">health_and_safety</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" title="System Settings">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Shell Body -->
+<div class="flex flex-1 min-h-0 overflow-hidden">
+<!-- SideNavBar -->
+<aside class="bg-surface-container-lowest dark:bg-inverse-surface border-r border-outline-variant dark:border-outline flex flex-col justify-between w-64 h-full py-2 shrink-0">
+<div class="flex flex-col">
+<!-- Brand Header -->
+<div class="px-3 py-2 mb-2 border-b border-outline-variant flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center font-headline-sm text-headline-sm shrink-0">
+            TV
+          </div>
+<div class="min-w-0">
+<div class="text-headline-sm font-headline-sm font-semibold text-on-surface dark:text-inverse-on-surface tracking-tight truncate">PROJECT GUARDIAN</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant truncate">Team VICI</div>
+</div>
+</div>
+<!-- Navigation Tabs -->
+<nav class="flex flex-col gap-0.5 px-1.5">
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">map</span>
+<span>Geospatial Intelligence</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">route</span>
+<span>Mission Management</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-label-md font-label-md bg-surface-container-low text-primary dark:text-inverse-primary font-semibold border-l-2 border-primary dark:border-inverse-primary transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">flight</span>
+<span>Virtual UAV Fleet</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">play_circle</span>
+<span>Simulation</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">warning</span>
+<span>Safety and Alerts</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">image_search</span>
+<span>Image and Video Analysis</span>
+</a>
+</nav>
+</div>
+<!-- Operator Footer -->
+<div class="px-3 pt-2 border-t border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-6 h-6 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center text-label-sm font-label-sm shrink-0">
+            OP
+          </div>
+<div class="min-w-0">
+<div class="text-label-md font-label-md text-on-surface truncate">Flight Cmdr. Vance</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant truncate">SIM-OPS-01</div>
+</div>
+</div>
+<span class="w-2 h-2 rounded-full bg-tertiary shrink-0" title="System Nominal"></span>
+</div>
+</aside>
+<!-- Main Workspace (65% Left / 35% Right) -->
+<main class="flex-1 flex min-w-0 bg-background p-2 gap-2 overflow-hidden">
+<!-- Left 65%: Virtual Equipment Registry -->
+<section class="w-[65%] flex flex-col bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<!-- Registry Header & Controls -->
+<div class="px-3 py-2 border-b border-outline-variant flex flex-wrap items-center justify-between gap-2 bg-surface-container-lowest">
+<div class="flex items-center gap-2">
+<h1 class="text-headline-sm font-headline-sm text-on-surface">Virtual Equipment Registry</h1>
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-data-mono text-data-mono">6 UNITS</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-on-surface-variant" style="font-size: 15px;">search</span>
+<input class="h-7 pl-7 pr-2.5 w-52 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary-container" id="uav-search" placeholder="Filter ID, model, status..." type="text">
+</div>
+<button class="h-7 px-2.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md flex items-center gap-1 transition-colors duration-150" id="add-uav-btn">
+<span class="material-symbols-outlined" style="font-size: 15px;">add</span>
+<span>Add Virtual UAV</span>
+</button>
+</div>
+</div>
+<!-- Filter Strip -->
+<div class="px-3 py-1.5 border-b border-outline-variant bg-surface-container-low flex items-center justify-between text-label-sm font-label-sm">
+<div class="flex items-center gap-1.5">
+<span class="text-on-surface-variant">STATUS FILTER:</span>
+<button class="filter-btn px-2 py-0.5 rounded bg-primary-container text-on-primary" data-filter="ALL">All (6)</button>
+<button class="filter-btn px-2 py-0.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:text-on-surface" data-filter="Ready">Ready (2)</button>
+<button class="filter-btn px-2 py-0.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:text-on-surface" data-filter="In-Sim">In-Sim (2)</button>
+<button class="filter-btn px-2 py-0.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:text-on-surface" data-filter="Maintenance">Maintenance (1)</button>
+<button class="filter-btn px-2 py-0.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:text-on-surface" data-filter="Offline">Offline (1)</button>
+</div>
+<span class="font-data-mono text-data-mono text-on-surface-variant">SYNC: SYNTHETIC_BUS_A</span>
+</div>
+<!-- Registry Table -->
+<div class="flex-1 overflow-auto">
+<table class="w-full text-left border-collapse">
+<thead class="sticky top-0 bg-surface-container-low border-b border-outline-variant z-10">
+<tr class="text-label-sm font-label-sm text-on-surface-variant">
+<th class="py-1.5 px-2.5 font-semibold">Equipment ID</th>
+<th class="py-1.5 px-2.5 font-semibold">Name / Model</th>
+<th class="py-1.5 px-2.5 font-semibold">Availability Status</th>
+<th class="py-1.5 px-2.5 font-semibold">Synthetic Battery %</th>
+<th class="py-1.5 px-2.5 font-semibold">Synthetic Connection</th>
+<th class="py-1.5 px-2.5 font-semibold">Last Update UTC</th>
+<th class="py-1.5 px-2.5 font-semibold text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant font-body-sm text-body-sm" id="uav-table-body">
+          <tr data-id="AUR-01" class="bg-surface-container-low border-l-2 border-l-primary cursor-pointer transition-colors duration-100">
+            <td class="py-1.5 px-2.5 font-data-mono-bold text-data-mono-bold text-on-surface">AUR-01</td>
+            <td class="py-1.5 px-2.5 text-on-surface">Aurelia X6-Sim Hexacopter</td>
+            <td class="py-1.5 px-2.5">
+              <span class="px-1.5 py-0.5 rounded font-label-sm text-label-sm bg-tertiary-fixed text-on-tertiary-fixed">Ready</span>
+            </td>
+            <td class="py-1.5 px-2.5">
+              <div class="flex items-center gap-2">
+                <div class="w-16 h-1.5 bg-surface-container rounded-full overflow-hidden">
+                  <div class="h-full bg-tertiary" style="width: 94%"></div>
+                </div>
+                <span class="font-data-mono text-data-mono text-on-surface">94%</span>
+              </div>
+            </td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface-variant">SIM_LINK_OK</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface-variant">14:22:01</td>
+            <td class="py-1.5 px-2.5 text-right">
+              <div class="inline-flex items-center gap-1">
+                <button title="Edit" class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface">
+                  <span class="material-symbols-outlined" style="font-size: 15px;">edit</span>
+                </button>
+                <button title="Remove" class="p-1 rounded hover:bg-error-container text-on-surface-variant hover:text-on-error-container">
+                  <span class="material-symbols-outlined" style="font-size: 15px;">delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr data-id="AUR-02" class="bg-surface-container-lowest hover:bg-surface-container-low cursor-pointer transition-colors duration-100">
+            <td class="py-1.5 px-2.5 font-data-mono-bold text-data-mono-bold text-on-surface">AUR-02</td>
+            <td class="py-1.5 px-2.5 text-on-surface">Aurelia X6-Sim Hexacopter</td>
+            <td class="py-1.5 px-2.5">
+              <span class="px-1.5 py-0.5 rounded font-label-sm text-label-sm bg-primary-fixed text-on-primary-fixed">In-Sim</span>
+            </td>
+            <td class="py-1.5 px-2.5">
+              <div class="flex items-center gap-2">
+                <div class="w-16 h-1.5 bg-surface-container rounded-full overflow-hidden">
+                  <div class="h-full bg-tertiary" style="width: 68%"></div>
+                </div>
+                <span class="font-data-mono text-data-mono text-on-surface">68%</span>
+              </div>
+            </td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface-variant">SIM_LINK_ACTIVE</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface-variant">14:22:04</td>
+            <td class="py-1.5 px-2.5 text-right">
+              <div class="inline-flex items-center gap-1">
+                <button title="Edit" class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface">
+                  <span class="material-symbols-outlined" style="font-size: 15px;">edit</span>
+                </button>
+                <button title="Remove" class="p-1 rounded hover:bg-error-container text-on-surface-variant hover:text-on-error-container">
+                  <span class="material-symbols-outlined" style="font-size: 15px;">delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr data-id="AUR-03" class="bg-surface-container-lowest hover:bg-surface-container-low cursor-pointer transition-colors duration-100">
+            <td class="py-1.5 px-2.5 font-data-mono-bold text-data-mono-bold text-on-surface">AUR-03</td>
+            <td class="py-1.5 px-2.5 text-on-surface">Valkyrie VTOL-Sim Fixed-Wing</td>
+            <td class="py-1.5 px-2.5">
+              <span class="px-1.5 py-0.5 rounded font-label-sm text-label-sm bg-primary-fixed text-on-primary-fixed">In-Sim</span>
+            </td>
+            <td class="py-1.5 px-2.5">
+              <div class="flex items-center gap-2">
+                <div class="w-16 h-1.5 bg-surface-container rounded-full overflow-hidden">
+                  <div class="h-full bg-primary-container" style="width: 52%"></div>
+                </div>
+                <span class="font-data-mono text-data-mono text-on-surface">52%</span>
+              </div>
+            </td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface-variant">SIM_LINK_ACTIVE</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface-variant">14:22:03</td>
+            <td class="py-1.5 px-2.5 text-right">
+              <div class="inline-flex items-center gap-1">
+                <button title="Edit" class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface">
+                  <span class="material-symbols-outlined" style="font-size: 15px;">edit</span>
+                </button>
+                <button title="Remove" class="p-1 rounded hover:bg-error-container text-on-surface-variant hover:text-on-error-container">
+                  <span class="material-symbols-outlined" style="font-size: 15px;">delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr data-id="AUR-04" class="bg-surface-container-lowest hover:bg-surface-container-low cursor-pointer transition-colors duration-100">
+            <td class="py-1.5 px-2.5 font-data-mono-bold text-data-mono-bold text-on-surface">AUR-04</td>
+            <td class="py-1.5 px-2.5 text-on-surface">Kestrel Micro-Sim Quad</td>
+            <td class="py-1.5 px-2.5">
+              <span class="px-1.5 py-0.5 rounded font-label-sm text-label-sm bg-tertiary-fixed text-on-tertiary-fixed">Ready</span>
+            </td>
+            <td class="py-1.5 px-2.5">
+              <div class="flex items-center gap-2">
+                <div class="w-16 h-1.5 bg-surface-container rounded-full overflow-hidden">
+                  <div class="h-full bg-tertiary" style="width: 100%"></div>
+                </div>
+                <span class="font-data-mono text-data-mono text-on-surface">100%</span>
+              </div>
+            </td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface-variant">SIM_LINK_OK</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface-variant">14:21:58</td>
+            <td class="py-1.5 px-2.5 text-right">
+              <div class="inline-flex items-center gap-1">
+                <button title="Edit" class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface">
+                  <span class="material-symbols-outlined" style="font-size: 15px;">edit</span>
+                </button>
+                <button title="Remove" class="p-1 rounded hover:bg-error-container text-on-surface-variant hover:text-on-error-container">
+                  <span class="material-symbols-outlined" style="font-size: 15px;">delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr data-id="AUR-05" class="bg-surface-container-lowest hover:bg-surface-container-low cursor-pointer transition-colors duration-100">
+            <td class="py-1.5 px-2.5 font-data-mono-bold text-data-mono-bold text-on-surface">AUR-05</td>
+            <td class="py-1.5 px-2.5 text-on-surface">Aurelia X6-Sim Hexacopter</td>
+            <td class="py-1.5 px-2.5">
+              <span class="px-1.5 py-0.5 rounded font-label-sm text-label-sm bg-secondary-fixed text-on-secondary-fixed">Maintenance</span>
+            </td>
+            <td class="py-1.5 px-2.5">
+              <div class="flex items-center gap-2">
+                <div class="w-16 h-1.5 bg-surface-container rounded-full overflow-hidden">
+                  <div class="h-full bg-primary-container" style="width: 31%"></div>
+                </div>
+                <span class="font-data-mono text-data-mono text-on-surface">31%</span>
+              </div>
+            </td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface-variant">SIM_MAINT_LOCK</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface-variant">11:04:19</td>
+            <td class="py-1.5 px-2.5 text-right">
+              <div class="inline-flex items-center gap-1">
+                <button title="Edit" class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface">
+                  <span class="material-symbols-outlined" style="font-size: 15px;">edit</span>
+                </button>
+                <button title="Remove" class="p-1 rounded hover:bg-error-container text-on-surface-variant hover:text-on-error-container">
+                  <span class="material-symbols-outlined" style="font-size: 15px;">delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr data-id="AUR-06" class="bg-surface-container-lowest hover:bg-surface-container-low cursor-pointer transition-colors duration-100">
+            <td class="py-1.5 px-2.5 font-data-mono-bold text-data-mono-bold text-on-surface">AUR-06</td>
+            <td class="py-1.5 px-2.5 text-on-surface">Valkyrie VTOL-Sim Fixed-Wing</td>
+            <td class="py-1.5 px-2.5">
+              <span class="px-1.5 py-0.5 rounded font-label-sm text-label-sm bg-error-container text-on-error-container">Offline</span>
+            </td>
+            <td class="py-1.5 px-2.5">
+              <div class="flex items-center gap-2">
+                <div class="w-16 h-1.5 bg-surface-container rounded-full overflow-hidden">
+                  <div class="h-full bg-error" style="width: 0%"></div>
+                </div>
+                <span class="font-data-mono text-data-mono text-on-surface">0%</span>
+              </div>
+            </td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface-variant">DISCONNECTED</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface-variant">08:12:44</td>
+            <td class="py-1.5 px-2.5 text-right">
+              <div class="inline-flex items-center gap-1">
+                <button title="Edit" class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface">
+                  <span class="material-symbols-outlined" style="font-size: 15px;">edit</span>
+                </button>
+                <button title="Remove" class="p-1 rounded hover:bg-error-container text-on-surface-variant hover:text-on-error-container">
+                  <span class="material-symbols-outlined" style="font-size: 15px;">delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+</table>
+</div>
+</section>
+<!-- Right 35%: Equipment Detail Inspector -->
+<aside class="w-[35%] flex flex-col bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<!-- Inspector Header -->
+<div class="px-3 py-2 border-b border-outline-variant flex items-center justify-between bg-surface-container-lowest">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">precision_manufacturing</span>
+<h2 class="text-headline-sm font-headline-sm text-on-surface">Equipment Detail Inspector</h2>
+</div>
+<span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-data-mono-bold text-data-mono-bold" id="inspector-id-badge">AUR-01</span>
+</div>
+<!-- Permanent Amber/Warning Notice -->
+<div class="px-3 py-1.5 bg-error-container text-on-error-container border-b border-outline-variant flex items-center gap-2 font-label-sm text-label-sm">
+<span class="material-symbols-outlined" style="font-size: 15px;">info</span>
+<span>SIMULATED DATA — NO PHYSICAL AIRCRAFT CONNECTED</span>
+</div>
+<!-- Inspector Scrollable Content -->
+<div class="flex-1 overflow-y-auto p-3 flex flex-col gap-3">
+<!-- Selected Unit Summary -->
+<div class="p-2.5 rounded-lg border border-outline-variant bg-surface-container-low flex items-center justify-between">
+<div>
+<div class="text-headline-sm font-headline-sm text-on-surface" id="inspector-model">Aurelia X6-Sim Hexacopter</div>
+<div class="font-data-mono text-data-mono text-on-surface-variant" id="inspector-serial">S/N: SIM-AUR-2025-001 • FIRMWARE v4.12.0-SIM</div>
+</div>
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-tertiary-fixed text-on-tertiary-fixed" id="inspector-status-badge">Ready</span>
+</div>
+<!-- Synthetic Telemetry Strip -->
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<span class="text-label-sm font-label-sm text-on-surface-variant">SYNTHETIC TELEMETRY STRIP</span>
+<span class="font-data-mono text-data-mono text-on-surface-variant">10 Hz SIM_BUS</span>
+</div>
+<div class="grid grid-cols-5 gap-1.5">
+<div class="p-2 rounded-lg border border-outline-variant bg-surface-container-lowest">
+<div class="text-label-sm font-label-sm text-on-surface-variant">BATT</div>
+<div class="font-data-mono-bold text-data-mono-bold text-on-surface mt-0.5" id="tel-batt">94%</div>
+</div>
+<div class="p-2 rounded-lg border border-outline-variant bg-surface-container-lowest">
+<div class="text-label-sm font-label-sm text-on-surface-variant">VOLT</div>
+<div class="font-data-mono-bold text-data-mono-bold text-on-surface mt-0.5" id="tel-volt">48.6V</div>
+</div>
+<div class="p-2 rounded-lg border border-outline-variant bg-surface-container-lowest">
+<div class="text-label-sm font-label-sm text-on-surface-variant">ALT AGL</div>
+<div class="font-data-mono-bold text-data-mono-bold text-on-surface mt-0.5" id="tel-alt">0.0m</div>
+</div>
+<div class="p-2 rounded-lg border border-outline-variant bg-surface-container-lowest">
+<div class="text-label-sm font-label-sm text-on-surface-variant">SPEED</div>
+<div class="font-data-mono-bold text-data-mono-bold text-on-surface mt-0.5" id="tel-speed">0.0m/s</div>
+</div>
+<div class="p-2 rounded-lg border border-outline-variant bg-surface-container-lowest">
+<div class="text-label-sm font-label-sm text-on-surface-variant">LINK</div>
+<div class="font-data-mono-bold text-data-mono-bold text-tertiary mt-0.5" id="tel-link">99.4%</div>
+</div>
+</div>
+</div>
+<!-- Maintenance Schedule & Notes -->
+<div class="border border-outline-variant rounded-lg overflow-hidden">
+<div class="px-2.5 py-1.5 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+<span class="text-label-sm font-label-sm text-on-surface">MAINTENANCE SCHEDULE &amp; NOTES</span>
+<button class="text-label-sm font-label-sm text-primary hover:underline">Edit Note</button>
+</div>
+<div class="p-2.5 flex flex-col gap-2 bg-surface-container-lowest">
+<div class="grid grid-cols-2 gap-2 text-body-sm font-body-sm">
+<div>
+<span class="text-on-surface-variant block text-label-sm font-label-sm">NEXT SIM CALIBRATION</span>
+<span class="font-data-mono text-data-mono text-on-surface" id="maint-next">2025-05-18 08:00 UTC</span>
+</div>
+<div>
+<span class="text-on-surface-variant block text-label-sm font-label-sm">FLIGHT HOURS (SIM)</span>
+<span class="font-data-mono text-data-mono text-on-surface" id="maint-hours">142.8 hrs</span>
+</div>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant bg-surface-container-low p-2 rounded border border-outline-variant" id="maint-notes">Virtual IMU &amp; barometric drift profile calibrated for Alpha-Sector-04 wind shear model. Ready for autonomous corridor sweep.</p>
+</div>
+</div>
+<!-- Record History Log -->
+<div class="border border-outline-variant rounded-lg overflow-hidden flex-1 flex flex-col min-h-[140px]">
+<div class="px-2.5 py-1.5 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+<span class="text-label-sm font-label-sm text-on-surface">RECORD HISTORY LOG</span>
+<span class="font-data-mono text-data-mono text-on-surface-variant">UTC</span>
+</div>
+<div class="p-2 flex flex-col gap-1.5 overflow-y-auto font-data-mono text-data-mono bg-surface-container-lowest" id="inspector-history">
+        <div class="flex items-start gap-2 py-1 border-b border-outline-variant last:border-b-0">
+          <span class="text-primary shrink-0">14:22:01</span>
+          <span class="text-on-surface-variant">Telemetry heartbeat nominal (SIM_BUS_A)</span>
+        </div>
+
+        <div class="flex items-start gap-2 py-1 border-b border-outline-variant last:border-b-0">
+          <span class="text-primary shrink-0">14:15:30</span>
+          <span class="text-on-surface-variant">Pre-flight virtual checklist passed</span>
+        </div>
+
+        <div class="flex items-start gap-2 py-1 border-b border-outline-variant last:border-b-0">
+          <span class="text-primary shrink-0">13:40:12</span>
+          <span class="text-on-surface-variant">Battery pack swapped to SIM-CELL-09 (94%)</span>
+        </div>
+      </div>
+</div>
+</div>
+</aside>
+</main>
+</div>
+<!-- Geodetic Footer -->
+<footer class="bg-surface-container-lowest dark:bg-inverse-surface border-t border-outline-variant dark:border-outline flex justify-between items-center w-full px-3 h-7 shrink-0">
+<div class="font-data-mono text-data-mono text-on-surface-variant dark:text-surface-variant">
+      WGS84 EPSG:4326 | LAT 37.7749° N LON 122.4194° W | ALT 120.4m MSL
+    </div>
+<div class="flex items-center gap-4 font-data-mono text-data-mono">
+<span class="text-tertiary font-semibold">SIMULATED TELEMETRY</span>
+<span class="text-primary dark:text-inverse-primary font-semibold">LINK: 99.8%</span>
+<span class="text-on-surface-variant dark:text-surface-variant" id="footer-utc-clock">UTC 18:04:18</span>
+</div>
+</footer>
+
+
+
+</body></html>

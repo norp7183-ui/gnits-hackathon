@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PROJECT GUARDIAN — Safety and Alerts: Incident Records</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "outline-variant": "#c2c7d1",
+            "secondary": "#545f72",
+            "surface-container-high": "#dfe8ff",
+            "surface-container-highest": "#d9e3fb",
+            "primary-fixed": "#d2e4ff",
+            "surface-dim": "#d0daf2",
+            "secondary-fixed": "#d8e3fa",
+            "surface-tint": "#23619c",
+            "on-primary": "#ffffff",
+            "on-primary-fixed-variant": "#00487f",
+            "inverse-on-surface": "#ecf0ff",
+            "outline": "#727781",
+            "on-surface": "#111c2d",
+            "on-tertiary-fixed": "#00210c",
+            "on-tertiary-container": "#a8eeb6",
+            "on-secondary-fixed": "#111c2c",
+            "on-error": "#ffffff",
+            "surface": "#f9f9ff",
+            "surface-bright": "#f9f9ff",
+            "primary-fixed-dim": "#a1c9ff",
+            "on-error-container": "#93000a",
+            "on-tertiary": "#ffffff",
+            "on-primary-fixed": "#001c37",
+            "background": "#f9f9ff",
+            "primary-container": "#2864a0",
+            "surface-container-low": "#f0f3ff",
+            "inverse-surface": "#273143",
+            "tertiary": "#0f552b",
+            "tertiary-fixed-dim": "#92d6a0",
+            "on-primary-container": "#cadfff",
+            "error-container": "#ffdad6",
+            "surface-variant": "#d9e3fb",
+            "tertiary-container": "#2d6e41",
+            "secondary-container": "#d5e0f7",
+            "on-secondary-container": "#586377",
+            "error": "#ba1a1a",
+            "on-tertiary-fixed-variant": "#095228",
+            "surface-container-lowest": "#ffffff",
+            "inverse-primary": "#a1c9ff",
+            "secondary-fixed-dim": "#bcc7dd",
+            "primary": "#004c85",
+            "on-surface-variant": "#424750",
+            "on-background": "#111c2d",
+            "on-secondary": "#ffffff",
+            "tertiary-fixed": "#adf3ba",
+            "surface-container": "#e8eeff",
+            "on-secondary-fixed-variant": "#3c475a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-lg": "0.75rem",
+            "space-md": "0.5rem",
+            "gutter": "0.5rem",
+            "space-sm": "0.375rem",
+            "margin": "0.75rem",
+            "space-xl": "1rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "body-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "data-mono-bold": ["JetBrains Mono"],
+            "headline-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "data-mono": ["JetBrains Mono"],
+            "label-md": ["Inter"],
+            "headline-sm": ["Inter"]
+          },
+          "fontSize": {
+            "body-md": ["0.8125rem", { "lineHeight": "1.125rem", "fontWeight": "400" }],
+            "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "headline-lg": ["1.25rem", { "lineHeight": "1.5rem", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-sm": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }],
+            "data-mono-bold": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "600" }],
+            "headline-md": ["1.125rem", { "lineHeight": "1.375rem", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["0.875rem", { "lineHeight": "1.25rem", "fontWeight": "400" }],
+            "data-mono": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }],
+            "label-md": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "headline-sm": ["0.9375rem", { "lineHeight": "1.25rem", "letterSpacing": "-0.005em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+<link rel="stylesheet" href="../stitch.css"><script defer src="../app.js"></script></head>
+<body class="bg-surface text-on-surface font-body-md text-body-md h-screen w-screen overflow-hidden flex flex-col select-none">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center w-full px-3 h-10 shrink-0">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">radar</span>
+<span class="text-headline-sm font-headline-sm font-semibold text-on-surface tracking-tight">GUARDIAN GIS</span>
+</div>
+<div class="h-4 w-px bg-outline-variant"></div>
+<nav class="flex items-center gap-3">
+<a class="text-label-md font-label-md text-primary font-semibold border-b-2 border-primary pb-1 pt-1 transition-colors duration-150" href="#">Project: Alpha-Sector-04</a>
+</nav>
+</div>
+<div class="flex items-center gap-2.5">
+<div class="px-2 py-0.5 rounded border border-outline bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+<span>SIMULATION MODE: NO PHYSICAL AIRCRAFT CONNECTED</span>
+</div>
+<button class="w-7 h-7 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" title="System Health &amp; Safety" type="button">
+<span class="material-symbols-outlined">health_and_safety</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" title="Settings" type="button">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Workspace Shell -->
+<div class="flex flex-1 min-h-0 overflow-hidden">
+<!-- SideNavBar -->
+<aside class="bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between w-64 h-full py-2 shrink-0">
+<div class="flex flex-col">
+<!-- Header -->
+<div class="px-3 py-2.5 border-b border-outline-variant flex items-center gap-2.5 mb-1">
+<div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-label-sm text-label-sm font-semibold shrink-0">
+            TV
+          </div>
+<div class="min-w-0">
+<div class="text-headline-sm font-headline-sm font-semibold text-on-surface tracking-tight truncate">PROJECT GUARDIAN</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant truncate">Team VICI</div>
+</div>
+</div>
+<!-- Navigation Tabs -->
+<nav class="flex flex-col gap-0.5 px-1.5 py-1">
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">map</span>
+<span>Geospatial Intelligence</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">route</span>
+<span>Mission Management</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">flight</span>
+<span>Virtual UAV Fleet</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">play_circle</span>
+<span>Simulation</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-r text-label-md font-label-md text-primary font-semibold border-l-2 border-primary bg-surface-container-low transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">warning</span>
+<span>Safety and Alerts</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">image_search</span>
+<span>Image and Video Analysis</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Operator Status -->
+<div class="px-3 py-2 border-t border-outline-variant text-label-sm font-label-sm text-on-surface-variant flex items-center justify-between">
+<span>OP-ID: VICI-04</span>
+<span class="font-data-mono text-data-mono text-tertiary">AUTH: ACTIVE</span>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 flex flex-col min-w-0 bg-surface overflow-hidden">
+<!-- Contextual Sub-Navigation Tabs -->
+<div class="bg-surface-container-lowest border-b border-outline-variant px-4 flex items-center justify-between shrink-0 h-10">
+<div class="flex items-center gap-6 h-full">
+<a class="h-full flex items-center text-label-md font-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-150" href="#">
+            Safety &amp; Advisory Events (9)
+          </a>
+<a class="h-full flex items-center text-label-md font-label-md text-primary font-semibold border-b-2 border-primary transition-colors duration-150" href="#">
+            Incident Records (14)
+          </a>
+</div>
+<div class="flex items-center gap-2 text-label-sm font-label-sm text-on-surface-variant">
+<span class="font-data-mono text-data-mono">SECTOR: ALPHA-04</span>
+</div>
+</div>
+<!-- Split Workspace: Registry Table (Left/Center) + Detail Inspector (Right) -->
+<div class="flex-1 flex min-h-0 overflow-hidden">
+<!-- Left/Center: Incident Registry -->
+<section class="flex-1 flex flex-col min-w-0 p-3 gap-2.5 overflow-hidden">
+<!-- Filter & Search Bar -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-2 flex flex-wrap items-center gap-2 shrink-0">
+<div class="relative flex-1 min-w-[200px]">
+<span class="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">search</span>
+<input class="w-full h-7 pl-7 pr-2.5 bg-surface-container-lowest border border-outline-variant rounded text-body-sm font-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary" id="searchInput" placeholder="Search Incident ID, category, or UAV..." type="text"/>
+</div>
+<div class="flex items-center gap-2">
+<select aria-label="Filter by Severity" class="h-7 pl-2.5 pr-7 bg-surface-container-lowest border border-outline-variant rounded text-body-sm font-body-sm text-on-surface focus:outline-none focus:border-primary" id="severityFilter">
+<option value="ALL">Severity: All</option>
+<option value="Critical">Critical</option>
+<option value="High">High</option>
+<option value="Medium">Medium</option>
+<option value="Low">Low</option>
+</select>
+<select aria-label="Filter by Status" class="h-7 pl-2.5 pr-7 bg-surface-container-lowest border border-outline-variant rounded text-body-sm font-body-sm text-on-surface focus:outline-none focus:border-primary" id="statusFilter">
+<option value="ALL">Status: All</option>
+<option value="Unresolved">Unresolved</option>
+<option value="Acknowledged">Acknowledged</option>
+<option value="Resolved">Resolved</option>
+</select>
+<select aria-label="Filter by Origin" class="h-7 pl-2.5 pr-7 bg-surface-container-lowest border border-outline-variant rounded text-body-sm font-body-sm text-on-surface focus:outline-none focus:border-primary" id="originFilter">
+<option value="ALL">Origin: All</option>
+<option value="Synthetic Incident">Synthetic Incident</option>
+<option value="Human-Reviewed Observation">Human-Reviewed Observation</option>
+</select>
+</div>
+</div>
+<!-- Dense 1px-Bordered Incident Registry Table -->
+<div class="flex-1 bg-surface-container-lowest border border-outline-variant rounded overflow-auto">
+<table class="w-full border-collapse text-left">
+<thead class="bg-surface-container-low border-b border-outline-variant sticky top-0 z-10">
+<tr>
+<th class="px-2.5 py-1.5 text-label-sm font-label-sm text-on-surface-variant border-r border-outline-variant whitespace-nowrap">Incident ID</th>
+<th class="px-2.5 py-1.5 text-label-sm font-label-sm text-on-surface-variant border-r border-outline-variant whitespace-nowrap">Severity</th>
+<th class="px-2.5 py-1.5 text-label-sm font-label-sm text-on-surface-variant border-r border-outline-variant whitespace-nowrap">Category</th>
+<th class="px-2.5 py-1.5 text-label-sm font-label-sm text-on-surface-variant border-r border-outline-variant whitespace-nowrap">Origin</th>
+<th class="px-2.5 py-1.5 text-label-sm font-label-sm text-on-surface-variant border-r border-outline-variant whitespace-nowrap">Status</th>
+<th class="px-2.5 py-1.5 text-label-sm font-label-sm text-on-surface-variant whitespace-nowrap">UTC Timestamp</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant" id="incidentTableBody">
+<!-- Populated by JS -->
+</tbody>
+</table>
+</div>
+</section>
+<!-- Right: Incident Detail Inspector -->
+<aside class="w-96 bg-surface-container-lowest border-l border-outline-variant flex flex-col h-full shrink-0 overflow-hidden">
+<!-- Inspector Header -->
+<div class="px-3.5 py-2.5 border-b border-outline-variant flex items-center justify-between bg-surface-container-low shrink-0">
+<div>
+<div class="text-label-sm font-label-sm text-on-surface-variant">INCIDENT DETAIL INSPECTOR</div>
+<div class="text-data-mono-bold font-data-mono-bold text-on-surface mt-0.5" id="inspectorId">INC-2025-0414</div>
+</div>
+<div class="px-2 py-0.5 rounded text-label-sm font-label-sm bg-error-container text-on-error-container" id="inspectorSeverityBadge">
+              Critical
+            </div>
+</div>
+<!-- Inspector Scrollable Body -->
+<div class="flex-1 overflow-y-auto p-3.5 flex flex-col gap-3.5">
+<!-- Status & Origin Badges -->
+<div class="flex flex-wrap items-center gap-2">
+<span class="px-2 py-0.5 rounded border border-outline-variant text-label-sm font-label-sm bg-error-container text-on-error-container" id="inspectorStatusBadge">
+                Unresolved
+              </span>
+<span class="px-2 py-0.5 rounded border border-outline-variant text-label-sm font-label-sm bg-surface-container text-on-surface" id="inspectorOriginBadge">
+                Synthetic Incident
+              </span>
+</div>
+<!-- Action Buttons -->
+<div class="grid grid-cols-2 gap-2">
+<button class="h-7 px-3 rounded bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors duration-150 flex items-center justify-center gap-1.5" id="btnAcknowledge" type="button">
+<span class="material-symbols-outlined">check_circle</span>
+<span>Acknowledge</span>
+</button>
+<button class="h-7 px-3 rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container-low transition-colors duration-150 flex items-center justify-center gap-1.5" id="btnResolve" type="button">
+<span class="material-symbols-outlined">task_alt</span>
+<span>Resolve</span>
+</button>
+</div>
+<!-- Incident Telemetry Metadata -->
+<div class="border border-outline-variant rounded bg-surface-container-low p-2.5 flex flex-col gap-1.5">
+<div class="flex justify-between items-center text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Category</span>
+<span class="font-medium text-on-surface" id="inspectorCategory">Geofence Breach</span>
+</div>
+<div class="flex justify-between items-center text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Asset / UAV</span>
+<span class="font-data-mono text-data-mono text-on-surface" id="inspectorAsset">UAV-VICI-02</span>
+</div>
+<div class="flex justify-between items-center text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Coordinates</span>
+<span class="font-data-mono text-data-mono text-on-surface tabular-nums" id="inspectorCoords">37.7752° N, 122.4189° W</span>
+</div>
+<div class="flex justify-between items-center text-body-sm font-body-sm">
+<span class="text-on-surface-variant">UTC Timestamp</span>
+<span class="font-data-mono text-data-mono text-on-surface tabular-nums" id="inspectorTimestamp">2025-05-14 14:18:42</span>
+</div>
+</div>
+<!-- Summary Description -->
+<div>
+<div class="text-label-sm font-label-sm text-on-surface-variant mb-1">EVENT SUMMARY</div>
+<p class="text-body-sm font-body-sm text-on-surface leading-relaxed" id="inspectorSummary">
+                Simulated airspace boundary incursion detected along Alpha-Sector-04 northern perimeter during automated grid sweep.
+              </p>
+</div>
+<!-- Operator Notes -->
+<div class="flex flex-col gap-1.5">
+<label class="text-label-sm font-label-sm text-on-surface-variant" for="operatorNotes">OPERATOR NOTES</label>
+<textarea class="w-full p-2 bg-surface-container-lowest border border-outline-variant rounded text-body-sm font-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary resize-none" id="operatorNotes" placeholder="Enter verification notes or corrective action..." rows="3"></textarea>
+<div class="flex justify-end">
+<button class="h-7 px-3 rounded bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors duration-150" id="btnSaveNote" type="button">
+                  Save Note
+                </button>
+</div>
+</div>
+<!-- Historical Review Log -->
+<div class="flex flex-col gap-2">
+<div class="text-label-sm font-label-sm text-on-surface-variant">HISTORICAL REVIEW LOG</div>
+<div class="border border-outline-variant rounded divide-y divide-outline-variant bg-surface-container-lowest" id="inspectorLog">
+<!-- Populated by JS -->
+</div>
+</div>
+</div>
+</aside>
+</div>
+</main>
+</div>
+<!-- Footer Status Bar -->
+<footer class="bg-surface-container-lowest border-t border-outline-variant flex justify-between items-center w-full px-3 h-7 shrink-0">
+<div class="text-data-mono font-data-mono text-on-surface-variant tabular-nums">
+      WGS84 EPSG:4326 | LAT 37.7749° N LON 122.4194° W | ALT 120.4m MSL
+    </div>
+<div class="flex items-center gap-3 text-data-mono font-data-mono text-on-surface-variant tabular-nums">
+<span class="text-primary font-semibold">SIMULATED TELEMETRY</span>
+<span>|</span>
+<span>LINK: 99.8%</span>
+<span>|</span>
+<span>UTC 14:22:05</span>
+</div>
+</footer>
+
+</body></html>

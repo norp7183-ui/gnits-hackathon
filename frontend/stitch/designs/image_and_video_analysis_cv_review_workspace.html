@@ -1,0 +1,432 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>GUARDIAN GIS — Image and Video Analysis</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-container": "#cadfff",
+            "primary-container": "#2864a0",
+            "background": "#f9f9ff",
+            "error-container": "#ffdad6",
+            "tertiary-fixed-dim": "#92d6a0",
+            "on-surface-variant": "#424750",
+            "on-background": "#111c2d",
+            "surface-container-highest": "#d9e3fb",
+            "on-surface": "#111c2d",
+            "on-tertiary-container": "#a8eeb6",
+            "on-tertiary-fixed": "#00210c",
+            "on-primary": "#ffffff",
+            "secondary-fixed-dim": "#bcc7dd",
+            "primary-fixed-dim": "#a1c9ff",
+            "on-secondary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "surface-bright": "#f9f9ff",
+            "tertiary-fixed": "#adf3ba",
+            "surface-variant": "#d9e3fb",
+            "on-secondary-fixed": "#111c2c",
+            "inverse-on-surface": "#ecf0ff",
+            "on-primary-fixed-variant": "#00487f",
+            "error": "#ba1a1a",
+            "primary-fixed": "#d2e4ff",
+            "secondary-fixed": "#d8e3fa",
+            "secondary": "#545f72",
+            "surface-container": "#e8eeff",
+            "on-error-container": "#93000a",
+            "on-primary-fixed": "#001c37",
+            "inverse-surface": "#273143",
+            "surface-tint": "#23619c",
+            "surface-dim": "#d0daf2",
+            "on-error": "#ffffff",
+            "surface": "#f9f9ff",
+            "tertiary": "#0f552b",
+            "outline": "#727781",
+            "secondary-container": "#d5e0f7",
+            "outline-variant": "#c2c7d1",
+            "surface-container-low": "#f0f3ff",
+            "on-secondary-fixed-variant": "#3c475a",
+            "surface-container-high": "#dfe8ff",
+            "on-secondary-container": "#586377",
+            "on-tertiary-fixed-variant": "#095228",
+            "inverse-primary": "#a1c9ff",
+            "on-tertiary": "#ffffff",
+            "primary": "#004c85",
+            "tertiary-container": "#2d6e41"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "0.75rem",
+            "gutter": "0.5rem",
+            "space-md": "0.5rem",
+            "space-xl": "1rem",
+            "space-sm": "0.375rem",
+            "space-xs": "0.25rem",
+            "space-lg": "0.75rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "data-mono-bold": ["JetBrains Mono"],
+            "headline-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "data-mono": ["JetBrains Mono"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["1.25rem", { "lineHeight": "1.5rem", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "data-mono-bold": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "600" }],
+            "headline-sm": ["0.9375rem", { "lineHeight": "1.25rem", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "label-md": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "body-lg": ["0.875rem", { "lineHeight": "1.25rem", "fontWeight": "400" }],
+            "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "headline-md": ["1.125rem", { "lineHeight": "1.375rem", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "data-mono": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }],
+            "body-md": ["0.8125rem", { "lineHeight": "1.125rem", "fontWeight": "400" }],
+            "body-sm": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+    }
+    .icon-sm {
+      font-size: 16px;
+    }
+    /* Custom subtle range slider for cartographic utility */
+    input[type="range"].gis-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      background: #c2c7d1;
+      border-radius: 2px;
+      outline: none;
+    }
+    input[type="range"].gis-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      background: #2864a0;
+      cursor: pointer;
+      border: 1px solid #ffffff;
+    }
+  </style>
+<link rel="stylesheet" href="../stitch.css"><script defer src="../app.js"></script></head>
+<body class="bg-background text-on-background h-screen w-screen overflow-hidden flex flex-col select-none">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center w-full px-3 h-10 shrink-0 z-20">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">radar</span>
+<span class="text-headline-sm font-headline-sm font-semibold text-on-surface tracking-tight">GUARDIAN GIS</span>
+</div>
+<div class="h-4 w-px bg-outline-variant"></div>
+<nav class="flex items-center gap-1">
+<a class="px-2 py-1 text-label-md font-label-md text-primary font-semibold border-b-2 border-primary pb-1 transition-colors duration-150" href="#">Project: Alpha-Sector-04</a>
+</nav>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed-variant border border-outline-variant font-label-sm text-label-sm">GENUINE MEDIA WORKSPACE</span>
+<button class="w-7 h-7 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" title="Safety &amp; Health" type="button">
+<span class="material-symbols-outlined">health_and_safety</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" title="Settings" type="button">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Shell Body -->
+<div class="flex flex-1 min-h-0 overflow-hidden">
+<!-- SideNavBar (7-module rail drawer) -->
+<aside class="bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between w-64 h-full py-2 shrink-0">
+<div class="flex flex-col">
+<!-- Operator / Project Header -->
+<div class="px-3 py-2 mb-1 border-b border-outline-variant flex items-center gap-2.5">
+<div aria-label="Team VICI Operator Avatar" class="w-8 h-8 rounded bg-primary-container text-on-primary flex items-center justify-center font-label-sm text-label-sm shrink-0">TV</div>
+<div class="min-w-0">
+<div class="text-headline-sm font-headline-sm font-semibold text-on-surface tracking-tight truncate">PROJECT GUARDIAN</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant truncate">Team VICI</div>
+</div>
+</div>
+<!-- 7 Navigation Tabs -->
+<nav class="flex flex-col gap-0.5 px-1.5 py-1">
+<a class="flex items-center gap-2.5 px-2.5 h-8 rounded text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined icon-sm">dashboard</span>
+<span class="truncate">Overview</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 h-8 rounded text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined icon-sm">map</span>
+<span class="truncate">Geospatial Intelligence</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 h-8 rounded text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined icon-sm">route</span>
+<span class="truncate">Mission Management</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 h-8 rounded text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined icon-sm">flight</span>
+<span class="truncate">Virtual UAV Fleet</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 h-8 rounded text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined icon-sm">play_circle</span>
+<span class="truncate">Simulation</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 h-8 rounded text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined icon-sm">warning</span>
+<span class="truncate">Safety and Alerts</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 h-8 rounded text-label-md font-label-md text-primary font-semibold border-l-2 border-primary bg-surface-container-low transition-colors duration-150" href="#">
+<span class="material-symbols-outlined icon-sm">image_search</span>
+<span class="truncate">Image and Video Analysis</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Operator Status -->
+<div class="px-3 pt-2 border-t border-outline-variant">
+<div class="flex items-center justify-between text-data-mono font-data-mono text-on-surface-variant">
+<span>ONNX RUNTIME</span>
+<span class="text-tertiary font-data-mono-bold font-semibold">v1.17.1</span>
+</div>
+</div>
+</aside>
+<!-- Main Workspace Area -->
+<main class="flex-1 flex flex-col min-w-0 min-h-0 bg-background">
+<!-- Top Contextual Tab Bar (4 Tabs) -->
+<div class="bg-surface-container-lowest border-b border-outline-variant px-3 h-9 flex items-center gap-1 shrink-0">
+<button class="h-9 px-3 flex items-center gap-1.5 text-label-md font-label-md text-primary font-semibold border-b-2 border-primary" type="button">
+<span class="material-symbols-outlined icon-sm">image</span>
+<span>Image Analysis</span>
+</button>
+<button class="h-9 px-3 flex items-center gap-1.5 text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined icon-sm">videocam</span>
+<span>Video Analysis</span>
+</button>
+<button class="h-9 px-3 flex items-center gap-1.5 text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined icon-sm">eco</span>
+<span>Environmental Study</span>
+</button>
+<button class="h-9 px-3 flex items-center gap-1.5 text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined icon-sm">history</span>
+<span>Analysis History</span>
+</button>
+</div>
+<!-- Compact Top Toolbar -->
+<div class="bg-surface-container-lowest border-b border-outline-variant px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+<div class="flex items-center gap-2">
+<!-- Upload / Drag-and-Drop Button -->
+<label class="h-7 px-2.5 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface text-label-md font-label-md flex items-center gap-1.5 cursor-pointer transition-colors duration-150">
+<span class="material-symbols-outlined icon-sm text-primary">upload_file</span>
+<span>Upload / Drag-and-Drop</span>
+<input accept="image/*" class="hidden" type="file">
+</label>
+<div class="h-4 w-px bg-outline-variant"></div>
+<!-- AI Model Selector -->
+<div class="flex items-center gap-1.5">
+<span class="text-label-sm font-label-sm text-on-surface-variant">AI MODEL:</span>
+<select class="pl-2 pr-7 rounded border border-outline-variant bg-surface-container-lowest text-on-surface text-body-sm font-body-sm focus:border-primary-container focus:ring-0 py-1.5 leading-tight" id="modelSelector">
+<option value="classification">Image Classification ONNX [Ready]</option>
+<option value="segmentation">Experimental Water Segmentation [Experimental]</option>
+</select>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center gap-1.5">
+<button class="h-7 px-3 rounded bg-primary-container hover:bg-primary text-on-primary text-label-md font-label-md flex items-center gap-1.5 transition-colors duration-150" id="submitBtn" type="button">
+<span class="material-symbols-outlined icon-sm">play_arrow</span>
+<span>Submit Analysis</span>
+</button>
+<button class="h-7 px-2.5 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface text-label-md font-label-md flex items-center gap-1 transition-colors duration-150" type="button">
+<span class="material-symbols-outlined icon-sm">close</span>
+<span>Cancel</span>
+</button>
+<button class="h-7 px-2.5 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface text-label-md font-label-md flex items-center gap-1 transition-colors duration-150" type="button">
+<span class="material-symbols-outlined icon-sm">delete_sweep</span>
+<span>Clear Workspace</span>
+</button>
+</div>
+</div>
+<!-- Split Workspace: Center 65% / Right 35% -->
+<div class="flex-1 flex min-h-0 overflow-hidden">
+<!-- Center 65%: Media Preview Canvas -->
+<section class="w-[65%] flex flex-col min-w-0 min-h-0 border-r border-outline-variant bg-surface-container-low">
+<!-- Canvas View Mode & Opacity Bar -->
+<div class="bg-surface-container-lowest border-b border-outline-variant px-3 h-9 flex items-center justify-between gap-2 shrink-0">
+<div class="flex items-center gap-1">
+<span class="text-label-sm font-label-sm text-on-surface-variant mr-1">VIEW MODE:</span>
+<button class="view-toggle-btn px-2.5 rounded text-label-sm font-label-sm bg-primary-container text-on-primary transition-colors duration-150 py-1.5 leading-tight" data-view="original" type="button">
+                Original Image
+              </button>
+<button class="view-toggle-btn px-2.5 rounded text-label-sm font-label-sm border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 py-1.5 leading-tight" data-view="overlay" type="button">
+                Segmentation Overlay
+              </button>
+<button class="view-toggle-btn px-2.5 rounded text-label-sm font-label-sm border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 py-1.5 leading-tight" data-view="mask" type="button">
+                Binary Mask
+              </button>
+</div>
+<!-- Adjustable Overlay Opacity Slider -->
+<div class="flex items-center gap-2">
+<label class="text-label-sm font-label-sm text-on-surface-variant" for="opacitySlider">OVERLAY OPACITY:</label>
+<input class="gis-slider w-28" id="opacitySlider" max="100" min="0" type="range" value="65">
+<span class="text-data-mono-bold font-data-mono-bold text-on-surface w-9 text-right" id="opacityValue">65%</span>
+</div>
+</div>
+<!-- Media Preview Viewport -->
+<div class="flex-1 relative overflow-hidden flex items-center justify-center p-3">
+<div class="relative w-full h-full rounded border border-outline-variant bg-surface-container-lowest overflow-hidden flex items-center justify-center">
+<!-- Simulated Segmentation Overlay Layer (toggled via JS) -->
+<div class="absolute inset-0 bg-primary-container/40 pointer-events-none hidden transition-opacity duration-150" id="segmentationLayer"></div>
+<!-- Floating Map Instrument HUD -->
+<div class="absolute top-2.5 left-2.5 bg-surface-container-lowest border border-outline-variant rounded px-2.5 py-1.5 flex items-center gap-3 shadow-sm">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined icon-sm text-primary">straighten</span>
+<span class="text-data-mono font-data-mono text-on-surface-variant">GSD:</span>
+<span class="text-data-mono-bold font-data-mono-bold text-on-surface">2.4 cm/px</span>
+</div>
+<div class="h-3 w-px bg-outline-variant"></div>
+<div class="flex items-center gap-1">
+<span class="text-data-mono font-data-mono text-on-surface-variant">SENSOR:</span>
+<span class="text-data-mono-bold font-data-mono-bold text-on-surface">24mm RGB</span>
+</div>
+</div>
+</div>
+</div>
+<!-- File Metadata Strip -->
+<div class="bg-surface-container-lowest border-t border-outline-variant px-3 h-7 flex items-center justify-between text-data-mono font-data-mono text-on-surface-variant shrink-0">
+<div class="flex items-center gap-4 truncate">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined icon-sm text-primary">description</span>
+<span class="text-on-surface font-data-mono-bold">DJI_20250314_141822_0042_V.JPG</span>
+</span>
+<span>RES: <strong class="text-on-surface font-data-mono-bold">4000 × 3000 px</strong></span>
+<span>SIZE: <strong class="text-on-surface font-data-mono-bold">6.84 MB</strong></span>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">SRID: EPSG:4326</span>
+</div>
+</section>
+<!-- Right 35%: Docked Results Inspector -->
+<aside class="w-[35%] flex flex-col min-w-0 min-h-0 bg-surface-container-lowest overflow-y-auto">
+<!-- Inspector Header -->
+<div class="px-3 h-9 border-b border-outline-variant flex items-center justify-between shrink-0">
+<span class="text-headline-sm font-headline-sm text-on-surface">Results Inspector</span>
+<span class="px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant text-label-sm font-label-sm">COMPLETED</span>
+</div>
+<div class="p-3 flex flex-col gap-3">
+<!-- Background Processing State -->
+<div class="border border-outline-variant rounded p-2.5 bg-surface-container-low">
+<div class="flex items-center justify-between mb-1.5">
+<span class="text-label-sm font-label-sm text-on-surface-variant">BACKGROUND PROCESSING STATE</span>
+<span class="text-data-mono-bold font-data-mono-bold text-tertiary">100% · 142 ms</span>
+</div>
+<div class="w-full h-1 bg-outline-variant rounded overflow-hidden mb-1.5">
+<div class="h-full bg-primary-container w-full"></div>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm text-on-surface-variant">
+<span>Pipeline: ONNX_CPU_EXECUTION</span>
+<span class="text-data-mono font-data-mono">Worker #02</span>
+</div>
+</div>
+<!-- Ranked Classification Labels & Confidence Scores -->
+<div class="border border-outline-variant rounded overflow-hidden">
+<div class="px-2.5 py-1.5 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+<span class="text-label-sm font-label-sm text-on-surface">RANKED CLASSIFICATION LABELS</span>
+<span class="text-data-mono font-data-mono text-on-surface-variant">TOP-4</span>
+</div>
+<div class="divide-y divide-outline-variant">
+<div class="px-2.5 py-1.5 flex items-center justify-between bg-surface-container-lowest border-l-2 border-primary-container">
+<span class="text-body-sm font-body-sm text-on-surface font-medium">Coastal_Embankment_Waterway</span>
+<span class="text-data-mono-bold font-data-mono-bold text-primary">0.942</span>
+</div>
+<div class="px-2.5 py-1.5 flex items-center justify-between bg-surface-container-low/50">
+<span class="text-body-sm font-body-sm text-on-surface">Estuarine_Channel_Network</span>
+<span class="text-data-mono font-data-mono text-on-surface-variant">0.816</span>
+</div>
+<div class="px-2.5 py-1.5 flex items-center justify-between bg-surface-container-lowest">
+<span class="text-body-sm font-body-sm text-on-surface">Concrete_Seawall_Structure</span>
+<span class="text-data-mono font-data-mono text-on-surface-variant">0.674</span>
+</div>
+<div class="px-2.5 py-1.5 flex items-center justify-between bg-surface-container-low/50">
+<span class="text-body-sm font-body-sm text-on-surface">Riparian_Scrub_Vegetation</span>
+<span class="text-data-mono font-data-mono text-on-surface-variant">0.318</span>
+</div>
+</div>
+<div class="px-2.5 py-1.5 bg-surface-container-low border-t border-outline-variant flex items-start gap-1.5">
+<span class="material-symbols-outlined icon-sm text-on-surface-variant shrink-0">info</span>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Demonstration output only: global scene classification scores without spatial bounding-box detections.</p>
+</div>
+</div>
+<!-- Experimental Water Segmentation Status -->
+<div class="border border-outline-variant rounded p-2.5 bg-surface-container-lowest">
+<div class="flex items-center justify-between mb-1">
+<span class="text-label-sm font-label-sm text-on-surface">EXPERIMENTAL WATER SEGMENTATION</span>
+<span class="px-1.5 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed-variant text-label-sm font-label-sm">EXPERIMENTAL</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant mb-2">
+                Pixel-wise hydrographic mask ready for overlay inspection. Switch view mode to <strong class="text-on-surface">Segmentation Overlay</strong> or <strong class="text-on-surface">Binary Mask</strong>.
+              </p>
+<div class="grid grid-cols-2 gap-2 text-data-mono font-data-mono">
+<div class="p-1.5 rounded bg-surface-container-low border border-outline-variant">
+<div class="text-on-surface-variant">WATER COVERAGE</div>
+<div class="text-data-mono-bold font-data-mono-bold text-on-surface">38.4%</div>
+</div>
+<div class="p-1.5 rounded bg-surface-container-low border border-outline-variant">
+<div class="text-on-surface-variant">MASK THRESHOLD</div>
+<div class="text-data-mono-bold font-data-mono-bold text-on-surface">0.50 τ</div>
+</div>
+</div>
+</div>
+<!-- Analysis Summary -->
+<div class="border border-outline-variant rounded p-2.5 bg-surface-container-lowest">
+<span class="text-label-sm font-label-sm text-on-surface block mb-1">ANALYSIS SUMMARY</span>
+<p class="text-body-sm font-body-sm text-on-surface-variant leading-relaxed">
+                Nadir frame <span class="font-data-mono text-on-surface">0042_V</span> indicates primary coastal waterway and embankment geometry with high classification confidence. No anomalies flagged in telemetry metadata.
+              </p>
+</div>
+<!-- Save to History Control -->
+<div class="pt-1 flex items-center justify-between gap-2">
+<button class="w-full h-8 px-3 rounded bg-primary-container hover:bg-primary text-on-primary text-label-md font-label-md flex items-center justify-center gap-1.5 transition-colors duration-150" id="saveHistoryBtn" type="button">
+<span class="material-symbols-outlined icon-sm">save</span>
+<span>Save to History</span>
+</button>
+</div>
+</div>
+</aside>
+</div>
+</main>
+</div>
+<!-- Geodetic Footer -->
+<footer class="bg-surface-container-lowest border-t border-outline-variant flex justify-between items-center w-full px-3 h-7 shrink-0 z-20">
+<div class="text-data-mono font-data-mono text-on-surface-variant truncate">
+      WGS84 EPSG:4326 | LAT 37.7749° N LON 122.4194° W | ALT 120.4m MSL
+    </div>
+<div class="flex items-center gap-3 text-data-mono font-data-mono shrink-0">
+<span class="px-1.5 py-0.2 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm">LOCAL ONNX: READY</span>
+<span class="text-on-surface-variant">LINK: <strong class="text-on-surface font-data-mono-bold">99.8%</strong></span>
+<span class="text-on-surface-variant">UTC 14:22:05</span>
+</div>
+</footer>
+
+
+
+</body></html>

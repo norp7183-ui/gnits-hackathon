@@ -1,0 +1,500 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>GUARDIAN GIS — Safety and Alerts</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-container": "#cadfff",
+            "primary-container": "#2864a0",
+            "background": "#f9f9ff",
+            "error-container": "#ffdad6",
+            "tertiary-fixed-dim": "#92d6a0",
+            "on-surface-variant": "#424750",
+            "on-background": "#111c2d",
+            "surface-container-highest": "#d9e3fb",
+            "on-surface": "#111c2d",
+            "on-tertiary-container": "#a8eeb6",
+            "on-tertiary-fixed": "#00210c",
+            "on-primary": "#ffffff",
+            "secondary-fixed-dim": "#bcc7dd",
+            "primary-fixed-dim": "#a1c9ff",
+            "on-secondary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "surface-bright": "#f9f9ff",
+            "tertiary-fixed": "#adf3ba",
+            "surface-variant": "#d9e3fb",
+            "on-secondary-fixed": "#111c2c",
+            "inverse-on-surface": "#ecf0ff",
+            "on-primary-fixed-variant": "#00487f",
+            "error": "#ba1a1a",
+            "primary-fixed": "#d2e4ff",
+            "secondary-fixed": "#d8e3fa",
+            "secondary": "#545f72",
+            "surface-container": "#e8eeff",
+            "on-error-container": "#93000a",
+            "on-primary-fixed": "#001c37",
+            "inverse-surface": "#273143",
+            "surface-tint": "#23619c",
+            "surface-dim": "#d0daf2",
+            "on-error": "#ffffff",
+            "surface": "#f9f9ff",
+            "tertiary": "#0f552b",
+            "outline": "#727781",
+            "secondary-container": "#d5e0f7",
+            "outline-variant": "#c2c7d1",
+            "surface-container-low": "#f0f3ff",
+            "on-secondary-fixed-variant": "#3c475a",
+            "surface-container-high": "#dfe8ff",
+            "on-secondary-container": "#586377",
+            "on-tertiary-fixed-variant": "#095228",
+            "inverse-primary": "#a1c9ff",
+            "on-tertiary": "#ffffff",
+            "primary": "#004c85",
+            "tertiary-container": "#2d6e41"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "0.75rem",
+            "gutter": "0.5rem",
+            "space-md": "0.5rem",
+            "space-xl": "1rem",
+            "space-sm": "0.375rem",
+            "space-xs": "0.25rem",
+            "space-lg": "0.75rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "data-mono-bold": ["JetBrains Mono"],
+            "headline-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "data-mono": ["JetBrains Mono"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["1.25rem", { "lineHeight": "1.5rem", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "data-mono-bold": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "600" }],
+            "headline-sm": ["0.9375rem", { "lineHeight": "1.25rem", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "label-md": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "body-lg": ["0.875rem", { "lineHeight": "1.25rem", "fontWeight": "400" }],
+            "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "headline-md": ["1.125rem", { "lineHeight": "1.375rem", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "data-mono": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }],
+            "body-md": ["0.8125rem", { "lineHeight": "1.125rem", "fontWeight": "400" }],
+            "body-sm": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+  </style>
+<link rel="stylesheet" href="../stitch.css"><script defer src="../app.js"></script></head>
+<body class="bg-background text-on-background font-body-md text-body-md h-screen w-screen overflow-hidden flex flex-col select-none">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline flex justify-between items-center w-full px-3 h-10 shrink-0 z-20">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">shield_with_heart</span>
+<span class="text-headline-sm font-headline-sm font-semibold text-on-surface dark:text-inverse-on-surface tracking-tight">GUARDIAN GIS</span>
+</div>
+<div class="h-4 w-px bg-outline-variant"></div>
+<nav class="flex items-center gap-4">
+<a class="text-primary dark:text-inverse-primary font-semibold border-b-2 border-primary dark:border-inverse-primary pb-1 text-label-md font-label-md transition-colors duration-150" href="#">Project: Alpha-Sector-04</a>
+</nav>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-300 text-label-sm font-label-sm tracking-wide">SIMULATION MODE: NO PHYSICAL AIRCRAFT CONNECTED</span>
+<button class="w-7 h-7 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" title="System Health &amp; Safety" type="button">
+<span class="material-symbols-outlined">health_and_safety</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" title="Workspace Settings" type="button">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Workspace Shell -->
+<div class="flex flex-1 min-h-0 overflow-hidden">
+<!-- SideNavBar (7-module rail_drawer) -->
+<aside class="bg-surface-container-lowest dark:bg-inverse-surface border-r border-outline-variant dark:border-outline flex flex-col justify-between w-64 h-full py-2 shrink-0 z-10">
+<div class="flex flex-col">
+<!-- Header Identity -->
+<div class="px-3 py-2 mb-2 border-b border-outline-variant flex items-center gap-2.5">
+<div aria-label="Team VICI Operator Avatar" class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-label-sm text-label-sm font-semibold shrink-0">
+            TV
+          </div>
+<div class="min-w-0">
+<div class="text-headline-sm font-headline-sm font-semibold text-on-surface tracking-tight truncate">PROJECT GUARDIAN</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant truncate">Team VICI</div>
+</div>
+</div>
+<!-- 7 Navigation Tabs -->
+<nav class="flex flex-col gap-0.5 px-1.5">
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">map</span>
+<span>Geospatial Intelligence</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">route</span>
+<span>Mission Management</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">flight</span>
+<span>Virtual UAV Fleet</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">play_circle</span>
+<span>Simulation</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-primary dark:text-inverse-primary font-semibold border-l-2 border-primary dark:border-inverse-primary bg-surface-container-low transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">warning</span>
+<span>Safety and Alerts</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">image_search</span>
+<span>Image and Video Analysis</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Operator Status -->
+<div class="px-3 pt-2 border-t border-outline-variant text-body-sm font-body-sm text-on-surface-variant">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm">SAFETY WATCH</span>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant text-label-sm font-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+            ACTIVE
+          </span>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col min-w-0 bg-background overflow-hidden">
+<!-- Top Contextual Tab Bar -->
+<div class="bg-surface-container-lowest border-b border-outline-variant px-4 h-9 flex items-center justify-between shrink-0">
+<div class="flex items-center gap-6 h-full">
+<button class="h-full flex items-center gap-2 text-label-md font-label-md text-primary font-semibold border-b-2 border-primary transition-colors duration-150" id="tab-events" type="button">
+<span>Safety &amp; Advisory Events</span>
+<span class="px-1.5 py-0.5 rounded bg-error-container text-on-error-container text-label-sm font-data-mono-bold">9</span>
+</button>
+<button class="h-full flex items-center gap-2 text-label-md font-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-150" id="tab-records" type="button">
+<span>Incident Records</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant text-label-sm font-data-mono-bold">14</span>
+</button>
+</div>
+<div class="flex items-center gap-3 text-label-sm font-label-sm text-on-surface-variant">
+<span class="inline-flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+            Synthetic Incident
+          </span>
+<span class="inline-flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+            Human-Reviewed Observation
+          </span>
+</div>
+</div>
+<!-- Split Workspace: Left 65% Table / Right 35% Inspector -->
+<div class="flex-1 flex min-h-0 overflow-hidden">
+<!-- Left 65%: Searchable, Filterable Alert & Event Registry -->
+<section class="w-[65%] flex flex-col border-r border-outline-variant bg-surface-container-lowest min-w-0">
+<!-- Filter & Search Toolbar -->
+<div class="p-2.5 border-b border-outline-variant bg-surface-container-low flex flex-wrap items-center gap-2 shrink-0">
+<div class="relative flex-1 min-w-[200px]">
+<span class="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full h-7 pl-8 pr-2.5 bg-surface-container-lowest border border-outline-variant rounded text-body-sm font-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary" id="search-input" placeholder="Search Event ID, category, equipment, or message..." type="text">
+</div>
+<select class="h-7 px-2 bg-surface-container-lowest border border-outline-variant rounded text-body-sm font-body-sm text-on-surface focus:outline-none focus:border-primary py-1.5 leading-tight" id="filter-severity">
+<option value="ALL">All Severities</option>
+<option value="Critical">Critical</option>
+<option value="Warning">Warning</option>
+<option value="Nominal">Nominal</option>
+</select>
+<select class="h-7 px-2 bg-surface-container-lowest border border-outline-variant rounded text-body-sm font-body-sm text-on-surface focus:outline-none focus:border-primary py-1.5 leading-tight" id="filter-status">
+<option value="ALL">All Statuses</option>
+<option value="Unresolved">Unresolved</option>
+<option value="Acknowledged">Acknowledged</option>
+<option value="Resolved">Resolved</option>
+</select>
+<select class="h-7 px-2 bg-surface-container-lowest border border-outline-variant rounded text-body-sm font-body-sm text-on-surface focus:outline-none focus:border-primary py-1.5 leading-tight" id="filter-origin">
+<option value="ALL">All Origins</option>
+<option value="Synthetic">Synthetic Incident</option>
+<option value="Human-Reviewed">Human-Reviewed</option>
+</select>
+</div>
+<!-- Table Container -->
+<div class="flex-1 overflow-auto">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container-low border-b border-outline-variant sticky top-0 z-10">
+<tr class="text-label-sm font-label-sm text-on-surface-variant">
+<th class="py-1.5 px-2.5 whitespace-nowrap">Event ID</th>
+<th class="py-1.5 px-2.5 whitespace-nowrap">Severity</th>
+<th class="py-1.5 px-2.5 whitespace-nowrap">Category</th>
+<th class="py-1.5 px-2.5">Message</th>
+<th class="py-1.5 px-2.5 whitespace-nowrap">Equipment</th>
+<th class="py-1.5 px-2.5 whitespace-nowrap">Timestamp (UTC)</th>
+<th class="py-1.5 px-2.5 whitespace-nowrap">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-sm font-body-sm" id="events-tbody">
+          <tr class="bg-surface-container-low border-l-2 border-primary cursor-pointer transition-colors duration-100">
+            <td class="py-1.5 px-2.5 font-data-mono-bold text-data-mono-bold text-on-surface whitespace-nowrap">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-primary mr-1.5"></span>EVT-2041
+            </td>
+            <td class="py-1.5 px-2.5 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded text-label-sm font-label-sm bg-error-container text-on-error-container">Critical</span>
+            </td>
+            <td class="py-1.5 px-2.5 font-medium text-on-surface whitespace-nowrap">Low Battery</td>
+            <td class="py-1.5 px-2.5 text-on-surface-variant max-w-xs truncate" title="Cell voltage below 18% threshold during Sector-04 perimeter sweep; RTL triggered.">Cell voltage below 18% threshold during Sector-04 perimeter sweep; RTL triggered.</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface whitespace-nowrap">UAV-02 (Matrice 350)</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface-variant whitespace-nowrap">14:18:42</td>
+            <td class="py-1.5 px-2.5 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface text-label-sm font-label-sm">Unresolved</span>
+            </td>
+          </tr>
+
+          <tr class="hover:bg-surface-container-low cursor-pointer transition-colors duration-100">
+            <td class="py-1.5 px-2.5 font-data-mono-bold text-data-mono-bold text-on-surface whitespace-nowrap">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-primary mr-1.5"></span>EVT-2040
+            </td>
+            <td class="py-1.5 px-2.5 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded text-label-sm font-label-sm bg-tertiary-fixed text-on-tertiary-fixed-variant">Nominal</span>
+            </td>
+            <td class="py-1.5 px-2.5 font-medium text-on-surface whitespace-nowrap">Charging Status</td>
+            <td class="py-1.5 px-2.5 text-on-surface-variant max-w-xs truncate" title="Dock-A rapid charge cycle completed (100% SoC, cell balance nominal).">Dock-A rapid charge cycle completed (100% SoC, cell balance nominal).</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface whitespace-nowrap">DOCK-ALPHA-01</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface-variant whitespace-nowrap">14:15:10</td>
+            <td class="py-1.5 px-2.5 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface text-label-sm font-label-sm">Resolved</span>
+            </td>
+          </tr>
+
+          <tr class="hover:bg-surface-container-low cursor-pointer transition-colors duration-100">
+            <td class="py-1.5 px-2.5 font-data-mono-bold text-data-mono-bold text-on-surface whitespace-nowrap">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-primary mr-1.5"></span>EVT-2039
+            </td>
+            <td class="py-1.5 px-2.5 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded text-label-sm font-label-sm bg-error-container text-on-error-container">Critical</span>
+            </td>
+            <td class="py-1.5 px-2.5 font-medium text-on-surface whitespace-nowrap">Communication Interruption</td>
+            <td class="py-1.5 px-2.5 text-on-surface-variant max-w-xs truncate" title="C2 telemetry link dropped for 6.4s behind Ridge-03 terrain obstruction.">C2 telemetry link dropped for 6.4s behind Ridge-03 terrain obstruction.</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface whitespace-nowrap">UAV-04 (WingtraOne)</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface-variant whitespace-nowrap">14:11:03</td>
+            <td class="py-1.5 px-2.5 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface text-label-sm font-label-sm">Acknowledged</span>
+            </td>
+          </tr>
+
+          <tr class="hover:bg-surface-container-low cursor-pointer transition-colors duration-100">
+            <td class="py-1.5 px-2.5 font-data-mono-bold text-data-mono-bold text-on-surface whitespace-nowrap">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-primary mr-1.5"></span>EVT-2038
+            </td>
+            <td class="py-1.5 px-2.5 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded text-label-sm font-label-sm bg-tertiary-fixed text-on-tertiary-fixed-variant">Nominal</span>
+            </td>
+            <td class="py-1.5 px-2.5 font-medium text-on-surface whitespace-nowrap">Communication Restoration</td>
+            <td class="py-1.5 px-2.5 text-on-surface-variant max-w-xs truncate" title="Primary 2.4GHz mesh link re-established with 99.6% signal integrity.">Primary 2.4GHz mesh link re-established with 99.6% signal integrity.</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface whitespace-nowrap">UAV-04 (WingtraOne)</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface-variant whitespace-nowrap">14:11:19</td>
+            <td class="py-1.5 px-2.5 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface text-label-sm font-label-sm">Resolved</span>
+            </td>
+          </tr>
+
+          <tr class="hover:bg-surface-container-low cursor-pointer transition-colors duration-100">
+            <td class="py-1.5 px-2.5 font-data-mono-bold text-data-mono-bold text-on-surface whitespace-nowrap">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-tertiary mr-1.5"></span>EVT-2037
+            </td>
+            <td class="py-1.5 px-2.5 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded text-label-sm font-label-sm bg-secondary-container text-on-secondary-fixed-variant">Warning</span>
+            </td>
+            <td class="py-1.5 px-2.5 font-medium text-on-surface whitespace-nowrap">Equipment Maintenance</td>
+            <td class="py-1.5 px-2.5 text-on-surface-variant max-w-xs truncate" title="Gimbal pitch actuator approaching 250-hour scheduled inspection interval.">Gimbal pitch actuator approaching 250-hour scheduled inspection interval.</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface whitespace-nowrap">UAV-01 (Matrice 350)</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface-variant whitespace-nowrap">13:58:20</td>
+            <td class="py-1.5 px-2.5 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface text-label-sm font-label-sm">Acknowledged</span>
+            </td>
+          </tr>
+
+          <tr class="hover:bg-surface-container-low cursor-pointer transition-colors duration-100">
+            <td class="py-1.5 px-2.5 font-data-mono-bold text-data-mono-bold text-on-surface whitespace-nowrap">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-primary mr-1.5"></span>EVT-2036
+            </td>
+            <td class="py-1.5 px-2.5 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded text-label-sm font-label-sm bg-secondary-container text-on-secondary-fixed-variant">Warning</span>
+            </td>
+            <td class="py-1.5 px-2.5 font-medium text-on-surface whitespace-nowrap">Position Uncertainty</td>
+            <td class="py-1.5 px-2.5 text-on-surface-variant max-w-xs truncate" title="RTK Float state detected; horizontal accuracy degraded to 0.42m.">RTK Float state detected; horizontal accuracy degraded to 0.42m.</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface whitespace-nowrap">UAV-03 (Skydio X10)</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface-variant whitespace-nowrap">13:49:55</td>
+            <td class="py-1.5 px-2.5 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface text-label-sm font-label-sm">Unresolved</span>
+            </td>
+          </tr>
+
+          <tr class="hover:bg-surface-container-low cursor-pointer transition-colors duration-100">
+            <td class="py-1.5 px-2.5 font-data-mono-bold text-data-mono-bold text-on-surface whitespace-nowrap">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-primary mr-1.5"></span>EVT-2035
+            </td>
+            <td class="py-1.5 px-2.5 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded text-label-sm font-label-sm bg-tertiary-fixed text-on-tertiary-fixed-variant">Nominal</span>
+            </td>
+            <td class="py-1.5 px-2.5 font-medium text-on-surface whitespace-nowrap">Sensor Availability</td>
+            <td class="py-1.5 px-2.5 text-on-surface-variant max-w-xs truncate" title="Thermal LWIR payload calibrated and streaming radiometric frames.">Thermal LWIR payload calibrated and streaming radiometric frames.</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface whitespace-nowrap">PAYLOAD-IR-02</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface-variant whitespace-nowrap">13:42:11</td>
+            <td class="py-1.5 px-2.5 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface text-label-sm font-label-sm">Resolved</span>
+            </td>
+          </tr>
+
+          <tr class="hover:bg-surface-container-low cursor-pointer transition-colors duration-100">
+            <td class="py-1.5 px-2.5 font-data-mono-bold text-data-mono-bold text-on-surface whitespace-nowrap">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-tertiary mr-1.5"></span>EVT-2034
+            </td>
+            <td class="py-1.5 px-2.5 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded text-label-sm font-label-sm bg-secondary-container text-on-secondary-fixed-variant">Warning</span>
+            </td>
+            <td class="py-1.5 px-2.5 font-medium text-on-surface whitespace-nowrap">Weather Advisories</td>
+            <td class="py-1.5 px-2.5 text-on-surface-variant max-w-xs truncate" title="Surface wind gusts 22 kts from 290° WNW observed at Sector-04 ridge.">Surface wind gusts 22 kts from 290° WNW observed at Sector-04 ridge.</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface whitespace-nowrap">MET-STATION-02</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface-variant whitespace-nowrap">13:30:00</td>
+            <td class="py-1.5 px-2.5 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface text-label-sm font-label-sm">Acknowledged</span>
+            </td>
+          </tr>
+
+          <tr class="hover:bg-surface-container-low cursor-pointer transition-colors duration-100">
+            <td class="py-1.5 px-2.5 font-data-mono-bold text-data-mono-bold text-on-surface whitespace-nowrap">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-tertiary mr-1.5"></span>EVT-2033
+            </td>
+            <td class="py-1.5 px-2.5 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded text-label-sm font-label-sm bg-error-container text-on-error-container">Critical</span>
+            </td>
+            <td class="py-1.5 px-2.5 font-medium text-on-surface whitespace-nowrap">Equipment Faults</td>
+            <td class="py-1.5 px-2.5 text-on-surface-variant max-w-xs truncate" title="ESC #3 temperature spike (88°C) during high-climb maneuver.">ESC #3 temperature spike (88°C) during high-climb maneuver.</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface whitespace-nowrap">UAV-05 (Inspire 3)</td>
+            <td class="py-1.5 px-2.5 font-data-mono text-data-mono text-on-surface-variant whitespace-nowrap">13:18:44</td>
+            <td class="py-1.5 px-2.5 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface text-label-sm font-label-sm">Unresolved</span>
+            </td>
+          </tr>
+        </tbody>
+</table>
+</div>
+</section>
+<!-- Right 35%: Contextual Incident & Event Inspector -->
+<aside class="w-[35%] flex flex-col bg-surface-container-lowest min-w-0 overflow-hidden">
+<!-- Inspector Header -->
+<div class="px-3 py-2 border-b border-outline-variant bg-surface-container-low flex items-center justify-between shrink-0">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-primary">assignment_late</span>
+<span class="text-headline-sm font-headline-sm text-on-surface truncate">Incident &amp; Event Inspector</span>
+</div>
+<span class="font-data-mono-bold text-data-mono-bold text-primary" id="inspector-id">EVT-2041</span>
+</div>
+<!-- Inspector Body -->
+<div class="flex-1 overflow-y-auto p-3 space-y-3" id="inspector-body">
+<!-- Origin & Severity Banner -->
+<div class="flex items-center justify-between gap-2 pb-2 border-b border-outline-variant">
+<div class="flex items-center gap-1.5">
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm bg-error-container text-on-error-container" id="inspector-severity-badge">Critical</span>
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm bg-primary-fixed text-on-primary-fixed-variant" id="inspector-origin-badge">Synthetic Incident</span>
+</div>
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm bg-surface-container text-on-surface" id="inspector-status-badge">Unresolved</span>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center gap-2">
+<button class="flex-1 h-7 px-3 rounded bg-primary-container text-on-primary hover:bg-primary text-label-md font-label-md flex items-center justify-center gap-1.5 transition-colors duration-150" id="btn-acknowledge" type="button">
+<span class="material-symbols-outlined">check_circle</span>
+<span>Acknowledge</span>
+</button>
+<button class="flex-1 h-7 px-3 rounded bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container-low text-label-md font-label-md flex items-center justify-center gap-1.5 transition-colors duration-150" id="btn-resolve" type="button">
+<span class="material-symbols-outlined">task_alt</span>
+<span>Resolve</span>
+</button>
+</div>
+<!-- Event Metadata Grid -->
+<div class="bg-surface-container-low border border-outline-variant rounded p-2.5 space-y-1.5">
+<div class="flex justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Category</span>
+<span class="font-medium text-on-surface" id="inspector-category">Low Battery</span>
+</div>
+<div class="flex justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Equipment</span>
+<span class="font-data-mono text-data-mono text-on-surface" id="inspector-equipment">UAV-02 (Matrice 350)</span>
+</div>
+<div class="flex justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Timestamp (UTC)</span>
+<span class="font-data-mono text-data-mono text-on-surface" id="inspector-timestamp">2025-05-14 14:18:42</span>
+</div>
+<div class="pt-1 border-t border-outline-variant">
+<div class="text-label-sm font-label-sm text-on-surface-variant mb-0.5">Event Message</div>
+<p class="text-body-sm font-body-sm text-on-surface" id="inspector-message">Cell voltage below 18% threshold during Sector-04 perimeter sweep; RTL triggered.</p>
+</div>
+</div>
+<!-- Operator Notes -->
+<div>
+<label class="block text-label-sm font-label-sm text-on-surface-variant mb-1" for="inspector-notes">Operator Notes</label>
+<textarea class="w-full p-2 bg-surface-container-lowest border border-outline-variant rounded text-body-sm font-body-sm text-on-surface focus:outline-none focus:border-primary" id="inspector-notes" placeholder="Enter operational notes or verification remarks..." rows="3"></textarea>
+<div class="flex justify-end mt-1">
+<button class="h-6 px-2.5 rounded bg-surface-container-low border border-outline-variant text-label-sm font-label-sm text-on-surface hover:bg-surface-container transition-colors duration-150" type="button">Save Note</button>
+</div>
+</div>
+<!-- Recovery Summary -->
+<div class="bg-surface-container-low border border-outline-variant rounded p-2.5">
+<div class="text-label-sm font-label-sm text-on-surface-variant mb-1">Recovery Summary</div>
+<p class="text-body-sm font-body-sm text-on-surface" id="inspector-recovery">Automated Return-to-Launch (RTL) initiated. Reserve battery sufficient for 4.2 min descent to Pad-B.</p>
+</div>
+<!-- Event History -->
+<div>
+<div class="text-label-sm font-label-sm text-on-surface-variant mb-1.5">Event History</div>
+<ul class="space-y-1.5 border-l-2 border-outline-variant pl-2.5 text-body-sm font-body-sm" id="inspector-history"><li class="text-on-surface-variant">14:18:42 UTC — Event triggered by BMS telemetry</li><li class="text-on-surface-variant">14:18:45 UTC — Automated RTL command confirmed</li></ul>
+</div>
+</div>
+</aside>
+</div>
+</main>
+</div>
+<!-- Footer Status Bar -->
+<footer class="bg-surface-container-lowest dark:bg-inverse-surface border-t border-outline-variant dark:border-outline flex justify-between items-center w-full px-3 h-7 shrink-0 z-20">
+<div class="text-data-mono font-data-mono text-on-surface-variant dark:text-surface-variant">
+      WGS84 EPSG:4326 | LAT 37.7749° N LON 122.4194° W | ALT 120.4m MSL
+    </div>
+<div class="flex items-center gap-4 text-label-sm font-label-sm">
+<span class="text-tertiary font-semibold">SIMULATED TELEMETRY</span>
+<span class="text-on-surface-variant">LINK: 99.8%</span>
+<span class="font-data-mono text-data-mono text-on-surface">UTC 14:22:05</span>
+</div>
+</footer>
+
+
+
+</body></html>

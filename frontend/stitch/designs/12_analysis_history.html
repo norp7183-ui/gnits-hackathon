@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>GUARDIAN GIS — 12 Analysis History</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "outline-variant": "#c2c7d1",
+            "secondary": "#545f72",
+            "surface-container-high": "#dfe8ff",
+            "surface-container-highest": "#d9e3fb",
+            "primary-fixed": "#d2e4ff",
+            "surface-dim": "#d0daf2",
+            "secondary-fixed": "#d8e3fa",
+            "surface-tint": "#23619c",
+            "on-primary": "#ffffff",
+            "on-primary-fixed-variant": "#00487f",
+            "inverse-on-surface": "#ecf0ff",
+            "outline": "#727781",
+            "on-surface": "#111c2d",
+            "on-tertiary-fixed": "#00210c",
+            "on-tertiary-container": "#a8eeb6",
+            "on-secondary-fixed": "#111c2c",
+            "on-error": "#ffffff",
+            "surface": "#f9f9ff",
+            "surface-bright": "#f9f9ff",
+            "primary-fixed-dim": "#a1c9ff",
+            "on-error-container": "#93000a",
+            "on-tertiary": "#ffffff",
+            "on-primary-fixed": "#001c37",
+            "background": "#f9f9ff",
+            "primary-container": "#2864a0",
+            "surface-container-low": "#f0f3ff",
+            "inverse-surface": "#273143",
+            "tertiary": "#0f552b",
+            "tertiary-fixed-dim": "#92d6a0",
+            "on-primary-container": "#cadfff",
+            "error-container": "#ffdad6",
+            "surface-variant": "#d9e3fb",
+            "tertiary-container": "#2d6e41",
+            "secondary-container": "#d5e0f7",
+            "on-secondary-container": "#586377",
+            "error": "#ba1a1a",
+            "on-tertiary-fixed-variant": "#095228",
+            "surface-container-lowest": "#ffffff",
+            "inverse-primary": "#a1c9ff",
+            "secondary-fixed-dim": "#bcc7dd",
+            "primary": "#004c85",
+            "on-surface-variant": "#424750",
+            "on-background": "#111c2d",
+            "on-secondary": "#ffffff",
+            "tertiary-fixed": "#adf3ba",
+            "surface-container": "#e8eeff",
+            "on-secondary-fixed-variant": "#3c475a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-lg": "0.75rem",
+            "space-md": "0.5rem",
+            "gutter": "0.5rem",
+            "space-sm": "0.375rem",
+            "margin": "0.75rem",
+            "space-xl": "1rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "body-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "data-mono-bold": ["JetBrains Mono"],
+            "headline-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "data-mono": ["JetBrains Mono"],
+            "label-md": ["Inter"],
+            "headline-sm": ["Inter"]
+          },
+          "fontSize": {
+            "body-md": ["0.8125rem", { "lineHeight": "1.125rem", "fontWeight": "400" }],
+            "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "headline-lg": ["1.25rem", { "lineHeight": "1.5rem", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-sm": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }],
+            "data-mono-bold": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "600" }],
+            "headline-md": ["1.125rem", { "lineHeight": "1.375rem", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["0.875rem", { "lineHeight": "1.25rem", "fontWeight": "400" }],
+            "data-mono": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }],
+            "label-md": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "headline-sm": ["0.9375rem", { "lineHeight": "1.25rem", "letterSpacing": "-0.005em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 16px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+    /* Custom thin scrollbars for dense operational tables */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f0f3ff;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c2c7d1;
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #727781;
+    }
+  </style>
+<link rel="stylesheet" href="../stitch.css"><script defer src="../app.js"></script></head>
+<body class="bg-surface text-on-surface font-body-sm text-body-sm h-screen w-screen overflow-hidden flex flex-col select-none">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center w-full px-3 h-10 shrink-0">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="shield_with_heart">shield_with_heart</span>
+<span class="text-headline-sm font-headline-sm font-semibold text-on-surface tracking-tight">GUARDIAN GIS</span>
+</div>
+<div class="h-4 w-px bg-outline-variant"></div>
+<nav class="flex items-center gap-3">
+<a class="text-primary font-semibold border-b-2 border-primary pb-0.5 text-label-md font-label-md transition-colors duration-150" href="#">Project: Alpha-Sector-04</a>
+</nav>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 border border-outline-variant bg-surface-container-low text-secondary font-label-sm text-label-sm rounded">GENUINE MEDIA WORKSPACE</span>
+<button class="w-7 h-7 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" title="Health &amp; Safety" type="button">
+<span class="material-symbols-outlined" data-icon="health_and_safety">health_and_safety</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" title="Settings" type="button">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Shell Body -->
+<div class="flex flex-1 min-h-0 w-full">
+<!-- SideNavBar -->
+<aside class="bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between w-64 h-full py-2 shrink-0">
+<div class="flex flex-col">
+<!-- Header Identity -->
+<div class="px-3 py-2 border-b border-outline-variant mb-2 flex items-center gap-2.5">
+<div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-label-sm text-label-sm shrink-0">
+            TV
+          </div>
+<div class="min-w-0">
+<div class="text-headline-sm font-headline-sm font-semibold text-on-surface tracking-tight truncate">PROJECT GUARDIAN</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant truncate">Team VICI</div>
+</div>
+</div>
+<!-- 7 Navigation Tabs -->
+<nav aria-label="Primary Navigation" class="flex flex-col gap-0.5 px-1.5">
+<a class="flex items-center gap-2.5 px-2.5 h-8 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150 text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 h-8 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150 text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined" data-icon="map">map</span>
+<span>Geospatial Intelligence</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 h-8 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150 text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined" data-icon="route">route</span>
+<span>Mission Management</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 h-8 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150 text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined" data-icon="flight">flight</span>
+<span>Virtual UAV Fleet</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 h-8 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150 text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined" data-icon="play_circle">play_circle</span>
+<span>Simulation</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 h-8 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150 text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined" data-icon="warning">warning</span>
+<span>Safety and Alerts</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 h-8 rounded text-primary font-semibold border-l-2 border-primary bg-surface-container-low transition-colors duration-150 text-label-md font-label-md" href="#">
+<span class="material-symbols-outlined" data-icon="image_search">image_search</span>
+<span>Image and Video Analysis</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Bottom Status -->
+<div class="px-3 py-2 border-t border-outline-variant text-label-sm font-label-sm text-on-surface-variant flex items-center justify-between">
+<span>OPERATOR: VICI-01</span>
+<span class="px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-data-mono text-data-mono">ONLINE</span>
+</div>
+</aside>
+<!-- Main Content Workspace -->
+<main class="flex-1 flex flex-col min-w-0 bg-surface overflow-hidden">
+<!-- Contextual Sub-Navigation Tabs -->
+<div class="bg-surface-container-lowest border-b border-outline-variant px-4 flex items-center justify-between h-9 shrink-0">
+<div class="flex items-center gap-5 h-full">
+<a class="h-full flex items-center text-label-md font-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-150" href="#">Image Analysis</a>
+<a class="h-full flex items-center text-label-md font-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-150" href="#">Video Analysis</a>
+<a class="h-full flex items-center text-label-md font-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-150" href="#">Environmental Study</a>
+<a class="h-full flex items-center text-label-md font-label-md text-primary font-semibold border-b-2 border-primary transition-colors duration-150" href="#">Analysis History</a>
+</div>
+<div class="flex items-center gap-2 text-data-mono font-data-mono text-on-surface-variant">
+<span class="material-symbols-outlined text-primary" data-icon="database">database</span>
+<span id="record-count-label">8 RECORDS INDEXED</span>
+</div>
+</div>
+<!-- Split Workspace: Left/Center Registry + Right Inspector -->
+<div class="flex-1 flex min-h-0 overflow-hidden">
+<!-- Left/Center: Search, Filters & Dense Analysis History Registry Table -->
+<section class="flex-1 flex flex-col min-w-0 border-r border-outline-variant bg-surface">
+<!-- Filter & Search Toolbar -->
+<div class="p-2.5 bg-surface-container-lowest border-b border-outline-variant flex flex-wrap items-center gap-2 shrink-0">
+<div class="relative flex-1 min-w-[200px]">
+<span class="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" data-icon="search">search</span>
+<input class="w-full h-7 pl-7 pr-2.5 bg-surface-container-lowest border border-outline-variant rounded text-data-mono font-data-mono text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary" id="search-input" placeholder="Search Record ID, source file, UAV, or model..." type="text"/>
+</div>
+<div class="flex items-center gap-2">
+<label class="sr-only" for="media-filter">Media Type</label>
+<select class="h-7 px-2 bg-surface-container-lowest border border-outline-variant rounded text-label-md font-label-md text-on-surface focus:outline-none focus:border-primary" id="media-filter">
+<option value="ALL">Media: All Types</option>
+<option value="Image">Media: Image</option>
+<option value="Video">Media: Video</option>
+</select>
+<label class="sr-only" for="model-filter">Model Filter</label>
+<select class="h-7 px-2 bg-surface-container-lowest border border-outline-variant rounded text-label-md font-label-md text-on-surface focus:outline-none focus:border-primary" id="model-filter">
+<option value="ALL">Model: All Versions</option>
+<option value="Guardian-Net v4.2">Guardian-Net v4.2</option>
+<option value="VICI-Deepfake-Det v2.1">VICI-Deepfake-Det v2.1</option>
+<option value="AquaMask-Exp v0.9">AquaMask-Exp v0.9</option>
+<option value="GeoForensics-ViT v3.0">GeoForensics-ViT v3.0</option>
+</select>
+</div>
+</div>
+<!-- Dense Registry Table -->
+<div class="flex-1 overflow-auto bg-surface-container-lowest">
+<table class="w-full text-left border-collapse">
+<thead class="sticky top-0 bg-surface-container-low border-b border-outline-variant z-10">
+<tr class="text-label-sm font-label-sm text-on-surface-variant uppercase">
+<th class="py-1.5 px-2.5 border-r border-outline-variant whitespace-nowrap">Record ID</th>
+<th class="py-1.5 px-2.5 border-r border-outline-variant whitespace-nowrap">Media Type</th>
+<th class="py-1.5 px-2.5 border-r border-outline-variant whitespace-nowrap">Model Name &amp; Version</th>
+<th class="py-1.5 px-2.5 border-r border-outline-variant whitespace-nowrap">Source Metadata</th>
+<th class="py-1.5 px-2.5 border-r border-outline-variant whitespace-nowrap">Analysis Timestamp (UTC)</th>
+<th class="py-1.5 px-2.5 border-r border-outline-variant whitespace-nowrap text-right">Duration</th>
+<th class="py-1.5 px-2.5 whitespace-nowrap">Result Summary</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-sm font-body-sm" id="registry-tbody">
+<!-- Populated by JS -->
+</tbody>
+</table>
+</div>
+</section>
+<!-- Right Inspector: Detailed Result Inspection -->
+<aside class="w-96 shrink-0 bg-surface-container-lowest flex flex-col min-h-0 overflow-y-auto" id="inspector-panel">
+<div class="px-3 py-2 border-b border-outline-variant bg-surface-container-low flex items-center justify-between shrink-0">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="analytics">analytics</span>
+<h2 class="text-headline-sm font-headline-sm text-on-surface">Detailed Result Inspection</h2>
+</div>
+<span class="font-data-mono-bold text-data-mono-bold text-primary" id="insp-record-id">ANL-2026-014</span>
+</div>
+<div class="p-3 flex flex-col gap-3.5 flex-1">
+<!-- Status Banner -->
+<div class="p-2.5 rounded border border-outline-variant bg-surface flex items-center justify-between">
+<div>
+<div class="text-label-sm font-label-sm text-on-surface-variant">PRIMARY CLASSIFICATION</div>
+<div class="text-headline-sm font-headline-sm text-on-surface mt-0.5" id="insp-summary-text">Genuine Media (99.2%)</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm border border-tertiary-fixed-dim" id="insp-badge">VERIFIED</span>
+</div>
+<!-- Full Classification Scores -->
+<div class="flex flex-col gap-2">
+<div class="text-label-sm font-label-sm text-on-surface-variant border-b border-outline-variant pb-1">CLASSIFICATION SCORES</div>
+<div class="flex flex-col gap-2" id="insp-scores-container">
+<!-- Populated by JS -->
+</div>
+</div>
+<!-- Metadata Grid -->
+<div class="flex flex-col gap-1.5">
+<div class="text-label-sm font-label-sm text-on-surface-variant border-b border-outline-variant pb-1">SOURCE &amp; TELEMETRY METADATA</div>
+<dl class="grid grid-cols-2 gap-x-2 gap-y-1.5 text-body-sm font-body-sm">
+<dt class="text-on-surface-variant">Media Type</dt>
+<dd class="font-data-mono text-data-mono text-on-surface text-right" id="insp-media-type">Image</dd>
+<dt class="text-on-surface-variant">Model &amp; Version</dt>
+<dd class="font-data-mono text-data-mono text-on-surface text-right" id="insp-model">Guardian-Net v4.2</dd>
+<dt class="text-on-surface-variant">Source File</dt>
+<dd class="font-data-mono text-data-mono text-on-surface text-right truncate" id="insp-source">UAV04_CAM1_0882.TIFF</dd>
+<dt class="text-on-surface-variant">Resolution</dt>
+<dd class="font-data-mono text-data-mono text-on-surface text-right" id="insp-resolution">5472 × 3648 px</dd>
+<dt class="text-on-surface-variant">Timestamp (UTC)</dt>
+<dd class="font-data-mono text-data-mono text-on-surface text-right" id="insp-timestamp">2026-04-12 14:18:42</dd>
+<dt class="text-on-surface-variant">Processing Duration</dt>
+<dd class="font-data-mono text-data-mono text-on-surface text-right" id="insp-duration">142 ms</dd>
+<dt class="text-on-surface-variant">Persistence</dt>
+<dd class="font-data-mono text-data-mono text-tertiary text-right">SQLite (Committed)</dd>
+</dl>
+</div>
+<!-- Experimental Water-Mask Archival Note -->
+<div class="p-2.5 rounded border border-outline-variant bg-surface-container-low flex items-start gap-2">
+<span class="material-symbols-outlined text-secondary shrink-0 mt-0.5" data-icon="info">info</span>
+<p class="text-body-sm font-body-sm text-on-surface-variant leading-snug">
+                Note: Experimental water-mask archival is not persisted unless supported by the backend.
+              </p>
+</div>
+<!-- Record Management Controls -->
+<div class="mt-auto pt-3 border-t border-outline-variant flex items-center gap-2">
+<button class="flex-1 h-8 px-3 rounded bg-primary-container text-on-primary hover:bg-primary transition-colors duration-150 flex items-center justify-center gap-1.5 text-label-md font-label-md" id="btn-export-json" type="button">
+<span class="material-symbols-outlined" data-icon="download">download</span>
+<span>Export JSON</span>
+</button>
+<button class="h-8 px-3 rounded bg-error text-on-error hover:bg-on-error-container transition-colors duration-150 flex items-center justify-center gap-1.5 text-label-md font-label-md" id="btn-delete-record" type="button">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+<span>Delete Record</span>
+</button>
+</div>
+</div>
+</aside>
+</div>
+</main>
+</div>
+<!-- Footer -->
+<footer class="bg-surface-container-lowest border-t border-outline-variant flex justify-between items-center w-full px-3 h-7 shrink-0">
+<div class="text-data-mono font-data-mono text-on-surface-variant">
+      WGS84 EPSG:4326 | LAT 37.7749° N LON 122.4194° W | ALT 120.4m MSL
+    </div>
+<div class="flex items-center gap-2 text-data-mono font-data-mono text-primary font-semibold">
+<span>SQLITE PERSISTENCE: ACTIVE | LINK: 99.8% | UTC 14:22:05</span>
+</div>
+</footer>
+<!-- Interactive Registry & Inspector Script -->
+
+</body></html>

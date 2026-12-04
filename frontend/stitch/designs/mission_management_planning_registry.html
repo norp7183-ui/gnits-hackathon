@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>03 — Mission Management — Planning &amp; Registry | GUARDIAN GIS</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-fixed": "#d2e4ff",
+            "on-secondary-container": "#586377",
+            "on-error-container": "#93000a",
+            "surface-bright": "#f9f9ff",
+            "tertiary-fixed-dim": "#92d6a0",
+            "secondary-fixed-dim": "#bcc7dd",
+            "surface-container-low": "#f0f3ff",
+            "on-tertiary": "#ffffff",
+            "primary-fixed-dim": "#a1c9ff",
+            "surface-container-high": "#dfe8ff",
+            "secondary-container": "#d5e0f7",
+            "surface-variant": "#d9e3fb",
+            "on-primary-container": "#cadfff",
+            "tertiary-fixed": "#adf3ba",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary": "#ffffff",
+            "inverse-surface": "#273143",
+            "outline-variant": "#c2c7d1",
+            "secondary-fixed": "#d8e3fa",
+            "surface": "#f9f9ff",
+            "on-primary-fixed-variant": "#00487f",
+            "background": "#f9f9ff",
+            "surface-container": "#e8eeff",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed": "#00210c",
+            "on-tertiary-fixed-variant": "#095228",
+            "on-background": "#111c2d",
+            "tertiary": "#0f552b",
+            "on-primary": "#ffffff",
+            "on-primary-fixed": "#001c37",
+            "surface-container-highest": "#d9e3fb",
+            "outline": "#727781",
+            "primary": "#004c85",
+            "inverse-on-surface": "#ecf0ff",
+            "surface-tint": "#23619c",
+            "on-surface-variant": "#424750",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "surface-dim": "#d0daf2",
+            "inverse-primary": "#a1c9ff",
+            "on-secondary-fixed-variant": "#3c475a",
+            "on-secondary-fixed": "#111c2c",
+            "secondary": "#545f72",
+            "primary-container": "#2864a0",
+            "on-surface": "#111c2d",
+            "tertiary-container": "#2d6e41",
+            "on-tertiary-container": "#a8eeb6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xl": "1rem",
+            "space-sm": "0.375rem",
+            "space-md": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-lg": "0.75rem",
+            "gutter": "0.5rem",
+            "margin": "0.75rem"
+          },
+          "fontFamily": {
+            "data-mono-bold": ["JetBrains Mono"],
+            "body-md": ["Inter"],
+            "headline-md": ["Inter"],
+            "data-mono": ["JetBrains Mono"],
+            "headline-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "body-lg": ["Inter"]
+          },
+          "fontSize": {
+            "data-mono-bold": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "600" }],
+            "body-md": ["0.8125rem", { "lineHeight": "1.125rem", "fontWeight": "400" }],
+            "headline-md": ["1.125rem", { "lineHeight": "1.375rem", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "data-mono": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }],
+            "headline-sm": ["0.9375rem", { "lineHeight": "1.25rem", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-sm": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }],
+            "headline-lg": ["1.25rem", { "lineHeight": "1.5rem", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label-md": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "body-lg": ["0.875rem", { "lineHeight": "1.25rem", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 16px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c2c7d1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #727781;
+    }
+  </style>
+<link rel="stylesheet" href="../stitch.css"><script defer src="../app.js"></script></head>
+<body class="bg-background text-on-background font-body-md text-body-md h-screen w-screen overflow-hidden flex flex-col select-none">
+<!-- TOP UTILITY BAR -->
+<header class="bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline flex justify-between items-center w-full px-3 h-10 shrink-0">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" style="font-size: 18px;">satellite_alt</span>
+<span class="text-headline-sm font-headline-sm font-semibold text-on-surface dark:text-inverse-on-surface tracking-tight">GUARDIAN GIS</span>
+</div>
+<div class="h-4 w-px bg-outline-variant"></div>
+<nav class="flex items-center gap-3">
+<a class="text-label-md font-label-md text-primary dark:text-inverse-primary font-semibold border-b-2 border-primary dark:border-inverse-primary pb-1 pt-1 transition-colors duration-150" href="#">Project: Alpha-Sector-04</a>
+</nav>
+</div>
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1.5 px-2 py-0.5 rounded bg-error-container border border-error text-on-error-container">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+<span class="text-label-sm font-label-sm tracking-wide">SIMULATION MODE: NO PHYSICAL AIRCRAFT CONNECTED</span>
+</div>
+<button class="w-7 h-7 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" title="Safety &amp; System Health" type="button">
+<span class="material-symbols-outlined">health_and_safety</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" title="Settings" type="button">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</header>
+<!-- MAIN SHELL BODY -->
+<div class="flex flex-1 min-h-0 overflow-hidden">
+<!-- LEFT SIDEBAR -->
+<aside class="bg-surface-container-lowest dark:bg-inverse-surface border-r border-outline-variant dark:border-outline flex flex-col justify-between w-64 h-full py-2 shrink-0">
+<div class="flex flex-col">
+<!-- Brand Header -->
+<div class="flex items-center gap-2.5 px-3 py-2 mb-2 border-b border-outline-variant">
+<div class="w-8 h-8 rounded bg-primary-container text-on-primary flex items-center justify-center font-data-mono-bold text-data-mono-bold shrink-0">
+            TV
+          </div>
+<div class="flex flex-col min-w-0">
+<span class="text-headline-sm font-headline-sm font-semibold text-on-surface dark:text-inverse-on-surface tracking-tight truncate">PROJECT GUARDIAN</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant truncate">Team VICI</span>
+</div>
+</div>
+<!-- Navigation Items -->
+<nav aria-label="Primary Navigation" class="flex flex-col gap-0.5 px-1.5">
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">map</span>
+<span>Geospatial Intelligence</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-primary dark:text-inverse-primary font-semibold border-l-2 border-primary dark:border-inverse-primary bg-surface-container-low transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">route</span>
+<span>Mission Management</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">flight</span>
+<span>Virtual UAV Fleet</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">play_circle</span>
+<span>Simulation</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">warning</span>
+<span>Safety and Alerts</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">image_search</span>
+<span>Image and Video Analysis</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Sidebar Status -->
+<div class="px-3 pt-2 border-t border-outline-variant flex flex-col gap-1">
+<div class="flex items-center justify-between text-data-mono font-data-mono text-on-surface-variant">
+<span>OP-ID:</span>
+<span class="text-on-surface font-semibold">VICI-04</span>
+</div>
+<div class="flex items-center justify-between text-data-mono font-data-mono text-on-surface-variant">
+<span>PLANNING:</span>
+<span class="text-tertiary font-semibold">READY</span>
+</div>
+</div>
+</aside>
+<!-- MAIN WORKSPACE (2-COLUMN SPLIT) -->
+<main class="flex flex-1 min-w-0 min-h-0 bg-surface">
+<!-- LEFT/CENTER: REGISTRY TABLE WORKSPACE -->
+<section class="flex-1 flex flex-col min-w-0 min-h-0 p-3 gap-3 overflow-hidden">
+<!-- 1. Top Workspace Header & Controls -->
+<div class="flex flex-col gap-2.5 shrink-0">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<h1 class="text-headline-md font-headline-md text-on-surface">Mission Planning &amp; Registry</h1>
+<span class="px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant text-label-sm font-label-sm text-on-surface-variant">SOFTWARE PLANNING RECORDS</span>
+</div>
+<button class="h-8 px-3 rounded bg-primary-container hover:bg-primary text-on-primary text-label-md font-label-md flex items-center gap-1.5 transition-colors duration-150" id="btn-create-mission" type="button">
+<span class="material-symbols-outlined" style="font-size: 16px;">add</span>
+<span>Create Mission</span>
+</button>
+</div>
+<!-- Search & Filter Bar -->
+<div class="flex flex-wrap items-center gap-2 bg-surface-container-lowest border border-outline-variant rounded p-2">
+<div class="relative flex-1 min-w-[220px]">
+<span class="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full h-7 pl-7 pr-2 rounded bg-surface-container-lowest border border-outline-variant text-body-sm font-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary-container" id="search-input" placeholder="Search Mission ID, name, category, or study area..." type="text"/>
+</div>
+<div class="flex items-center gap-1.5">
+<label class="text-label-sm font-label-sm text-on-surface-variant" for="filter-status">Status:</label>
+<select class="h-7 px-2 rounded bg-surface-container-lowest border border-outline-variant text-body-sm font-body-sm text-on-surface focus:outline-none focus:border-primary-container" id="filter-status">
+<option value="All">All</option>
+<option value="Draft">Draft</option>
+<option value="Planned">Planned</option>
+<option value="Ready">Ready</option>
+<option value="In Progress">In Progress</option>
+<option value="Completed">Completed</option>
+<option value="Cancelled">Cancelled</option>
+</select>
+</div>
+<div class="flex items-center gap-1.5">
+<label class="text-label-sm font-label-sm text-on-surface-variant" for="filter-category">Category:</label>
+<select class="h-7 px-2 rounded bg-surface-container-lowest border border-outline-variant text-body-sm font-body-sm text-on-surface focus:outline-none focus:border-primary-container" id="filter-category">
+<option value="All">All</option>
+<option value="Geospatial">Geospatial</option>
+<option value="Infrastructure">Infrastructure</option>
+<option value="Hydrology">Hydrology</option>
+<option value="Structural">Structural</option>
+<option value="Recon">Recon</option>
+</select>
+</div>
+<div class="flex items-center gap-1.5">
+<label class="text-label-sm font-label-sm text-on-surface-variant" for="filter-priority">Priority:</label>
+<select class="h-7 px-2 rounded bg-surface-container-lowest border border-outline-variant text-body-sm font-body-sm text-on-surface focus:outline-none focus:border-primary-container" id="filter-priority">
+<option value="All">All</option>
+<option value="High">High</option>
+<option value="Medium">Medium</option>
+<option value="Low">Low</option>
+</select>
+</div>
+</div>
+</div>
+<!-- 2. Mission Registry Table -->
+<div class="flex-1 flex flex-col min-h-0 bg-surface-container-lowest border border-outline-variant rounded overflow-hidden">
+<div class="flex-1 overflow-auto">
+<table class="w-full border-collapse text-left">
+<thead class="bg-surface-container-low border-b border-outline-variant sticky top-0 z-10">
+<tr>
+<th class="px-2.5 py-2 text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider whitespace-nowrap">MISSION ID</th>
+<th class="px-2.5 py-2 text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">NAME &amp; OBJECTIVES</th>
+<th class="px-2.5 py-2 text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider whitespace-nowrap">CATEGORY</th>
+<th class="px-2.5 py-2 text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider whitespace-nowrap">PRIORITY</th>
+<th class="px-2.5 py-2 text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider whitespace-nowrap">STUDY AREA</th>
+<th class="px-2.5 py-2 text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider whitespace-nowrap">LIFECYCLE STATUS</th>
+<th class="px-2.5 py-2 text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider whitespace-nowrap">LAST MODIFIED (UTC)</th>
+<th class="px-2.5 py-2 text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider text-right whitespace-nowrap">ACTIONS</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant tabular-nums" id="mission-table-body">
+<!-- Populated by JS -->
+</tbody>
+</table>
+</div>
+<!-- Table Footer Note -->
+<div class="px-3 py-1.5 bg-surface-container-low border-t border-outline-variant flex items-center justify-between text-body-sm font-body-sm text-on-surface-variant shrink-0">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-outline" style="font-size: 14px;">info</span>
+              Software planning and demonstration records only — not physical aircraft flight-control commands.
+            </span>
+<span class="font-data-mono text-data-mono" id="record-count">6 records</span>
+</div>
+</div>
+</section>
+<!-- RIGHT: DOCKED CONTEXTUAL MISSION DETAIL INSPECTOR -->
+<aside class="w-96 border-l border-outline-variant bg-surface-container-lowest flex flex-col min-h-0 shrink-0">
+<!-- Inspector Header -->
+<div class="px-3 py-2.5 border-b border-outline-variant flex items-center justify-between shrink-0 bg-surface-container-low">
+<div class="flex flex-col">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">MISSION DETAIL INSPECTOR</span>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="text-data-mono-bold font-data-mono-bold text-on-surface" id="inspector-id">MSN-2026-014</span>
+<span class="px-1.5 py-0.5 rounded text-label-sm font-label-sm bg-primary-fixed text-on-primary-fixed-variant border border-primary-fixed-dim" id="inspector-status-badge">In Progress</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">assignment</span>
+</div>
+<!-- Inspector Scrollable Content -->
+<div class="flex-1 overflow-y-auto p-3 flex flex-col gap-3">
+<!-- Action Bar -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<button class="flex-1 h-7 px-2.5 rounded bg-surface-container-lowest border border-outline-variant hover:bg-surface-container-low text-on-surface text-label-md font-label-md flex items-center justify-center gap-1.5 transition-colors duration-150" id="btn-edit-record" type="button">
+<span class="material-symbols-outlined" style="font-size: 15px;">edit</span>
+<span>Edit Record</span>
+</button>
+<button class="flex-1 h-7 px-2.5 rounded bg-surface-container-lowest border border-outline-variant hover:bg-error-container hover:text-on-error-container hover:border-error text-error text-label-md font-label-md flex items-center justify-center gap-1.5 transition-colors duration-150" id="btn-delete-record" type="button">
+<span class="material-symbols-outlined" style="font-size: 15px;">delete</span>
+<span>Delete Record</span>
+</button>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined" style="font-size: 13px;">shield</span>
+              Confirmation required before deletion
+            </span>
+</div>
+<!-- Key-Value Metadata -->
+<div class="border border-outline-variant rounded bg-surface p-2.5 flex flex-col gap-1.5">
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Category</span>
+<span class="font-medium text-on-surface" id="inspector-category">Geospatial</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Priority</span>
+<span class="font-medium text-error" id="inspector-priority">High</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Study Area</span>
+<span class="font-data-mono text-data-mono text-on-surface" id="inspector-area">Sector Bravo — 18.42 km²</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Created</span>
+<span class="font-data-mono text-data-mono text-on-surface" id="inspector-created">2026-04-09 08:30Z</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Modified</span>
+<span class="font-data-mono text-data-mono text-on-surface" id="inspector-modified">2026-04-12 14:10Z</span>
+</div>
+</div>
+<!-- Geographic Area Preview -->
+<div class="border border-outline-variant rounded overflow-hidden flex flex-col">
+<div class="px-2.5 py-1.5 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">Geographic Area Preview</span>
+<span class="text-data-mono font-data-mono text-primary font-semibold">EPSG:4326</span>
+</div>
+<div class="relative h-28 bg-surface-container flex items-center justify-center overflow-hidden">
+<!-- Subtle Cartographic Grid -->
+<div class="absolute inset-0 opacity-30" style="background-image: linear-gradient(to right, #c2c7d1 1px, transparent 1px), linear-gradient(to bottom, #c2c7d1 1px, transparent 1px); background-size: 16px 16px;"></div>
+<!-- Vector Polygon Boundary -->
+<svg class="w-44 h-20 relative z-10" viewbox="0 0 200 90">
+<polygon fill="#d2e4ff" fill-opacity="0.55" points="35,20 145,14 172,58 115,76 28,64" stroke="#2864a0" stroke-dasharray="3,2" stroke-width="1.5"></polygon>
+<circle cx="35" cy="20" fill="#004c85" r="2.5"></circle>
+<circle cx="145" cy="14" fill="#004c85" r="2.5"></circle>
+<circle cx="172" cy="58" fill="#004c85" r="2.5"></circle>
+<circle cx="115" cy="76" fill="#004c85" r="2.5"></circle>
+<circle cx="28" cy="64" fill="#004c85" r="2.5"></circle>
+<text fill="#001c37" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" id="preview-sector-label" text-anchor="middle" x="100" y="48">SECTOR BRAVO</text>
+</svg>
+</div>
+</div>
+<!-- Mission Creation / Editing Form -->
+<div class="border border-outline-variant rounded p-2.5 flex flex-col gap-2 bg-surface" id="mission-edit-form">
+<div class="flex items-center justify-between border-b border-outline-variant pb-1.5">
+<span class="text-label-sm font-label-sm text-on-surface uppercase tracking-wider">Mission Record Editor</span>
+<span class="text-label-sm font-label-sm text-tertiary flex items-center gap-1">
+<span class="material-symbols-outlined" style="font-size: 13px;">check_circle</span>
+                Study area polygon validated
+              </span>
+</div>
+<div class="flex flex-col gap-1">
+<label class="text-label-sm font-label-sm text-on-surface-variant" for="form-name">Mission Name</label>
+<input class="h-7 px-2 rounded bg-surface-container-lowest border border-outline-variant text-body-sm font-body-sm text-on-surface focus:outline-none focus:border-primary-container" id="form-name" type="text" value="Coastal Embankment Survey"/>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<div class="flex flex-col gap-1">
+<label class="text-label-sm font-label-sm text-on-surface-variant" for="form-category">Category</label>
+<select class="h-7 px-2 rounded bg-surface-container-lowest border border-outline-variant text-body-sm font-body-sm text-on-surface focus:outline-none focus:border-primary-container" id="form-category">
+<option selected="" value="Geospatial">Geospatial</option>
+<option value="Infrastructure">Infrastructure</option>
+<option value="Hydrology">Hydrology</option>
+<option value="Structural">Structural</option>
+<option value="Recon">Recon</option>
+</select>
+</div>
+<div class="flex flex-col gap-1">
+<label class="text-label-sm font-label-sm text-on-surface-variant" for="form-priority">Priority</label>
+<select class="h-7 px-2 rounded bg-surface-container-lowest border border-outline-variant text-body-sm font-body-sm text-on-surface focus:outline-none focus:border-primary-container" id="form-priority">
+<option selected="" value="High">High</option>
+<option value="Medium">Medium</option>
+<option value="Low">Low</option>
+</select>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<div class="flex flex-col gap-1">
+<label class="text-label-sm font-label-sm text-on-surface-variant" for="form-area">Study Area</label>
+<input class="h-7 px-2 rounded bg-surface-container-lowest border border-outline-variant text-data-mono font-data-mono text-on-surface focus:outline-none focus:border-primary-container" id="form-area" type="text" value="Sector Bravo (18.42 km²)"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="text-label-sm font-label-sm text-on-surface-variant" for="form-status">Lifecycle Status</label>
+<select class="h-7 px-2 rounded bg-surface-container-lowest border border-outline-variant text-body-sm font-body-sm text-on-surface focus:outline-none focus:border-primary-container" id="form-status">
+<option value="Draft">Draft</option>
+<option value="Planned">Planned</option>
+<option value="Ready">Ready</option>
+<option selected="" value="In Progress">In Progress</option>
+<option value="Completed">Completed</option>
+<option value="Cancelled">Cancelled</option>
+</select>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="text-label-sm font-label-sm text-on-surface-variant" for="form-objectives">Description / Objectives</label>
+<textarea class="p-2 rounded bg-surface-container-lowest border border-outline-variant text-body-sm font-body-sm text-on-surface focus:outline-none focus:border-primary-container resize-none" id="form-objectives" rows="2">Multi-spectral coastal embankment erosion baseline and photogrammetry grid coverage.</textarea>
+</div>
+<div class="flex items-center justify-end gap-2 pt-1">
+<button class="h-7 px-2.5 rounded bg-surface-container-lowest border border-outline-variant hover:bg-surface-container-low text-on-surface text-label-md font-label-md transition-colors duration-150" id="btn-cancel-edit" type="button">Cancel</button>
+<button class="h-7 px-3 rounded bg-primary-container hover:bg-primary text-on-primary text-label-md font-label-md transition-colors duration-150" type="submit">Save Changes</button>
+</div>
+</div>
+<!-- Lifecycle History Log -->
+<div class="border border-outline-variant rounded p-2.5 flex flex-col gap-2 bg-surface">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">Lifecycle History Log</span>
+<ul class="flex flex-col gap-1.5 text-body-sm font-body-sm" id="inspector-history">
+<li class="flex items-start gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container mt-1.5 shrink-0"></span>
+<span class="text-on-surface"><span class="font-data-mono text-data-mono text-on-surface-variant">14:10Z</span> — Status set to In Progress (Sim)</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-outline mt-1.5 shrink-0"></span>
+<span class="text-on-surface"><span class="font-data-mono text-data-mono text-on-surface-variant">11:20Z</span> — Status set to Ready</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-outline-variant mt-1.5 shrink-0"></span>
+<span class="text-on-surface"><span class="font-data-mono text-data-mono text-on-surface-variant">08:30Z</span> — Created as Draft</span>
+</li>
+</ul>
+</div>
+</div>
+</aside>
+</main>
+</div>
+<!-- BOTTOM GEODETIC FOOTER -->
+<footer class="bg-surface-container-lowest dark:bg-inverse-surface border-t border-outline-variant dark:border-outline flex justify-between items-center w-full px-3 h-7 shrink-0">
+<div class="text-data-mono font-data-mono text-on-surface-variant dark:text-surface-variant tabular-nums">
+      WGS84 EPSG:4326 | LAT 37.7749° N LON 122.4194° W | ALT 120.4m MSL
+    </div>
+<div class="flex items-center gap-3 text-data-mono font-data-mono text-on-surface-variant dark:text-surface-variant tabular-nums">
+<span>SIMULATED TELEMETRY</span>
+<span class="text-outline-variant">|</span>
+<span class="text-tertiary font-semibold">LINK: 99.8%</span>
+<span class="text-outline-variant">|</span>
+<span>UTC 14:22:05</span>
+</div>
+</footer>
+
+</body></html>

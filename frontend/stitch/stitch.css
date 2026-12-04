@@ -1,0 +1,20 @@
+.stitch-nav { overflow-y:auto; max-height:72vh; }
+.stitch-nav a { display:block; padding:.35rem .65rem; }
+.stitch-nav a[aria-current] { background:#d2e4fa; color:#183b61; font-weight:600; }
+.stitch-live-root { display:block !important; overflow:auto !important; }
+.stitch-live { background:#f6f9fd; color:#192e49; padding:1.25rem; min-width:0; }
+.stitch-live h1 { font-size:1.5rem; font-weight:700; }
+.stitch-cartography { position:absolute; inset:auto 1rem 1rem auto; width:min(34rem,calc(100% - 2rem)); max-height:60vh; overflow:auto; z-index:70; border:1px solid #6683a4; }
+.stitch-live label { display:block; margin:.4rem 0; }
+.stitch-live input:not([type=checkbox]), .stitch-live textarea, .stitch-live select { border:1px solid #6683a4; padding:.25rem; max-width:100%; }
+.stitch-live textarea { width:100%; min-height:5rem; }
+.stitch-live th,.stitch-live td { padding:.3rem .55rem; text-align:left; overflow-wrap:anywhere; }
+.stitch-tabs { display:flex; flex-wrap:wrap; gap:.8rem; padding-block:.6rem; }
+.stitch-tabs [aria-current] { font-weight:700; text-decoration:underline; }
+.stitch-live button { margin:.4rem; padding:.35rem .65rem; border:1px solid #6683a4; border-radius:.3rem; }
+.stitch-live :disabled { opacity:.45; }
+.stitch-live pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:.85rem; }
+.stitch-live img, .stitch-live canvas, .stitch-live video { display:block; max-width:min(100%,768px); margin-block:.4rem; }
+.stitch-live [hidden], .stitch-live img:not([src]) { display:none; }
+.stitch-design { position:fixed; left:16rem; right:0; bottom:0; z-index:100; padding:.5rem 1rem; border-top:1px solid #6683a4; }
+.stitch-design h1 { font-size:1rem; }

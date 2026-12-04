@@ -1,0 +1,476 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>GUARDIAN GIS — System Health &amp; Settings</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-container": "#cadfff",
+            "primary-container": "#2864a0",
+            "background": "#f9f9ff",
+            "error-container": "#ffdad6",
+            "tertiary-fixed-dim": "#92d6a0",
+            "on-surface-variant": "#424750",
+            "on-background": "#111c2d",
+            "surface-container-highest": "#d9e3fb",
+            "on-surface": "#111c2d",
+            "on-tertiary-container": "#a8eeb6",
+            "on-tertiary-fixed": "#00210c",
+            "on-primary": "#ffffff",
+            "secondary-fixed-dim": "#bcc7dd",
+            "primary-fixed-dim": "#a1c9ff",
+            "on-secondary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "surface-bright": "#f9f9ff",
+            "tertiary-fixed": "#adf3ba",
+            "surface-variant": "#d9e3fb",
+            "on-secondary-fixed": "#111c2c",
+            "inverse-on-surface": "#ecf0ff",
+            "on-primary-fixed-variant": "#00487f",
+            "error": "#ba1a1a",
+            "primary-fixed": "#d2e4ff",
+            "secondary-fixed": "#d8e3fa",
+            "secondary": "#545f72",
+            "surface-container": "#e8eeff",
+            "on-error-container": "#93000a",
+            "on-primary-fixed": "#001c37",
+            "inverse-surface": "#273143",
+            "surface-tint": "#23619c",
+            "surface-dim": "#d0daf2",
+            "on-error": "#ffffff",
+            "surface": "#f9f9ff",
+            "tertiary": "#0f552b",
+            "outline": "#727781",
+            "secondary-container": "#d5e0f7",
+            "outline-variant": "#c2c7d1",
+            "surface-container-low": "#f0f3ff",
+            "on-secondary-fixed-variant": "#3c475a",
+            "surface-container-high": "#dfe8ff",
+            "on-secondary-container": "#586377",
+            "on-tertiary-fixed-variant": "#095228",
+            "inverse-primary": "#a1c9ff",
+            "on-tertiary": "#ffffff",
+            "primary": "#004c85",
+            "tertiary-container": "#2d6e41"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "0.75rem",
+            "gutter": "0.5rem",
+            "space-md": "0.5rem",
+            "space-xl": "1rem",
+            "space-sm": "0.375rem",
+            "space-xs": "0.25rem",
+            "space-lg": "0.75rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "data-mono-bold": ["JetBrains Mono"],
+            "headline-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "data-mono": ["JetBrains Mono"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["1.25rem", { "lineHeight": "1.5rem", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "data-mono-bold": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "600" }],
+            "headline-sm": ["0.9375rem", { "lineHeight": "1.25rem", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "label-md": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "body-lg": ["0.875rem", { "lineHeight": "1.25rem", "fontWeight": "400" }],
+            "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "headline-md": ["1.125rem", { "lineHeight": "1.375rem", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "data-mono": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }],
+            "body-md": ["0.8125rem", { "lineHeight": "1.125rem", "fontWeight": "400" }],
+            "body-sm": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 16px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom subtle scrollbars for workstation density */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c2c7d1;
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #727781;
+    }
+  </style>
+<link rel="stylesheet" href="../stitch.css"><script defer src="../app.js"></script></head>
+<body class="bg-surface-container-low text-on-surface font-body-md text-body-md h-screen w-screen overflow-hidden flex flex-col select-none">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline flex justify-between items-center w-full px-3 h-10 shrink-0">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary dark:text-inverse-primary" style="font-size: 18px;">satellite_alt</span>
+<span class="text-headline-sm font-headline-sm font-semibold text-on-surface dark:text-inverse-on-surface tracking-tight">GUARDIAN GIS</span>
+</div>
+<div class="h-4 w-px bg-outline-variant"></div>
+<nav class="flex items-center gap-3">
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface px-2 py-1 rounded transition-colors duration-150" href="#">Project: Alpha-Sector-04</a>
+</nav>
+</div>
+<div class="flex items-center gap-2">
+<!-- Flat amber SIMULATION MODE tag -->
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-secondary-container border border-outline-variant text-on-secondary-fixed-variant text-label-sm font-label-sm"><span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span> SIMULATION MODE: NO PHYSICAL AIRCRAFT CONNECTED</span>
+<div class="h-4 w-px bg-outline-variant mx-1"></div>
+<button class="w-7 h-7 flex items-center justify-center rounded text-primary dark:text-inverse-primary bg-surface-container-low border border-outline-variant transition-colors duration-150" title="System Health">
+<span class="material-symbols-outlined">health_and_safety</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center rounded text-primary dark:text-inverse-primary bg-surface-container-low border border-outline-variant transition-colors duration-150" title="System Settings">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Workspace Shell -->
+<div class="flex flex-1 min-h-0 overflow-hidden">
+<!-- SideNavBar (7-module rail_drawer) -->
+<aside class="bg-surface-container-lowest dark:bg-inverse-surface border-r border-outline-variant dark:border-outline flex flex-col justify-between w-64 h-full py-2 shrink-0">
+<div class="flex flex-col">
+<!-- Header -->
+<div class="px-3 py-2.5 mb-2 border-b border-outline-variant flex items-center gap-2.5">
+<div class="w-8 h-8 rounded bg-primary-container text-on-primary flex items-center justify-center font-label-sm text-label-sm font-semibold shrink-0">
+            TV
+          </div>
+<div class="min-w-0">
+<div class="text-headline-sm font-headline-sm font-semibold text-on-surface dark:text-inverse-on-surface tracking-tight truncate">PROJECT GUARDIAN</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant truncate">Team VICI</div>
+</div>
+</div>
+<!-- 7 Module Tabs -->
+<nav class="flex flex-col gap-0.5 px-1.5">
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="truncate">Overview</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">map</span>
+<span class="truncate">Geospatial Intelligence</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">route</span>
+<span class="truncate">Mission Management</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">flight</span>
+<span class="truncate">Virtual UAV Fleet</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">play_circle</span>
+<span class="truncate">Simulation</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">warning</span>
+<span class="truncate">Safety and Alerts</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">image_search</span>
+<span class="truncate">Image and Video Analysis</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Utility Status -->
+<div class="px-3 py-2 border-t border-outline-variant">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant">
+<span>WORKSPACE</span>
+<span class="font-data-mono text-data-mono text-primary">SYS-ADMIN</span>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas: 60% / 40% Utilitarian Split -->
+<main class="flex-1 min-w-0 overflow-y-auto p-3 bg-surface-container-low">
+<!-- Page Header Bar -->
+<div class="flex items-center justify-between mb-3 pb-2 border-b border-outline-variant">
+<div class="flex items-center gap-2">
+<h1 class="text-headline-md font-headline-md text-on-surface">System Health &amp; Settings</h1>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-lowest border border-outline-variant font-data-mono text-data-mono text-on-surface-variant">v4.2.0-build.884</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="h-7 px-2.5 rounded bg-surface-container-lowest border border-outline-variant text-label-md font-label-md text-on-surface hover:bg-surface-container transition-colors duration-150 inline-flex items-center gap-1.5" id="refresh-health-btn">
+<span class="material-symbols-outlined">refresh</span>
+<span>Refresh Telemetry</span>
+</button>
+</div>
+</div>
+<!-- 60 / 40 Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-10 gap-3 items-start">
+<!-- LEFT 60% (6 cols): System Services, Runtime Info, Diagnostic Log -->
+<div class="lg:col-span-6 flex flex-col gap-3">
+<!-- System Services & Runtime Health Table -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded">
+<div class="px-3 py-2 border-b border-outline-variant flex items-center justify-between bg-surface-container-lowest">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">dns</span>
+<h2 class="text-headline-sm font-headline-sm text-on-surface">System Services &amp; Runtime Health</h2>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">6 SERVICES MONITORED</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant">
+<th class="py-1.5 px-3">Service / Module</th>
+<th class="py-1.5 px-3">Endpoint / Runtime</th>
+<th class="py-1.5 px-3">Latency</th>
+<th class="py-1.5 px-3 text-right">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-sm font-body-sm">
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-1.5 px-3 font-medium text-on-surface">FastAPI Backend</td>
+<td class="py-1.5 px-3 font-data-mono text-data-mono text-on-surface-variant">127.0.0.1:8000</td>
+<td class="py-1.5 px-3 font-data-mono text-data-mono tabular-nums text-on-surface">12 ms</td>
+<td class="py-1.5 px-3 text-right">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant border border-tertiary-fixed-dim text-label-sm font-label-sm">Connected</span>
+</td>
+</tr>
+<tr class="bg-surface-container-low/40 hover:bg-surface-container-low transition-colors">
+<td class="py-1.5 px-3 font-medium text-on-surface">SQLite Persistence</td>
+<td class="py-1.5 px-3 font-data-mono text-data-mono text-on-surface-variant">guardian_mission.db (WAL)</td>
+<td class="py-1.5 px-3 font-data-mono text-data-mono tabular-nums text-on-surface">0.8 ms</td>
+<td class="py-1.5 px-3 text-right">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant border border-tertiary-fixed-dim text-label-sm font-label-sm">Available</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-1.5 px-3 font-medium text-on-surface">ONNX Runtime</td>
+<td class="py-1.5 px-3 font-data-mono text-data-mono text-on-surface-variant">CUDAExecutionProvider</td>
+<td class="py-1.5 px-3 font-data-mono text-data-mono tabular-nums text-on-surface">4.2 ms</td>
+<td class="py-1.5 px-3 text-right">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant border border-tertiary-fixed-dim text-label-sm font-label-sm">Ready</span>
+</td>
+</tr>
+<tr class="bg-surface-container-low/40 hover:bg-surface-container-low transition-colors">
+<td class="py-1.5 px-3 font-medium text-on-surface">Image Classification Model</td>
+<td class="py-1.5 px-3 font-data-mono text-data-mono text-on-surface-variant">resnet50-uav-v2.onnx</td>
+<td class="py-1.5 px-3 font-data-mono text-data-mono tabular-nums text-on-surface">18.4 ms</td>
+<td class="py-1.5 px-3 text-right">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant border border-tertiary-fixed-dim text-label-sm font-label-sm">Ready</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-1.5 px-3 font-medium text-on-surface">Experimental Water Segmentation Model</td>
+<td class="py-1.5 px-3 font-data-mono text-data-mono text-on-surface-variant">deeplabv3-hydro-exp.onnx</td>
+<td class="py-1.5 px-3 font-data-mono text-data-mono tabular-nums text-on-surface-variant">—</td>
+<td class="py-1.5 px-3 text-right">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-error-container text-on-error-container border border-outline-variant text-label-sm font-label-sm">Unavailable / Experimental</span>
+</td>
+</tr>
+<tr class="bg-surface-container-low/40 hover:bg-surface-container-low transition-colors">
+<td class="py-1.5 px-3 font-medium text-on-surface">Background Media-Processing Worker</td>
+<td class="py-1.5 px-3 font-data-mono text-data-mono text-on-surface-variant">celery-worker@alpha04</td>
+<td class="py-1.5 px-3 font-data-mono text-data-mono tabular-nums text-on-surface">2.1 ms</td>
+<td class="py-1.5 px-3 text-right">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-secondary-container text-on-secondary-fixed-variant border border-outline-variant text-label-sm font-label-sm">Idle / Processing</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- CPU / GPU Runtime Information & Application Version -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded">
+<div class="px-3 py-2 border-b border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">memory</span>
+<h2 class="text-headline-sm font-headline-sm text-on-surface">CPU / GPU Runtime Information</h2>
+</div>
+<span class="font-data-mono text-data-mono text-on-surface-variant">APP VERSION: v4.2</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-outline-variant">
+<div class="p-3">
+<div class="text-label-sm font-label-sm text-on-surface-variant mb-1">CPU ARCHITECTURE</div>
+<div class="font-data-mono-bold text-data-mono-bold text-on-surface">AMD EPYC 7443P (24C/48T)</div>
+<div class="mt-2 flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Utilization</span>
+<span class="font-data-mono text-data-mono tabular-nums text-on-surface">18.4%</span>
+</div>
+<div class="w-full h-1 bg-outline-variant rounded mt-1 overflow-hidden">
+<div class="h-full bg-primary-container" style="width: 18.4%"></div>
+</div>
+</div>
+<div class="p-3">
+<div class="text-label-sm font-label-sm text-on-surface-variant mb-1">GPU ACCELERATOR</div>
+<div class="font-data-mono-bold text-data-mono-bold text-on-surface">NVIDIA RTX A4000 (16GB)</div>
+<div class="mt-2 flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">CUDA 12.2 / VRAM</span>
+<span class="font-data-mono text-data-mono tabular-nums text-on-surface">3.2 / 16.0 GB</span>
+</div>
+<div class="w-full h-1 bg-outline-variant rounded mt-1 overflow-hidden">
+<div class="h-full bg-primary-container" style="width: 20%"></div>
+</div>
+</div>
+<div class="p-3">
+<div class="text-label-sm font-label-sm text-on-surface-variant mb-1">SYSTEM MEMORY &amp; BUILD</div>
+<div class="font-data-mono-bold text-data-mono-bold text-on-surface">14.2 / 64.0 GB ECC</div>
+<div class="mt-2 flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Application Version</span>
+<span class="font-data-mono text-data-mono text-primary">v4.2</span>
+</div>
+<div class="w-full h-1 bg-outline-variant rounded mt-1 overflow-hidden">
+<div class="h-full bg-primary-container" style="width: 22.1%"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Diagnostic Information Log -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded flex flex-col">
+<div class="px-3 py-2 border-b border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">terminal</span>
+<h2 class="text-headline-sm font-headline-sm text-on-surface">Diagnostic Information</h2>
+</div>
+<button class="h-6 px-2 rounded bg-surface-container-low border border-outline-variant text-label-sm font-label-sm text-on-surface hover:bg-surface-container transition-colors duration-150 inline-flex items-center gap-1" id="copy-diag-btn">
+<span class="material-symbols-outlined" style="font-size: 14px;">content_copy</span>
+<span>Copy Log</span>
+</button>
+</div>
+<div class="p-2.5 bg-surface-container-low font-data-mono text-data-mono text-on-surface-variant space-y-1 max-h-44 overflow-y-auto select-text" id="diagnostic-log">
+<div><span class="text-on-surface">[14:21:02.114]</span> <span class="text-tertiary font-semibold">[OK]</span> FastAPI backend handshake verified on 127.0.0.1:8000 (12ms).</div>
+<div><span class="text-on-surface">[14:21:02.408]</span> <span class="text-tertiary font-semibold">[OK]</span> SQLite WAL mode active; integrity_check passed (0 errors).</div>
+<div><span class="text-on-surface">[14:21:03.019]</span> <span class="text-tertiary font-semibold">[OK]</span> ONNX Runtime initialized with CUDAExecutionProvider (RTX A4000).</div>
+<div><span class="text-on-surface">[14:21:03.512]</span> <span class="text-tertiary font-semibold">[OK]</span> Loaded model resnet50-uav-v2.onnx (FP16, 48.2 MB).</div>
+<div><span class="text-on-surface">[14:21:03.890]</span> <span class="text-error font-semibold">[WARN]</span> Experimental Water Segmentation Model (deeplabv3-hydro-exp.onnx) not found in /models/exp/.</div>
+<div><span class="text-on-surface">[14:22:01.004]</span> <span class="text-primary font-semibold">[INFO]</span> Background Media-Processing Worker idle; queue depth: 0.</div>
+</div>
+</section>
+</div>
+<!-- RIGHT 40% (4 cols): Backend Connection Settings & Display Preferences -->
+<div class="lg:col-span-4 flex flex-col gap-3">
+<!-- Backend Connection Settings -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded">
+<div class="px-3 py-2 border-b border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">hub</span>
+<h2 class="text-headline-sm font-headline-sm text-on-surface">Backend Connection Settings</h2>
+</div>
+</div>
+<div class="p-3 space-y-3" id="connection-form">
+<div>
+<label class="block text-label-md font-label-md text-on-surface mb-1" for="api-url">API Base URL</label>
+<input class="w-full h-7 px-2 rounded bg-surface-container-lowest border border-outline-variant font-data-mono text-data-mono text-on-surface focus:outline-none focus:border-primary-container" id="api-url" type="text" value="http://127.0.0.1:8000/api/v1">
+</div>
+<div class="grid grid-cols-2 gap-2.5">
+<div>
+<label class="block text-label-md font-label-md text-on-surface mb-1" for="api-timeout">Timeout (ms)</label>
+<input class="w-full h-7 px-2 rounded bg-surface-container-lowest border border-outline-variant font-data-mono text-data-mono text-on-surface tabular-nums focus:outline-none focus:border-primary-container" id="api-timeout" max="60000" min="500" step="500" type="number" value="5000">
+</div>
+<div class="flex flex-col justify-end">
+<label class="flex items-center justify-between h-7 px-2 rounded bg-surface-container-low border border-outline-variant cursor-pointer">
+<span class="text-label-md font-label-md text-on-surface">Auto-reconnect</span>
+<input checked="" class="h-3.5 w-3.5 rounded border-outline-variant text-primary-container focus:ring-0" id="auto-reconnect" type="checkbox">
+</label>
+</div>
+</div>
+<!-- Connection Test Feedback Banner -->
+<div class="hidden px-2.5 py-1.5 rounded border text-body-sm font-body-sm" id="connection-status-banner"></div>
+<div class="pt-1 flex items-center justify-end gap-2 border-t border-outline-variant">
+<button class="h-7 px-3 rounded bg-surface-container-lowest border border-outline-variant text-label-md font-label-md text-on-surface hover:bg-surface-container-low transition-colors duration-150" id="test-conn-btn" type="button">
+                  Test Connection
+                </button>
+<button class="h-7 px-3 rounded bg-primary-container text-on-primary text-label-md font-label-md hover:bg-primary transition-colors duration-150" id="save-conn-btn" type="button">
+                  Save
+                </button>
+</div>
+</div>
+</section>
+<!-- Display Preferences -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded">
+<div class="px-3 py-2 border-b border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">tune</span>
+<h2 class="text-headline-sm font-headline-sm text-on-surface">Display Preferences</h2>
+</div>
+</div>
+<div class="p-3 space-y-3" id="display-form">
+<div>
+<label class="block text-label-md font-label-md text-on-surface mb-1" for="units-select">Measurement Units</label>
+<select class="w-full h-7 px-2 rounded bg-surface-container-lowest border border-outline-variant text-body-sm font-body-sm text-on-surface focus:outline-none focus:border-primary-container py-1.5 leading-tight" id="units-select">
+<option selected="" value="metric">Metric (m, km/h, m/s)</option>
+<option value="imperial">Imperial (ft, mph, kt)</option>
+</select>
+</div>
+<div>
+<label class="block text-label-md font-label-md text-on-surface mb-1">Coordinate Format</label>
+<div class="grid grid-cols-2 gap-2">
+<label class="flex items-center gap-2 h-7 px-2 rounded bg-surface-container-low border border-outline-variant cursor-pointer">
+<input checked="" class="text-primary-container focus:ring-0" name="coord-format" type="radio" value="dd">
+<span class="text-body-sm font-body-sm text-on-surface">Decimal Degrees</span>
+</label>
+<label class="flex items-center gap-2 h-7 px-2 rounded bg-surface-container-low border border-outline-variant cursor-pointer">
+<input class="text-primary-container focus:ring-0" name="coord-format" type="radio" value="dms">
+<span class="text-body-sm font-body-sm text-on-surface">DMS (° ′ ″)</span>
+</label>
+</div>
+</div>
+<div>
+<label class="block text-label-md font-label-md text-on-surface mb-1" for="density-select">Theme &amp; Density</label>
+<select class="w-full h-7 px-2 rounded bg-surface-container-lowest border border-outline-variant text-body-sm font-body-sm text-on-surface focus:outline-none focus:border-primary-container py-1.5 leading-tight" id="density-select">
+<option selected="" value="light-dense">Light Mode — High-Density Workstation</option>
+<option value="light-standard">Light Mode — Standard Spacing</option>
+</select>
+</div>
+<div class="pt-1 flex items-center justify-between border-t border-outline-variant">
+<span class="text-label-sm font-label-sm text-tertiary opacity-0 transition-opacity duration-200" id="prefs-saved-msg">Preferences saved</span>
+<button class="h-7 px-3 rounded bg-primary-container text-on-primary text-label-md font-label-md hover:bg-primary transition-colors duration-150" id="save-prefs-btn" type="button">
+                  Save Preferences
+                </button>
+</div>
+</div>
+</section>
+</div>
+</div>
+</main>
+</div>
+<!-- Footer (status_bar) -->
+<footer class="bg-surface-container-lowest dark:bg-inverse-surface border-t border-outline-variant dark:border-outline flex justify-between items-center w-full px-3 h-7 shrink-0">
+<div class="font-data-mono text-data-mono text-on-surface-variant dark:text-surface-variant truncate">
+      WGS84 EPSG:4326 | LAT 37.7749° N LON 122.4194° W | ALT 120.4m MSL
+    </div>
+<div class="flex items-center gap-3 font-data-mono text-data-mono shrink-0">
+<span class="text-tertiary font-semibold">SYS-ADMIN | LOCALHOST:8000</span>
+<span class="text-on-surface-variant">|</span>
+<span class="text-on-surface">LINK: 99.8%</span>
+<span class="text-on-surface-variant">|</span>
+<span class="text-on-surface-variant">UTC 14:22:05</span>
+</div>
+</footer>
+
+
+
+</body></html>

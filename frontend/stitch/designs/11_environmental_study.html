@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>11 — Environmental Study | GUARDIAN GIS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "outline-variant": "#c2c7d1",
+            "secondary": "#545f72",
+            "surface-container-high": "#dfe8ff",
+            "surface-container-highest": "#d9e3fb",
+            "primary-fixed": "#d2e4ff",
+            "surface-dim": "#d0daf2",
+            "secondary-fixed": "#d8e3fa",
+            "surface-tint": "#23619c",
+            "on-primary": "#ffffff",
+            "on-primary-fixed-variant": "#00487f",
+            "inverse-on-surface": "#ecf0ff",
+            "outline": "#727781",
+            "on-surface": "#111c2d",
+            "on-tertiary-fixed": "#00210c",
+            "on-tertiary-container": "#a8eeb6",
+            "on-secondary-fixed": "#111c2c",
+            "on-error": "#ffffff",
+            "surface": "#f9f9ff",
+            "surface-bright": "#f9f9ff",
+            "primary-fixed-dim": "#a1c9ff",
+            "on-error-container": "#93000a",
+            "on-tertiary": "#ffffff",
+            "on-primary-fixed": "#001c37",
+            "background": "#f9f9ff",
+            "primary-container": "#2864a0",
+            "surface-container-low": "#f0f3ff",
+            "inverse-surface": "#273143",
+            "tertiary": "#0f552b",
+            "tertiary-fixed-dim": "#92d6a0",
+            "on-primary-container": "#cadfff",
+            "error-container": "#ffdad6",
+            "surface-variant": "#d9e3fb",
+            "tertiary-container": "#2d6e41",
+            "secondary-container": "#d5e0f7",
+            "on-secondary-container": "#586377",
+            "error": "#ba1a1a",
+            "on-tertiary-fixed-variant": "#095228",
+            "surface-container-lowest": "#ffffff",
+            "inverse-primary": "#a1c9ff",
+            "secondary-fixed-dim": "#bcc7dd",
+            "primary": "#004c85",
+            "on-surface-variant": "#424750",
+            "on-background": "#111c2d",
+            "on-secondary": "#ffffff",
+            "tertiary-fixed": "#adf3ba",
+            "surface-container": "#e8eeff",
+            "on-secondary-fixed-variant": "#3c475a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-lg": "0.75rem",
+            "space-md": "0.5rem",
+            "gutter": "0.5rem",
+            "space-sm": "0.375rem",
+            "margin": "0.75rem",
+            "space-xl": "1rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "body-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "data-mono-bold": ["JetBrains Mono"],
+            "headline-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "data-mono": ["JetBrains Mono"],
+            "label-md": ["Inter"],
+            "headline-sm": ["Inter"]
+          },
+          "fontSize": {
+            "body-md": ["0.8125rem", { "lineHeight": "1.125rem", "fontWeight": "400" }],
+            "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "headline-lg": ["1.25rem", { "lineHeight": "1.5rem", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-sm": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }],
+            "data-mono-bold": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "600" }],
+            "headline-md": ["1.125rem", { "lineHeight": "1.375rem", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["0.875rem", { "lineHeight": "1.25rem", "fontWeight": "400" }],
+            "data-mono": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }],
+            "label-md": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "headline-sm": ["0.9375rem", { "lineHeight": "1.25rem", "letterSpacing": "-0.005em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+<link rel="stylesheet" href="../stitch.css"><script defer src="../app.js"></script></head>
+<body class="bg-surface text-on-surface font-body-md text-body-md h-screen w-screen overflow-hidden flex flex-col select-none">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline flex justify-between items-center w-full px-3 h-10 shrink-0">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">radar</span>
+<span class="text-headline-sm font-headline-sm font-semibold text-on-surface dark:text-inverse-on-surface tracking-tight">GUARDIAN GIS</span>
+</div>
+<div class="h-4 w-px bg-outline-variant"></div>
+<nav class="flex items-center gap-3">
+<a class="text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" href="#">Project: Alpha-Sector-04</a>
+</nav>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 border border-outline-variant bg-surface-container-low text-secondary font-label-sm text-label-sm rounded">GENUINE MEDIA WORKSPACE</span>
+<div class="h-4 w-px bg-outline-variant mx-1"></div>
+<button class="w-7 h-7 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" title="System Health &amp; Safety" type="button">
+<span class="material-symbols-outlined">health_and_safety</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" title="Workspace Settings" type="button">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Shell Body -->
+<div class="flex flex-1 min-h-0 overflow-hidden">
+<!-- SideNavBar -->
+<aside class="bg-surface-container-lowest dark:bg-inverse-surface border-r border-outline-variant dark:border-outline flex flex-col justify-between w-64 h-full py-2 shrink-0">
+<div class="flex flex-col">
+<!-- Header -->
+<div class="px-3 py-2 mb-2 border-b border-outline-variant flex items-center gap-2.5">
+<div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-label-sm text-label-sm shrink-0">
+            TV
+          </div>
+<div class="min-w-0">
+<div class="text-headline-sm font-headline-sm font-semibold text-on-surface dark:text-inverse-on-surface tracking-tight truncate">PROJECT GUARDIAN</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant truncate">Team VICI</div>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="flex flex-col gap-0.5 px-1.5">
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">map</span>
+<span>Geospatial Intelligence</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">route</span>
+<span>Mission Management</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">flight</span>
+<span>Virtual UAV Fleet</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">play_circle</span>
+<span>Simulation</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">warning</span>
+<span>Safety and Alerts</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded text-label-md font-label-md text-primary dark:text-inverse-primary font-semibold border-l-2 border-primary dark:border-inverse-primary bg-surface-container-low transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">image_search</span>
+<span>Image and Video Analysis</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer Operator Info -->
+<div class="px-3 pt-2 border-t border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-2 h-2 rounded-full bg-tertiary shrink-0"></div>
+<span class="text-label-sm font-label-sm text-on-surface-variant truncate">Operator: VICI-GIS-02</span>
+</div>
+<span class="font-data-mono text-data-mono text-on-surface-variant">v4.2</span>
+</div>
+</aside>
+<!-- Main Content Workspace -->
+<main class="flex-1 flex flex-col min-w-0 bg-surface overflow-hidden">
+<!-- Contextual Sub-Navigation Tabs -->
+<div class="bg-surface-container-lowest border-b border-outline-variant px-4 flex items-center justify-between shrink-0 h-10">
+<div class="flex items-center gap-5 h-full">
+<a class="h-full flex items-center text-label-md font-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-150" href="#">
+            Image Analysis
+          </a>
+<a class="h-full flex items-center text-label-md font-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-150" href="#">
+            Video Analysis
+          </a>
+<a class="h-full flex items-center text-label-md font-label-md text-primary font-semibold border-b-2 border-primary transition-colors duration-150" href="#">
+            Environmental Study
+          </a>
+<a class="h-full flex items-center text-label-md font-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-150" href="#">
+            Analysis History
+          </a>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-data-mono text-data-mono text-on-surface-variant">CATALOGUE: 10 DOMAINS</span>
+</div>
+</div>
+<!-- Scrollable Workspace Content -->
+<div class="flex-1 overflow-y-auto p-4 space-y-3">
+<!-- Header & Governance Notice -->
+<div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
+<div>
+<div class="flex items-center gap-2">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Capability Catalogue &amp; Environmental Media Library</h1>
+<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">GENUINE MEDIA</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              Curated reference datasets for multi-spectral and RGB environmental perception benchmarking, negative-control validation, and authorized rescue-training demonstrations.
+            </p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="h-7 px-3 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-colors duration-150" type="button">
+<span class="material-symbols-outlined">download</span>
+<span>Export Catalogue CSV</span>
+</button>
+</div>
+</div>
+<!-- Mandatory Separation & Validation Disclaimer Banner -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-2.5 flex items-start gap-2.5">
+<span class="material-symbols-outlined text-primary mt-0.5">verified_user</span>
+<div>
+<div class="font-label-md text-label-md text-on-surface font-semibold">Genuine Environmental Media Separation</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                All entries in this library are sourced from verified real-world sensor captures or human-reviewed training demonstrations. Fictional boundary scenarios and synthetic stress-tests are strictly isolated in the <span class="font-data-mono text-data-mono text-on-surface">Simulation</span> module.
+              </p>
+</div>
+</div>
+<div class="bg-error-container/40 border border-error/30 rounded p-2.5 flex items-start gap-2.5">
+<span class="material-symbols-outlined text-error mt-0.5">info</span>
+<div>
+<div class="font-label-md text-label-md text-on-error-container font-semibold">Operational Advisory</div>
+<p class="font-body-sm text-body-sm text-on-error-container">
+                Environmental observations and model availability statuses listed below are for research and calibration only. <strong>Environmental observations are not validated emergency decisions.</strong>
+</p>
+</div>
+</div>
+</div>
+<!-- Summary Metric Strip -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+<div class="bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 flex items-center justify-between">
+<div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">TOTAL DOMAINS</div>
+<div class="font-data-mono-bold text-data-mono-bold text-on-surface text-headline-md tabular-nums">10</div>
+</div>
+<span class="material-symbols-outlined text-primary">category</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 flex items-center justify-between">
+<div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">IMPLEMENTED</div>
+<div class="font-data-mono-bold text-data-mono-bold text-tertiary text-headline-md tabular-nums">05</div>
+</div>
+<span class="material-symbols-outlined text-tertiary">check_circle</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 flex items-center justify-between">
+<div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">EXPERIMENTAL</div>
+<div class="font-data-mono-bold text-data-mono-bold text-primary text-headline-md tabular-nums">03</div>
+</div>
+<span class="material-symbols-outlined text-primary">science</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 flex items-center justify-between">
+<div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">PLANNED</div>
+<div class="font-data-mono-bold text-data-mono-bold text-secondary text-headline-md tabular-nums">02</div>
+</div>
+<span class="material-symbols-outlined text-secondary">schedule</span>
+</div>
+</div>
+<!-- Filter & Search Toolbar -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-2 flex flex-wrap items-center justify-between gap-2">
+<div class="flex items-center gap-2 flex-1 min-w-[220px]">
+<div class="relative flex-1 max-w-sm">
+<span class="material-symbols-outlined absolute left-2 top-1.5 text-on-surface-variant">search</span>
+<input class="w-full h-7 pl-8 pr-2.5 bg-surface-container-lowest border border-outline-variant rounded font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary" id="searchInput" placeholder="Filter by domain, media source, or attribution..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant mr-1">AVAILABILITY:</span>
+<button class="filter-btn h-7 px-2.5 rounded border border-primary bg-primary-container text-on-primary font-label-sm text-label-sm transition-colors duration-150" data-filter="ALL" type="button">All</button>
+<button class="filter-btn h-7 px-2.5 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm transition-colors duration-150" data-filter="Implemented" type="button">Implemented</button>
+<button class="filter-btn h-7 px-2.5 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm transition-colors duration-150" data-filter="Experimental" type="button">Experimental</button>
+<button class="filter-btn h-7 px-2.5 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm transition-colors duration-150" data-filter="Planned" type="button">Planned</button>
+</div>
+</div>
+<!-- Dense Capability & Media Library Table -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="py-2 px-3 font-label-sm text-label-sm text-on-surface-variant">DOMAIN / CATEGORY</th>
+<th class="py-2 px-3 font-label-sm text-label-sm text-on-surface-variant">MEDIA SOURCE</th>
+<th class="py-2 px-3 font-label-sm text-label-sm text-on-surface-variant">ATTRIBUTION</th>
+<th class="py-2 px-3 font-label-sm text-label-sm text-on-surface-variant">LICENCE</th>
+<th class="py-2 px-3 font-label-sm text-label-sm text-on-surface-variant">MODEL AVAILABILITY</th>
+<th class="py-2 px-3 font-label-sm text-label-sm text-on-surface-variant">QUALIFICATION STATUS</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/60 font-body-sm text-body-sm" id="catalogueBody">
+<!-- 1. Water Bodies -->
+<tr class="catalogue-row hover:bg-surface-container-low/60 border-l-2 border-l-primary bg-surface-container-lowest" data-availability="Implemented">
+<td class="py-2 px-3 font-medium text-on-surface">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">water</span>
+<div>
+<div>Water Bodies</div>
+<div class="text-label-sm text-on-surface-variant">Rivers, lakes, reservoirs</div>
+</div>
+</div>
+</td>
+<td class="py-2 px-3 font-data-mono text-data-mono text-on-surface">Copernicus Sentinel-2 L2A / UAV-RGB</td>
+<td class="py-2 px-3 text-on-surface-variant">ESA / Team VICI Field Archive</td>
+<td class="py-2 px-3 font-data-mono text-data-mono text-on-surface-variant">CC BY 4.0</td>
+<td class="py-2 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">Implemented</span>
+</td>
+<td class="py-2 px-3">
+<span class="inline-flex items-center gap-1 text-tertiary font-label-sm text-label-sm">
+<span class="material-symbols-outlined" style="font-size:14px;">verified</span>
+                      Qualified (ONNX v2.4)
+                    </span>
+</td>
+</tr>
+<!-- 2. Floodwater Visualization -->
+<tr class="catalogue-row hover:bg-surface-container-low/60 bg-surface-container-low/30" data-availability="Implemented">
+<td class="py-2 px-3 font-medium text-on-surface">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">flood</span>
+<div>
+<div>Floodwater Visualization</div>
+<div class="text-label-sm text-on-surface-variant">Inundation extent &amp; turbidity</div>
+</div>
+</div>
+</td>
+<td class="py-2 px-3 font-data-mono text-data-mono text-on-surface">FloodNet UAV / SAR-Optical Pair</td>
+<td class="py-2 px-3 text-on-surface-variant">BinaLab / NOAA Coastal</td>
+<td class="py-2 px-3 font-data-mono text-data-mono text-on-surface-variant">MIT / Public Domain</td>
+<td class="py-2 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">Implemented</span>
+</td>
+<td class="py-2 px-3">
+<span class="inline-flex items-center gap-1 text-tertiary font-label-sm text-label-sm">
+<span class="material-symbols-outlined" style="font-size:14px;">verified</span>
+                      Qualified (ONNX v2.1)
+                    </span>
+</td>
+</tr>
+<!-- 3. Forests & Vegetation -->
+<tr class="catalogue-row hover:bg-surface-container-low/60 bg-surface-container-lowest" data-availability="Implemented">
+<td class="py-2 px-3 font-medium text-on-surface">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary">forest</span>
+<div>
+<div>Forests &amp; Vegetation</div>
+<div class="text-label-sm text-on-surface-variant">Canopy density &amp; NDVI</div>
+</div>
+</div>
+</td>
+<td class="py-2 px-3 font-data-mono text-data-mono text-on-surface">NEON Airborne Orthomosaic</td>
+<td class="py-2 px-3 text-on-surface-variant">National Ecological Observatory</td>
+<td class="py-2 px-3 font-data-mono text-data-mono text-on-surface-variant">CC0 1.0</td>
+<td class="py-2 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">Implemented</span>
+</td>
+<td class="py-2 px-3">
+<span class="inline-flex items-center gap-1 text-tertiary font-label-sm text-label-sm">
+<span class="material-symbols-outlined" style="font-size:14px;">verified</span>
+                      Qualified (ONNX v3.0)
+                    </span>
+</td>
+</tr>
+<!-- 4. Agriculture -->
+<tr class="catalogue-row hover:bg-surface-container-low/60 bg-surface-container-low/30" data-availability="Implemented">
+<td class="py-2 px-3 font-medium text-on-surface">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary">agriculture</span>
+<div>
+<div>Agriculture</div>
+<div class="text-label-sm text-on-surface-variant">Crop stress &amp; parcel boundaries</div>
+</div>
+</div>
+</td>
+<td class="py-2 px-3 font-data-mono text-data-mono text-on-surface">Agriculture-Vision / Multispectral</td>
+<td class="py-2 px-3 text-on-surface-variant">UIUC / Intellinair</td>
+<td class="py-2 px-3 font-data-mono text-data-mono text-on-surface-variant">CC BY-NC 4.0</td>
+<td class="py-2 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">Implemented</span>
+</td>
+<td class="py-2 px-3">
+<span class="inline-flex items-center gap-1 text-tertiary font-label-sm text-label-sm">
+<span class="material-symbols-outlined" style="font-size:14px;">verified</span>
+                      Qualified (ONNX v1.9)
+                    </span>
+</td>
+</tr>
+<!-- 5. Coastal & Marine -->
+<tr class="catalogue-row hover:bg-surface-container-low/60 bg-surface-container-lowest" data-availability="Experimental">
+<td class="py-2 px-3 font-medium text-on-surface">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">waves</span>
+<div>
+<div>Coastal &amp; Marine</div>
+<div class="text-label-sm text-on-surface-variant">Shoreline erosion &amp; surf zone</div>
+</div>
+</div>
+</td>
+<td class="py-2 px-3 font-data-mono text-data-mono text-on-surface">NOAA ShoreZone / SeaDronesSee</td>
+<td class="py-2 px-3 text-on-surface-variant">NOAA / Univ. of Tübingen</td>
+<td class="py-2 px-3 font-data-mono text-data-mono text-on-surface-variant">CC BY 4.0</td>
+<td class="py-2 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">Experimental</span>
+</td>
+<td class="py-2 px-3">
+<span class="inline-flex items-center gap-1 text-primary font-label-sm text-label-sm">
+<span class="material-symbols-outlined" style="font-size:14px;">pending</span>
+                      Benchmarking (v0.8-beta)
+                    </span>
+</td>
+</tr>
+<!-- 6. Wildfire Research -->
+<tr class="catalogue-row hover:bg-surface-container-low/60 bg-surface-container-low/30" data-availability="Experimental">
+<td class="py-2 px-3 font-medium text-on-surface">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-error">local_fire_department</span>
+<div>
+<div>Wildfire Research</div>
+<div class="text-label-sm text-on-surface-variant">Thermal hotspot &amp; burn scar</div>
+</div>
+</div>
+</td>
+<td class="py-2 px-3 font-data-mono text-data-mono text-on-surface">FLAME Dataset (RGB + LWIR)</td>
+<td class="py-2 px-3 text-on-surface-variant">Northern Arizona Univ. / USFS</td>
+<td class="py-2 px-3 font-data-mono text-data-mono text-on-surface-variant">CC BY 4.0</td>
+<td class="py-2 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">Experimental</span>
+</td>
+<td class="py-2 px-3">
+<span class="inline-flex items-center gap-1 text-primary font-label-sm text-label-sm">
+<span class="material-symbols-outlined" style="font-size:14px;">pending</span>
+                      Lab Validation Only
+                    </span>
+</td>
+</tr>
+<!-- 7. Smoke Research -->
+<tr class="catalogue-row hover:bg-surface-container-low/60 bg-surface-container-lowest" data-availability="Experimental">
+<td class="py-2 px-3 font-medium text-on-surface">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary">cloud</span>
+<div>
+<div>Smoke Research</div>
+<div class="text-label-sm text-on-surface-variant">Plume dispersion &amp; haze</div>
+</div>
+</div>
+</td>
+<td class="py-2 px-3 font-data-mono text-data-mono text-on-surface">HPWREN / Smoke100k-Aerial</td>
+<td class="py-2 px-3 text-on-surface-variant">UC San Diego HPWREN</td>
+<td class="py-2 px-3 font-data-mono text-data-mono text-on-surface-variant">CC BY-NC 4.0</td>
+<td class="py-2 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">Experimental</span>
+</td>
+<td class="py-2 px-3">
+<span class="inline-flex items-center gap-1 text-primary font-label-sm text-label-sm">
+<span class="material-symbols-outlined" style="font-size:14px;">pending</span>
+                      False-Positive Tuning
+                    </span>
+</td>
+</tr>
+<!-- 8. Mixed Natural Landscapes -->
+<tr class="catalogue-row hover:bg-surface-container-low/60 bg-surface-container-low/30" data-availability="Implemented">
+<td class="py-2 px-3 font-medium text-on-surface">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary">landscape</span>
+<div>
+<div>Mixed Natural Landscapes</div>
+<div class="text-label-sm text-on-surface-variant">Terrain, rock, scrubland</div>
+</div>
+</div>
+</td>
+<td class="py-2 px-3 font-data-mono text-data-mono text-on-surface">USGS 3DEP + NAIP Aerial</td>
+<td class="py-2 px-3 text-on-surface-variant">USGS National Geospatial</td>
+<td class="py-2 px-3 font-data-mono text-data-mono text-on-surface-variant">Public Domain</td>
+<td class="py-2 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">Implemented</span>
+</td>
+<td class="py-2 px-3">
+<span class="inline-flex items-center gap-1 text-tertiary font-label-sm text-label-sm">
+<span class="material-symbols-outlined" style="font-size:14px;">verified</span>
+                      Qualified (ONNX v2.2)
+                    </span>
+</td>
+</tr>
+<!-- 9. Negative-Control Footage -->
+<tr class="catalogue-row hover:bg-surface-container-low/60 bg-surface-container-lowest" data-availability="Planned">
+<td class="py-2 px-3 font-medium text-on-surface">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary">foggy</span>
+<div>
+<div>Negative-Control Footage</div>
+<div class="text-label-sm text-on-surface-variant">Fog, clouds, water reflections</div>
+</div>
+</div>
+</td>
+<td class="py-2 px-3 font-data-mono text-data-mono text-on-surface">Team VICI Adversarial-Env Set</td>
+<td class="py-2 px-3 text-on-surface-variant">Team VICI QA / Met Office</td>
+<td class="py-2 px-3 font-data-mono text-data-mono text-on-surface-variant">Internal / CC BY 4.0</td>
+<td class="py-2 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">Planned</span>
+</td>
+<td class="py-2 px-3">
+<span class="inline-flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined" style="font-size:14px;">hourglass_empty</span>
+                      Queued for Q3 Calibration
+                    </span>
+</td>
+</tr>
+<!-- 10. Authorized Land & Water Rescue-Training Footage -->
+<tr class="catalogue-row hover:bg-surface-container-low/60 bg-surface-container-low/30" data-availability="Planned">
+<td class="py-2 px-3 font-medium text-on-surface">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">health_and_safety</span>
+<div>
+<div>Authorized Land &amp; Water Rescue-Training Footage</div>
+<div class="text-label-sm text-on-surface-variant">Human-reviewed demonstrations</div>
+</div>
+</div>
+</td>
+<td class="py-2 px-3 font-data-mono text-data-mono text-on-surface">SAR-Exercise-2024 (Redacted)</td>
+<td class="py-2 px-3 text-on-surface-variant">Regional SAR Training Authority</td>
+<td class="py-2 px-3 font-data-mono text-data-mono text-on-surface-variant">Restricted / Authorized</td>
+<td class="py-2 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">Planned</span>
+</td>
+<td class="py-2 px-3">
+<span class="inline-flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined" style="font-size:14px;">fact_check</span>
+                      Human-Reviewed / Pending ONNX
+                    </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- Footer -->
+<footer class="bg-surface-container-lowest dark:bg-inverse-surface border-t border-outline-variant dark:border-outline flex justify-between items-center w-full px-3 h-7 shrink-0">
+<div class="font-data-mono text-data-mono text-on-surface-variant tabular-nums">
+      WGS84 EPSG:4326 | LAT 37.7749° N LON 122.4194° W | ALT 120.4m MSL
+    </div>
+<div class="font-data-mono text-data-mono text-on-surface-variant tabular-nums">
+      LOCAL ONNX: READY | LINK: 99.8% | UTC 14:22:05
+    </div>
+</footer>
+
+</body></html>
