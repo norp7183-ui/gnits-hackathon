@@ -1,5 +1,9 @@
 # Architecture — SkyMind UAV Intelligence Platform
 
+## Independent integration checkpoint — 5 December 2026
+
+All three clients consume shared FastAPI contracts. The [backup launcher](BACKUP_FRONTEND_GUIDE.md) uses an isolated local SQLite workspace and exact loopback CORS without a frontend-owned database or AI engine.
+
 The reference dashboard consumes an authoritative workspace overview and the existing authored simulation API. The backend supplies synchronized playback, warning state and events. The client holds presentation selections, unsubmitted geography and retry IDs. Fictional movement stays in diagram coordinates. SQLite payloads retain planning events and saved epochs, and a restart marks incomplete walkthroughs interrupted at the last committed playhead. [System integration](SYSTEM_INTEGRATION.md)
 
 Experimental water outputs can include a bounded JPEG preview aligned to the binary mask. The backend derives both from the same decoded still or source-relative video sample. The reference client uses them to render and adjust the overlay. SkyWater uses a two-thread CPU inference session with idle spinning disabled. Both the lab-only smoke experiment and optional DirectML probe are isolated from application discovery, archive and production runtime. [Contracts and measured evidence](ADVANCED_ENVIRONMENTAL_AI.md)

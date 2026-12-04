@@ -1,5 +1,9 @@
 # Changelog — GNITS Hackathon Project
 
+## Independent integration checkpoint — 5 December 2026
+
+The Stitch backup now connects mission, geography, fleet, coverage, playback, safety and incident screens to existing APIs. Added the isolated launcher and verification and staging guides.
+
 > Record all significant changes here in reverse chronological order (newest first).
 > Format: `## [Date] — [Short Description]`
 

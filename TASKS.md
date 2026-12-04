@@ -1,5 +1,9 @@
 # Task Tracker — AURORA UAV Intelligence Platform
 
+## Independent integration checkpoint — 5 December 2026
+
+Continue control-level backup acceptance and keep private adjudication, Phase 8E.2B and independent model accuracy open. Prepare private staging only against the [readiness gates](DEPLOYMENT_READINESS.md).
+
 - [x] Validate the returned `reviewer-C-completed.csv` against the fixed package and compare the three reviews privately.
 - [ ] Complete human adjudication and reassess the independent dataset qualification gate.
 - [ ] Obtain team approval for PROJECT GUARDIAN and GUARDIAN GIS branding. Keep the Stitch prototype separate and verify Veda's primary frontend with Fatah after approved private staging.

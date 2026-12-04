@@ -1,0 +1,11 @@
+# Private staging readiness
+
+Current verified baseline is one local Python CPU backend with browser clients, isolated SQLite and local model assets. Run the backup launcher or emergency Streamlit launcher using approved local media. Upload and processing limits come from the backend. Keep bounded scratch, the existing 20 GB free-space reserve, one inference workload during small-host evaluation and monitor cancellation, expiry and cleanup. Local SkyWater inference used approximately 536 MB in a previous feasibility run; budget separately for Python, decode, concurrent requests and storage. Generic SqueezeNet and experimental water masks carry independent quality qualification requirements.
+
+| Option | Assessment |
+| --- | --- |
+| Render free | 0.1 CPU and 512 MB RAM, idle spin-down and no persistent disk. Does not meet the verified local memory profile and durable storage requirement. [Compute](https://render.com/docs/compute-plans) [Free limitations](https://render.com/docs/free) |
+| Hugging Face Spaces CPU Basic | Advertised 2 vCPU, 16 GB RAM and 50 GB nonpersistent disk. Candidate for a separately approved sanitized ephemeral test. Confirm privacy, sleep and current account terms before any selection. [Spaces](https://huggingface.co/docs/hub/en/spaces-overview) [Storage](https://huggingface.co/docs/hub/en/spaces-storage) |
+| Owner-controlled laptop | Current no-cost fallback. Private remote access requires separate approval and eligibility review. Tailscale advertises up to six users on Personal for noncommercial use. [Free plans](https://tailscale.com/docs/account/manage-plans/free-plans-discounts) |
+
+External staging needs authenticated users, authorization on records and uploads, TLS, exact CORS origins, private ingress, durable database storage, backup and restore rehearsal, separately provisioned licensed models and deliberate media retention. Keep private media and reviewer records out of external tests. Measure peak RAM, CPU time, upload ceilings, concurrency, failure recovery and cold starts before selecting a host. Roll back to an earlier compatible application release with a verified database backup and migration compatibility check. Guardian backs up eligible source, while data recovery uses the database backup procedure. No hosting account, billing, public exposure or deployment was initiated.

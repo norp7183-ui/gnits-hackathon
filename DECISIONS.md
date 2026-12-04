@@ -1,5 +1,9 @@
 # Decisions Log — GNITS Hackathon Project
 
+## Independent integration checkpoint — 5 December 2026
+
+Maintain Stitch on a separately published branch. Keep main authoritative, keep Streamlit available, and integrate Veda’s client after availability and verification. External staging requires owner approval.
+
 **December 5 branding proposal.** The proposed product name is PROJECT GUARDIAN, with GUARDIAN GIS as the compact name. Team approval is pending. Existing package names, API paths, database identifiers and Project Guardian scheduler task names retain their current identifiers.
 
 **December 4 reference system integration.** Use one backend clock and existing coordination lock for authored simulation snapshots and the workspace overview. Preserve real GeoJSON measurements, planning state, fictional board counters and playback visits as separate contracts. Persist planning events and playback summaries in existing SQLite payloads, with empty defaults for older records. Model observations remain independent of fictional safety behavior. [Integration rationale](SYSTEM_INTEGRATION.md)

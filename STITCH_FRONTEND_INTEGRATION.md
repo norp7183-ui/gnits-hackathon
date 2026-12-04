@@ -1,5 +1,9 @@
 # Temporary Stitch frontend integration
 
+## Independent integration checkpoint — 5 December 2026
+
+The [current interaction register](FRONTEND_INTERACTION_MATRIX.md) supersedes the initial import snapshot below. The backup client now includes live connections on all 13 screens. See the [backup launcher](BACKUP_FRONTEND_GUIDE.md).
+
 The owner supplied an archive of 7,185,643 bytes. It contains 13 HTML exports, 13 matching PNG screenshots and two design documents. Mission Cartography appears in the geospatial HTML. The separate mission-cartography directory contains a design document. The local `frontend/stitch` branch and `.tmp/stitch-worktree` worktree keep this experiment separate from main and Veda's independent client.
 
 Local frontend checkpoint `a9b6759b6e2191506875a4370a8d6b255f4da697`. The frontend branch is local. Guardian synchronizes the handover on main.

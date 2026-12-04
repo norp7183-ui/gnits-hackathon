@@ -1,5 +1,9 @@
 # 🛸 AURORA — AI-Powered Autonomous UAV Mission Platform
 
+## Independent integration checkpoint — 5 December 2026
+
+Start the maintained Stitch backup from the [backup frontend guide](BACKUP_FRONTEND_GUIDE.md). Streamlit remains the emergency reference.
+
 > **AI-Powered Autonomous UAV Mission Planning, Coordination and Geospatial Intelligence Platform**
 
 A software-only UAV mission planning and geospatial intelligence project. The long-term vision includes fictional fleet simulation and analysis of pre-recorded aerial imagery.

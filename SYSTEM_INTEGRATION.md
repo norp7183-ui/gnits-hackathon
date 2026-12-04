@@ -1,5 +1,9 @@
 # Mission, virtual simulation and environmental system integration
 
+## Independent integration checkpoint — 5 December 2026
+
+See the [current independent integration register](FRONTEND_INTERACTION_MATRIX.md) and [release checklist](RELEASE_CHECKLIST.md). The archive contract preserves an explicit mission ID and accepts an omitted mission ID as unlinked.
+
 ## Reference-browser closure
 
 An isolated Chrome rehearsal from a copy of the fictional setup confirmed incident resolution, playback stop, confirmed reset to ready at zero in a new epoch, and clearance of active incidents. SQLite retained the previous epoch. The next restart marked an unfinished walkthrough interrupted, restored a ready epoch, preserved mission geography and both region assignments, and recovered the dashboard after an offline interval. Genuine media left empty scratch. A later harness assertion expected two mission-linked analyses even though its video submission omitted the mission ID. The closure checks had already passed.

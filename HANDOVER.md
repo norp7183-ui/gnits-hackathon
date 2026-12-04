@@ -1,5 +1,9 @@
 # 🔄 Project Handover — Single Source of Truth
 
+## Independent integration checkpoint — 5 December 2026
+
+Resume from the [backup frontend guide](BACKUP_FRONTEND_GUIDE.md), [browser interaction register](FRONTEND_INTERACTION_MATRIX.md) and [release checklist](RELEASE_CHECKLIST.md). The private adjudication workspace under the ignored reviewer directory covers all 11 disputed items with no final decisions recorded.
+
 Reviewer C's CSV has been validated and preserved. Review the private three-reviewer adjudication report in the ignored review workspace. The [Stitch handoff](STITCH_FRONTEND_INTEGRATION.md) lists the local branch, supported screens and startup. Veda's independent client and private staging retain separate acceptance gates.
 
 The owner reports that Reviewer C returned `reviewer-C-completed.csv`. Use the preserved private copy and comparison for final human adjudication. The 13-screen `PROJECT_GUARDIAN_Complete_Stitch_Frontend.zip` is a separate design prototype with HTML exports. Veda owns the primary frontend, and Fatah's independent testing follows private staging. [Current status](CURRENT_STATUS.md)

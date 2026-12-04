@@ -1,5 +1,9 @@
 # Local frontend integration readiness
 
+## Independent integration checkpoint — 5 December 2026
+
+Use the [backup client runbook](BACKUP_FRONTEND_GUIDE.md) and [interaction register](FRONTEND_INTERACTION_MATRIX.md). Frontend clients share existing backend records and contracts.
+
 Use `GET /openapi.json` and `/docs` from the running FastAPI backend. Configure the client API base URL explicitly, for example `http://127.0.0.1:8000`. The Streamlit launcher uses `API_BASE_URL` for server-side calls. Keep it as a fallback until the replacement is independently verified.
 
 ## Integrated planning and fictional playback

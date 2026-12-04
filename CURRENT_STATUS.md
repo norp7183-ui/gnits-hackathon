@@ -1,5 +1,9 @@
 # Current Status — AURORA UAV Intelligence Platform
 
+## Independent integration checkpoint — 5 December 2026
+
+The Stitch backup now uses existing APIs across all 13 canonical screens. Chrome covered local persistence, outage recovery, genuine inference, cancellation and experimental masks. See the [interaction register](FRONTEND_INTERACTION_MATRIX.md) for verified controls and gaps.
+
 The [reference-browser closure](SYSTEM_INTEGRATION.md#reference-browser-closure) verified incident resolution, stop, reset and recovery. Reviewer C's original CSV was preserved in the ignored review workspace and compared against A and B. Five items were unanimous. Human adjudication and independent qualification remain open. The [temporary Stitch client](STITCH_FRONTEND_INTEGRATION.md) is isolated from main and Veda's client.
 
 On 5 December 2026 the owner reported receipt of `reviewer-C-completed.csv`. The private comparison is complete. Human adjudication remains open. The owner also reported a consolidated `PROJECT_GUARDIAN_Complete_Stitch_Frontend.zip` with 13 screen designs and HTML exports. It is a design prototype. Veda is developing the primary frontend independently, and Fatah will test when private staging is available.

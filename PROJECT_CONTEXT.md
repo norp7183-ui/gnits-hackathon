@@ -1,5 +1,9 @@
 # Project Context — SkyMind UAV Intelligence Platform
 
+## Independent integration checkpoint — 5 December 2026
+
+Main owns backend and AI. Stitch is the maintained backup on `frontend/stitch`. Veda’s client remains the intended primary after verification, with Streamlit available as the emergency reference.
+
 The [drone-first visual intelligence plan](AI_DRONE_ROADMAP.md) extends the original four mission workflows and three operating modes, including future authorized hardware integration.
 
 [MASTER_REQUIREMENTS.md](MASTER_REQUIREMENTS.md) is the canonical scope and evidence register. AURORA integrates mission management, geospatial intelligence, virtual fleet coordination, simulation and visual intelligence. The four-class environmental pilot supports one part of that platform. The original Level 1 problem statement and registered hackathon theme await operator confirmation.
