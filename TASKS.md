@@ -2,6 +2,7 @@
 
 - [ ] Obtain the private path to the returned `reviewer-C-completed.csv`, compare the three reviews, and finish human adjudication.
 - [ ] Obtain team approval for PROJECT GUARDIAN and GUARDIAN GIS branding. Keep the Stitch prototype separate and verify Veda's primary frontend with Fatah after approved private staging.
+- [ ] Finish one uninterrupted owner rehearsal of incident resolution, stop and reset, and recovery in the reference dashboard. Use the recorded browser checkpoints and the isolated SQLite regression baseline as separate evidence.
 
 - [x] Connect the reference dashboard to workspace health, planning counts, shared-clock fictional playback, safety and incident history. Add offline polygon entry and optional mission links for archived classification. [System integration report](SYSTEM_INTEGRATION.md)
 - [x] Record owner-reported acceptance of water overlays, opacity, time selection and preview after checkpoint `361cdac`.
