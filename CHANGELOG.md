@@ -5,6 +5,10 @@
 
 ---
 
+## [2026-12-04] — Owner Acceptance of Experimental Environmental AI
+
+- Recorded successful manual acceptance of the isolated image and UAV media workflow and its owner-observed CPU timings. Independent model accuracy qualification and Phase 8E.2B remain open. [Owner acceptance record](ENVIRONMENTAL_MODEL_QUALIFICATION.md#owner-reported-manual-acceptance--4-december-2026)
+
 ## [2026-12-04] — Experimental UAV Video Water Masks
 
 - Extended the shared video sampler and cursor with capped experimental masks for prerecorded footage. Preserved generic video classification, summaries and archived results. [Qualification report](ENVIRONMENTAL_MODEL_QUALIFICATION.md)

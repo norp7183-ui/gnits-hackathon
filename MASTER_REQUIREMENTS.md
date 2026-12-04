@@ -47,7 +47,7 @@ The operator's revised Phase 8E.2 adds the following planned requirements. AUR-0
 | --- | --- | --- |
 | AUR-21 | Genuine UAV imagery and video first. EuroSAT supplementary, NAIP optional. | 8E.2B provenance, permissions and reproducible partitions. |
 | AUR-22 | Validated environmental boxes with categories, scores, evidence and frame alignment. | 8E.6 detection tests and browser overlay verification. |
-| AUR-23 | Validated environmental masks and overlay controls. | Experimental visible-water masks run on RGB stills and sampled video frames. Accuracy qualification and wider mask and overlay controls remain. [Evidence](ENVIRONMENTAL_MODEL_QUALIFICATION.md) |
+| AUR-23 | Validated environmental masks and overlay controls. | The owner accepted the experimental visible-water workflow on RGB stills and sampled UAV video on 4 December 2026. Independent accuracy qualification and wider mask and overlay controls remain open. [Evidence](ENVIRONMENTAL_MODEL_QUALIFICATION.md) |
 | AUR-24 | Qualified disaster indicators with evidence, uncertainty and limited claims. | 8E.5 onward, independent event evaluation per supported category. |
 | AUR-25 | Progressive video, original playback, seek and timestamped sampled annotations. | Sampled predictions, summaries and whole-second preview verified in the Streamlit fallback. Continuous alignment and annotations remain pending. [Evidence](ENVIRONMENTAL_AI_MILESTONE.md) |
 | AUR-26 | Automatically updating dashboard with progress, observations, pending reviews and history. | 8E.6–9 revision and failure recovery verification. |

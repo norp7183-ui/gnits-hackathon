@@ -34,6 +34,19 @@ CAID’s available filenames and archive metadata do not map each test image to 
 
 The original Blackfoot River drone clip is staged separately at `data/local/water-demo/Blackfoot-River-Drone-Shot.webm`. It is 3,296,115 bytes, 1,280 × 720 VP9. It matched the publisher’s SHA-1 `2819a8934821d637923b9d1ed4d12b170e497129` and local SHA-256 `7ce31ae1371923daa95550b98e4e69dd59b0e3d8c355a936efb84d7307d0a279`. Credit Cpinto23 as listed by Commons. The file’s embedded author field lists Bryce Mclean. License is CC BY-SA 4.0 and the downloaded original is unchanged. Preserve attribution and share-alike terms for any redistributed derivative. This unannotated clip is a demo fixture outside the blind review and the feasibility dataset. [Source and credits](https://commons.wikimedia.org/wiki/File:Blackfoot-River-Drone-Shot.webm) · [License](https://creativecommons.org/licenses/by-sa/4.0/)
 
+## Owner-reported manual acceptance · 4 December 2026
+
+The project owner accepted the experimental environmental AI milestone after testing with the documented isolated launcher. The owner reported that image classification, image water segmentation, sampled UAV video water segmentation, timestamp selection, video preview, navigation retention, workspace clearing and classification archival all worked.
+
+| Owner observation | Reported result |
+| --- | --- |
+| SqueezeNet image classification | 0.32 s |
+| SkyWater image segmentation | 1.74 s inside the model adapter |
+| Blackfoot River UAV video segmentation | Six sampled masks in 5.98 s as displayed by the dashboard |
+| Execution provider | `CPUExecutionProvider` |
+
+These observations are separate from the earlier automated browser and loopback measurements below. The timing conditions and measurement boundaries were not controlled across runs. Independent segmentation accuracy qualification and Phase 8E.2B remain open.
+
 ## Measured verification
 
 - Before resumption, repository-wide pytest passed **189 tests**, including the genuine SqueezeNet JPEG and WebM opt-ins, with zero skips and one existing Starlette TestClient deprecation warning. Focused tests exercised binary mask alignment, cooperative cancellation while model work holds capacity, missing-model errors, archival exclusion and range-download safety. `pip check` passed.

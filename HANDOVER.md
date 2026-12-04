@@ -1,5 +1,7 @@
 # 🔄 Project Handover — Single Source of Truth
 
+The experimental environmental AI workflow passed owner manual acceptance on 4 December 2026. Preserve the owner’s timing observations separately from the earlier automated browser measurements. Independent model accuracy qualification, Phase 8E.2B and replacement-client verification remain open. [Owner acceptance and qualification](ENVIRONMENTAL_MODEL_QUALIFICATION.md#owner-reported-manual-acceptance--4-december-2026)
+
 Use the [experimental water demo](ENVIRONMENTAL_MODEL_QUALIFICATION.md#owner-acceptance-and-offline-fallback) and [Veda’s API contract](FRONTEND_INTEGRATION.md#experimental-water-masks) for local image and UAV video masks. The pinned graph and Blackfoot River demo clip are Git-excluded. The 12 CAID feasibility pairs have mask annotations and lack recoverable site IDs. Preserve them separately from the blind pilot. The next qualification task is a capture-grouped holdout with dry controls and independently grouped video, alongside the pending Reviewer C process.
 
 For the next owner media check, use the [offline demonstration](ENVIRONMENTAL_AI_MILESTONE.md#offline-demonstration). The existing staged SqueezeNet is the default. The backend now provides model discovery and video summaries for retained jobs and archived analyses. Give Veda the [typed contract](FRONTEND_INTEGRATION.md#model-discovery-and-video-summaries) for independent client work. Keep Phase 8E.2B open and await Reviewer C’s private submission before adjudication or dataset qualification.

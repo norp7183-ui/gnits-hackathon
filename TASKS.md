@@ -1,7 +1,8 @@
 # Task Tracker — AURORA UAV Intelligence Platform
 
 - [x] Stage and integrate the verified SkyWater CPU graph for experimental still-image and sampled prerecorded-video masks. [Qualification and demo](ENVIRONMENTAL_MODEL_QUALIFICATION.md)
-- [ ] Obtain site-, event- and video-grouped water benchmarks and dry controls before specialized accuracy claims or training. Verify the experimental workflow with the owner and replacement client.
+- [x] Owner manual acceptance of the experimental image and UAV water-mask workflow on 4 December 2026. [Owner acceptance record](ENVIRONMENTAL_MODEL_QUALIFICATION.md#owner-reported-manual-acceptance--4-december-2026)
+- [ ] Obtain site-, event- and video-grouped water benchmarks and dry controls before specialized accuracy claims or training. Verify the experimental workflow with the replacement client.
 
 - [x] [Modular environmental media analysis](ENVIRONMENTAL_AI_MILESTONE.md) with SqueezeNet discovery, sampled summaries, elapsed progress and a local offline demonstration.
 - [ ] Owner acceptance and replacement-client verification of the new model catalog and sampled video summary views. [Client contract](FRONTEND_INTEGRATION.md#model-discovery-and-video-summaries)
