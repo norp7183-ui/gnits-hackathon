@@ -1,5 +1,7 @@
 # Experimental visible-water model qualification
 
+See the [advanced environmental milestone](ADVANCED_ENVIRONMENTAL_AI.md) for the subsequent CPU comparison, experimental GPU probe, aligned overlays and owner rehearsal. The owner observations below retain their original timing and acceptance scope.
+
 Starting checkpoint `52439cb356963eb8a6a7a8ef124f1a58308b97cf`. After the interruption, the working tree was clean at Guardian checkpoint `2131d2436aba6b59eae2cabc4987972f79b492f8`. The staged model and all 24 CAID image/mask files matched their expected sizes and hashes. No partial download, separate training environment or active experiment needed recovery. This work is separate from the blind drone pilot and leaves Phase 8E.2B open. Model accuracy for AURORA’s intended deployment domains remains unverified.
 
 | Stage | Outcome |

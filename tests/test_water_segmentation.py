@@ -84,6 +84,21 @@ def test_missing_water_model_and_cooperative_cancellation(tmp_path, monkeypatch)
         assert client.get(url + "/result").status_code == 409
 
 
+def test_corrupt_water_model_is_reported_without_loading(tmp_path):
+    app = create_app(database_path=tmp_path / "test.db")
+    model = tmp_path / "corrupt.onnx"
+    model.write_bytes(b"wrong model data")
+    water = WaterSegmentation(model)
+    app.state.water_segmentation = app.state.model_registry.water = water
+    with TestClient(app) as client:
+        readiness = client.get("/api/images/water/model")
+        assert readiness.status_code == 503 and readiness.json()["detail"]["code"] == "model_integrity"
+        assert client.get("/api/analysis/jobs/models").json()["models"][1]["availability"] == "corrupt_assets"
+        response = client.post("/api/analysis/jobs/water", headers={"content-type": "image/png"}, content=image_bytes())
+        failed = poll(client, response.headers["location"], lambda job: job["state"] == "failed")
+        assert failed["error"]["code"] == "model_integrity" and water.session is None
+
+
 def test_half_pixel_resize_replicates_edges():
     row = np.array([[[0.0], [1.0]]], dtype=np.float32)
     np.testing.assert_allclose(resize_linear(row, 2, 4)[0, :, 0], [0, .25, .75, 1])

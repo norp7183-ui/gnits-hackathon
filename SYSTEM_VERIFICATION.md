@@ -1,5 +1,7 @@
 # Parallel system verification and integration readiness
 
+See the later [advanced environmental verification](ADVANCED_ENVIRONMENTAL_AI.md) for aligned water overlays, controlled CPU and GPU measurements, the isolated browser rehearsal and the separate engineering-only smoke probe.
+
 The owner accepted the experimental environmental AI workflow on 4 December 2026 using the documented isolated launcher. The [qualification record](ENVIRONMENTAL_MODEL_QUALIFICATION.md#owner-reported-manual-acceptance--4-december-2026) lists the accepted workflows and owner-observed measurements separately from the automated browser evidence. Independent model accuracy qualification and Phase 8E.2B remain open.
 
 The final repository-wide regression passed 190 tests on 4 December 2026 with genuine JPEG and WebM checks enabled, zero skips and one existing Starlette TestClient deprecation warning. [Regression record](ENVIRONMENTAL_MODEL_QUALIFICATION.md#measured-verification)

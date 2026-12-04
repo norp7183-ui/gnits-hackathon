@@ -1,5 +1,8 @@
 # Task Tracker — AURORA UAV Intelligence Platform
 
+- [x] Add adjustable, source-aligned experimental water overlays and a reproducible CPU performance benchmark. [Advanced environmental milestone](ADVANCED_ENVIRONMENTAL_AI.md)
+- [ ] Rehearse the overlay with the owner and replacement frontend. Qualify independent fire and smoke events and hard negatives. Resolve smoke artifact integration licensing and weigh broader vegetation and land-cover models before exposing additional inference in the dashboard.
+
 - [x] Stage and integrate the verified SkyWater CPU graph for experimental still-image and sampled prerecorded-video masks. [Qualification and demo](ENVIRONMENTAL_MODEL_QUALIFICATION.md)
 - [x] Owner manual acceptance of the experimental image and UAV water-mask workflow on 4 December 2026. [Owner acceptance record](ENVIRONMENTAL_MODEL_QUALIFICATION.md#owner-reported-manual-acceptance--4-december-2026)
 - [ ] Obtain site-, event- and video-grouped water benchmarks and dry controls before specialized accuracy claims or training. Verify the experimental workflow with the replacement client.

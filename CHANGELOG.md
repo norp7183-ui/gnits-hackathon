@@ -5,6 +5,10 @@
 
 ---
 
+## [2026-12-04] — Advanced Environmental AI and Water Overlay Performance
+
+- Added adjustable overlays on bounded, source-aligned previews for experimental still and sampled-video water results. Tuned the CPU session and compared mask hashes across thread settings. Recorded smoke feasibility research and a separate DirectML trial. [Milestone evidence](ADVANCED_ENVIRONMENTAL_AI.md)
+
 ## [2026-12-04] — Reviewer C Offline Package Repair
 
 - Clarified Windows extraction, added per-item media errors and retained all 16 originals. Kept descriptive legacy export keys in a private owner mapping while preserving stable neutral reviewer IDs and draft restore. [Repair record](AI_DRONE_PILOT.md#reviewer-c-package-repair)

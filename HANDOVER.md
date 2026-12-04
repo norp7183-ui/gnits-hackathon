@@ -1,5 +1,7 @@
 # 🔄 Project Handover — Single Source of Truth
 
+Use the [advanced environmental AI record](ADVANCED_ENVIRONMENTAL_AI.md) for the offline demonstration, controlled performance results and the smoke licensing and evaluation gates. Give Veda the [optional preview contract](FRONTEND_INTEGRATION.md#experimental-water-masks). Keep the private smoke and GPU artifacts out of the production configuration. Owner acceptance of the overlay and replacement-client verification are pending. Phase 8E.2B stays open.
+
 Send only `AURORA_Reviewer_C_Package_FIXED.zip` for the independent review. Keep the original ZIP, the private owner ID map and prior submissions in the ignored review directory. The reviewer should choose **Extract All** and open `Reviewer-C.html` from the extracted folder. The pending review gates pilot adjudication and qualification. Separately approved development can continue. [Repair and CSV mapping](AI_DRONE_PILOT.md#reviewer-c-package-repair)
 
 The experimental environmental AI workflow passed owner manual acceptance on 4 December 2026. Preserve the owner’s timing observations separately from the earlier automated browser measurements. Independent model accuracy qualification, Phase 8E.2B and replacement-client verification remain open. [Owner acceptance and qualification](ENVIRONMENTAL_MODEL_QUALIFICATION.md#owner-reported-manual-acceptance--4-december-2026)
