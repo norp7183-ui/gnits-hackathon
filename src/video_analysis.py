@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from threading import BoundedSemaphore
 from time import perf_counter
-from typing import BinaryIO, Callable, Literal, Protocol
+from typing import BinaryIO, Callable, Generic, Literal, Protocol, TypeVar
 from uuid import UUID, uuid4
 
 from pydantic import BaseModel
@@ -18,6 +18,18 @@ from pydantic import BaseModel
 from src.image_analysis import AnalysisError, ImageAnalysis, ModelInfo, Prediction
 
 SCRATCH = Path(__file__).resolve().parent.parent / "data" / "local" / "video-scratch"
+Sample = TypeVar("Sample")
+
+
+@dataclass
+class SampleBatch(Generic[Sample]):
+    model: ModelInfo
+    video: "VideoMetadata"
+    frames: list[Sample]
+    decoding_ms: float
+    preprocessing_ms: float
+    inference_ms: float
+    total_ms: float
 
 
 class StopSignal(Protocol):
@@ -138,6 +150,32 @@ class VideoAnalysis:
     def classify(self, upload: BinaryIO, size: int, interval: float, top_k: int, stop: StopSignal,
                  *, on_frame: Callable[[VideoFrameResult, ModelInfo], None] | None = None,
                  acquire_model: Callable[[BoundedSemaphore], None] | None = None) -> VideoResult:
+        def analyze(frame, timestamp):
+            started = perf_counter()
+            tensor = self.images.prepare(frame.to_image())
+            ready = perf_counter()
+            predictions = self.images.predict(tensor, top_k)
+            return VideoFrameResult(timestamp_seconds=timestamp, predictions=predictions), (
+                ready - started) * 1000, (perf_counter() - ready) * 1000
+
+        batch = self.sample(upload, size, interval, stop, self.images.model.ready, analyze,
+                            on_frame=on_frame, acquire_model=acquire_model)
+        totals = Counter((frame.predictions[0].class_id, frame.predictions[0].label) for frame in batch.frames)
+        return VideoResult(
+            analysis_id=uuid4(), model=batch.model, video=batch.video, interval_seconds=interval,
+            sampled_frames=len(batch.frames), analyzed_frames=len(batch.frames), frames=batch.frames, top_label_summary=[
+                LabelFrequency(class_id=key[0], label=key[1], sampled_frames_as_top_label=count)
+                for key, count in totals.most_common()
+            ], decoding_ms=batch.decoding_ms, preprocessing_ms=batch.preprocessing_ms, inference_ms=batch.inference_ms,
+            total_ms=batch.total_ms, temporary_bytes=batch.video.bytes,
+            limitations=(*self.images.limitations, "Only sampled moments were classified. Label frequencies count sampled frames."),
+        )
+
+    def sample(self, upload: BinaryIO, size: int, interval: float, stop: StopSignal,
+               ready: Callable[[], ModelInfo], analyze: Callable[..., tuple[Sample, float, float]], *,
+               on_frame: Callable[[Sample, ModelInfo], None] | None = None,
+               acquire_model: Callable[[BoundedSemaphore], None] | None = None,
+               max_samples: int | None = None) -> SampleBatch[Sample]:
         started = perf_counter()
         if acquire_model is not None:
             acquire_model(self.images.slots)
@@ -177,18 +215,18 @@ class VideoAnalysis:
                     codec.options = {"max_pixels": str(self.limits.pixels), "err_detect": "explode"}
                     decoded_ms = (perf_counter() - started) * 1000
                     self._check_cancelled(stop)
-                    model = self.images.model.ready()
-                    return self._classify_frames(container, stream, metadata, model, interval, top_k, stop,
-                                                 started, decoded_ms, on_frame)
+                    model = ready()
+                    count = min(self.limits.frames, max_samples) if max_samples is not None else self.limits.frames
+                    return self._sample_frames(container, stream, metadata, model, interval, stop,
+                                               started, decoded_ms, analyze, count, on_frame)
             except self.decoder.error.FFmpegError as exc:
                 raise AnalysisError(422, "video_decode", "The video could not be decoded safely.") from exc
         finally:
             self.images.slots.release()
 
-    def _classify_frames(self, container, stream, metadata, model, interval, top_k, stop, started, decoded_ms,
-                         on_frame=None):
+    def _sample_frames(self, container, stream, metadata, model, interval, stop, started, decoded_ms,
+                       analyze, count, on_frame):
         rows = []
-        totals = Counter()
         preprocess_ms = inference_ms = 0.0
         next_time = 0.0
         previous = None
@@ -214,32 +252,17 @@ class VideoAnalysis:
                 raise AnalysisError(413, "video_duration", "Video presentation time exceeds the allowed duration.")
             previous = timestamp
             if timestamp + 0.000001 >= next_time:
-                before = perf_counter()
-                tensor = self.images.prepare(frame.to_image())
-                ready_at = perf_counter()
-                predictions = self.images.predict(tensor, top_k)
-                finished = perf_counter()
+                result, prep_time, infer_time = analyze(frame, round(max(0, timestamp), 6))
                 self._check_cancelled(stop)
-                preprocess_ms += (ready_at - before) * 1000
-                inference_ms += (finished - ready_at) * 1000
-                result = VideoFrameResult(timestamp_seconds=round(max(0, timestamp), 6), predictions=predictions)
+                preprocess_ms += prep_time
+                inference_ms += infer_time
                 rows.append(result)
                 if on_frame is not None:
                     on_frame(result, model)
-                label = predictions[0]
-                totals[(label.class_id, label.label)] += 1
                 next_time = (math.floor((timestamp + 0.000001) / interval) + 1) * interval
-                if len(rows) >= self.limits.frames:
+                if len(rows) >= count:
                     break
             decoded_at = perf_counter()
         if not rows:
             raise AnalysisError(422, "video_frames", "No usable timestamped frames were decoded.")
-        return VideoResult(
-            analysis_id=uuid4(), model=model, video=metadata, interval_seconds=interval, sampled_frames=len(rows),
-            analyzed_frames=len(rows), frames=rows, top_label_summary=[
-                LabelFrequency(class_id=key[0], label=key[1], sampled_frames_as_top_label=count)
-                for key, count in totals.most_common()
-            ], decoding_ms=decoded_ms, preprocessing_ms=preprocess_ms, inference_ms=inference_ms,
-            total_ms=(perf_counter() - started) * 1000, temporary_bytes=metadata.bytes,
-            limitations=(*self.images.limitations, "Only sampled moments were classified. Label frequencies count sampled frames."),
-        )
+        return SampleBatch(model, metadata, rows, decoded_ms, preprocess_ms, inference_ms, (perf_counter() - started) * 1000)

@@ -1,6 +1,6 @@
 # Current Status — AURORA UAV Intelligence Platform
 
-[Experimental visible-water masks](ENVIRONMENTAL_MODEL_QUALIFICATION.md) now run on local JPEG/PNG inputs. SqueezeNet remains the default for generic image and video classification. Twelve independently annotated CAID pairs were acquired for feasibility. Capture-group coverage and specialized accuracy qualification remain open alongside the separate Phase 8E.2B gate.
+[Experimental visible-water masks](ENVIRONMENTAL_MODEL_QUALIFICATION.md) now run on local JPEG/PNG inputs and sampled prerecorded UAV footage. SqueezeNet remains the default for generic image and video classification. Twelve independently annotated CAID pairs were acquired for feasibility. Capture-group coverage and specialized accuracy qualification remain open alongside the separate Phase 8E.2B gate.
 
 The [modular environmental media milestone](ENVIRONMENTAL_AI_MILESTONE.md) adds model discovery, sampled video summaries, elapsed job progress and a local offline demonstration. SqueezeNet is the operational generic baseline. Replacement-client and owner acceptance for this new milestone remain open. Phase 8E.2B still awaits Reviewer C and qualified independent data.
 

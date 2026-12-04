@@ -7,9 +7,11 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from src.app import create_app
-from src.water_segmentation import WaterSegmentation, resize_linear
+from src.video_analysis import VideoAnalysis, VideoLimits
+from src.water_segmentation import BinaryMask, WaterSegmentation, resize_linear
 from test_image_analysis import image_bytes
 from test_media_jobs import poll
+from test_video_analysis import FakeDecoder, HEADERS, PAYLOAD
 
 
 def test_water_mask_output_is_binary_aligned_and_transient(tmp_path):
@@ -80,3 +82,54 @@ def test_missing_water_model_and_cooperative_cancellation(tmp_path, monkeypatch)
 def test_half_pixel_resize_replicates_edges():
     row = np.array([[[0.0], [1.0]]], dtype=np.float32)
     np.testing.assert_allclose(resize_linear(row, 2, 4)[0, :, 0], [0, .25, .75, 1])
+
+
+def test_video_water_mask_cap_progressive_cursor_and_classification_summary(tmp_path, monkeypatch):
+    app = create_app(database_path=tmp_path / "test.db")
+    video = VideoAnalysis(app.state.image_analysis, VideoLimits(reserve_bytes=0), tmp_path / "scratch")
+    video.decoder = FakeDecoder(timestamps=tuple(range(7, 21)), duration=14)
+    water = WaterSegmentation(tmp_path / "absent")
+    water.session = object()
+    gate, entered = Event(), Event()
+    calls = 0
+
+    def fake_mask(image, max_side):
+        nonlocal calls
+        calls += 1
+        assert max_side == 512
+        if calls == 2:
+            entered.set()
+            assert gate.wait(5)
+        png = BytesIO()
+        Image.new("L", image.size, 255).save(png, format="PNG")
+        return BinaryMask(width=image.width, height=image.height, data=base64.b64encode(png.getvalue()).decode()), 0.1
+
+    monkeypatch.setattr(water, "encode_mask", fake_mask)
+    app.state.video_analysis = video
+    app.state.water_segmentation = water
+    route = "/api/analysis/jobs/water-video"
+    with TestClient(app) as client:
+        assert client.post(route + "?archive=true").json()["detail"]["code"] == "water_transient"
+        response = client.post(route + "?interval_seconds=1", headers=HEADERS, content=PAYLOAD)
+        assert response.status_code == 202
+        url = response.headers["location"]
+        try:
+            assert entered.wait(5)
+            active = client.get(url).json()
+            assert active["state"] == "processing" and active["progress"]["classified_units"] == 1
+            page = client.get(url + "/frames").json()
+            assert page["total_available"] == 1 and page["next_after_sequence"] == 1
+            assert page["frames"][0]["provenance"] == "sampled_video_water_segmentation"
+            assert client.get(url + "/summary").json()["detail"]["code"] == "job_no_label_summary"
+        finally:
+            gate.set()
+        end = poll(client, url, lambda status: status["state"] == "completed")
+        assert end["progress"]["total_units"] == 8
+        final = client.get(url + "/result").json()
+        assert not final["archived"] and final["result"]["kind"] == "video_water_segmentation"
+        assert final["result"]["sample_limit"] == 8
+        tail = client.get(url + "/frames", params={"after_sequence": 1}).json()["frames"]
+        assert [row["timestamp_seconds"] for row in tail] == list(range(1, 8))
+        assert tail[0]["mask"] == final["result"]["frames"][1]["mask"]
+        assert client.get("/api/analysis/history").json()["items"] == []
+        assert not list(video.scratch.iterdir())

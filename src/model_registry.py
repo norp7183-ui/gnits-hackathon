@@ -80,17 +80,19 @@ def unavailable(descriptor: ModelDescriptor, exc: AnalysisError) -> DiscoveredMo
     return DiscoveredModel(descriptor=descriptor, availability=availability, code=exc.code, message=str(exc))
 
 
-def discover_water(water: WaterSegmentation) -> DiscoveredModel:
+def discover_water(water: WaterSegmentation, video_ready: bool) -> DiscoveredModel:
     descriptor = ModelDescriptor(identity=water.info, task="segmentation", runtime="ONNX Runtime",
                                  input="RGB, float32 NCHW 1×3×384×384",
                                  output_schema="semantic_segmentation_v1", output="Binary visible-water PNG mask",
-                                 media_types=("image/jpeg", "image/png"), label_vocabulary="Visible water and other pixels",
+                                 media_types=("image/jpeg", "image/png", "video/mp4", "video/webm"),
+                                 label_vocabulary="Visible water and other pixels",
                                  asset_location="data/local/models", assets=(ModelAsset(filename=ASSET, bytes=ASSET_BYTES,
                                                                                        sha256=ASSET_SHA256),),
                                  provenance=MODEL_URL, license="MIT (publisher artifact)", validation="experimental",
                                  limitations=LIMITATIONS)
     if water.session is not None:
-        return DiscoveredModel(descriptor=descriptor, availability="operational", ready_media_types=descriptor.media_types)
+        ready_media = descriptor.media_types if video_ready else descriptor.media_types[:2]
+        return DiscoveredModel(descriptor=descriptor, availability="operational", ready_media_types=ready_media)
     if not water.path.is_file():
         return unavailable(descriptor, AnalysisError(503, "model_missing", "The experimental water model file is missing."))
     if water.readiness_error is not None and water.readiness_error.code != "model_missing":
@@ -119,7 +121,7 @@ class ModelRegistry:
                               output_schema="semantic_segmentation_v1"),
         ))
         if self.water is not None:
-            catalog.models.append(discover_water(self.water))
+            catalog.models.append(discover_water(self.water, video_ready))
         describe = self.descriptors.get(identity.model_id) if identity is not None else None
         if describe is None:
             return catalog

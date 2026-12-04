@@ -5,6 +5,10 @@
 
 ---
 
+## [2026-12-04] — Experimental UAV Video Water Masks
+
+- Extended the shared video sampler and cursor with capped experimental masks for prerecorded footage. Preserved generic video classification, summaries and archived results. [Qualification report](ENVIRONMENTAL_MODEL_QUALIFICATION.md)
+
 ## [2026-12-03] — Experimental Visible-Water Masks
 
 - Added explicit JPEG/PNG water-mask jobs with a pinned CPU model, independent readiness, shared cancellation and typed transient output. Preserved the default image and video workflow. Recorded bounded CAID intake and applicability limits. [Qualification report](ENVIRONMENTAL_MODEL_QUALIFICATION.md)

@@ -16,13 +16,14 @@ from src.database import DatabaseError
 from src.image_analysis import AnalysisError, ImageResult, ModelInfo
 from src.video_analysis import VideoFrameResult, VideoResult
 from src.video_summary import VideoSummary, completed_summary, summarize
-from src.water_segmentation import WaterResult
+from src.water_segmentation import WaterResult, WaterSegmentation, WaterVideoFrame, WaterVideoResult
 
 logger = logging.getLogger(__name__)
 MediaKind = Literal["image", "video"]
 JobState = Literal["queued", "processing", "completed", "failed", "cancelled"]
 JobStage = Literal["waiting", "classifying", "archiving", "finished"]
-Result = Annotated[ImageResult | VideoResult | WaterResult, Field(discriminator="kind")]
+Result = Annotated[ImageResult | VideoResult | WaterResult | WaterVideoResult, Field(discriminator="kind")]
+Sample = VideoFrameResult | WaterVideoFrame
 
 
 class JobError(BaseModel):
@@ -70,6 +71,18 @@ class ProgressiveFrame(VideoFrameResult):
     is_simulated: Literal[False] = False
 
 
+class ProgressiveWaterFrame(WaterVideoFrame):
+    job_id: UUID
+    sequence: int
+    processed_at: datetime
+    model: ModelInfo
+    provenance: Literal["sampled_video_water_segmentation"] = "sampled_video_water_segmentation"
+    is_simulated: Literal[False] = False
+
+
+PublishedFrame = Annotated[ProgressiveFrame | ProgressiveWaterFrame, Field(discriminator="provenance")]
+
+
 class FramePage(BaseModel):
     job_id: UUID
     state: JobState
@@ -77,7 +90,7 @@ class FramePage(BaseModel):
     total_available: int
     next_after_sequence: int
     has_more: bool
-    frames: list[ProgressiveFrame]
+    frames: list[PublishedFrame]
 
 
 class JobVideoSummary(BaseModel):
@@ -92,7 +105,7 @@ class RetainedJob:
     expires_at: float
     status: JobStatus
     result: Result | None
-    frames: tuple[ProgressiveFrame, ...]
+    frames: tuple[PublishedFrame, ...]
 
 
 def utcnow() -> datetime:
@@ -120,7 +133,7 @@ class Work:
     revision: int = field(default=0, init=False)
     error: JobError | None = field(default=None, init=False)
     result: Result | None = field(default=None, init=False)
-    frames: list[ProgressiveFrame] = field(default_factory=list, init=False)
+    frames: list[PublishedFrame] = field(default_factory=list, init=False)
 
     def changed(self) -> None:
         self.updated = utcnow()
@@ -128,7 +141,7 @@ class Work:
 
     def status(self) -> JobStatus:
         total = 1 if self.media_type == "image" else None
-        if isinstance(self.result, VideoResult):
+        if isinstance(self.result, (VideoResult, WaterVideoResult)):
             total = self.result.analyzed_frames
         elapsed = max(0, ((self.finished or utcnow()) - self.started).total_seconds()) if self.started else None
         return JobStatus(
@@ -146,13 +159,13 @@ class Processing:
     """Cooperative stop and deadline, including time waiting for shared model slots."""
 
     def __init__(self, stop: Event, timeout: float, advance: Callable[[], None],
-                 publish: Callable[[VideoFrameResult, ModelInfo], None]):
+                 publish: Callable[[Sample, ModelInfo], None]):
         self.stop = stop
         self.deadline = monotonic() + timeout
         self.advance = advance
         self._publish = publish
 
-    def publish(self, frame: VideoFrameResult, model: ModelInfo) -> None:
+    def publish(self, frame: Sample, model: ModelInfo) -> None:
         self.check()
         self._publish(frame, model)
 
@@ -269,6 +282,8 @@ class MediaJobs:
                 status, frames, result = job.status(), tuple(job.frames), None
         if status.media_type != "video":
             raise AnalysisError(409, "job_not_video", "A video summary is available only for video jobs.")
+        if status.model and status.model.model_id == WaterSegmentation.info.model_id:
+            raise AnalysisError(409, "job_no_label_summary", "Label frequencies are available only for classification jobs.")
         summary = completed_summary(result) if isinstance(result, VideoResult) else summarize(
             frames, status.model, "partial" if status.state in {"queued", "processing"} else "incomplete",
         )
@@ -363,15 +378,13 @@ class MediaJobs:
         except OSError as exc:
             logger.warning("Background upload cleanup failed (%s)", type(exc).__name__)
 
-    def _publish(self, job: Work, frame: VideoFrameResult, model: ModelInfo) -> None:
+    def _publish(self, job: Work, frame: Sample, model: ModelInfo) -> None:
         with self._lock:
             if job.state != "processing" or job.stage != "classifying" or job.stop.is_set():
                 return
-            job.frames.append(ProgressiveFrame(
-                job_id=job.id, sequence=len(job.frames) + 1, processed_at=utcnow(),
-                timestamp_seconds=frame.timestamp_seconds,
-                predictions=[prediction.model_copy() for prediction in frame.predictions], model=model.model_copy(),
-            ))
+            frame_type = ProgressiveWaterFrame if isinstance(frame, WaterVideoFrame) else ProgressiveFrame
+            job.frames.append(frame_type(**frame.model_dump(), job_id=job.id, sequence=len(job.frames) + 1,
+                                         processed_at=utcnow(), model=model.model_copy()))
             job.model = model
             job.units = len(job.frames)
             job.changed()

@@ -13,12 +13,14 @@ from uuid import UUID, uuid4
 from pydantic import BaseModel
 
 from src.image_analysis import AnalysisError, ImageLimits, ImageMetadata, ModelInfo, decode_image
+from src.video_analysis import VideoMetadata
 
 ASSET = "skywater_segformer_b2_fp32.onnx"
 ASSET_BYTES = 99_310_780
 ASSET_SHA256 = "e4e9a6927c2d910c3243f86e392b18da715b41c03e6e6f41672f8f6b8eaa71b5"
 REVISION = "dac255883ec5faf508561a47172096bfd8708db0"
 MODEL_URL = f"https://huggingface.co/Realcat/skywater_seg/tree/{REVISION}"
+VIDEO_MASK_LIMIT = 8
 LIMITATIONS = (
     "Experimental visible-water segmentation. AURORA has not established general accuracy on drone imagery.",
     "The mask does not determine flood extent, physical area, depth or hazard severity.",
@@ -46,6 +48,28 @@ class WaterResult(BaseModel):
     inference_ms: float
     total_ms: float
     limitations: tuple[str, ...] = LIMITATIONS
+
+
+class WaterVideoFrame(BaseModel):
+    timestamp_seconds: float
+    mask: BinaryMask
+
+
+class WaterVideoResult(BaseModel):
+    analysis_id: UUID
+    kind: Literal["video_water_segmentation"] = "video_water_segmentation"
+    status: Literal["completed"] = "completed"
+    is_simulated: Literal[False] = False
+    validation: Literal["experimental"] = "experimental"
+    model: ModelInfo
+    video: VideoMetadata
+    interval_seconds: float
+    analyzed_frames: int
+    sample_limit: int
+    frames: list[WaterVideoFrame]
+    inference_ms: float
+    total_ms: float
+    limitations: tuple[str, ...] = (*LIMITATIONS, "Masks describe sampled timestamps only.")
 
 
 def resize_linear(image, height: int, width: int):
@@ -136,14 +160,30 @@ class WaterSegmentation:
         started = perf_counter()
         model = self.ready()
         image, metadata = decode_image(payload, limits)
+        mask, inference_ms = self.encode_mask(image, 768)
+        return WaterResult(analysis_id=uuid4(), model=model, image=metadata, inference_ms=inference_ms,
+                           total_ms=(perf_counter() - started) * 1000, mask=mask)
+
+    def segment_video(self, video, upload, size, interval, stop, *, on_frame, acquire_model) -> WaterVideoResult:
+        def analyze(frame, timestamp):
+            started = perf_counter()
+            mask, inference_ms = self.encode_mask(frame.to_image(), 512)
+            return WaterVideoFrame(timestamp_seconds=timestamp, mask=mask), (perf_counter() - started) * 1000 - inference_ms, inference_ms
+
+        limit = min(video.limits.frames, VIDEO_MASK_LIMIT)
+        batch = video.sample(upload, size, interval, stop, self.ready, analyze,
+                             on_frame=on_frame, acquire_model=acquire_model, max_samples=limit)
+        return WaterVideoResult(analysis_id=uuid4(), model=batch.model, video=batch.video, interval_seconds=interval,
+                                analyzed_frames=len(batch.frames), sample_limit=limit, frames=batch.frames,
+                                inference_ms=batch.inference_ms, total_ms=batch.total_ms)
+
+    def encode_mask(self, image, max_side: int):
         from PIL import Image
         import numpy as np
 
-        scale = min(1, 768 / max(image.size))
+        scale = min(1, max_side / max(image.size))
         width, height = (max(1, round(side * scale)) for side in image.size)
         mask, inference_ms = self.mask(np.asarray(image), width, height)
         png = BytesIO()
         Image.fromarray(mask.astype(np.uint8) * 255).save(png, format="PNG")
-        return WaterResult(analysis_id=uuid4(), model=model, image=metadata, inference_ms=inference_ms,
-                           total_ms=(perf_counter() - started) * 1000,
-                           mask=BinaryMask(width=width, height=height, data=base64.b64encode(png.getvalue()).decode("ascii")))
+        return BinaryMask(width=width, height=height, data=base64.b64encode(png.getvalue()).decode("ascii")), inference_ms

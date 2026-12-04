@@ -128,7 +128,7 @@ class Workspace:
         if kind == "video":
             params["interval_seconds"] = interval
         try:
-            endpoint = "water" if water else kind
+            endpoint = ("water-video" if kind == "video" else "water") if water else kind
             job = api.call(f"{JOBS}/{endpoint}", method="POST", params=params, body=data, mime=mime, expected=202)
             try:
                 UUID(job["job_id"])
@@ -144,6 +144,11 @@ class Workspace:
             return
         self.job = job
         self.media, self.name, self.mime = data, name, mime
+
+    @property
+    def water_video(self):
+        return (self.job is not None and self.job["media_type"] == "video"
+                and (self.job.get("model") or {}).get("model_id") == "skywater-b2")
 
     def poll(self, api, *, force=False):
         if self.job is None or self.expired or (not force and (not self.needs_poll or monotonic() < self.next_poll)):
@@ -166,7 +171,7 @@ class Workspace:
                 self.result = api.call(self.job_url + "/result")
                 if self.result["archived"]:
                     self.load_history(api, 0)
-            if self.job["media_type"] == "video" and (self.cursor or self.result):
+            if self.job["media_type"] == "video" and not self.water_video and (self.cursor or self.result):
                 if self.summary is None or self.summary["revision"] != self.job["revision"] or force:
                     self.summary = self.optional_summary(api, self.job_url + "/summary")
         except MediaError as exc:
@@ -233,12 +238,22 @@ def _sample_label(sequence, sample):
     return f"Sample {sequence} · {sample['timestamp_seconds']:.3f} s"
 
 
+def _water_mask(mask):
+    st.image(base64.b64decode(mask["data"]), caption="White pixels indicate predicted visible water.")
+
+
 def _result(result, *, archived_detail=False):
     if result["kind"] == "water_segmentation":
         _model(result["model"])
         st.caption(f"Experimental visible-water mask · {result['total_ms'] / 1000:.2f} s inside the model adapter")
         st.caption(" ".join(result["limitations"]))
-        st.image(base64.b64decode(result["mask"]["data"]), caption="White pixels indicate predicted visible water.")
+        _water_mask(result["mask"])
+        return
+    if result["kind"] == "video_water_segmentation":
+        _model(result["model"])
+        st.caption(f"Experimental visible-water masks · {result['analyzed_frames']} samples · "
+                   f"{result['total_ms'] / 1000:.2f} s · Limit {result['sample_limit']} masks")
+        st.caption(" ".join(result["limitations"]))
         return
     st.caption(f"Analysis ID {result['analysis_id']} · Genuine local classification")
     _model(result["model"])
@@ -363,7 +378,8 @@ def _job(workspace, api):
             error = job["error"]
             st.error(f"{error['message']} ({error['code']})")
         if job["media_type"] == "video":
-            st.write(f"Received {workspace.cursor} sampled predictions.")
+            units = "sampled water masks" if workspace.water_video else "sampled predictions"
+            st.write(f"Received {workspace.cursor} {units}.")
             if job["progress"]["classified_units"] > workspace.cursor:
                 st.caption(f"Backend has classified {job['progress']['classified_units']} samples. More predictions are available.")
             elapsed = job["progress"].get("elapsed_seconds")
@@ -391,16 +407,20 @@ def _job(workspace, api):
                     sample = samples[chosen]
                     st.caption(f"Selected {_sample_label(chosen, sample)}")
                     st.caption(f"{sample['provenance'].replace('_', ' ').capitalize()} · Processed {sample['processed_at']}")
-                    _predictions(sample["predictions"])
+                    if workspace.water_video:
+                        st.caption("Experimental mask at this sampled timestamp.")
+                        _water_mask(sample["mask"])
+                    else:
+                        _predictions(sample["predictions"])
                     if st.button("Start preview at selected sample", disabled=workspace.media is None):
                         workspace.preview_start = int(sample["timestamp_seconds"])
                         st.rerun()
         if workspace.result is not None:
-            is_water = workspace.result["result"]["kind"] == "water_segmentation"
+            is_water = workspace.result["result"]["kind"] in {"water_segmentation", "video_water_segmentation"}
             st.success("Experimental water mask available." if is_water else "Classification result available.")
             st.caption("Archived" if workspace.result["archived"] else "Transient result")
             _result(workspace.result["result"])
-        if job["media_type"] == "video" and (workspace.samples or workspace.result):
+        if job["media_type"] == "video" and not workspace.water_video and (workspace.samples or workspace.result):
             snapshot = workspace.summary
             _video_summary(snapshot["summary"] if snapshot and snapshot["state"] == job["state"] else None)
         if auto_poll and not workspace.needs_poll:
@@ -466,9 +486,13 @@ def render_media_analysis(base_url):
                              archive=archive, interval=interval)
             if workspace.job is not None:
                 st.rerun()
-        if workspace.mime.startswith("image/"):
+        if allowed:
             st.caption("Experimental water masks are transient. The archive option applies to classification.")
-            if st.button("Generate experimental water mask", disabled=workspace.uncertain):
+            is_video = workspace.mime.startswith("video/")
+            if is_video:
+                st.caption(f"Water analysis uses at most {limits.get('water_video_samples', 8)} sampled timestamps.")
+            action = "Generate experimental video water masks" if is_video else "Generate experimental water mask"
+            if st.button(action, disabled=workspace.uncertain):
                 workspace.submit(api, name=workspace.name, mime=workspace.mime, data=workspace.media,
                                  archive=False, interval=interval, water=True)
                 if workspace.job is not None:

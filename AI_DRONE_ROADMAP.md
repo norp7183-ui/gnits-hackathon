@@ -1,6 +1,6 @@
 # Phase 8E.2 drone-first visual intelligence plan
 
-An independent [experimental visible-water milestone](ENVIRONMENTAL_MODEL_QUALIFICATION.md) integrates a CPU SegFormer mask adapter and stages a bounded CAID test subset. This is a still-image experiment. Capture-group qualification, flood interpretation, and specialized video accuracy remain open. The original drone pilot and its separate review gate still apply.
+An independent [experimental visible-water milestone](ENVIRONMENTAL_MODEL_QUALIFICATION.md) integrates a CPU SegFormer mask adapter for stills and sampled prerecorded UAV footage and stages a bounded CAID test subset. Capture-group qualification, flood interpretation, and specialized video accuracy remain open. The original drone pilot and its separate review gate still apply.
 
 The [modular media milestone](ENVIRONMENTAL_AI_MILESTONE.md) adds a model adapter seam and typed discovery for the existing generic baseline. Its dataset-screening and implementation sections add source-based options for scene, segmentation, flood and smoke work. Model adaptation and held-out evaluation remain approval-gated.
 

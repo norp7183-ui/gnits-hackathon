@@ -15,6 +15,7 @@ from src.api.routes_video_analysis import VIDEO_TYPES
 from src.image_analysis import AnalysisError
 from src.media_jobs import FramePage, JobResult, JobStatus, JobVideoSummary, Work
 from src.model_registry import ModelCatalog
+from src.water_segmentation import VIDEO_MASK_LIMIT
 
 router = APIRouter(prefix="/api/analysis/jobs", tags=["background media analysis"])
 IMAGE_TYPES = ("image/jpeg", "image/png")
@@ -32,6 +33,7 @@ class MediaLimits(BaseModel):
     video_decode_frames: int
     video_timeout_seconds: float
     reserve_bytes: int
+    water_video_samples: int
 
 
 @router.get("/limits")
@@ -40,7 +42,7 @@ def media_limits(request: Request) -> MediaLimits:
     return MediaLimits(image_bytes=request.app.state.image_analysis.limits.upload_bytes, video_bytes=video.input_limit,
                        video_duration_seconds=video.duration, video_samples=video.frames,
                        video_decode_frames=video.decode_frames, video_timeout_seconds=video.timeout,
-                       reserve_bytes=video.reserve_bytes)
+                       reserve_bytes=video.reserve_bytes, water_video_samples=min(video.frames, VIDEO_MASK_LIMIT))
 
 
 @router.get("/models")
@@ -190,9 +192,28 @@ async def enqueue_image(request, response, classify, model, store=None, mission_
 @router.post("/video", status_code=202, responses=UPLOAD_ERRORS, openapi_extra=raw_body(VIDEO_TYPES))
 async def submit_video(request: Request, response: Response, top_k: TopK = 3, interval_seconds: Interval = 2,
                        archive: bool = False, mission_id: MissionId = None) -> JobStatus:
-    jobs = request.app.state.media_jobs
     service = request.app.state.video_analysis
     store = requested_archive(request, archive, mission_id)
+    return await enqueue_video(request, response, lambda upload, size, control: service.classify(
+        upload, size, interval_seconds, top_k, control, on_frame=control.publish, acquire_model=control.acquire,
+    ), getattr(service.images.model, "info", None), store, mission_id)
+
+
+@router.post("/water-video", status_code=202, responses=UPLOAD_ERRORS, openapi_extra=raw_body(VIDEO_TYPES))
+async def submit_water_video(request: Request, response: Response, interval_seconds: Interval = 5,
+                             archive: bool = False, mission_id: MissionId = None) -> JobStatus:
+    if archive or mission_id is not None:
+        raise AnalysisError(400, "water_transient", "Experimental water masks are transient and cannot be archived.")
+    water = request.app.state.water_segmentation
+    service = request.app.state.video_analysis
+    return await enqueue_video(request, response, lambda upload, size, control: water.segment_video(
+        service, upload, size, interval_seconds, control, on_frame=control.publish, acquire_model=control.acquire,
+    ), water.info)
+
+
+async def enqueue_video(request, response, run, model, store=None, mission_id=None):
+    jobs = request.app.state.media_jobs
+    service = request.app.state.video_analysis
     limit, timeout = service.limits.input_limit, service.limits.timeout
     await check_upload(request, VIDEO_TYPES, limit)
     await admit(request, jobs, limit)
@@ -207,10 +228,6 @@ async def submit_video(request: Request, response: Response, top_k: TopK = 3, in
         digest = hashlib.sha256() if store is not None else None
         size = await receive_media(request, upload.write, limit, timeout, digest)
 
-        def process(control):
-            return service.classify(upload, size, interval_seconds, top_k, control,
-                                    on_frame=control.publish, acquire_model=control.acquire)
-
         def release():
             try:
                 upload.close()
@@ -218,8 +235,8 @@ async def submit_video(request: Request, response: Response, top_k: TopK = 3, in
                 service.slots.release()
 
         save = (lambda result: store.save(result, digest.hexdigest(), mission_id)) if store is not None else None
-        status = jobs.submit(Work("video", getattr(service.images.model, "info", None), size, timeout,
-                                  process, release, save))
+        status = jobs.submit(Work("video", model, size, timeout,
+                                  lambda control: run(upload, size, control), release, save))
         submitted = True
         return accepted(response, status)
     finally:

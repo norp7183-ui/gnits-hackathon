@@ -1,5 +1,7 @@
 # Decisions Log — GNITS Hackathon Project
 
+**December 4 sampled video masks.** Reuse the decoder and source timestamps. Publish mask rows via the existing progressive cursor under their own provenance. Limit each video to eight masks with a 512-pixel maximum side. Keep these non-georeferenced, transient observations in the local experimental workflow. [Evidence](ENVIRONMENTAL_MODEL_QUALIFICATION.md)
+
 **December 3 experimental water masks.** Reuse the existing CPU runtime and background worker with a separate, explicit task endpoint. Load only the verified local FP32 graph. Export a binary water channel with a bounded grid and keep masks transient. Require capture-group and coverage evidence before claiming specialized accuracy or adapting the model. [Qualification evidence](ENVIRONMENTAL_MODEL_QUALIFICATION.md)
 
 **December 3 modular environmental media.** Keep one configured classification adapter per process. The registry describes it and staged task contracts without offering runtime model substitution. Decode video once, derive summaries from existing samples, and keep motion or hazard interpretations out of the aggregation. Compute archive summaries on read to avoid changing saved schema-1 records. Keep active video progress indeterminate until a supported denominator exists. [Evidence and implementation plan](ENVIRONMENTAL_AI_MILESTONE.md)
