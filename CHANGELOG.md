@@ -5,6 +5,10 @@
 
 ---
 
+## [2026-12-04] — Reviewer C Offline Package Repair
+
+- Clarified Windows extraction, added per-item media errors and retained all 16 originals. Kept descriptive legacy export keys in a private owner mapping while preserving stable neutral reviewer IDs and draft restore. [Repair record](AI_DRONE_PILOT.md#reviewer-c-package-repair)
+
 ## [2026-12-04] — Owner Acceptance of Experimental Environmental AI
 
 - Recorded successful manual acceptance of the isolated image and UAV media workflow and its owner-observed CPU timings. Independent model accuracy qualification and Phase 8E.2B remain open. [Owner acceptance record](ENVIRONMENTAL_MODEL_QUALIFICATION.md#owner-reported-manual-acceptance--4-december-2026)

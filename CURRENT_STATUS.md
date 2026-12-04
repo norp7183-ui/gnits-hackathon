@@ -1,5 +1,7 @@
 # Current Status — AURORA UAV Intelligence Platform
 
+The corrected [offline Reviewer C package](AI_DRONE_PILOT.md#reviewer-c-package-repair) is ready for handoff. The independent review and dataset qualification remain open. Reviewer C’s pending submission does not block separately approved development milestones.
+
 The owner accepted the experimental environmental AI milestone on 4 December 2026 using the isolated launcher. All reported image, sampled UAV video, playback, workspace and archival checks passed. Independent model accuracy qualification and Phase 8E.2B remain open. [Owner acceptance record](ENVIRONMENTAL_MODEL_QUALIFICATION.md#owner-reported-manual-acceptance--4-december-2026)
 
 [Experimental visible-water masks](ENVIRONMENTAL_MODEL_QUALIFICATION.md) now run on local JPEG/PNG inputs and sampled prerecorded UAV footage. SqueezeNet remains the default for generic image and video classification. Twelve independently annotated CAID pairs were acquired for feasibility. Capture-group coverage and specialized accuracy qualification remain open alongside the separate Phase 8E.2B gate.

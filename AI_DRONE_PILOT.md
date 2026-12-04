@@ -65,6 +65,16 @@ Reviewer C received **AURORA drone scene guide C v1.0**, adapted from the [label
 
 The ZIP contains 20 entries and all 16 originals match the manifest hashes. Headless Edge tested the extracted page with HTTP(S) blocked, using same-volume hard links to avoid duplicating media for testing. All 13 images rendered, all three videos played and sought, and blank defaults, required notes, draft restoration and CSV download with all 16 stable IDs passed. The test used synthetic entries and did not produce human labels.
 
+### Reviewer C package repair
+
+Use `AURORA_Reviewer_C_Package_FIXED.zip` in the ignored reviewer directory. Keep the original ZIP intact. Opening just the legacy HTML reproduced missing pictures. All 13 stills loaded after full extraction. The HTML needs its sibling `media` folder, and the old page gave no useful error when that folder was absent. The fixed page and `START-HERE.txt` explain the Windows **Extract All** workflow and identify missing or undecodable media by item number. All media, the C v1.0 guide and the attribution page are byte-identical. Classification options and their order are unchanged.
+
+Fixed-package drafts and CSV exports use the stable visible IDs `item-01` through `item-16`. The original exported identifiers were descriptive filenames. Keep `reviewer-C-owner-id-map.csv` private beside the ZIP and join the returned CSV's `item_id` to its `reviewer_c_item_id` when aligning original records. Use `original_item_id` in an owner-only comparison copy. Preserve the returned CSV unchanged. The fixed package can still restore an original v1.0 draft. It does not contain the owner mapping or synthetic responses. Rebuild from the pinned original with `python -m scripts.repair_reviewer_c_package`.
+
+Chrome and Microsoft Edge 158 both passed the repair checks from a full ZIP extraction in an unrelated Windows temporary path containing spaces. HTTP and HTTPS were blocked. Each browser decoded all 13 JPEGs, played all three WebMs and sought within each clip. Both restored synthetic legacy and current drafts, exported a 16-row CSV with neutral IDs, and displayed extraction guidance for missing or invalid media. No production review responses were used.
+
+Reviewer C's submission remains necessary for the planned pilot adjudication and independent dataset qualification. Approved development milestones can proceed in parallel under their own qualification and approval requirements.
+
 ### Initial two-reviewer baseline
 
 | Measure | Result |
