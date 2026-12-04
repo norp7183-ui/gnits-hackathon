@@ -1,6 +1,8 @@
 # 🔄 Project Handover — Single Source of Truth
 
-The owner reports that Reviewer C returned `reviewer-C-completed.csv`. Obtain its local path before comparison and final human adjudication. The 13-screen `PROJECT_GUARDIAN_Complete_Stitch_Frontend.zip` is a separate design prototype with HTML exports. Veda owns the primary frontend, and Fatah's independent testing follows private staging. [Current status](CURRENT_STATUS.md)
+Reviewer C's CSV has been validated and preserved. Review the private three-reviewer adjudication report in the ignored review workspace. The [Stitch handoff](STITCH_FRONTEND_INTEGRATION.md) lists the local branch, supported screens and startup. Veda's independent client and private staging retain separate acceptance gates.
+
+The owner reports that Reviewer C returned `reviewer-C-completed.csv`. Use the preserved private copy and comparison for final human adjudication. The 13-screen `PROJECT_GUARDIAN_Complete_Stitch_Frontend.zip` is a separate design prototype with HTML exports. Veda owns the primary frontend, and Fatah's independent testing follows private staging. [Current status](CURRENT_STATUS.md)
 
 Start with the [integrated reference walkthrough](SYSTEM_INTEGRATION.md#owner-walkthrough) and the updated [frontend contract](FRONTEND_INTEGRATION.md#integrated-planning-and-fictional-playback). Keep a separate local SQLite database for rehearsals. Use the mission-scoped simulation archive to recover saved epochs after a reset, restart, or assignment removal. The owner separately accepted the water overlay controls and preview. Keep the replacement frontend, independent AI accuracy, Phase 8E.2B and final recording gates open.
 

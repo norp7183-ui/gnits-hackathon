@@ -1,5 +1,9 @@
 # Mission, virtual simulation and environmental system integration
 
+## Reference-browser closure
+
+An isolated Chrome rehearsal from a copy of the fictional setup confirmed incident resolution, playback stop, confirmed reset to ready at zero in a new epoch, and clearance of active incidents. SQLite retained the previous epoch. The next restart marked an unfinished walkthrough interrupted, restored a ready epoch, preserved mission geography and both region assignments, and recovered the dashboard after an offline interval. Genuine media left empty scratch. A later harness assertion expected two mission-linked analyses even though its video submission omitted the mission ID. The closure checks had already passed.
+
 Starting checkpoint `361cdac482ab61100995860b8b64bd1df391ab5b` matched live GitHub main and the clean local checkout. The starting regression baseline was 192 passing tests. The authorized milestone uses civilian prerecorded media and fictional, manually selected UAV and region associations.
 
 Recovery on 5 December found a clean `main` at `050ddbcbdd58cf7b8385f3449803404315b07b0c`, matched against live GitHub. That automatic checkpoint preserved the implementation and initial browser harness evidence. The recovery reviewed FastAPI's generated OpenAPI, which exposed 63 paths, and checked 15 representative current operations against the documented integration routes. The owner reported receipt of Reviewer C's CSV. The comparison still requires its private path. Veda's primary frontend and the alternative 13-screen Stitch prototype remain separate from the reference client.

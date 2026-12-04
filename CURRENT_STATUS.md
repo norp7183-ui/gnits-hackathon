@@ -1,6 +1,8 @@
 # Current Status — AURORA UAV Intelligence Platform
 
-On 5 December 2026 the owner reported receipt of `reviewer-C-completed.csv`. Its local path is pending. Three-reviewer comparison and human adjudication remain open. The owner also reported a consolidated `PROJECT_GUARDIAN_Complete_Stitch_Frontend.zip` with 13 screen designs and HTML exports. It is a design prototype. Veda is developing the primary frontend independently, and Fatah will test when private staging is available.
+The [reference-browser closure](SYSTEM_INTEGRATION.md#reference-browser-closure) verified incident resolution, stop, reset and recovery. Reviewer C's original CSV was preserved in the ignored review workspace and compared against A and B. Five items were unanimous. Human adjudication and independent qualification remain open. The [temporary Stitch client](STITCH_FRONTEND_INTEGRATION.md) is isolated from main and Veda's client.
+
+On 5 December 2026 the owner reported receipt of `reviewer-C-completed.csv`. The private comparison is complete. Human adjudication remains open. The owner also reported a consolidated `PROJECT_GUARDIAN_Complete_Stitch_Frontend.zip` with 13 screen designs and HTML exports. It is a design prototype. Veda is developing the primary frontend independently, and Fatah will test when private staging is available.
 
 The [system integration milestone](SYSTEM_INTEGRATION.md) connects the reference dashboard to current workspace counts, authored playback, incidents, safety and saved histories. It adds an offline polygon editor and manual mission links for archived environmental classification. The owner reports that the previous water overlay, opacity, timestamp selection and playback checks passed. Replacement-client acceptance and Phase 8E.2B remain open.
 

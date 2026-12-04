@@ -1,5 +1,7 @@
 # Phase 8E.2B bounded drone pilot
 
+The returned Reviewer C CSV matched all 16 neutral item IDs in the fixed package and the owner mapping. Valid responses per reviewer were 16. A–B agreement was 43.75% (Cohen’s κ 0.298), A–C was 56.25% (0.437), and B–C was 43.75% (0.291). Five items were unanimous and descriptive Fleiss’ κ was 0.336. C's fuller instructions limit comparisons across reviewers. The unchanged CSV and item-level adjudication report remain private. No majority decision has been accepted as ground truth.
+
 The [continuation and review package](#continuation-and-review-package) extends the initial results below. Both independent reviews have been received. Phase 8E.2B remains open for [human adjudication and partition acceptance](#independent-review-quality-gate).
 
 The acquisition and preparation run produced five stills and two clips from six conservative source groups. All seven are exploratory. The collection exercises the preparation workflow and covers four proposed scene categories. It has no human-verified labels or usable training, development, independent image or independent video partitions. EuroSAT remains supplementary and was preserved.
@@ -59,7 +61,7 @@ Both UTF-8 CSV submissions contained one valid record per original, for 16 match
 
 ### Third independent review
 
-The operator approved a third independent scene review before adjudication. The offline Reviewer C ZIP is under the ignored `data/processed/drone-pilot-review/` directory. It uses neutral visible identifiers, all 16 unchanged originals and separately accessible credits. The owner reports that Reviewer C returned `reviewer-C-completed.csv`. Its private local path and contents have not been supplied. Three-reviewer comparison and human adjudication remain pending.
+The operator approved a third independent scene review before adjudication. The offline Reviewer C ZIP is under the ignored `data/processed/drone-pilot-review/` directory. It uses neutral visible identifiers, all 16 unchanged originals and separately accessible credits. The owner reports that Reviewer C returned `reviewer-C-completed.csv`. The validated private copy is preserved with the comparison. Human adjudication remains pending.
 
 Reviewer C received **AURORA drone scene guide C v1.0**, adapted from the [labeling guide](AI_DRONE_LABEL_GUIDE.md). The packaged `CLASSIFICATION-GUIDE.html` has SHA-256 `9c3e1bdb3100680f6f4491a0e9d52d2797ed5ce83443ec0c80aba38c03ea0d30`. It adds examples, video guidance and explicit confidence definitions. It requires notes for mixed, uncertain, unable-to-view and low-confidence responses. The initial two reviewers used shorter instructions. The three assessments therefore differ in instructional conditions. Preserve the original 43.75% agreement and κ 0.298 as the two-reviewer baseline. After the third CSV arrives, decide whether the initial reviewers should independently repeat their review under the same clarified guide. A majority is supporting evidence for human adjudication. No final labels or partitions are accepted.
 
