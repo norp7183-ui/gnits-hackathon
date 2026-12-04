@@ -21,7 +21,7 @@
 - [ ] Verify the replacement client against the [current frontend contracts](FRONTEND_INTEGRATION.md) after its owner supplies run settings. Keep operator checks and approval gates open.
 
 > Canonical task list in development priority order.
-> Last Updated: 2026-12-03
+> Last Updated: 2026-12-04
 
 ---
 

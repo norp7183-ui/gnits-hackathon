@@ -431,7 +431,7 @@ def _job(workspace, api):
 
 def render_media_analysis(base_url):
     st.header("Video and Image Analysis")
-    st.caption("Generic ImageNet baseline classifications. Video results cover sampled timestamps only.")
+    st.caption("Generic ImageNet baseline classification and experimental visible-water masks. Video results cover sampled timestamps only.")
     if "media_workspace" not in st.session_state:
         st.session_state.media_workspace = Workspace()
     workspace = st.session_state.media_workspace

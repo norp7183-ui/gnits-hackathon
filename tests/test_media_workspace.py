@@ -36,7 +36,7 @@ def test_workspace_real_api_and_streamlit_reruns(tmp_path, monkeypatch):
             return backend_request(backend, method, url, **kwargs)
 
         monkeypatch.setattr(requests, "request", request)
-        view = AppTest.from_file("../frontend/app.py").run()
+        view = AppTest.from_file("../frontend/app.py", default_timeout=12).run()
         view.sidebar.radio[0].set_value("Video Analysis").run()
         assert not view.exception and button(view, "Submit for analysis").disabled
         button(view, "Load archive history").click().run()

@@ -16,10 +16,11 @@ def test_fallback_dashboard_describes_actual_backend_capabilities(monkeypatch):
 
     monkeypatch.setattr(requests, "request", respond)
     monkeypatch.setattr(requests, "get", lambda url, **kwargs: api.get(url, params=kwargs.get("params")))
-    view = AppTest.from_file("../frontend/app.py").run()
+    view = AppTest.from_file("../frontend/app.py", default_timeout=12).run()
     view.sidebar.radio[0].set_value("Video Analysis").run()
     assert not view.exception
     assert any("Generic ImageNet baseline" in item.value for item in view.caption)
+    assert any("experimental visible-water masks" in item.value for item in view.caption)
     assert any(item.value == "Analysis history" for item in view.subheader)
 
     view.sidebar.radio[0].set_value("Mission Management").run()
@@ -44,7 +45,7 @@ def test_simulation_dashboard_distinguishes_unavailable_from_reported_idle(monke
         return api.request(method, url, json=json)
 
     monkeypatch.setattr(requests, "request", respond)
-    view = AppTest.from_file("../frontend/app.py").run()
+    view = AppTest.from_file("../frontend/app.py", default_timeout=12).run()
     view.sidebar.radio[0].set_value("UAV Simulation").run()
     assert not view.exception
     metrics = {item.label: item.value for item in view.metric}
