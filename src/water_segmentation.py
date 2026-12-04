@@ -36,6 +36,13 @@ class BinaryMask(BaseModel):
     data: str
 
 
+class MaskPreview(BaseModel):
+    width: int
+    height: int
+    encoding: Literal["jpeg_base64"] = "jpeg_base64"
+    data: str
+
+
 class WaterResult(BaseModel):
     analysis_id: UUID
     kind: Literal["water_segmentation"] = "water_segmentation"
@@ -45,6 +52,7 @@ class WaterResult(BaseModel):
     model: ModelInfo
     image: ImageMetadata
     mask: BinaryMask
+    preview: MaskPreview | None = None
     inference_ms: float
     total_ms: float
     limitations: tuple[str, ...] = LIMITATIONS
@@ -53,6 +61,7 @@ class WaterResult(BaseModel):
 class WaterVideoFrame(BaseModel):
     timestamp_seconds: float
     mask: BinaryMask
+    preview: MaskPreview | None = None
 
 
 class WaterVideoResult(BaseModel):
@@ -70,6 +79,14 @@ class WaterVideoResult(BaseModel):
     inference_ms: float
     total_ms: float
     limitations: tuple[str, ...] = (*LIMITATIONS, "Masks describe sampled timestamps only.")
+
+
+def encode_preview(image, mask: BinaryMask) -> MaskPreview:
+    from PIL import Image
+
+    jpeg = BytesIO()
+    image.resize((mask.width, mask.height), Image.Resampling.BILINEAR).save(jpeg, format="JPEG", quality=82)
+    return MaskPreview(width=mask.width, height=mask.height, data=base64.b64encode(jpeg.getvalue()).decode("ascii"))
 
 
 def resize_linear(image, height: int, width: int):
@@ -118,7 +135,9 @@ class WaterSegmentation:
             if self.info.execution_provider not in runtime.get_available_providers():
                 raise AnalysisError(503, "vision_dependencies", "The required CPU execution provider is unavailable.")
             options = runtime.SessionOptions()
-            options.intra_op_num_threads = options.inter_op_num_threads = 1
+            options.intra_op_num_threads = 2
+            options.inter_op_num_threads = 1
+            options.add_session_config_entry("session.intra_op.allow_spinning", "0")
             session = runtime.InferenceSession(graph, sess_options=options, providers=[self.info.execution_provider])
             if ([(node.name, node.type) for node in session.get_inputs()] != [("input", "tensor(float)")]
                     or [(node.name, node.type) for node in session.get_outputs()] != [("output", "tensor(float)")]):
@@ -136,13 +155,27 @@ class WaterSegmentation:
         error = self.readiness_error
         raise AnalysisError(error.status, error.code, str(error))
 
-    def mask(self, rgb, width: int, height: int):
+    @staticmethod
+    def prepare(rgb):
         import numpy as np
 
         pixels = np.floor(resize_linear(rgb, 384, 384) + .5) / 255
         mean = np.array([.485, .456, .406], dtype=np.float32)
         stdev = np.array([.229, .224, .225], dtype=np.float32)
-        tensor = np.ascontiguousarray(((pixels - mean) / stdev).transpose(2, 0, 1)[None], dtype=np.float32)
+        return np.ascontiguousarray(((pixels - mean) / stdev).transpose(2, 0, 1)[None], dtype=np.float32)
+
+    @staticmethod
+    def postprocess(logits, width: int, height: int):
+        import numpy as np
+
+        # Class 2 is the only channel exposed. Select after resizing logits, as in the publisher's ONNX inference.
+        grid = resize_linear(logits[0].transpose(1, 2, 0), height, width)
+        return np.argmax(grid, axis=2) == 2
+
+    def mask(self, rgb, width: int, height: int):
+        import numpy as np
+
+        tensor = self.prepare(rgb)
         then = perf_counter()
         try:
             logits, = self.session.run(["output"], {"input": tensor})
@@ -152,23 +185,24 @@ class WaterSegmentation:
             logger.warning("Experimental water inference failed (%s)", type(exc).__name__)
             raise AnalysisError(503, "inference_failed", "The experimental water model could not produce a mask.") from exc
         inference_ms = (perf_counter() - then) * 1000
-        # Class 2 is the only channel exposed. Select after resizing logits, as in the publisher's ONNX inference.
-        grid = resize_linear(logits[0].transpose(1, 2, 0), height, width)
-        return np.argmax(grid, axis=2) == 2, inference_ms
+        return self.postprocess(logits, width, height), inference_ms
 
     def classify(self, payload: bytearray, limits: ImageLimits) -> WaterResult:
         started = perf_counter()
         model = self.ready()
         image, metadata = decode_image(payload, limits)
         mask, inference_ms = self.encode_mask(image, 768)
+        preview = encode_preview(image, mask)
         return WaterResult(analysis_id=uuid4(), model=model, image=metadata, inference_ms=inference_ms,
-                           total_ms=(perf_counter() - started) * 1000, mask=mask)
+                           total_ms=(perf_counter() - started) * 1000, mask=mask, preview=preview)
 
     def segment_video(self, video, upload, size, interval, stop, *, on_frame, acquire_model) -> WaterVideoResult:
         def analyze(frame, timestamp):
             started = perf_counter()
-            mask, inference_ms = self.encode_mask(frame.to_image(), 512)
-            return WaterVideoFrame(timestamp_seconds=timestamp, mask=mask), (perf_counter() - started) * 1000 - inference_ms, inference_ms
+            image = frame.to_image()
+            mask, inference_ms = self.encode_mask(image, 512)
+            row = WaterVideoFrame(timestamp_seconds=timestamp, mask=mask, preview=encode_preview(image, mask))
+            return row, (perf_counter() - started) * 1000 - inference_ms, inference_ms
 
         limit = min(video.limits.frames, VIDEO_MASK_LIMIT)
         batch = video.sample(upload, size, interval, stop, self.ready, analyze,

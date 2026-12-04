@@ -48,6 +48,11 @@ def test_water_mask_output_is_binary_aligned_and_transient(tmp_path):
             assert mask.size == (768, 24) and mask.mode == "L"
             assert set(np.unique(np.asarray(mask))) == {0, 255}
             assert mask.getpixel((0, 0)) == 255 and mask.getpixel((767, 0)) == 0
+        preview = result["preview"]
+        assert preview["encoding"] == "jpeg_base64"
+        assert (preview["width"], preview["height"]) == (768, 24)
+        with Image.open(BytesIO(base64.b64decode(preview["data"]))) as source:
+            assert source.size == (768, 24) and source.format == "JPEG"
         assert client.get("/api/analysis/history").json()["items"] == []
 
 
@@ -120,6 +125,10 @@ def test_video_water_mask_cap_progressive_cursor_and_classification_summary(tmp_
             page = client.get(url + "/frames").json()
             assert page["total_available"] == 1 and page["next_after_sequence"] == 1
             assert page["frames"][0]["provenance"] == "sampled_video_water_segmentation"
+            first_preview = page["frames"][0]["preview"]
+            with Image.open(BytesIO(base64.b64decode(first_preview["data"]))) as source:
+                assert source.size == (first_preview["width"], first_preview["height"])
+                assert source.format == "JPEG"
             assert client.get(url + "/summary").json()["detail"]["code"] == "job_no_label_summary"
         finally:
             gate.set()
@@ -131,5 +140,7 @@ def test_video_water_mask_cap_progressive_cursor_and_classification_summary(tmp_
         tail = client.get(url + "/frames", params={"after_sequence": 1}).json()["frames"]
         assert [row["timestamp_seconds"] for row in tail] == list(range(1, 8))
         assert tail[0]["mask"] == final["result"]["frames"][1]["mask"]
+        assert tail[0]["preview"] == final["result"]["frames"][1]["preview"]
+        assert first_preview == final["result"]["frames"][0]["preview"]
         assert client.get("/api/analysis/history").json()["items"] == []
         assert not list(video.scratch.iterdir())

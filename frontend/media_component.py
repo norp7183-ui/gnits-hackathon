@@ -238,8 +238,34 @@ def _sample_label(sequence, sample):
     return f"Sample {sequence} · {sample['timestamp_seconds']:.3f} s"
 
 
-def _water_mask(mask):
-    st.image(base64.b64decode(mask["data"]), caption="White pixels indicate predicted visible water.")
+def blend_water_overlay(source, mask, opacity):
+    from PIL import Image
+
+    with Image.open(BytesIO(source)) as preview, Image.open(BytesIO(mask)) as prediction:
+        rgb = preview.convert("RGB")
+        if rgb.size != prediction.size:
+            raise ValueError("Preview and mask dimensions differ")
+        alpha = prediction.convert("L").point(lambda value: round(value * opacity / 100))
+        return Image.composite(Image.new("RGB", rgb.size, (0, 175, 230)), rgb, alpha)
+
+
+def _water_mask(result, key):
+    mask = base64.b64decode(result["mask"]["data"])
+    preview = result.get("preview")
+    if preview is None:
+        st.image(mask, caption="White pixels indicate predicted visible water.")
+        return
+
+    opacity = st.slider("Water overlay opacity (%)", min_value=0, max_value=100, value=55, key=key)
+    try:
+        overlay = blend_water_overlay(base64.b64decode(preview["data"]), mask, opacity)
+    except (OSError, ValueError):
+        st.warning("The aligned preview could not be displayed.")
+        st.image(mask, caption="White pixels indicate predicted visible water.")
+    else:
+        st.image(overlay, caption="Blue overlay shows predicted visible water on the source preview.")
+        with st.expander("Binary water mask"):
+            st.image(mask, caption="White pixels indicate predicted visible water.")
 
 
 def _result(result, *, archived_detail=False):
@@ -247,7 +273,7 @@ def _result(result, *, archived_detail=False):
         _model(result["model"])
         st.caption(f"Experimental visible-water mask · {result['total_ms'] / 1000:.2f} s inside the model adapter")
         st.caption(" ".join(result["limitations"]))
-        _water_mask(result["mask"])
+        _water_mask(result, f"media_water_opacity_{result['analysis_id']}")
         return
     if result["kind"] == "video_water_segmentation":
         _model(result["model"])
@@ -409,7 +435,7 @@ def _job(workspace, api):
                     st.caption(f"{sample['provenance'].replace('_', ' ').capitalize()} · Processed {sample['processed_at']}")
                     if workspace.water_video:
                         st.caption("Experimental mask at this sampled timestamp.")
-                        _water_mask(sample["mask"])
+                        _water_mask(sample, f"media_water_opacity_{job['job_id']}")
                     else:
                         _predictions(sample["predictions"])
                     if st.button("Start preview at selected sample", disabled=workspace.media is None):

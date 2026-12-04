@@ -1,10 +1,13 @@
 from dataclasses import replace
+from io import BytesIO
 
+import pytest
 import requests
 from fastapi.testclient import TestClient
+from PIL import Image
 from streamlit.testing.v1 import AppTest
 
-from frontend.media_component import MediaAPI, MediaError, Workspace
+from frontend.media_component import MediaAPI, MediaError, Workspace, blend_water_overlay
 from src.app import create_app
 from src.image_analysis import ImageAnalysis, ImageLimits
 from src.video_analysis import VideoAnalysis, VideoLimits
@@ -15,6 +18,25 @@ from test_video_analysis import FakeDecoder, PAYLOAD
 
 def button(view, label):
     return next(item for item in view.button if item.label == label)
+
+
+def test_water_overlay_opacity_preserves_other_pixels():
+    def pixels(image):
+        stream = BytesIO()
+        image.save(stream, format="PNG")
+        return stream.getvalue()
+
+    source = pixels(Image.new("RGB", (2, 1), (100, 100, 100)))
+    mask = Image.new("L", (2, 1))
+    mask.putpixel((1, 0), 255)
+    encoded = pixels(mask)
+    assert blend_water_overlay(source, encoded, 0).getpixel((1, 0)) == (100, 100, 100)
+    assert blend_water_overlay(source, encoded, 50).getpixel((1, 0)) == (50, 138, 165)
+    overlay = blend_water_overlay(source, encoded, 100)
+    assert overlay.getpixel((0, 0)) == (100, 100, 100)
+    assert overlay.getpixel((1, 0)) == (0, 175, 230)
+    with pytest.raises(ValueError, match="dimensions differ"):
+        blend_water_overlay(source, pixels(Image.new("L", (1, 1))), 50)
 
 
 def backend_request(backend, method, url, *, timeout=None, data=None, **kwargs):
