@@ -21,6 +21,7 @@ from src.mission.models import (
     SYSTEM_MISSION_METADATA,
     Mission,
     MissionCreate,
+    MissionEvent,
     MissionPriority,
     MissionReadiness,
     MissionResponse,
@@ -246,6 +247,7 @@ class MissionManager:
             created_at=now,
             updated_at=now,
             metadata=metadata,
+            history=[MissionEvent(event="created", timestamp=now, status=MissionStatus.DRAFT)],
         )
         return self.store.save(mission)
 
@@ -315,6 +317,7 @@ class MissionManager:
                 if key not in SYSTEM_MISSION_METADATA and key != "execution_note"
             )
 
+        now = datetime.now(timezone.utc)
         updated = existing.model_copy(
             update={
                 "name": new_name.strip(),
@@ -325,7 +328,8 @@ class MissionManager:
                 "search_area": new_area,
                 "search_area_summary": _build_area_summary(new_area),
                 "metadata": new_metadata,
-                "updated_at": datetime.now(timezone.utc),
+                "updated_at": now,
+                "history": [*existing.history, MissionEvent(event="edited", timestamp=now, status=existing.status)],
             }
         )
 
@@ -370,11 +374,14 @@ class MissionManager:
                 "Phase 6D playback uses the separate simulation API."
             )
 
+        now = datetime.now(timezone.utc)
         updated = existing.model_copy(
             update={
                 "status": target_status,
                 "metadata": new_metadata,
-                "updated_at": datetime.now(timezone.utc),
+                "updated_at": now,
+                "history": [*existing.history, MissionEvent(event="status_changed", timestamp=now, status=target_status,
+                                                            previous_status=existing.status)],
             }
         )
         return self.store.save(updated)

@@ -26,6 +26,14 @@ def archived_runs(session_id: UUID, request: Request) -> list[ArchivedRun]:
     return workspace.history(session_id)
 
 
+@router.get("/archive/missions/{mission_id}")
+def mission_archived_runs(mission_id: str, request: Request, limit: int = Query(default=10, ge=1, le=50)) -> list[ArchivedRun]:
+    workspace = request.app.state.workspace
+    if workspace is None:
+        raise HTTPException(404, "Persistent simulation history is disabled.")
+    return workspace.mission_history(mission_id, limit)
+
+
 @router.get("/safety/presets")
 def safety_presets() -> list[SafetyPreset]:
     return list(PRESETS.values())

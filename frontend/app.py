@@ -3,16 +3,15 @@
 import os
 from typing import Any, Dict, Optional, Tuple
 
-import folium
 import requests
 import streamlit as st
 from dotenv import load_dotenv
-from streamlit_folium import st_folium
 from frontend.coverage_component import draw_coverage
 from frontend.fleet_component import draw_virtual_fleet
 from frontend.map_component import draw_interactive_map
 from frontend.media_component import render_media_analysis
 from frontend.mission_component import draw_mission_management
+from frontend.simulation_component import draw_simulation
 
 load_dotenv()
 
@@ -71,7 +70,7 @@ def render_sidebar(health_data: Optional[Dict[str, Any]], health_err: Optional[s
     st.sidebar.caption(
         "AI-Powered Autonomous UAV Mission Planning, Coordination & Geospatial Intelligence"
     )
-    st.sidebar.info("🧪 **Software Simulation Only**\\nNo physical drones connected. Simulated values are labelled `[SIM]`.")
+    st.sidebar.info("🧪 Software simulation only. Synthetic values are labelled [SIM].")
 
     page = st.sidebar.radio(
         "Navigation",
@@ -91,7 +90,6 @@ def render_sidebar(health_data: Optional[Dict[str, Any]], health_err: Optional[s
     st.sidebar.subheader("Backend Connection")
     if health_data:
         st.sidebar.success(f"Connected (`{health_data.get('status', 'ok')}`)")
-        st.sidebar.caption(f"Phase: {health_data.get('phase', 'Phase 3')}")
         st.sidebar.caption(f"Version: {health_data.get('version', '0.3.0')}")
     else:
         st.sidebar.error("Backend Offline")
@@ -104,131 +102,77 @@ def render_sidebar(health_data: Optional[Dict[str, Any]], health_err: Optional[s
     return page
 
 def render_dashboard(health_data: Optional[Dict[str, Any]]) -> None:
-    """Render the main dashboard overview. Uses a dark navy theme with blue accents. All data shown is placeholder or [SIM]."""
-    st.markdown("""
-    <style>
-    .stApp {background-color: #0a1a2a; color: #e0e7ff;}
-    .sidebar .sidebar-content {background-color: #081822;}
-    .card {background-color: #11233d; border-radius: 8px; padding: 12px; margin-bottom: 12px;}
-    </style>
-    """, unsafe_allow_html=True)
-
     st.title("🛸 AURORA Dashboard")
-    st.caption("Software‑only simulation platform – all telemetry labelled `[SIM]`.")
-
-    if health_data:
-        col1, col2, col3 = st.columns(3)
-        col1.metric("Backend", health_data.get('status', 'unknown').upper())
-        col2.metric("Phase", health_data.get('phase', 'Phase 3'))
-        col3.metric("Version", health_data.get('version', '0.3.0'))
-    else:
-        st.error("Unable to fetch backend health data.")
-
-    st.subheader("Mission Summary")
-    mission_scenarios = ["Search & Rescue", "Disaster Assessment", "Geospatial Mapping", "Aerial Recon"]
-    cols = st.columns(4)
-    for idx, name in enumerate(mission_scenarios):
-        with cols[idx]:
-            st.markdown(f"""
-            <div class='card'>
-            <strong>{name}</strong><br/>
-            Status: <em>[SIM] idle</em><br/>
-            UAVs Assigned: <em>[SIM] 0</em>
-            </div>
-            """, unsafe_allow_html=True)
-
-    st.subheader("UAV Status Overview")
-    uav_metrics = {"Active UAVs": 0, "Battery Avg": "N/A", "Altitude Avg": "N/A", "Speed Avg": "N/A"}
-    cols = st.columns(len(uav_metrics))
-    for col, (label, value) in zip(cols, uav_metrics.items()):
-        col.metric(label, f"{value} [SIM]")
-
-    st.subheader("Recent Activity")
-    st.info("No activity yet – simulated data will appear here once the UAV simulation runs.")
-    st.markdown("---")
-
-def render_uav_simulation() -> None:
-    """Mode B — Simulated Live UAV Operations view."""
-    st.header("🛰️ UAV Simulation `[SIM]` (Mode B)")
-    st.caption("Simulated multi‑UAV fleet telemetry, battery, altitude, speed, and mission state.")
-    st.warning("⚠️ **[SIM] Notice:** All UAV positions, telemetry, and statuses in this view are software‑simulated.")
-    with st.spinner("Loading simulated UAV fleet state..."):
-        drones_data, drones_err = fetch_api("/api/drones")
-        mission_data, mission_err = fetch_api("/api/mission/status")
-    if drones_err:
-        st.error(drones_err)
+    if health_data is None:
+        st.error("Backend offline. Workspace counts and model readiness are unavailable.")
         return
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("[SIM] Active UAVs", drones_data.get("count", 0))
-    mission_state = (mission_data or {}).get("status")
-    coverage = (mission_data or {}).get("coverage_pct")
-    c2.metric("[SIM] Mission State", mission_state.upper() if isinstance(mission_state, str) else "Unavailable")
-    c3.metric("[SIM] Area Coverage", f"{coverage:.1f}%" if isinstance(coverage, (int, float)) else "Unavailable")
-    c4.metric("Hardware Link", "None (Software Sim)")
-    if mission_err:
-        st.warning(mission_err)
-    st.subheader("Simulation Controls")
-    ctrl1, ctrl2, ctrl3, ctrl4 = st.columns(4)
-    ctrl1.button("Start", disabled=True, use_container_width=True, help="Enabled in Phase 7/8")
-    ctrl2.button("Pause", disabled=True, use_container_width=True, help="Enabled in Phase 7/8")
-    ctrl3.button("Resume", disabled=True, use_container_width=True, help="Enabled in Phase 7/8")
-    ctrl4.button("Stop", disabled=True, use_container_width=True, help="Enabled in Phase 7/8")
-    st.subheader("[SIM] Fleet Telemetry")
-    if not drones_data.get("drones"):
-        st.info(
-            "📭 **Empty Fleet:** No simulated UAVs deployed yet.\n"
-            f"{drones_data.get('message', '')}"
-        )
+
+    st.button("Refresh overview")
+    st.caption("Backend connected · " + {
+        "sqlite_ready": "SQLite available", "sqlite_unavailable": "SQLite unavailable",
+        "in_memory": "Temporary memory workspace",
+    }.get(health_data.get("database"), "Database status unavailable"))
+    overview, error = fetch_api("/api/overview")
+    if error:
+        st.warning(f"Workspace overview unavailable. {error}")
+    else:
+        st.subheader("Mission planning")
+        st.metric("Mission records", overview["mission_count"])
+        st.write(" · ".join(f"{status} {count}" for status, count in overview["missions_by_status"].items()))
+
+        st.subheader("Virtual fleet and safety [SIM]")
+        for col, label, value in zip(st.columns(4), ("Virtual UAVs", "Available", "Assigned", "Running sessions"),
+                                     (overview["virtual_uavs"], overview["available_uavs"], overview["assigned_uavs"],
+                                      overview["playback_by_status"]["running"]), strict=True):
+            col.metric(label, value)
+        battery = overview["playback_mean_battery"]
+        if battery is None:
+            st.caption("No running or paused playback samples for link and battery indicators.")
+        else:
+            links = " · ".join(f"{key.title()} {count}" for key, count in overview["communication"].items())
+            st.caption(f"[SIM] Playback battery mean {battery:g}% · Links {links}")
+        st.write(f"[SIM] Incidents {overview['active_incidents']} active · {overview['acknowledged_incidents']} acknowledged · "
+                 f"{overview['resolved_incidents']} resolved")
+        st.write(f"[SIM] Unresolved severity {overview['unresolved_warnings']} warning · "
+                 f"{overview['unresolved_critical']} critical · {overview['running_safety_demonstrations']} safety walkthroughs running")
+        st.subheader("Recent activity")
+        if overview["recent_activity"]:
+            st.dataframe([{"Time (UTC)": event["timestamp"], "Source": event["source"], "Mission": event["mission_id"],
+                           "Activity": event["event"].replace("_", " ")} for event in overview["recent_activity"]], hide_index=True)
+        else:
+            st.info("No recorded workspace activity.")
+
+    st.subheader("Environmental model readiness")
+    catalog, error = fetch_api("/api/analysis/jobs/models", timeout=8)
+    if error:
+        st.warning(f"Model readiness unavailable. {error}")
+    else:
+        for entry in catalog["models"]:
+            descriptor = entry["descriptor"]
+            readiness = entry["availability"].replace("_", " ")
+            st.write(f"{descriptor['identity']['name']} · {readiness} · {descriptor['validation']}")
 
 def render_geospatial_intelligence(health_data: Optional[Dict[str, Any]]) -> None:
     """Interactive Geospatial Map view."""
-    st.header("🗺️ Geospatial Intelligence `[SIM]`")
-    st.caption("Interactive OpenStreetMap / Leaflet view for search grids, `[SIM]` UAV positions, and detections.")
+    st.header("🗺️ Geospatial Intelligence")
+    st.caption("Select a geographic area and attach it to a mission plan. Fictional board progress is shown on the Coverage page.")
     # Determine map centre – backend may provide, otherwise defaults.
     center = (health_data or {}).get("map_center", {"lat": DEFAULT_LAT, "lon": DEFAULT_LON})
     lat = center.get("lat", DEFAULT_LAT)
     lon = center.get("lon", DEFAULT_LON)
-    # Load dynamic layers.
-    with st.spinner("Loading geospatial layers..."):
-        drones_data, drones_err = fetch_api("/api/drones")
-        det_data, det_err = fetch_api("/api/detections")
-    if drones_err or det_err:
-        st.warning("Backend offline — displaying base map centered on default coordinates.")
-    st.caption("Street tiles require internet access. Turn them off to draw on the geographic canvas when tiles are unavailable.")
-    # Use reusable map component – it handles drawing and marker state.
+    if health_data is None:
+        st.warning("Backend offline. The area draft stays local until it is attached to a mission.")
+    st.caption("Interactive map assets and street tiles require internet access. Use the offline vertex editor when they are unavailable.")
     draw_interactive_map(center=[lat, lon], zoom=14)
-    # Show simple status panels using fetched data.
-    col1, col2 = st.columns(2)
-    col1.info(f"**[SIM] UAV Markers:** {(drones_data or {}).get('count', 0)} active")
-    col2.info(f"**Detection Pins:** {(det_data or {}).get('count', 0)} recorded")
 
 def render_mission_management() -> None:
     """Mission Management & Application Scenarios view."""
     st.header("📋 Mission Management")
     st.caption(
-        "Create, plan, validate, and manage civilian UAV missions. "
-        "Connects to Geospatial Intelligence search areas (temporary in-memory storage)."
+        "Create and review civilian mission plans, including attached areas from Geospatial Intelligence."
     )
     draw_mission_management(api_base_url=API_BASE_URL, fetch_api=fetch_api)
 
-    st.divider()
-    with st.expander("Supported Application Scenarios Reference", expanded=False):
-        scenarios_data, scenarios_err = fetch_api("/api/mission/scenarios")
-        if scenarios_err:
-            st.caption(scenarios_err)
-            return
-        scenarios = (scenarios_data or {}).get("scenarios", [])
-        if not scenarios:
-            st.info("📭 No mission scenarios returned by backend.")
-        else:
-            cols = st.columns(2)
-            for idx, sc in enumerate(scenarios):
-                with cols[idx % 2]:
-                    with st.container(border=True):
-                        st.markdown(f"**{sc['name']}**")
-                        st.caption(sc["description"])
-                        targets = ", ".join(sc.get("priority_targets", []))
-                        st.markdown(f"*Priority targets:* `{targets}`")
 
 def main() -> None:
     """Render the AURORA dashboard."""
@@ -242,7 +186,7 @@ def main() -> None:
     elif page == "Video Analysis":
         render_media_analysis(API_BASE_URL)
     elif page == "UAV Simulation":
-        render_uav_simulation()
+        draw_simulation(fetch_api, online=health_data is not None)
     elif page == "Virtual UAV Fleet":
         draw_virtual_fleet(fetch_api)
     elif page == "Geospatial Intelligence":

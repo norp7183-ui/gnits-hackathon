@@ -29,6 +29,7 @@ from src.api.routes_images import analysis_error, router as images_router
 from src.api.routes_video_analysis import router as video_analysis_router
 from src.api.routes_analysis_history import router as analysis_history_router
 from src.api.routes_media_jobs import router as media_jobs_router
+from src.api.routes_overview import database_status, router as overview_router
 from src.analysis_history import AnalysisArchive
 from src.image_analysis import MODEL_DIR, AnalysisError, ImageAnalysis, ImageLimits, SqueezeNet
 from src.video_analysis import SCRATCH, VideoAnalysis, VideoLimits
@@ -99,6 +100,7 @@ def create_app(mission_manager: MissionManager | None = None, *, database_path: 
             "phase": "Phase 7C — Database and Persistence",
             "is_simulated": True,
             "hardware_connected": False,
+            "database": database_status(app.state.workspace),
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "map_center": {
                 "lat": settings.default_lat,
@@ -107,6 +109,7 @@ def create_app(mission_manager: MissionManager | None = None, *, database_path: 
         }
 
     app.include_router(mission_router)
+    app.include_router(overview_router)
     app.include_router(missions_router)
     app.include_router(drones_router)
     register_fleet(app)

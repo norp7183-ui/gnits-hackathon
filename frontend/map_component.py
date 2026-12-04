@@ -40,7 +40,7 @@ def _coverage_shapes(regions):
     return shapes
 
 
-def draw_coverage_diagram(regions: list[dict]) -> None:
+def draw_coverage_diagram(regions: list[dict], *, tracks=()) -> None:
     """Draw the fictional board using inline browser markup without external assets."""
     shapes = _coverage_shapes(regions)
     if not shapes:
@@ -68,6 +68,17 @@ def draw_coverage_diagram(regions: list[dict]) -> None:
             f'<text x="{center_x:.2f}" y="{center_y:.2f}" text-anchor="middle" dominant-baseline="middle" '
             f'font-family="system-ui" font-size="15" font-weight="600" fill="#0f172a">{label}</text></g>'
         )
+    for track in tracks:
+        points = [sample["position"] for sample in track["samples"]]
+        if not points:
+            continue
+        diagram = [(offset_x + (x - left) * scale, offset_y + (top - y) * scale) for x, y in points]
+        path = " ".join(f"{x:.2f},{y:.2f}" for x, y in diagram)
+        x, y = diagram[-1]
+        region = escape(track["region_id"])
+        markup.append(f'<polyline points="{path}" fill="none" stroke="#6d28d9" stroke-width="2"/>'
+                      f'<circle cx="{x:.2f}" cy="{y:.2f}" r="5" fill="#6d28d9"><title>'
+                      f'Fictional UAV sample in {region}</title></circle>')
     component_html("".join(markup) + "</svg>", height=300, scrolling=False)
 
 
@@ -256,7 +267,7 @@ def _draw_polygon_callback(returned_objects: Any, map_key: Optional[str] = None)
 def _render_selected_search_area(search_area: Optional[Dict[str, Any]]) -> None:
     """Render structured metrics and collapsible GeoJSON for the active search area."""
     if not search_area:
-        st.info("Draw a polygon on the map to define a search area.")
+        st.info("Draw a polygon on the map or enter its vertices to define a search area.")
         return
 
     summary = summarize_polygon(search_area)
@@ -288,6 +299,33 @@ def _render_selected_search_area(search_area: Optional[Dict[str, Any]]) -> None:
         st.code(geojson_text, language="json")
 
 
+def _offline_vertices():
+    with st.expander("Offline vertex editor"):
+        st.caption("Enter one longitude, latitude pair per line. Saving closes the polygon and updates the local area draft.")
+        if st.button("Copy selected vertices into editor"):
+            points = extract_polygon_coordinates(st.session_state["search_area"])
+            st.session_state["geo_offline_vertices"] = "\n".join(f"{x}, {y}" for x, y in points)
+        with st.form("geo_offline_polygon"):
+            raw = st.text_area("Polygon vertices", key="geo_offline_vertices", max_chars=16000)
+            submitted = st.form_submit_button("Validate and select polygon")
+        if submitted:
+            try:
+                points = [[float(value) for value in line.split(",")] for line in raw.splitlines() if line.strip()]
+            except ValueError:
+                points = []
+            if len(points) > 300 or any(len(point) != 2 for point in points):
+                points = []
+            if points and points[0] != points[-1]:
+                points.append(points[0])
+            polygon = normalize_polygon_feature({"type": "Polygon", "coordinates": [points]})
+            if polygon is None:
+                st.error("Enter a valid polygon with 3 to 300 longitude, latitude vertices and no self-intersection.")
+            else:
+                st.session_state["search_area"] = polygon
+                st.session_state["geo_map_needs_sync"] = True
+                st.rerun()
+
+
 # ---------------------------------------------------------------------------
 # Map rendering with drawing support
 # ---------------------------------------------------------------------------
@@ -304,6 +342,7 @@ def draw_interactive_map(
     provides buttons to clear the polygon or all markers.
     """
     _init_state()
+    _offline_vertices()
     show_tiles = st.session_state.get("geo_tiles_enabled", True)
     st.checkbox("Show OpenStreetMap street tiles", value=show_tiles, key="geo_tiles_toggle", on_change=_change_street_tiles)
     if st.session_state.get("geo_map_needs_sync"):

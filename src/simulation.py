@@ -109,6 +109,12 @@ class TelemetrySample(MovementSample):
     mission_id: str
     uav_id: UUID
     region_id: str
+    communication: Literal["available", "interrupted", "restored"] = "available"
+    battery_warning: Literal["low", "critical"] | None = None
+    position_uncertain: bool = False
+    sensor_unavailable: bool = False
+    maintenance_required: bool = False
+    system_fault: bool = False
 
 
 class TelemetryFrame(SimulationFrame):
@@ -266,8 +272,9 @@ class Playback:
             if event_time > elapsed:
                 break
             uav_id = self.participants[0].uav_id if targeted else None
-            self.incidents.occur(self.session_id, self.epoch, category, uav_id,
-                                 event_time, self.timestamp(event_time), key)
+            if not self.incidents.unresolved(category, uav_id):
+                self.incidents.occur(self.session_id, self.epoch, category, uav_id,
+                                     event_time, self.timestamp(event_time), key)
             self.incidents.next_script += 1
         self.safety.advance(elapsed, self.origin, "finished" if elapsed == DURATION else None)
         if elapsed == DURATION:
@@ -318,6 +325,8 @@ class SimulationService:
 
     def _discard(self, run: Playback) -> None:
         if self.on_archive is not None:
+            elapsed = run.advance(self.now())
+            run.safety.advance(elapsed, run.origin, "removed")
             self.on_archive(run, "removed")
         self._sessions.pop(run.session_id)
         self._by_mission.pop(run.mission_id)
@@ -405,6 +414,7 @@ class SimulationService:
             if action not in ACTIONS[run.status]:
                 raise SimulationConflict(f"Cannot {action} a {run.status} simulation.")
             if action == "reset" and self.on_archive is not None:
+                run.safety.advance(elapsed, run.origin, "reset")
                 self.on_archive(run, "reset")
             run.status, event = ACTION_RESULTS[action]
             if action == "stop":
@@ -446,16 +456,28 @@ class SimulationService:
             run = self._get(session_id)
             elapsed = run.advance(self.now())
             if view == "snapshot":
-                return SimulationSnapshot(
-                    state=self._state(run, elapsed),
-                    telemetry=self._view(run, elapsed, "telemetry"),
-                    movement=self._view(run, elapsed, "movement"),
-                    coverage=self._view(run, elapsed, "coverage"),
-                    history=self._view(run, elapsed, "history"),
-                    incidents=self._incident_summary(run, elapsed),
-                    safety=self._safety_summary(run, elapsed),
-                )
+                return self._snapshot(run, elapsed)
             return self._view(run, elapsed, view)
+
+    def _snapshot(self, run: Playback, elapsed: float) -> SimulationSnapshot:
+        return SimulationSnapshot(
+            state=self._state(run, elapsed), telemetry=self._view(run, elapsed, "telemetry"),
+            movement=self._view(run, elapsed, "movement"), coverage=self._view(run, elapsed, "coverage"),
+            history=self._view(run, elapsed, "history"), incidents=self._incident_summary(run, elapsed),
+            safety=self._safety_summary(run, elapsed),
+        )
+
+    def overview_frames(self) -> list[tuple[SimulationSnapshot, list[Incident]]]:
+        with self.coordination.lock:
+            now = self.now()
+            frames = []
+            for run in list(self._sessions.values()):
+                if not self._matches_board(run):
+                    self._discard(run)
+                    continue
+                elapsed = run.advance(now)
+                frames.append((self._snapshot(run, elapsed), list(run.incidents.records.values())))
+            return frames
 
     @staticmethod
     def _incident_summary(run: Playback, elapsed: float) -> IncidentSummary:
@@ -580,6 +602,28 @@ class SimulationService:
             return MovementFrame(**frame, tracks=tracks)
         return TelemetryFrame(**frame, uavs=[
             TelemetrySample(**track.samples[-1].model_dump(), mission_id=run.mission_id,
-                            uav_id=track.uav_id, region_id=track.region_id)
+                            uav_id=track.uav_id, region_id=track.region_id, **self._signals(run, track.uav_id))
             for track in tracks
         ])
+
+    @staticmethod
+    def _signals(run: Playback, uav_id: UUID) -> dict:
+        active = {incident.category for incident in run.incidents.records.values()
+                  if incident.status != "resolved" and incident.uav_id in (None, uav_id)}
+        links = [incident for incident in run.incidents.records.values()
+                 if incident.category == "communication_interruption" and incident.uav_id in (None, uav_id)]
+        restored = {item.incident_id for item in run.safety.records.values()
+                    if item.preset_id == "communication_restoration" and item.status == "completed"}
+        link_state = "available"
+        if any(link.status != "resolved" and link.incident_id not in restored for link in links):
+            link_state = "interrupted"
+        elif links and links[-1].incident_id in restored:
+            link_state = "restored"
+        return {
+            "communication": link_state,
+            "battery_warning": "critical" if "critical_battery" in active else "low" if "low_battery" in active else None,
+            "position_uncertain": "gps_unavailable" in active,
+            "sensor_unavailable": "sensor_unavailable" in active,
+            "maintenance_required": "equipment_fault" in active,
+            "system_fault": "system_fault" in active,
+        }

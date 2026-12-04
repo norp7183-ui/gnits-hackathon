@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field, field_validator
 
 
@@ -116,6 +116,13 @@ class MissionUpdate(BaseModel):
         return value.strip()
 
 
+class MissionEvent(BaseModel):
+    event: Literal["created", "edited", "status_changed"]
+    timestamp: datetime
+    status: MissionStatus
+    previous_status: MissionStatus | None = None
+
+
 class Mission(BaseModel):
     """Canonical AURORA Mission domain model."""
 
@@ -131,6 +138,7 @@ class Mission(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     metadata: Dict[str, Any] = Field(default_factory=dict)
+    history: List[MissionEvent] = Field(default_factory=list)
 
 
 class MissionResponse(Mission):

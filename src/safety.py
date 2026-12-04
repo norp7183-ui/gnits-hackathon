@@ -128,7 +128,8 @@ class SafetyLedger:
         self.records[demonstration_id] = record
         return record
 
-    def advance(self, elapsed: float, origin: datetime, boundary: Literal["stopped", "finished"] | None = None) -> None:
+    def advance(self, elapsed: float, origin: datetime,
+                boundary: Literal["stopped", "finished", "reset", "removed", "interrupted"] | None = None) -> None:
         for key, record in self.records.items():
             if record.status != "running":
                 continue

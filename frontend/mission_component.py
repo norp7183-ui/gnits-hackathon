@@ -498,6 +498,12 @@ def draw_mission_management(api_base_url: str, fetch_api) -> None:
         active_search_area=active_search_area,
         active_summary=active_summary,
     )
+    with st.expander("Mission planning history"):
+        history = mission_map[selected_id].get("history", [])
+        if history:
+            st.dataframe(history, hide_index=True, column_order=("timestamp", "event", "previous_status", "status"))
+        else:
+            st.caption("No lifecycle events were recorded for this mission.")
     snapshot = fetch_coordination(fetch_api)
     if snapshot is not None:
         render_assignment_controls(fetch_api, snapshot, mission_id=selected_id)

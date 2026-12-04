@@ -138,13 +138,16 @@ class IncidentLedger:
     def inject(self, payload: IncidentCreate, session_id: UUID, elapsed: float, timestamp: datetime) -> Incident:
         if len(self.records) + len(SCRIPT) - self.next_script >= MAX_INCIDENTS:
             raise IncidentConflict("The current simulation epoch has reached its incident limit.")
-        if any(item.category == payload.category and item.uav_id == payload.uav_id
-               and item.status != "resolved" for item in self.records.values()):
+        if self.unresolved(payload.category, payload.uav_id):
             raise IncidentConflict("An unresolved incident already exists for this category and target.")
         incident = self.occur(session_id, payload.epoch, payload.category, payload.uav_id, elapsed, timestamp)
         if payload.request_id is not None:
             self.requests[payload.request_id] = (payload, incident.incident_id)
         return incident
+
+    def unresolved(self, category: Category, uav_id: UUID | None) -> bool:
+        return any(item.category == category and item.uav_id == uav_id and item.status != "resolved"
+                   for item in self.records.values())
 
     def transition(self, incident_id: UUID, action: IncidentAction, elapsed: float, timestamp: datetime) -> Incident:
         incident = self.get(incident_id)

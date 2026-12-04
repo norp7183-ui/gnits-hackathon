@@ -119,12 +119,14 @@ class Workspace:
             return
         self.media, self.name, self.mime = uploaded.getvalue(), uploaded.name, mime
 
-    def submit(self, api, *, name, mime, data, archive, interval, water=False):
+    def submit(self, api, *, name, mime, data, archive, interval, water=False, mission_id=None):
         if self.job is not None or self.uncertain:
             return
         self.action_error = None
         kind = mime.split("/", 1)[0]
         params = {"archive": archive}
+        if archive and mission_id is not None:
+            params["mission_id"] = mission_id
         if kind == "video":
             params["interval_seconds"] = interval
         try:
@@ -355,6 +357,9 @@ def _history(workspace, api):
         st.warning(workspace.history_error)
     if workspace.history_detail is not None:
         result = workspace.history_detail["result"]
+        mission_id = workspace.history_detail["summary"].get("mission_id")
+        if mission_id:
+            st.caption(f"Linked mission · {mission_id}")
         _result(result, archived_detail=True)
         if result["kind"] == "video_frame_classification":
             _video_summary(workspace.history_summary, archive=True)
@@ -502,6 +507,17 @@ def render_media_analysis(base_url):
         st.caption(f"Upload limits · Images {limits['image_bytes'] / MIB:g} MiB · Videos {limits['video_bytes'] / MIB:g} MiB")
         allowed = workspace.media is not None
         archive = st.checkbox("Archive completed result", key=f"media_archive_{workspace.upload_key}")
+        mission_id = None
+        if archive and allowed:
+            try:
+                registry = api.call("/api/missions")
+            except MediaError as exc:
+                st.caption(f"Mission selection unavailable. {exc}")
+            else:
+                labels = {row["mission_id"]: f"{row['name']} · {row['mission_id']}" for row in registry["missions"]}
+                if labels:
+                    mission_id = st.selectbox("Link archived classification to a mission", list(labels), index=None,
+                                              format_func=labels.__getitem__, key=f"media_mission_{workspace.upload_key}")
         interval = 2.0
         if workspace.mime.startswith("video/"):
             interval = st.number_input("Sample interval (seconds)", min_value=.25, max_value=15.0, value=2.0,
@@ -509,7 +525,7 @@ def render_media_analysis(base_url):
                                        help="Use 5 s for a quick scan, 2 s for standard review, or 1 s for denser sampling.")
         if st.button("Submit for analysis", disabled=not allowed or workspace.uncertain):
             workspace.submit(api, name=workspace.name, mime=workspace.mime, data=workspace.media,
-                             archive=archive, interval=interval)
+                             archive=archive, interval=interval, mission_id=mission_id)
             if workspace.job is not None:
                 st.rerun()
         if allowed:

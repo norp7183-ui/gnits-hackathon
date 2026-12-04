@@ -8,7 +8,7 @@ from threading import RLock
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
 from src.coordination import Assignment, AssignmentEvent
 from src.coverage import LAYOUTS, CoverageAssociation, CoverageBoard, CoverageScenario, Layout
@@ -16,8 +16,8 @@ from src.database import KEYS, DatabaseError, SQLiteWorkspace
 from src.fleet import VirtualUAV
 from src.incidents import Incident, IncidentEvent
 from src.mission.models import Mission, MissionCreate
-from src.safety import SafetyDemonstration
-from src.simulation import Participant, Playback, PlaybackClock, SimulationInvalidated, SimulationService
+from src.safety import SafetyDemonstration, SafetyLedger
+from src.simulation import Participant, Playback, PlaybackClock, SimulationEvent, SimulationInvalidated, SimulationService
 
 
 class SavedConfiguration(BaseModel):
@@ -42,6 +42,7 @@ class ArchivedRun(BaseModel):
     incidents: list[Incident]
     incident_history: list[IncidentEvent]
     demonstrations: list[SafetyDemonstration]
+    playback_events: list[SimulationEvent] = Field(default_factory=list)
 
 
 @dataclass
@@ -118,7 +119,9 @@ class Workspace:
                                 "AND json_extract(payload, '$.status') IN ('running','paused')").fetchall()
             for row in active:
                 archive = ArchivedRun.model_validate_json(row["payload"])
-                updated = archive.model_copy(update={"disposition": "interrupted"})
+                safety = SafetyLedger({item.demonstration_id: item for item in archive.demonstrations})
+                safety.advance(archive.elapsed_seconds, archive.configuration.origin, "interrupted")
+                updated = archive.model_copy(update={"disposition": "interrupted", "demonstrations": list(safety.records.values())})
                 db.execute("UPDATE run_history SET payload=? WHERE session_id=? AND epoch=?",
                            (updated.model_dump_json(), str(archive.session_id), archive.configuration.epoch))
             self.revision = metadata["revision"] + 1
@@ -189,7 +192,7 @@ class Workspace:
             status=run.status, disposition=reason, elapsed_seconds=elapsed, timestamp=run.timestamp(elapsed),
             visited_regions=sorted(run.visited), coverage_percent=round(100 * len(run.visited) / len(LAYOUTS[run.layout]), 1),
             incidents=list(run.incidents.records.values()), incident_history=run.incidents.events,
-            demonstrations=list(run.safety.records.values()),
+            demonstrations=list(run.safety.records.values()), playback_events=list(run.events),
         )
         self.pending[(str(run.session_id), run.epoch)] = archive
 
@@ -197,6 +200,12 @@ class Workspace:
         with self.database.transaction(write=False) as db:
             return [ArchivedRun.model_validate_json(row["payload"]) for row in db.execute(
                 "SELECT payload FROM run_history WHERE session_id=? ORDER BY epoch", (str(session_id),))]
+
+    def mission_history(self, mission_id: str, limit: int) -> list[ArchivedRun]:
+        with self.database.transaction(write=False) as db:
+            return [ArchivedRun.model_validate_json(row["payload"]) for row in db.execute(
+                "SELECT payload FROM run_history WHERE json_extract(payload, '$.mission_id')=? "
+                "ORDER BY json_extract(payload, '$.timestamp') DESC, session_id, epoch DESC LIMIT ?", (mission_id, limit))]
 
     def _commit(self, before: WorkspaceState) -> None:
         after = self._capture()
@@ -209,8 +218,8 @@ class Workspace:
             if config_key in old_rows["configurations"] and config_key not in new_rows["configurations"]:
                 self.archive(run, "removed")
             elif previous is None or (
-                run.status, run.incidents.records, run.safety.records
-            ) != (previous.status, previous.incidents.records, previous.safety.records):
+                run.status, run.sequence, run.incidents.records, run.safety.records
+            ) != (previous.status, previous.sequence, previous.incidents.records, previous.safety.records):
                 if config_key in new_rows["configurations"]:
                     self.archive(run, "recorded")
         if old_rows == new_rows and before.fleet_counter == after.fleet_counter and not self.pending:

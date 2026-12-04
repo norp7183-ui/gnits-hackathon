@@ -1,6 +1,7 @@
 """Presentation and operator controls for fictional coverage boards."""
 
 import streamlit as st
+from urllib.parse import urlencode
 
 from frontend.map_component import draw_coverage_diagram, draw_coverage_map
 from frontend.selection import distinct_labels, remembered_selectbox
@@ -78,7 +79,7 @@ def _scenario_controls(fetch_api, path, mission_id, names, eligible):
 
 def draw_coverage(fetch_api):
     st.header("Geospatial Coverage [SIM]")
-    st.caption("Boards are saved when you switch pages or missions. Restarting FastAPI clears the temporary records.")
+    st.caption("This board represents a predefined fictional walkthrough. Live authored playback has a separate clock and visit counter.")
     if notice := st.session_state.pop("coverage_notice", None):
         st.success(notice)
     if confirmation_key := st.session_state.pop("coverage_clear_confirmation", None):
@@ -90,6 +91,8 @@ def draw_coverage(fetch_api):
         st.error(error)
         st.caption("Coverage controls are unavailable until the backend reconnects.")
         return
+    st.caption("Boards persist in SQLite mode." if registry["persistence"] == "sqlite"
+               else "In-memory boards clear on backend restart.")
     missions = {mission["mission_id"]: mission["name"] for mission in registry["missions"]}
     if not missions:
         st.info("Create a mission in Mission Management to open a fictional coverage board.")
@@ -139,6 +142,19 @@ def draw_coverage(fetch_api):
     st.caption(f"[SIM] Visited: {summary['visited']} · Remaining: {summary['remaining']} · Coverage counts regions equally.")
     if scenario := board["scenario"]:
         st.caption(f"[SIM] {scenario['name']} · Scripted resource requirement: {scenario['required_uavs']} UAVs.")
+    if st.checkbox("Show current playback progress", key=f"coverage_live_{mission_id}"):
+        sessions, error = fetch_api(f"/api/simulation?{urlencode({'mission_id': mission_id})}")
+        if error:
+            st.warning(error)
+        elif not sessions:
+            st.caption("No playback session is configured for this board.")
+        else:
+            frame, error = fetch_api(f"/api/simulation/{sessions[0]['session_id']}/coverage")
+            if error:
+                st.warning(error)
+            else:
+                st.caption(f"[SIM] Playback epoch {frame['epoch']} · {frame['status'].title()} · "
+                           f"{frame['visited']} sampled visits · {frame['coverage_percent']:g}% scripted progress")
     with st.expander("Review current region associations"):
         st.dataframe([
             {"Region": region["region_id"], "[SIM] progress": "Visited" if region["visited"] else "Remaining",
