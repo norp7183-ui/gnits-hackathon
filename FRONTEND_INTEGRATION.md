@@ -72,13 +72,13 @@ Errors use `detail.code` and `detail.message`. Parameter validation can use Fast
 | --- | --- |
 | `GET /api/images/model` | Returns `status: "ready"` and model metadata including provider, or a structured readiness error. |
 | `POST /api/images/classify` | Raw JPEG or PNG bytes and matching Content-Type. `top_k` 1–10, default 5. Default 8 MiB, 6000 pixels per dimension, 16 million pixels and 15-second deadline. |
-| `POST /api/video/classify` | Raw MP4/H.264 or WebM/VP8 or VP9. `top_k` 1–10, default 3. `interval_seconds` 0.25–15, default 2. Defaults are 24 MiB upload and scratch, 60 seconds, 2,073,600 frame pixels, 12 sampled and 2,400 decoded frames, and 30 seconds processing. |
+| `POST /api/video/classify` | Raw MP4/H.264 or WebM/VP8 or VP9. `top_k` 1–10, default 3. `interval_seconds` 0.25–15, default 2. Use `GET /api/analysis/jobs/limits` for configured video upload, duration, sample, decode and processing bounds. Both paths share the video service. |
 | `GET /api/analysis/history` | Newest-first `items` with nullable `next_offset`. Optional `kind` (`image_classification` or `video_frame_classification`), `mission_id`, `offset` from 0 to 100000 and `limit` from 1 to 100 (default 20). |
 | `GET /api/analysis/history/{analysis_id}` | Returns `summary` and typed `result`. A missing UUID returns 404. An invalid UUID yields a validation error. |
 
 Upload raw bytes in the request body. Results are synchronous. Video frame timestamps are seconds relative to stream start or the first PTS and describe sampled frames. `archive=true` optionally stores the result under the same analysis UUID, with an optional existing `mission_id`. History uses UTC archival timestamps. Original media, filenames and filesystem paths are unavailable from the archive. Check history before retrying an ambiguous write. Repeated successful archival requests can create separate UUIDs.
 
-`summary.kind` and the embedded `result.kind` both use `image_classification` or `video_frame_classification`. `summary.is_simulated` is false. Keep genuine CPU classification separate from fictional SIM outputs. ImageNet scores describe whole images or sampled frames. Specialized environmental labels, boxes and masks are outside the current contract.
+`summary.kind` and the embedded `result.kind` both use `image_classification` or `video_frame_classification`. `summary.is_simulated` is false. Keep genuine CPU classification separate from fictional SIM outputs. ImageNet scores describe whole images or sampled frames. Experimental visible-water masks use the separate transient routes above.
 
 The additive [background job API](BACKGROUND_ANALYSIS_API.md) returns 202 and a process-local job ID after bounded upload. Poll status and the [progressive frame cursor](BACKGROUND_ANALYSIS_API.md#progressive-video-samples), request cancellation explicitly, and retrieve the existing result shape after completion. Keep job IDs separate from durable analysis IDs. Seek the local uploaded video by a selected sample's source-relative seconds. Mark intervals with no sampled evidence, and keep terminal partial evidence visibly incomplete. Video totals remain unknown while active.
 

@@ -272,4 +272,3 @@ def draw_simulation(fetch, *, online):
         archived_history(fetch, mission_id, registry["persistence"])
 
     live()
-

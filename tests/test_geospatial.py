@@ -347,7 +347,8 @@ def test_draw_interactive_map_binds_editable_polygon_and_clears():
             [MagicMock(), MagicMock()],  # centroid/bbox
         ]
         # Simulate Clear Polygon button clicked on col2
-        mock_st.button.side_effect = [True, False]
+        mock_st.button.side_effect = lambda label, **kwargs: label == "Clear Polygon"
+        mock_st.form_submit_button.return_value = False
         mc.draw_interactive_map(center=[17.4126, 78.3977], zoom=14)
 
         map_js = streamlit_folium._get_map_string(captured["fig"])

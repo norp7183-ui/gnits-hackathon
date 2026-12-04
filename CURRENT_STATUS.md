@@ -1,16 +1,18 @@
 # Current Status — AURORA UAV Intelligence Platform
 
+On 5 December 2026 the owner reported receipt of `reviewer-C-completed.csv`. Its local path is pending. Three-reviewer comparison and human adjudication remain open. The owner also reported a consolidated `PROJECT_GUARDIAN_Complete_Stitch_Frontend.zip` with 13 screen designs and HTML exports. It is a design prototype. Veda is developing the primary frontend independently, and Fatah will test when private staging is available.
+
 The [system integration milestone](SYSTEM_INTEGRATION.md) connects the reference dashboard to current workspace counts, authored playback, incidents, safety and saved histories. It adds an offline polygon editor and manual mission links for archived environmental classification. The owner reports that the previous water overlay, opacity, timestamp selection and playback checks passed. Replacement-client acceptance and Phase 8E.2B remain open.
 
 The [advanced environmental AI milestone](ADVANCED_ENVIRONMENTAL_AI.md) adds adjustable visible-water overlays for stills and sampled prerecorded UAV video. The CPU runtime remains the application default. Smoke is an offline laboratory experiment. Grouped independent evaluation, pilot adjudication and replacement-client verification remain open.
 
-The corrected [offline Reviewer C package](AI_DRONE_PILOT.md#reviewer-c-package-repair) is ready for handoff. The independent review and dataset qualification remain open. Reviewer C’s pending submission does not block separately approved development milestones.
+The corrected [offline Reviewer C package](AI_DRONE_PILOT.md#reviewer-c-package-repair) was delivered. Comparison, adjudication and dataset qualification remain open. Separately approved development can continue.
 
 The owner accepted the experimental environmental AI milestone on 4 December 2026 using the isolated launcher. All reported image, sampled UAV video, playback, workspace and archival checks passed. Independent model accuracy qualification and Phase 8E.2B remain open. [Owner acceptance record](ENVIRONMENTAL_MODEL_QUALIFICATION.md#owner-reported-manual-acceptance--4-december-2026)
 
 [Experimental visible-water masks](ENVIRONMENTAL_MODEL_QUALIFICATION.md) now run on local JPEG/PNG inputs and sampled prerecorded UAV footage. SqueezeNet remains the default for generic image and video classification. Twelve independently annotated CAID pairs were acquired for feasibility. Capture-group coverage and specialized accuracy qualification remain open alongside the separate Phase 8E.2B gate.
 
-The [modular environmental media milestone](ENVIRONMENTAL_AI_MILESTONE.md) adds model discovery, sampled video summaries, elapsed job progress and a local offline demonstration. SqueezeNet is the operational generic baseline. Separate owner checks for the model catalog and sampled video summary views remain open, along with replacement-client verification. Phase 8E.2B still awaits Reviewer C and qualified independent data.
+The [modular environmental media milestone](ENVIRONMENTAL_AI_MILESTONE.md) adds model discovery, sampled video summaries, elapsed job progress and a local offline demonstration. SqueezeNet is the operational generic baseline. Separate owner checks for the model catalog and sampled video summary views remain open, along with replacement-client verification. Phase 8E.2B still requires three-reviewer adjudication and qualified independent data.
 
 The media-workspace bug-fixing milestone is closed. The owner reported all 10 manual checks passed after `640bb86`. The [owner acceptance record](UNATTENDED_DEVELOPMENT.md#owner-reported-manual-acceptance) is separate from the earlier automated and browser evidence. Opening the dashboard URL manually worked when the browser did not open automatically. Phase 8E.2B remains open pending Reviewer C’s submission and dataset qualification.
 

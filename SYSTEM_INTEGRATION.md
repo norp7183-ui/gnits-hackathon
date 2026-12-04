@@ -2,6 +2,10 @@
 
 Starting checkpoint `361cdac482ab61100995860b8b64bd1df391ab5b` matched live GitHub main and the clean local checkout. The starting regression baseline was 192 passing tests. The authorized milestone uses civilian prerecorded media and fictional, manually selected UAV and region associations.
 
+Recovery on 5 December found a clean `main` at `050ddbcbdd58cf7b8385f3449803404315b07b0c`, matched against live GitHub. That automatic checkpoint preserved the implementation and initial browser harness evidence. The recovery reviewed FastAPI's generated OpenAPI, which exposed 63 paths, and checked 15 representative current operations against the documented integration routes. The owner reported receipt of Reviewer C's CSV. The comparison still requires its private path. Veda's primary frontend and the alternative 13-screen Stitch prototype remain separate from the reference client.
+
+The recovered Chrome checkpoint confirmed the dashboard, SQLite health, invalid and valid offline polygons, draft retention, saved mission geography, distinct fleet records, manual assignments, and both fictional region bindings. A second Chrome run verified that the SQLite backup restored those records, then exercised speed, start, pause, scripted link interruption, acknowledgement, explicit safety start, resume, the authored restoration outcome and a scripted visit. The first resolution assertion read the prior state before the widget action reached the API. Treat this attempt as partial browser evidence. Retain the existing Chrome and Edge environmental evidence separately. [Earlier genuine environmental evidence](ADVANCED_ENVIRONMENTAL_AI.md)
+
 ## Completion register
 
 | Area | Starting finding | Correction and evidence |
