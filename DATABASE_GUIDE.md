@@ -20,16 +20,16 @@ The persistent default is `DATA_STORE=sqlite`. If an older local `.env` explicit
 
 | Record | Storage and relationships |
 | --- | --- |
-| Missions and saved geography | Mission ID with validated GeoJSON in the typed mission payload. Unattached map drafts remain frontend state. |
-| Mission-create retries | Idempotency key, original request and original response record commit with the mission. Repeating a key with changed content returns 409. |
+| Missions and saved geography | Mission ID, validated GeoJSON and recorded planning events in the typed mission payload. Unattached map drafts remain frontend state. Older records can have an empty event history. |
+| Mission-create retries | Idempotency key, original request and original response record commit with the mission. Reusing a key with changed content or after the original mission was deleted returns 409. |
 | Virtual UAVs and active assignments | UAV UUID and unique normalized name. Active assignment references a mission and a UAV. Each UAV can have one active assignment. |
 | Fictional coverage | One saved board per mission. Region links reference matching mission, UAV and assignment IDs. Authored scenario configuration is stored with the board. |
 | Saved playback configuration | One per mission, with session UUID, layout, speed and participant UUIDs linked to their matching regions and assignments. |
 | Run and assignment history | Run archives keyed by session UUID and epoch. They include the last committed summary, incident records and transitions, and fictional safety records and their events. Historical assignment events preserve their original identifiers. |
 
-The backend reloads durable records at startup. Valid saved sessions keep their UUID and configuration but enter a new epoch at zero elapsed time with status `ready`. Start requires an explicit operator action. Older running or paused epochs are marked interrupted using the last recorded summary. No offline time or new incidents, observations, or synthetic samples are inferred. Archived records show the last committed statuses, including any unfinished demonstrations.
+The backend reloads durable records at startup. Valid saved sessions keep their UUID and configuration and enter a new epoch at zero elapsed time with status `ready`. Start requires an explicit operator action. Older running or paused epochs and their unfinished safety demonstrations are marked interrupted at the last committed playhead. Offline time is excluded from the clock.
 
-Monotonic clocks, playback events and movement samples, animation state, and active frontend drafts stay temporary. Playback reads write only when they materialize durable incident, safety or lifecycle changes. The archive is readable through `GET /api/simulation/archive?session_id=<uuid>`. The mission registry's existing `persistence` field now reports `sqlite` in persistent mode. Keep IDs and API models unchanged when adding storage. Future AI analysis can add versioned storage behind backend services with separate references for uploaded media.
+Monotonic clocks, movement frames, animation state, and active frontend drafts stay temporary. Playback reads write when they materialize durable events, including region visits and incident, safety, or lifecycle changes. Committed playback events accompany the run summary. Read a session archive through `GET /api/simulation/archive?session_id=<uuid>`, or discover saved runs through `GET /api/simulation/archive/missions/{mission_id}`, including after the active session is removed. The mission registry reports `sqlite` in persistent mode. Future AI analysis can add versioned storage behind backend services with separate references for uploaded media.
 
 ## Transactions, deletion and reset
 

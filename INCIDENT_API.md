@@ -1,6 +1,6 @@
 # Phase 7A fictional incident API
 
-Use the same backend URL and OpenAPI schema described in the [frontend API integration guide](SIMULATION_API.md). All incident records and events carry `[SIM]`. Incidents do not change telemetry samples, battery values, the mission lifecycle, UAV records, assignments, or coverage.
+Use the same backend URL and OpenAPI schema described in the [frontend API integration guide](SIMULATION_API.md). All incident records and events carry `[SIM]`. Open incidents project fictional warning flags for the current playback frame while authored numeric telemetry and planning records keep their own lifecycle. A scripted event already represented by an unresolved incident with the same category and target is consumed once without creating a second record.
 
 All paths below are relative to `/api/simulation/{session_id}/incidents`.
 

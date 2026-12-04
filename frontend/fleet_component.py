@@ -75,6 +75,7 @@ def draw_virtual_fleet(fetch_api):
             _save(fetch_api, "POST", f"{FLEET_PATH}/uavs", "Virtual UAV added.", {"display_name": name})
 
     st.subheader("Virtual UAV records [SIM]")
+    st.caption("Registry availability governs manual assignments. View authored link, battery warnings, and sensor states in UAV Simulation.")
     if not records:
         st.info("No virtual UAVs yet. Configure the fleet size or add a virtual UAV.")
         render_assignment_history(snapshot)

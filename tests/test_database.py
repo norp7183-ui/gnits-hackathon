@@ -58,10 +58,13 @@ def test_durable_mission_retry_update_and_delete(tmp_path):
     assert client.put(uri, json={"name": "Updated fictional name"}).status_code == 200
     restarted = TestClient(create_app(database_path=path))
     assert restarted.get(uri).json()["name"] == "Updated fictional name"
+    assert [event["event"] for event in restarted.get(uri).json()["history"]] == ["created", "edited"]
     assert restarted.post("/api/missions", headers=headers, json=MISSION).json() == original
     assert restarted.post("/api/missions", headers=headers, json={**MISSION, "name": "Other"}).status_code == 409
     assert restarted.delete(uri).status_code == 200
-    assert TestClient(create_app(database_path=path)).get(uri).status_code == 404
+    final = TestClient(create_app(database_path=path))
+    assert final.get(uri).status_code == 404
+    assert final.post("/api/missions", headers=headers, json=MISSION).status_code == 409
     isolated = TestClient(create_app(database_path=tmp_path / "other.db"))
     assert isolated.get("/api/missions").json()["count"] == 0
 
@@ -130,9 +133,36 @@ def test_foreign_keys_rollback_and_database_unavailable(tmp_path):
     assert client.get(f"/api/simulation/{session}").status_code == 200
     assert client.get(f"/api/coverage/{mission}").json()["summary"]["associated"] == 1
     path.rename(tmp_path / "unavailable.db")
+    assert client.get("/api/health").json()["database"] == "sqlite_unavailable"
     assert client.post("/api/missions", json=MISSION).status_code == 503
     assert client.get("/api/missions").json()["count"] == 1
     assert not path.exists()
+
+
+def test_mission_archive_preserves_interrupted_walkthrough_and_playback_events(tmp_path):
+    path = tmp_path / "interrupted-safety.db"
+    app = create_app(database_path=path)
+    clock = [100.0]
+    app.state.simulation.now = lambda: clock[0]
+    client = TestClient(app)
+    mission, uav, assignment, session = prepare(client)
+    base = f"/api/simulation/{session}"
+    assert client.post(base + "/controls", json={"action": "start"}).status_code == 200
+    incident = client.post(base + "/incidents", json={"epoch": 0, "category": "equipment_fault", "uav_id": uav}).json()
+    safety = {"epoch": 0, "incident_id": incident["incident_id"], "preset_id": "equipment_maintenance"}
+    assert client.post(base + "/safety", json=safety).status_code == 201
+    assert client.get(base + "/telemetry").json()["uavs"][0]["maintenance_required"] is True
+
+    restarted = TestClient(create_app(database_path=path))
+    uri = f"/api/simulation/archive/missions/{mission}"
+    saved = restarted.get(uri).json()[0]
+    assert saved["disposition"] == "interrupted"
+    assert saved["demonstrations"][0]["ended"]["kind"] == "interrupted"
+    assert any(event["kind"] == "started" for event in saved["playback_events"])
+    assert restarted.get(base).json()["epoch"] == 1
+    assert restarted.delete(f"/api/coordination/assignments/{uav}", params={"assignment_id": assignment}).status_code == 204
+    assert restarted.get(base).status_code == 404
+    assert restarted.get(uri).json() == [saved]
 
 
 def test_backup_restore_and_stale_writer(tmp_path):

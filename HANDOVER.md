@@ -1,5 +1,7 @@
 # 🔄 Project Handover — Single Source of Truth
 
+Start with the [integrated reference walkthrough](SYSTEM_INTEGRATION.md#owner-walkthrough) and the updated [frontend contract](FRONTEND_INTEGRATION.md#integrated-planning-and-fictional-playback). Keep a separate local SQLite database for rehearsals. Use the mission-scoped simulation archive to recover saved epochs after a reset, restart, or assignment removal. The owner separately accepted the water overlay controls and preview. Keep the replacement frontend, independent AI accuracy, Phase 8E.2B and final recording gates open.
+
 Use the [advanced environmental AI record](ADVANCED_ENVIRONMENTAL_AI.md) for the offline demonstration, controlled performance results and the smoke licensing and evaluation gates. Give Veda the [optional preview contract](FRONTEND_INTEGRATION.md#experimental-water-masks). Keep the private smoke and GPU artifacts out of the production configuration. Owner acceptance of the overlay and replacement-client verification are pending. Phase 8E.2B stays open.
 
 Send only `AURORA_Reviewer_C_Package_FIXED.zip` for the independent review. Keep the original ZIP, the private owner ID map and prior submissions in the ignored review directory. The reviewer should choose **Extract All** and open `Reviewer-C.html` from the extracted folder. The pending review gates pilot adjudication and qualification. Separately approved development can continue. [Repair and CSV mapping](AI_DRONE_PILOT.md#reviewer-c-package-repair)
@@ -72,7 +74,7 @@ The [full audit](PROJECT_FULL_AUDIT_2026-12-03.md) adds diagnostics, the 30-ID r
 | **Mission Management** | Modular domain models, lifecycle service & REST/UI adapters (`src/mission/`, `frontend/mission_component.py`) | Active (Phase 5) |
 | **Maps** | Leaflet.js + OpenStreetMap + Leaflet.Draw | Active (Phase 4) |
 | **Computer Vision** | SqueezeNet 1.1 ONNX with CPU ONNX Runtime | Phase 8A feasibility verified. Image and video integration are planned. |
-| **Database** | FastAPI process memory is authoritative for missions. Restart clears mission records and retry keys. | Active |
+| **Database** | SQLite is the default workspace. Memory mode is available for disposable runs. An existing playback configuration starts a new ready epoch after restart. | Active |
 
 ---
 

@@ -5,6 +5,10 @@
 
 ---
 
+## [2026-12-04] — Integrated Mission Workspace and Fictional Simulation
+
+- Connected authoritative workspace health and activity, mission lifecycle history, the offline polygon editor, shared-clock fictional playback and safety, restart-aware archives, and optional mission-linked classification. Recorded owner acceptance of the earlier water overlay controls. [System integration](SYSTEM_INTEGRATION.md)
+
 ## [2026-12-04] — Advanced Environmental AI and Water Overlay Performance
 
 - Added adjustable overlays on bounded, source-aligned previews for experimental still and sampled-video water results. Tuned the CPU session and compared mask hashes across thread settings. Recorded smoke feasibility research and a separate DirectML trial. [Milestone evidence](ADVANCED_ENVIRONMENTAL_AI.md)

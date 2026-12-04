@@ -211,6 +211,8 @@ class MissionManager:
                 original_payload, original_mission = self._create_requests[idempotency_key]
                 if payload != original_payload:
                     raise MissionCreateConflictError("Idempotency key was already used with different mission data.")
+                if self.store.get(original_mission.mission_id) is None:
+                    raise MissionCreateConflictError("The mission originally created by this request was deleted.")
                 return original_mission.model_copy(deep=True)
 
             mission = self._create_mission(payload)

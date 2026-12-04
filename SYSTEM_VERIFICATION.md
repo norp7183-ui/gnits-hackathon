@@ -1,5 +1,7 @@
 # Parallel system verification and integration readiness
 
+The [later system integration report](SYSTEM_INTEGRATION.md) records the current reference client's actual mission, coverage, playback, safety, persistence and environmental media evidence. Legacy simulation view limitations below describe this older run.
+
 See the later [advanced environmental verification](ADVANCED_ENVIRONMENTAL_AI.md) for aligned water overlays, controlled CPU and GPU measurements, the isolated browser rehearsal and the separate engineering-only smoke probe.
 
 The owner accepted the experimental environmental AI workflow on 4 December 2026 using the documented isolated launcher. The [qualification record](ENVIRONMENTAL_MODEL_QUALIFICATION.md#owner-reported-manual-acceptance--4-december-2026) lists the accepted workflows and owner-observed measurements separately from the automated browser evidence. Independent model accuracy qualification and Phase 8E.2B remain open.

@@ -1,5 +1,7 @@
 # Full audit findings register
 
+The [current system integration register](SYSTEM_INTEGRATION.md#completion-register) records the replacement of the legacy simulator display, authoritative overview, incident deduplication, archive recovery and remaining acceptance gates.
+
 The [advanced environmental evidence](ADVANCED_ENVIRONMENTAL_AI.md) records the later water overlay and engineering feasibility checks. Independent event-level accuracy and replacement-client acceptance remain open under the existing gates.
 
 Severity applies to the current authorized baseline. P0 is critical, P1 is high, P2 is medium, and P3 is low. No P0 was observed in the checks performed. Scope is the authorized local application and its public source checkpoint.

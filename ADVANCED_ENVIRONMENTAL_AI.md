@@ -1,5 +1,7 @@
 # Advanced environmental AI and performance optimization
 
+The owner subsequently reported that overlay rendering, opacity adjustment, timestamp selection and video preview passed after checkpoint `361cdac`. These are owner-reported observations. [System integration acceptance record](SYSTEM_INTEGRATION.md)
+
 Starting checkpoint `51f7af6dbe73c9e2196e0c39a3daf39b59055853`. The starting checkout and live GitHub main matched. Work used prerecorded civilian environmental media and kept the owner's existing backend and database isolated. The independent Phase 8E.2B review and accuracy qualification remain open.
 
 ## Candidate qualification

@@ -44,6 +44,7 @@ def telemetry(snapshot, board):
         for region in board["regions"] if region["region_id"] in regions
     ], tracks=snapshot["movement"]["tracks"])
     st.caption("[SIM] Dots and trails show authored diagram positions. Visited regions count equally in scripted progress.")
+    st.caption("Battery percentages are authored samples. Battery warnings and link changes follow the fictional incident ledger.")
     st.dataframe([
         {"Virtual UAV": names.get(row["uav_id"], row["uav_id"]), "Region": row["region_id"],
          "Sample (s)": row["elapsed_seconds"], "Battery": f"{row['battery_percent']}%",
@@ -86,7 +87,7 @@ def incident_controls(fetch, path, state, names, records):
     def label(key):
         row = incident_ids[key]
         target = names.get(row["uav_id"], row["uav_id"]) if row["uav_id"] else "Session"
-        return f"{title(row['category'])} · {target} · {title(row['status'])} · {row['occurrence']['elapsed_seconds']:.2f} s"
+        return f"{title(row['category'])} · {target} · {row['occurrence']['elapsed_seconds']:.2f} s"
 
     if incident_ids:
         st.dataframe([
@@ -102,6 +103,8 @@ def incident_controls(fetch, path, state, names, records):
     selected = remembered_selectbox("Incident to review", list(incident_ids), key=f"sim_incident_{key}", format_func=label)
     incident = incident_ids.get(selected)
     if incident:
+        st.caption(f"[SIM] {label(selected)} · {title(incident['severity'])} · {title(incident['status'])} · "
+                   f"{incident['occurrence']['timestamp']}")
         incident_path = f"{path}/incidents/{selected}"
         for col, action, required in zip(st.columns(2), ("acknowledge", "resolve"), ("active", "acknowledged"), strict=True):
             if col.button(f"{title(action)} incident", disabled=incident["status"] != required, key=f"sim_{action}_{selected}"):
@@ -233,7 +236,9 @@ def draw_simulation(fetch, *, online):
 
     path = f"{SIM}/{sessions[0]['session_id']}"
 
-    @st.fragment(run_every=1)
+    polling = sessions[0]["status"] == "running"
+
+    @st.fragment(run_every=1 if polling else None)
     def live():
         st.button("Refresh playback")
         snapshot, error = fetch(path + "/snapshot")
@@ -243,6 +248,8 @@ def draw_simulation(fetch, *, online):
                 st.rerun()
             return
         state = snapshot["state"]
+        if polling and state["status"] != "running":
+            st.rerun()
         names = telemetry(snapshot, board)
         playback_controls(fetch, path, state)
         st.subheader("Fictional incidents and safety [SIM]")

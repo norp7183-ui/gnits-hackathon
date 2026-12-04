@@ -2,6 +2,28 @@
 
 Use `GET /openapi.json` and `/docs` from the running FastAPI backend. Configure the client API base URL explicitly, for example `http://127.0.0.1:8000`. The Streamlit launcher uses `API_BASE_URL` for server-side calls. Keep it as a fallback until the replacement is independently verified.
 
+## Integrated planning and fictional playback
+
+| Capability | Request and response |
+| --- | --- |
+| System | `GET /api/health` returns connection metadata and `database` (`sqlite_ready`, `sqlite_unavailable`, or `in_memory`). `GET /api/overview` returns current planning, fleet, fictional playback, warning and recent activity summaries. A null `playback_mean_battery` means no running or paused samples. Show model availability from the catalog independently. |
+| Mission registry | `GET /api/missions?status=Draft&priority=Medium&q=River` returns `{count,persistence,missions}`. Omit any filter. `POST /api/missions` accepts the example below and an optional UUID `Idempotency-Key`. The 201 response includes an opaque `mission_id`, UTC timestamps, readiness, allowed transitions and `history`. `GET` and `PUT /api/missions/{mission_id}` read or edit. `POST …/status` accepts `{"status":"Ready"}`. `DELETE` returns `{"deleted":true,"mission_id":"…"}`. Confirm deletion and refresh dependent state. |
+| Geography | A mission create/edit accepts a GeoJSON Polygon or Feature in `search_area`, using longitude, latitude pairs; the backend supplies computed `search_area_summary`. `PUT` with `{"clear_search_area":true}` detaches the saved copy. The map's unsubmitted draft is local to the frontend. Partial edits preserve the saved area unless an explicit change is sent. |
+| Virtual fleet | `GET /api/fleet` returns counts and records. `POST /api/fleet/uavs` accepts `{"display_name":"SIM Cedar One"}`, returning 201 with a UUID. `GET`, `PATCH` and `DELETE /api/fleet/uavs/{uav_id}` read, rename or remove. `PUT /api/fleet/size` accepts `target_size` and the exact `remove_ids` when reducing. |
+| Associations | `GET /api/coordination` returns the fleet, eligible missions, assignments, examples and assignment history. `POST /api/coordination/assignments` accepts `mission_id`, `uav_id` and optional `example`. Remove with `DELETE /api/coordination/assignments/{uav_id}?assignment_id=…`. Refresh the current assignment ID before confirming removal. |
+| Fictional board | `GET /api/coverage/scenarios` previews predefined boards. `GET /api/coverage/{mission_id}` returns regions, bindings, eligible UAVs, board writability and counts. `PUT …/regions/{region_id}` accepts `{"uav_id":"…"}` or null. `POST …/scenario` accepts `scenario_id` and ordered `uav_ids`. `PUT …/layout` resets the board to `square` or `polygon`. These counters describe the predefined board. Live playback uses its own visit counter. |
+| Shared clock | `POST /api/simulation` accepts `mission_id`, one to four explicitly selected `uav_ids` and optional speed. `GET /api/simulation?mission_id=…` discovers a session. Render `GET …/snapshot` as a unit for the current epoch. `POST …/controls` accepts `{"action":"pause"}` and other server-allowed actions. `PUT …/speed` accepts `{"speed":0.5}`. SQLite restores the configuration in a ready epoch at zero. |
+| Incidents and safety | `GET …/incidents` returns counts and records with occurrence, acknowledgement and resolution. `POST …/incidents` accepts current `epoch`, category, optional participant UUID and optional `request_id` for retries. Acknowledge and resolve separately. Preview `GET …/incidents/{incident_id}/safety`; after confirmation, `POST …/safety` with `epoch`, `incident_id` and `preset_id`. See [incident](INCIDENT_API.md) and [safety](SAFETY_API.md) details. |
+| Durable playback history | `GET /api/simulation/archive?session_id=…` retrieves a known session history. `GET /api/simulation/archive/missions/{mission_id}?limit=10` discovers recent saved epochs. Records include late or interrupted outcomes, incidents, visits and available playback events. Old archives may lack playback events. |
+
+```json
+{"name":"River classroom","mission_type":"Aerial Mapping","description":"Fictional walkthrough","objective":"Review sample geometry","search_area":{"type":"Polygon","coordinates":[[[78.40,17.40],[78.42,17.40],[78.43,17.42],[78.40,17.40]]]}}
+```
+
+Planning statuses are `Draft`, `Planned`, `Ready`, `In Progress`, `Completed` and `Cancelled`. Use `allowed_transitions` and readiness requirements from the selected record. Playback statuses are `ready`, `running`, `paused`, `stopped` and `finished`. Use `allowed_actions` and confirm reset. Incident statuses are `active`, `acknowledged`, and `resolved`. Safety episodes can be `running`, `completed`, or `interrupted`. Keep IDs, epoch and planning status separate. Show all playback and safety values as `[SIM]`.
+
+Use 404 for missing records, 409 for state conflicts, 422 for malformed requests, and 400 where mission rules or its semantic validation reject a request. On 503 or transport failure show the unavailable status, disable writes for affected views and preserve unsent drafts. On reconnect, rediscover sessions and confirm an uncertain write through the current record and its ID or idempotency key. Never project fictional diagram coordinates onto geographic footage or polygons.
+
 ## Model discovery and video summaries
 
 ### Experimental water masks
@@ -64,6 +86,6 @@ Example optional-model response is HTTP 503 with `{"detail":{"code":"model_missi
 
 ## Remaining client integration
 
-The [Streamlit media workspace](MEDIA_WORKSPACE.md) is a reference client for uploads, status/cancellation, progressive video samples, timestamp review and archive history. The UAV Simulation fallback still uses legacy display endpoints and lacks the modern playback, incident and safety controls. Legacy `GET /api/video/status` reports stub readiness. Use the model endpoint and classifier routes above for actual media integration.
+The [Streamlit media workspace](MEDIA_WORKSPACE.md) and [reference system walkthrough](SYSTEM_INTEGRATION.md#owner-walkthrough) demonstrate the current endpoints. Legacy `GET /api/video/status`, `GET /api/drones`, and `GET /api/mission/status` remain compatibility payloads. Use the catalog, overview and session endpoints for current data.
 
 Confirm the new client's local command, port and environment convention with its owner. Then verify media submission and archive views, scripted simulation and incident/safety controls, offline/retry and restart behavior before replacement. [Simulation API](SIMULATION_API.md) · [Incident API](INCIDENT_API.md) · [Safety API](SAFETY_API.md) · [SQLite guide](DATABASE_GUIDE.md)

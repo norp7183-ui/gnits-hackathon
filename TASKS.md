@@ -1,5 +1,9 @@
 # Task Tracker — AURORA UAV Intelligence Platform
 
+- [x] Connect the reference dashboard to workspace health, planning counts, shared-clock fictional playback, safety and incident history. Add offline polygon entry and optional mission links for archived classification. [System integration report](SYSTEM_INTEGRATION.md)
+- [x] Record owner-reported acceptance of water overlays, opacity, time selection and preview after checkpoint `361cdac`.
+- [ ] Rehearse the integrated reference flow with the owner and verify Veda's independent frontend against the current API. Obtain separate approval before the final recording. Keep independent model accuracy and Phase 8E.2B open.
+
 - [x] Add adjustable, source-aligned experimental water overlays and a reproducible CPU performance benchmark. [Advanced environmental milestone](ADVANCED_ENVIRONMENTAL_AI.md)
 - [ ] Rehearse the overlay with the owner and replacement frontend. Qualify independent fire and smoke events and hard negatives. Resolve smoke artifact integration licensing and weigh broader vegetation and land-cover models before exposing additional inference in the dashboard.
 

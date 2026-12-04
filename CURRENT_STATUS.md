@@ -1,5 +1,7 @@
 # Current Status — AURORA UAV Intelligence Platform
 
+The [system integration milestone](SYSTEM_INTEGRATION.md) connects the reference dashboard to current workspace counts, authored playback, incidents, safety and saved histories. It adds an offline polygon editor and manual mission links for archived environmental classification. The owner reports that the previous water overlay, opacity, timestamp selection and playback checks passed. Replacement-client acceptance and Phase 8E.2B remain open.
+
 The [advanced environmental AI milestone](ADVANCED_ENVIRONMENTAL_AI.md) adds adjustable visible-water overlays for stills and sampled prerecorded UAV video. The CPU runtime remains the application default. Smoke is an offline laboratory experiment. Grouped independent evaluation, pilot adjudication and replacement-client verification remain open.
 
 The corrected [offline Reviewer C package](AI_DRONE_PILOT.md#reviewer-c-package-repair) is ready for handoff. The independent review and dataset qualification remain open. Reviewer C’s pending submission does not block separately approved development milestones.

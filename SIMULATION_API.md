@@ -20,7 +20,7 @@ Set the frontend's API base URL to the FastAPI address using its runtime or buil
 
 Use `/openapi.json` for request and response models, enum values and documented status codes. Preserve server identifiers as opaque values and retain timezone information in timestamps. Keep geographic GeoJSON coordinate order `[longitude, latitude]` separate from fictional playback `[x, y]`. Display simulation events separately from mission planning status. Treat FastAPI's `detail` as a string for domain errors or an array for request validation errors. Handle 204 responses without parsing a body. Distinguish empty collections from unavailable or failed requests.
 
-For mission creation, send a UUID in the `Idempotency-Key` header. Retry the same submission with the same key and payload after an uncertain result. An incompatible payload with a reused key returns 409. The mission, fleet, assignment, coverage, and playback stores require a shared backend process and are cleared on restart. See the [dependency audit](ARCHITECTURE.md#frontend-independence) for geospatial preview and draft handling.
+For mission creation, send a UUID in the `Idempotency-Key` header. Retry an uncertain submission with the same key and payload. A different payload or deletion of the original mission returns 409. A SQLite workspace retains records, associations, boards, and playback configurations. Memory mode clears them on restart. See the [dependency audit](ARCHITECTURE.md#frontend-independence) for geospatial preview and draft handling.
 
 Document any change to paths, models, identifiers, timestamps, or error semantics in this guide and OpenAPI. Keep current consumers compatible or provide a versioned transition. Verify new client behavior against the same backend with Streamlit still available.
 
@@ -43,6 +43,7 @@ Document any change to paths, models, identifiers, timestamps, or error semantic
 | `GET /api/simulation/{session_id}/coverage` | — | 200 and region flags, visited and remaining counts, and percentage |
 | `GET /api/simulation/{session_id}/history` | — | 200 and chronological events, capped at 128 |
 | `GET /api/simulation/{session_id}/snapshot` | — | 200 and `state`, `telemetry`, `movement`, `coverage`, and `history` evaluated at one playhead instant |
+| `GET /api/simulation/archive/missions/{mission_id}?limit=10` | Limit 1–50. Available in SQLite mode. | 200 and most recent archived epochs for that mission. Archived events are accessible after the active session is removed. |
 | `DELETE /api/simulation/{session_id}` | Existing session UUID. Stop running or paused playback first. | 204 |
 
 Use `allowed_actions` from the server. A ready session may start or reset. Running sessions may pause or stop. Paused sessions may resume, stop, or reset. Stopped and finished sessions must reset before another Start. Ask for explicit operator confirmation before Reset because it clears the run's previous history and visits. Reset retains the session, participants, and chosen speed, increments `epoch`, and returns to the initial sample.
@@ -84,16 +85,18 @@ This example is a fictional sample at four simulated seconds.
 
 The timestamp is the configured UTC origin plus simulated elapsed time. A telemetry sample's timestamp is the sample boundary, so it may be earlier than `clock.timestamp`. Altitude, speed, and battery are fixed demo values. Positions are local diagram coordinates. Visited percentage counts board regions equally. Playback coverage has its own state and leaves the Phase 6C board, geographic area, and mission planning lifecycle unchanged.
 
+Telemetry rows include fictional `communication` (`available`, `interrupted`, or `restored`), optional `battery_warning` (`low` or `critical`), and boolean flags `position_uncertain`, `sensor_unavailable`, `maintenance_required` and `system_fault`. These are projections of incidents and completed authored walkthroughs as of the frame clock. The numeric battery value remains the authored sample.
+
 Lifecycle and scripted activity events use the same simulated clock. The combination of `epoch` and event `sequence` identifies a playback event within the session. A finished playback stays at its final sample, while a paused or stopped playback holds its last playhead. Event types are enumerated in OpenAPI, including `activity_changed` and `region_visited`. Phase 7A adds an `incidents` summary to the snapshot. Existing playback and history fields retain their contracts. See the [incident API guide](INCIDENT_API.md) for details and browser verification.
 
 ## Errors and cleanup
 
-- **404** means a mission, UAV, or session reference is missing. Removing or unassigning a participating UAV, or cancelling, completing, or deleting its mission, discards the session and its history.
+- **404** means a mission, UAV, or live session reference is missing. Removing or unassigning a participating UAV, or cancelling, completing, or deleting its mission, discards the live session. SQLite preserves its recorded history.
 - **409** means the current state prevents an operation. Examples include duplicate participants, missing region bindings, illegal lifecycle actions, a duplicate session for a mission, and deletion during running or paused playback. If a board edit moves or clears a participating binding or changes its layout, the next direct session request reports 409 and discards that session. Listing hides invalidated sessions.
 - **422** means the request shape or value is invalid. Examples include an unknown action, malformed UUID, extra fields, and a speed outside the supported range.
 - **Backend unreachable:** mark the last display stale and disable write controls. On reconnect, rediscover the session through the mission query. In SQLite mode a restored configuration is ready at zero elapsed time in a new epoch. Older durable histories are available through the archive API. In memory mode a restart discards records.
 
-One FastAPI process owns the active clock. The existing mission, coordination, fleet, and coverage routes continue to supply their existing views. See the [database guide](DATABASE_GUIDE.md) for restart and archive behavior. The frontend teammate owns integration and browser verification.
+One FastAPI process owns the active clock. The reference dashboard consumes these routes. See the [database guide](DATABASE_GUIDE.md) for restart and archive behavior and the [system integration report](SYSTEM_INTEGRATION.md) for reference-client verification. The replacement client still needs its own acceptance run.
 
 ## Pending browser verification
 

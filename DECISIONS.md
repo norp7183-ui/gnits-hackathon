@@ -1,5 +1,7 @@
 # Decisions Log — GNITS Hackathon Project
 
+**December 4 reference system integration.** Use one backend clock and existing coordination lock for authored simulation snapshots and the workspace overview. Preserve real GeoJSON measurements, planning state, fictional board counters and playback visits as separate contracts. Persist planning events and playback summaries in existing SQLite payloads, with empty defaults for older records. Model observations remain independent of fictional safety behavior. [Integration rationale](SYSTEM_INTEGRATION.md)
+
 **December 4 environmental inference and overlays.** Retain the pinned SkyWater FP32 graph and the shared cancellation and sampling path. Use two CPU inference threads with idle spinning disabled, based on matched Blackfoot mask hashes and worker timings. Add a transient, optional preview derived from the already-decoded sample for client-side composition. Keep the AGPL smoke graph in a private feasibility lab until combined-project licensing and grouped evaluation are resolved. Keep experimental GPU packages outside the regular runtime. [Decision evidence](ADVANCED_ENVIRONMENTAL_AI.md)
 
 **December 4 sampled video masks.** Reuse the decoder and source timestamps. Publish mask rows via the existing progressive cursor under their own provenance. Limit each video to eight masks with a 512-pixel maximum side. Keep these non-georeferenced, transient observations in the local experimental workflow. [Evidence](ENVIRONMENTAL_MODEL_QUALIFICATION.md)

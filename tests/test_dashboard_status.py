@@ -32,29 +32,29 @@ def test_fallback_dashboard_describes_actual_backend_capabilities(monkeypatch):
     assert all("Temporary in-memory state" not in item.value for item in view.caption)
 
 
-def test_simulation_dashboard_distinguishes_unavailable_from_reported_idle(monkeypatch):
+def test_dashboard_distinguishes_unavailable_from_empty_workspace(monkeypatch):
     api = TestClient(create_app())
-    status_unavailable = True
+    overview_unavailable = True
 
     def respond(method, url, *, json, timeout):
-        if status_unavailable and url.endswith("/api/mission/status"):
+        if overview_unavailable and url.endswith("/api/overview"):
             response = requests.Response()
             response.status_code = 503
-            response._content = b'{"detail":"Mission status unavailable"}'
+            response._content = b'{"detail":"Overview temporarily unavailable"}'
             return response
         return api.request(method, url, json=json)
 
     monkeypatch.setattr(requests, "request", respond)
     view = AppTest.from_file("../frontend/app.py", default_timeout=12).run()
-    view.sidebar.radio[0].set_value("UAV Simulation").run()
     assert not view.exception
     metrics = {item.label: item.value for item in view.metric}
-    assert metrics["[SIM] Mission State"] == "Unavailable"
-    assert metrics["[SIM] Area Coverage"] == "Unavailable"
-    assert any("Mission status unavailable" in item.value for item in view.warning)
+    assert "Mission records" not in metrics
+    assert "Virtual UAVs" not in metrics
+    assert any("Overview temporarily unavailable" in item.value for item in view.warning)
 
-    status_unavailable = False
+    overview_unavailable = False
     view.run()
     metrics = {item.label: item.value for item in view.metric}
-    assert metrics["[SIM] Mission State"] == "IDLE"
-    assert metrics["[SIM] Area Coverage"] == "0.0%"
+    assert metrics["Mission records"] == "0"
+    assert metrics["Virtual UAVs"] == "0"
+    assert any("No running or paused playback samples" in item.value for item in view.caption)

@@ -89,6 +89,30 @@ def test_incident_validation_retries_and_lifecycle(demo):
     assert all(event["label"] == "[SIM]" for event in history)
 
 
+def test_overview_and_telemetry_agree_after_script_and_manual_warning_overlap(demo):
+    client, tick, mid, uav_a, uav_b, _ = demo
+    path = configure(client, mid, uav_a, uav_b)
+    control(client, path, "start")
+    payload = {"epoch": 0, "category": "communication_interruption", "uav_id": uav_a}
+    warning = client.post(path + "/incidents", json=payload).json()
+    tick[0] += 2
+    counts = client.get(path + "/incidents").json()
+    assert counts["counts"]["total"] == 1
+    assert counts["incidents"][0]["incident_id"] == warning["incident_id"]
+    overview = client.get("/api/overview").json()
+    assert overview["missions_by_status"]["Draft"] == 1
+    assert overview["assigned_uavs"] == 2 and overview["virtual_uavs"] == 3
+    assert overview["active_incidents"] == overview["unresolved_warnings"] == 1
+    assert overview["communication"] == {"available": 1, "interrupted": 1, "restored": 0}
+    demo_start = client.post(path + "/safety", json={"epoch": 0, "incident_id": warning["incident_id"],
+                                                    "preset_id": "communication_restoration"})
+    assert demo_start.status_code == 201
+    tick[0] += 1.5
+    sample = client.get(path + "/snapshot").json()["telemetry"]["uavs"][0]
+    assert sample["uav_id"] == uav_a and sample["communication"] == "restored"
+    assert client.get("/api/overview").json()["communication"]["restored"] == 1
+
+
 def test_scripted_incidents_share_clock_and_are_replayed_once(demo):
     client, tick, mid, uav_a, _, _ = demo
     path = configure(client, mid, uav_a)

@@ -20,11 +20,9 @@ A software-only UAV mission planning and geospatial intelligence project. The lo
 ### What is available today?
 
 - **Operator verified:** Geospatial core, mission management, Phase 6A virtual fleet configuration, and Phase 6B fictional coordination. The primary operator also verified polygon vertex editing.
-- **Implemented and awaiting operator verification:** Phase 6C fictional coverage diagrams, manual associations, and predefined scenario previews.
-- **Backend implemented:** Fictional playback, motion samples, telemetry, visits, and history. Frontend integration and browser verification are pending. See `SIMULATION_API.md`.
-- **Phase 7A backend:** Fictional incident injection, scripted incidents, acknowledgement, resolution, and history. Playback and incident frontend integration and browser verification remain pending.
-- **Backend implemented:** Local SqueezeNet image and sampled video classification with optional SQLite history. The model uses generic ImageNet labels. See the [frontend integration handoff](FRONTEND_INTEGRATION.md) for the existing contracts.
-- **Planned:** Integrated movement rendering, specialized environmental recognition, and unified browser workflows. See [TASKS.md](TASKS.md) and the [project audit](PROJECT_FULL_AUDIT_2026-12-03.md).
+- **Fictional demonstrations:** Manual associations, predefined coverage boards, shared-clock playback, scripted movement and visits, incident lifecycle, and operator-initiated safety walkthroughs are available in the reference dashboard. [System integration report](SYSTEM_INTEGRATION.md)
+- **Environmental media:** SqueezeNet image and sampled-video classification, opt-in SQLite history, and experimental SkyWater image and video overlays run locally. The generic classifier uses ImageNet labels. [Frontend integration handoff](FRONTEND_INTEGRATION.md)
+- **Pending:** Replacement frontend acceptance, independent environmental accuracy qualification, Phase 8E.2B adjudication, and the final demonstration recording. [Task tracker](TASKS.md)
 
 ### Target applications
 
@@ -88,6 +86,8 @@ python -m venv .venv
 ```
 
 > See [`SETUP.md`](SETUP.md) for detailed environment setup.
+
+Use the [isolated demonstration walkthrough](SYSTEM_INTEGRATION.md#owner-walkthrough) to rehearse mission creation, authored playback, safety, and local environmental media with a separate database.
 
 ---
 

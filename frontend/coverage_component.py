@@ -1,7 +1,8 @@
 """Presentation and operator controls for fictional coverage boards."""
 
-import streamlit as st
 from urllib.parse import urlencode
+
+import streamlit as st
 
 from frontend.map_component import draw_coverage_diagram, draw_coverage_map
 from frontend.selection import distinct_labels, remembered_selectbox
@@ -91,8 +92,11 @@ def draw_coverage(fetch_api):
         st.error(error)
         st.caption("Coverage controls are unavailable until the backend reconnects.")
         return
-    st.caption("Boards persist in SQLite mode." if registry["persistence"] == "sqlite"
-               else "In-memory boards clear on backend restart.")
+    persistence = registry.get("persistence")
+    if persistence == "sqlite":
+        st.caption("Boards persist in SQLite mode.")
+    elif persistence == "in-memory":
+        st.caption("In-memory boards clear on backend restart.")
     missions = {mission["mission_id"]: mission["name"] for mission in registry["missions"]}
     if not missions:
         st.info("Create a mission in Mission Management to open a fictional coverage board.")
