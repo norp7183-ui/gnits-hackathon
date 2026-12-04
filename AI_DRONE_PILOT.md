@@ -134,3 +134,7 @@ Estonia decoded as 1920×1080 WebM VP9, duration 52.586 seconds, with 1,576 fram
 ### Storage investigation
 
 Entry free space was 41,493,667,840 bytes. Inspected project-owned directories without deletion. The project venv is 410,654,586 bytes, matching the earlier 410.65 MB inventory. The Phase 8C tree is 86,122,750 bytes, matching 86.12 MB. The Phase 8A tree is 130,686,901 bytes against the earlier 125.73 MB, a roughly 4.96 MB difference. Logs are about 0.12 MB and the pytest cache about 0.015 MB. The new review package occupies 74,075 bytes, for cumulative persistent pilot storage of 212,921,820 bytes including the original manifest and worksheet. These totals cannot explain the prior multi-gigabyte drive-wide changes. The cause remains unresolved. The 20 GB reserve remains available.
+
+## Three-reviewer adjudication
+
+Open the private `data/processed/drone-pilot-review/three-reviewer-adjudication.html` on the owner checkout. It covers the 11 disputed originals and shows all three independent labels, confidence values and notes with the applicable guide. Its draft and CSV exports start without owner decisions. Record a rationale for a resolved label, uncertainty or exclusion. Keep all exports in private storage. The five unanimous samples still require qualification checks before accepting dataset partitions. Phase 8E.2B remains open.

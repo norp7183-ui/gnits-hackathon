@@ -239,3 +239,5 @@ Project Guardian verifies the live branch, retries unpublished commits from a cl
 3. Do not implement a database or real UAV connectivity without explicit phase instructions.
 4. Never commit `.env`, secrets, or force-push history.
 5. Update `HANDOVER.md`, `CURRENT_STATUS.md`, `TASKS.md`, and `CHANGELOG.md` after milestones, then run `.\scripts\backup.ps1 -Message "<milestone>"`.
+
+The sanctioned public backup branch starts from main with the inspected source only. The original import remains preserved in a private local worktree. The 02:12 IST scheduled Guardian run returned result 0, and separately running Guardian in the backup worktree verified `afefc3f020bc6cc78cd5e4dab6cdb542ad57ea3d` against its live branch.

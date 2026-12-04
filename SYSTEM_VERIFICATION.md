@@ -41,3 +41,11 @@ The legacy simulation display lacks session playback controls, and incident, saf
 The task-owned test directories used about 403 MB at one inventory reading, mostly disposable browser profiles. Before final cleanup, 14 isolated SQLite files occupied 1,769,512 bytes. Removed all nine task-owned fixture directories after checking their absolute paths. At that reading the drive had 57,635,143,680 bytes free. Git exclusions cover raw media, review packages, SQLite files and backups. Both private reviewer exports, the pilot manifest and the Reviewer C ZIP still matched their recorded hashes. The separate dataset and academic workspaces were preserved.
 
 Phase 8E.2B still awaits Reviewer C's independent CSV. Phase 8E.3 requires separate approval. The next independent work, if needed, is a client integration smoke test against the contracts after the frontend owner supplies its local run settings. Preserve the current fallback and collect operator evidence before switching clients.
+
+## Independent backup-client evidence
+
+The complete maintained suite with genuine media enabled passed 194 tests with one existing Starlette TestClient deprecation warning. The separate Stitch import suite passed two tests. Chrome exercised live controls across 13 screens with isolated SQLite and locally staged models and media. The clean publication branch was retested after external preview images were removed. Actual launcher checks passed for same-port rejection, occupied-port rejection, health, static serving and orderly shutdown of both owned services.
+
+The backend review found the archive contract already handles explicit mission linkage and omitted mission linkage. The private browser assertion now checks one record of each kind instead of expecting both records to be linked. No backend source change was required.
+
+The Streamlit reference browser recheck completed playback, safety, outage, genuine image and video classifications, mission lifecycle cleanup and the post-restart linked/unlinked assertions. The earlier full fallback attempt timed out waiting for the experimental water-mask caption. Stitch mask and opacity verification passed independently. Neither a harness timeout nor successful inference qualifies mask accuracy.

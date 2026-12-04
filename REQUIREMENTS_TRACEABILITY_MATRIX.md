@@ -34,3 +34,11 @@ Audit snapshot for the 30 approved IDs in the [master requirements](MASTER_REQUI
 | AUR-28 Durable operator observation review | No production observation review service or direct tests. | Planned | P review revisions, conflict and retention semantics. Dataset adjudication is separate. |
 | AUR-29 Mission-linked archive and unified workspace | `src/analysis_history.py`, `src/api/routes_analysis_history.py`. `test_analysis_history.py`. | Partially implemented | The reference media workspace offers explicit mission selection when archiving classification and shows its mission link in archive detail. Wider evidence views and replacement acceptance remain. |
 | AUR-30 Independent drone image and video acceptance | Provisional cohort in pilot inventories. `test_drone_pilot_preparation.py` tests grouping and duplicate checks. | Blocked | D no accepted independent partitions, zero adjudicated labels and insufficient video ground truth. Separate 8E.3 approval required after readiness. |
+
+## Independent integration review — 5 December 2026
+
+- **Implemented and verified** — AUR-09 and AUR-11 at their previously accepted scope. The Stitch client also exercises shared geography, fleet and association APIs.
+- **Implemented with boundaries or partial verification** — AUR-02, AUR-03, AUR-05, AUR-06, AUR-08, AUR-10, AUR-12 through AUR-16, AUR-18 through AUR-21, AUR-25 and AUR-29. Shared service regression is green. Dedicated workflows, exports, external deployment, independent dataset evidence and complete client acceptance remain as itemized above.
+- **Experimental** — AUR-23. Genuine SkyWater sample masks and adjustable overlays ran in Stitch. No independent accuracy claim follows from this verification.
+- **Planned, blocked or requires clarification** — AUR-01, AUR-07, AUR-17, AUR-22, AUR-24, AUR-26 through AUR-28 and AUR-30. Required evidence and dependencies remain in the individual rows.
+- **Deferred and unsupported scope** — AUR-04 remains deferred. Physical flight control, real-world surveillance, targeting and autonomous patrol or operational coordination are unsupported. Current fleet and incident demonstrations are fictional.
