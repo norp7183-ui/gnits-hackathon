@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+:root {
+  --aurora-bg-void: #050507;
+  --aurora-bg-elevated: #0a0b0e;
+  --aurora-bg-surface: #121419;
+  --aurora-border-hairline: rgba(255, 255, 255, 0.085);
+  --aurora-border-active: rgba(255, 255, 255, 0.24);
+
+  --aurora-text-primary: #f2f3f5;
+  --aurora-text-secondary: #a1a7b3;
+  --aurora-text-muted: #6f7682;
+
+  --aurora-accent-blue: #3894ff;
+  --aurora-accent-blue-soft: rgba(255, 255, 255, 0.06);
+  --aurora-status-online: #3894ff;
+  --aurora-status-offline: #ff5768;
+  --aurora-status-pending: #a1a7b3;
+
+  --aurora-font-sans: var(--font-space-grotesk), -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, sans-serif;
+  --aurora-font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular,
+    Menlo, Monaco, Consolas, monospace;
+
+  --aurora-glass-bg: rgba(13, 14, 19, 0.72);
+  --aurora-glass-bg-active: rgba(24, 26, 34, 0.78);
+  --aurora-glass-border: rgba(255, 255, 255, 0.13);
+  --aurora-glass-border-active: rgba(255, 255, 255, 0.28);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--aurora-bg-void);
+  color: var(--aurora-text-primary);
+  font-family: var(--aurora-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+
+::selection {
+  background: var(--aurora-accent-blue-soft);
+  color: var(--aurora-text-primary);
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--aurora-accent-blue);
+  outline-offset: 2px;
+}
+
+@keyframes aurora-workspace-fade {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.aurora-workspace-enter {
+  animation: aurora-workspace-fade 380ms 90ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.aurora-glass {
+  background-color: var(--aurora-glass-bg);
+  backdrop-filter: blur(14px) saturate(110%);
+  -webkit-backdrop-filter: blur(14px) saturate(110%);
+  border-color: var(--aurora-glass-border);
+  box-shadow:
+    0 10px 26px -8px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.aurora-glass-active {
+  background-color: var(--aurora-glass-bg-active);
+  backdrop-filter: blur(14px) saturate(115%);
+  -webkit-backdrop-filter: blur(14px) saturate(115%);
+  border-color: var(--aurora-glass-border-active);
+  box-shadow:
+    0 12px 30px -6px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.085);
+}
+
+.aurora-reduced-motion *,
+.aurora-reduced-motion *::before,
+.aurora-reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+.aurora-mono {
+  font-family: var(--aurora-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.aurora-num {
+  font-variant-numeric: tabular-nums;
+}
+
+html.aurora-custom-cursor,
+html.aurora-custom-cursor * {
+  cursor: none !important;
+}
+
+.aurora-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.aurora-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.aurora-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+}
+.aurora-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 148, 255, 0.45);
+}
+
+/* Restrained dark styling for OpenStreetMap tiles inside Atlas */
+.aurora-leaflet-map .leaflet-tile-pane {
+  filter: grayscale(100%) invert(94%) contrast(1.08) brightness(0.76);
+}
+.aurora-leaflet-map .leaflet-control-attribution {
+  background: rgba(6, 8, 13, 0.82) !important;
+  color: #a7b3c5 !important;
+  font-size: 10px !important;
+}
+.aurora-leaflet-map .leaflet-control-attribution a {
+  color: #3894ff !important;
+}
+.aurora-leaflet-map .leaflet-bar a {
+  background-color: #0b0e14 !important;
+  color: #f3f6fa !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
