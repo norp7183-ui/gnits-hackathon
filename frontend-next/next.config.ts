@@ -8,6 +8,9 @@ const apiOrigin = (
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  experimental: {
+    middlewareClientMaxBodySize: 100 * 1024 * 1024,
+  },
   transpilePackages: ["three", "@react-three/fiber", "@react-three/drei"],
   async rewrites() {
     return [
