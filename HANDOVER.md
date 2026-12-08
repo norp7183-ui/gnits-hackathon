@@ -1,5 +1,9 @@
 # 🔄 Project Handover — Single Source of Truth
 
+## GUARDIAN GIS backend extension
+
+The GIS backend extension is implemented locally. Use the [frontend API handover](GIS_EXTENSION_API.md) for Veda's integration, including captured examples and the SQLite v4 upgrade and rollback requirements. Owner review is pending.
+
 ## Independent integration checkpoint — 5 December 2026
 
 Resume from the [backup frontend guide](BACKUP_FRONTEND_GUIDE.md), [browser interaction register](FRONTEND_INTERACTION_MATRIX.md) and [release checklist](RELEASE_CHECKLIST.md). The private adjudication workspace under the ignored reviewer directory covers all 11 disputed items with no final decisions recorded.

@@ -1,5 +1,9 @@
 # Local frontend integration readiness
 
+## GUARDIAN GIS backend extension
+
+Use the [GIS extension API](GIS_EXTENSION_API.md) for environmental review polygons, fictional tasks and configuration proposals. Start by reading the mission boundary revision, then integrate the task registry and proposal review flow.
+
 ## Independent integration checkpoint — 5 December 2026
 
 Use the [backup client runbook](BACKUP_FRONTEND_GUIDE.md) and [interaction register](FRONTEND_INTERACTION_MATRIX.md). Frontend clients share existing backend records and contracts.

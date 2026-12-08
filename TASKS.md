@@ -1,5 +1,9 @@
 # Task Tracker — AURORA UAV Intelligence Platform
 
+## GUARDIAN GIS backend extension
+
+Backend implementation and the [API handover](GIS_EXTENSION_API.md) are ready for owner review. Frontend integration and deployment remain pending.
+
 ## Independent integration checkpoint — 5 December 2026
 
 Continue control-level backup acceptance and keep private adjudication, Phase 8E.2B and independent model accuracy open. Prepare private staging only against the [readiness gates](DEPLOYMENT_READINESS.md).

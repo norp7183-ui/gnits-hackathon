@@ -51,6 +51,49 @@ MIGRATIONS = (
         "CREATE INDEX analysis_history_order ON analysis_history(recorded_at DESC, id DESC)",
         "CREATE INDEX analysis_history_mission ON analysis_history(mission_id, recorded_at DESC, id DESC)",
     ),
+    (
+        """CREATE TABLE mission_boundary_revisions (
+            mission_id TEXT PRIMARY KEY NOT NULL REFERENCES missions(id) ON DELETE CASCADE,
+            revision INTEGER NOT NULL CHECK(revision > 0))""",
+        """CREATE TABLE environmental_review_areas (
+            id TEXT PRIMARY KEY NOT NULL, mission_id TEXT NOT NULL REFERENCES missions(id) ON DELETE CASCADE,
+            name TEXT NOT NULL, notes TEXT, geometry_json TEXT NOT NULL,
+            boundary_revision INTEGER NOT NULL CHECK(boundary_revision > 0),
+            revision INTEGER NOT NULL CHECK(revision > 0), created_at TEXT NOT NULL, updated_at TEXT NOT NULL)""",
+        """CREATE TABLE fictional_configuration_proposals (
+            id TEXT PRIMARY KEY NOT NULL, mission_id TEXT NOT NULL REFERENCES missions(id) ON DELETE CASCADE,
+            preset_id TEXT NOT NULL, preset_version INTEGER NOT NULL CHECK(preset_version > 0),
+            status TEXT NOT NULL CHECK(status IN ('draft','reviewed','approved','abandoned')),
+            items_json TEXT NOT NULL, revision INTEGER NOT NULL CHECK(revision > 0),
+            created_at TEXT NOT NULL, updated_at TEXT NOT NULL, reviewed_at TEXT, approved_at TEXT,
+            approved_from_revision INTEGER, approval_result_json TEXT, UNIQUE(id, mission_id))""",
+        """CREATE TABLE fictional_tasks (
+            id TEXT PRIMARY KEY NOT NULL, mission_id TEXT NOT NULL REFERENCES missions(id) ON DELETE CASCADE,
+            title TEXT NOT NULL, description TEXT, status TEXT NOT NULL CHECK(status IN ('draft','ready','completed','cancelled')),
+            revision INTEGER NOT NULL CHECK(revision > 0), created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+            source_proposal_id TEXT, UNIQUE(id, mission_id),
+            FOREIGN KEY(source_proposal_id, mission_id) REFERENCES fictional_configuration_proposals(id, mission_id))""",
+        """CREATE TABLE fictional_task_associations (
+            task_id TEXT NOT NULL, mission_id TEXT NOT NULL, assignment_id TEXT NOT NULL,
+            uav_id TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(task_id, uav_id),
+            FOREIGN KEY(task_id, mission_id) REFERENCES fictional_tasks(id, mission_id) ON DELETE CASCADE,
+            FOREIGN KEY(assignment_id, mission_id, uav_id) REFERENCES assignments(id, mission_id, uav_id) ON DELETE CASCADE)""",
+        """CREATE TABLE gis_extension_revisions (
+            resource_type TEXT NOT NULL CHECK(resource_type IN ('area','task','proposal')),
+            resource_id TEXT NOT NULL, mission_id TEXT NOT NULL REFERENCES missions(id) ON DELETE CASCADE,
+            revision INTEGER NOT NULL CHECK(revision > 0), operation TEXT NOT NULL,
+            recorded_at TEXT NOT NULL, snapshot_json TEXT NOT NULL, PRIMARY KEY(resource_type, resource_id, revision))""",
+        """CREATE TABLE gis_extension_create_receipts (
+            mission_id TEXT NOT NULL REFERENCES missions(id) ON DELETE CASCADE, operation TEXT NOT NULL,
+            request_key TEXT NOT NULL, request_hash TEXT NOT NULL, response_json TEXT NOT NULL,
+            created_at TEXT NOT NULL, PRIMARY KEY(mission_id, operation, request_key))""",
+        "CREATE INDEX review_areas_order ON environmental_review_areas(mission_id, created_at, id)",
+        "CREATE INDEX fictional_tasks_order ON fictional_tasks(mission_id, created_at, id)",
+        "CREATE INDEX fictional_tasks_source ON fictional_tasks(source_proposal_id, mission_id)",
+        "CREATE INDEX fictional_proposals_order ON fictional_configuration_proposals(mission_id, created_at, id)",
+        "CREATE INDEX fictional_associations_assignment ON fictional_task_associations(assignment_id, mission_id, uav_id)",
+        "CREATE INDEX gis_revisions_mission ON gis_extension_revisions(mission_id)",
+    ),
 )
 
 KEYS = {

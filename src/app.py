@@ -20,6 +20,7 @@ from src.mission.service import MissionManager, default_mission_manager
 from src.api.routes_coordination import router as coordination_router
 from src.api.routes_coverage import register_coverage_routes
 from src.api.routes_mission import missions_router, router as mission_router
+from src.api.routes_gis_extension import router as gis_extension_router
 from src.api.routes_drones import router as drones_router
 from src.api.routes_fleet import register_fleet
 from src.api.routes_video import router as video_router
@@ -111,6 +112,7 @@ def create_app(mission_manager: MissionManager | None = None, *, database_path: 
     app.include_router(mission_router)
     app.include_router(overview_router)
     app.include_router(missions_router)
+    app.include_router(gis_extension_router)
     app.include_router(drones_router)
     register_fleet(app)
     app.state.missions = mission_manager if mission_manager is not None else MissionManager()

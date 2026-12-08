@@ -1,5 +1,9 @@
 # AURORA local database
 
+## GUARDIAN GIS backend extension
+
+Migration 4 adds the [GIS extension tables](GIS_EXTENSION_API.md) through the normal SQLite initialization transaction. Restoring an older backend requires its matching pre-v4 database backup. Use disposable database paths during independent frontend integration.
+
 Migration 3 adds opt-in image and video result history. The archive holds typed snapshots and source hashes. Media remains temporary. See the [analysis history API](ANALYSIS_HISTORY_API.md).
 
 Phase 7C uses Python's bundled SQLite driver and ordered SQL migrations. This adds no dependencies and keeps laptop use offline and at zero cost. SQLAlchemy and Alembic remain candidates for a PostgreSQL adapter. Frontends continue to use FastAPI.

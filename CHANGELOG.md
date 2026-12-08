@@ -1,5 +1,9 @@
 # Changelog — GNITS Hackathon Project
 
+## GUARDIAN GIS backend extension
+
+Added the mission-scoped [GIS extension API](GIS_EXTENSION_API.md), additive SQLite migration 4, and revisioned fictional task and proposal workflows.
+
 ## Independent integration checkpoint — 5 December 2026
 
 The Stitch backup now connects mission, geography, fleet, coverage, playback, safety and incident screens to existing APIs. Added the isolated launcher and verification and staging guides.

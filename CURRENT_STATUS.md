@@ -1,5 +1,11 @@
 # Current Status — AURORA UAV Intelligence Platform
 
+## GUARDIAN GIS backend extension
+
+The GIS extension adds independent review polygons, fictional task records and explicit configuration approval. [API contract and scope](GIS_EXTENSION_API.md)
+
+Verification used disposable SQLite databases. All 83 targeted tests passed. The full regression run passed 202 tests and skipped the two opt-in real-model image and video checks. Owner review and frontend integration are pending.
+
 ## Independent integration checkpoint — 5 December 2026
 
 The Stitch backup now uses existing APIs across all 13 canonical screens. Chrome covered local persistence, outage recovery, genuine inference, cancellation and experimental masks. See the [interaction register](FRONTEND_INTERACTION_MATRIX.md) for verified controls and gaps.

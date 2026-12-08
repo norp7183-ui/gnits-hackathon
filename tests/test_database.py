@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from src.app import create_app
+from src import database as database_module
 from src.database import MIGRATIONS, DatabaseError, SQLiteWorkspace, backup_database
 
 MISSION = {
@@ -31,21 +32,40 @@ def prepare(client):
     return mission, uav, assignment, response.json()["session_id"]
 
 
-def test_initialization_and_migration(tmp_path):
-    path = tmp_path / "version-one.db"
-    with closing(sqlite3.connect(path)) as connection, connection:
-        for statement in MIGRATIONS[0]:
-            connection.execute(statement)
-        connection.execute("PRAGMA user_version=1")
+@pytest.mark.parametrize("legacy_version", [0, 1, 2, 3])
+def test_initialization_and_migration(tmp_path, legacy_version):
+    path = tmp_path / "migration.db"
+    if legacy_version:
+        with closing(sqlite3.connect(path)) as connection, connection:
+            for migration in MIGRATIONS[:legacy_version]:
+                for statement in migration:
+                    connection.execute(statement)
+            connection.execute("INSERT INTO missions VALUES ('legacy-mission','{}')")
+            connection.execute(f"PRAGMA user_version={legacy_version}")
     database = SQLiteWorkspace(path)
     with database.transaction(write=False) as connection:
         assert connection.execute("PRAGMA user_version").fetchone()[0] == len(MIGRATIONS)
         assert connection.execute("SELECT count(*) FROM run_history").fetchone()[0] == 0
         assert connection.execute("PRAGMA foreign_keys").fetchone()[0] == 1
+        assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
+        if legacy_version:
+            assert connection.execute("SELECT payload FROM missions WHERE id='legacy-mission'").fetchone()[0] == "{}"
     with database.transaction() as connection:
         connection.execute("PRAGMA user_version=999")
     with pytest.raises(DatabaseError, match="newer"):
         SQLiteWorkspace(path)
+
+
+def test_v4_migration_rolls_back_ddl_and_version(tmp_path, monkeypatch):
+    path = tmp_path / "migration-failure.db"
+    monkeypatch.setattr(database_module, "MIGRATIONS", MIGRATIONS[:3])
+    legacy = SQLiteWorkspace(path)
+    monkeypatch.setattr(database_module, "MIGRATIONS", (*MIGRATIONS[:3], (*MIGRATIONS[3], "INVALID SQL")))
+    with pytest.raises(DatabaseError):
+        SQLiteWorkspace(path)
+    with legacy.transaction(write=False) as db:
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert not db.execute("SELECT 1 FROM sqlite_master WHERE name='fictional_tasks'").fetchone()
 
 
 def test_durable_mission_retry_update_and_delete(tmp_path):

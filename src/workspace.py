@@ -14,6 +14,7 @@ from src.coordination import Assignment, AssignmentEvent
 from src.coverage import LAYOUTS, CoverageAssociation, CoverageBoard, CoverageScenario, Layout
 from src.database import KEYS, DatabaseError, SQLiteWorkspace
 from src.fleet import VirtualUAV
+from src.gis_extension import store as gis_store
 from src.incidents import Incident, IncidentEvent
 from src.mission.models import Mission, MissionCreate
 from src.safety import SafetyDemonstration, SafetyLedger
@@ -229,10 +230,12 @@ class Workspace:
                                  (after.fleet_counter, self.revision))
             if changed.rowcount != 1:
                 raise DatabaseError("The workspace was opened by another backend. Restart with one backend per database.")
+            released_tasks = gis_store.affected_tasks(db, old_rows["assignments"].keys() - new_rows["assignments"].keys())
             for table in reversed(KEYS):
                 self.database.update(db, table, old_rows[table], new_rows[table])
             for table in KEYS:
                 self.database.upsert(db, table, old_rows[table], new_rows[table])
+            gis_store.reconcile(db, before.missions, after.missions, released_tasks)
             self.database.upsert(db, "run_history", {}, {
                 key: {"session_id": key[0], "epoch": key[1], "payload": run.model_dump_json()}
                 for key, run in self.pending.items()
