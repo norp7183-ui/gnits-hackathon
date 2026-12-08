@@ -36,10 +36,15 @@ if ($existing) {
 # ----------------------------------------------------------
 # Build the action — run PowerShell with the backup script
 # ----------------------------------------------------------
-$psExe = "powershell.exe"
+$launcherSource = Join-Path $PSScriptRoot 'GuardianTaskLauncher.cs'
+$launcher = Join-Path $ProjectRoot 'logs\GuardianTaskLauncher.exe'
+$compiler = Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+$null = New-Item -ItemType Directory -Force -Path (Split-Path $launcher)
+& $compiler /nologo /target:winexe "/out:$launcher" $launcherSource
+if ($LASTEXITCODE -ne 0) { throw 'Could not compile the windowless scheduled-task launcher.' }
 $args  = "-NonInteractive -NoProfile -ExecutionPolicy Bypass -File `"$ScriptPath`""
 
-$action  = New-ScheduledTaskAction -Execute $psExe -Argument $args -WorkingDirectory $ProjectRoot
+$action  = New-ScheduledTaskAction -Execute $launcher -Argument $args -WorkingDirectory $ProjectRoot
 $trigger = New-ScheduledTaskTrigger -RepetitionInterval (New-TimeSpan -Minutes 15) -Once -At (Get-Date)
 
 # Run as the current user, only when logged in
@@ -51,6 +56,7 @@ $settings = New-ScheduledTaskSettingsSet `
     -StartWhenAvailable `
     -DontStopIfGoingOnBatteries `
     -AllowStartIfOnBatteries
+$settings.Enabled = $false
 
 # ----------------------------------------------------------
 # Register the task
@@ -66,10 +72,10 @@ try {
         -Force | Out-Null
 
     Write-Host ""
-    Write-Host "SUCCESS! Scheduled task '$TaskName' created." -ForegroundColor Green
+    Write-Host "SUCCESS! Scheduled task '$TaskName' registered in the disabled state." -ForegroundColor Green
     Write-Host ""
     Write-Host "Details:" -ForegroundColor Cyan
-    Write-Host "  Runs every : 15 minutes (while you are logged in)" -ForegroundColor White
+    Write-Host "  Schedule   : 15 minutes (while you are logged in)" -ForegroundColor White
     Write-Host "  Script     : $ScriptPath" -ForegroundColor White
     Write-Host "  Log        : $LogPath" -ForegroundColor White
     Write-Host ""
