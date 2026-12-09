@@ -19,6 +19,7 @@ import {
 } from "@/lib/geo/geodesic";
 import { useAuroraStore } from "@/store/useAuroraStore";
 import { WorkspaceShell } from "../WorkspaceShell";
+import { MissionGisExtensionPanel } from "./MissionGisExtensionPanel";
 
 const MISSION_TYPES: readonly MissionType[] = [
   "Search & Rescue",
@@ -425,6 +426,10 @@ export function CommandWorkspace() {
     }
 
     upsertMissionRecord(res.data);
+    if (res.data.status === "Completed" || res.data.status === "Cancelled") {
+      void useAuroraStore.getState().fetchGisTasks(res.data.mission_id);
+      void useAuroraStore.getState().fetchGisProposals(res.data.mission_id);
+    }
     setMutationFeedback({
       kind: "ok",
       text: `${res.data.mission_id} status transitioned to ${res.data.status}.`,
@@ -436,6 +441,8 @@ export function CommandWorkspace() {
     if (deletingMission) return;
     setDeletingMission(true);
     setMutationFeedback(null);
+    // Cancel any pending GIS requests for this mission before deletion teardown
+    useAuroraStore.getState().cancelGisRequests(missionId);
 
     const res = await missionClient.deleteMission(missionId);
     setDeletingMission(false);
@@ -1410,6 +1417,8 @@ export function CommandWorkspace() {
             )}
           </div>
         </div>
+
+        <MissionGisExtensionPanel mission={selectedMission} />
       </div>
     </WorkspaceShell>
   );

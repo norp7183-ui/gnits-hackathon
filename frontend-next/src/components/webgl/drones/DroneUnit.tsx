@@ -148,6 +148,12 @@ export function DroneUnit({
     let ty = definition.activePos[1];
     let tz = definition.activePos[2];
 
+    if (swarmPhase === "initializing" || swarmPhase === "returning") {
+      tx = definition.activePos[0] * responsiveScale * 1.45;
+      ty = definition.activePos[1] + 0.95;
+      tz = definition.activePos[2] - 1.8;
+    }
+
     if (isInteractive && selectedDroneId !== null) {
       if (isSelected) {
         tx = isPortrait ? 0 : -0.68 * Math.min(1, responsiveScale + 0.08);

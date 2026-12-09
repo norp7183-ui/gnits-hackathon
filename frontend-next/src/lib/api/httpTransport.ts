@@ -11,6 +11,7 @@ import type {
   ApiResult,
   RequestOptions,
   StructuredErrorDetail,
+  StructuredErrorIssue,
   ValidationErrorItem,
 } from "./types";
 
@@ -98,12 +99,62 @@ export function parseRetryAfterHeader(
   return undefined;
 }
 
-function isStructuredDetail(value: unknown): value is StructuredErrorDetail {
-  return (
-    isPlainJsonRecord(value) &&
-    typeof value.code === "string" &&
-    typeof value.message === "string"
-  );
+function parseStructuredIssues(
+  raw: unknown
+): StructuredErrorIssue[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const parsed: StructuredErrorIssue[] = [];
+  for (const item of raw) {
+    if (
+      isPlainJsonRecord(item) &&
+      typeof item.field === "string" &&
+      typeof item.message === "string"
+    ) {
+      parsed.push({ field: item.field, message: item.message });
+    }
+  }
+  return parsed.length > 0 ? parsed : undefined;
+}
+
+function extractStructuredDetail(value: unknown): StructuredErrorDetail | null {
+  if (
+    !isPlainJsonRecord(value) ||
+    typeof value.code !== "string" ||
+    typeof value.message !== "string"
+  ) {
+    return null;
+  }
+
+  const structured: StructuredErrorDetail = {
+    code: value.code,
+    message: value.message,
+  };
+
+  if (
+    typeof value.current_revision === "number" &&
+    Number.isFinite(value.current_revision)
+  ) {
+    structured.current_revision = value.current_revision;
+  }
+  if (
+    typeof value.current_boundary_revision === "number" &&
+    Number.isFinite(value.current_boundary_revision)
+  ) {
+    structured.current_boundary_revision = value.current_boundary_revision;
+  }
+  if (typeof value.item_id === "string") {
+    structured.item_id = value.item_id;
+  }
+  if (typeof value.assignment_id === "string") {
+    structured.assignment_id = value.assignment_id;
+  }
+
+  const issues = parseStructuredIssues(value.issues);
+  if (issues) {
+    structured.issues = issues;
+  }
+
+  return structured;
 }
 
 function isValidationDetailArray(
@@ -127,18 +178,33 @@ function extractErrorDetails(
 ): {
   error: string;
   code?: string;
+  detail?: StructuredErrorDetail;
   validationErrors?: ValidationErrorItem[];
 } {
   if (isPlainJsonRecord(payload) && "detail" in payload) {
-    const detail = payload.detail;
-    if (typeof detail === "string" && detail.trim()) {
-      return { error: detail.trim() };
+    const rawDetail = payload.detail;
+    if (typeof rawDetail === "string" && rawDetail.trim()) {
+      return { error: rawDetail.trim() };
     }
-    if (isStructuredDetail(detail)) {
-      return { error: detail.message, code: detail.code };
+    const structured = extractStructuredDetail(rawDetail);
+    if (structured) {
+      let message = structured.message;
+      if (structured.issues && structured.issues.length > 0) {
+        const issueSummary = structured.issues
+          .map((issue) =>
+            issue.field ? `${issue.field}: ${issue.message}` : issue.message
+          )
+          .join("; ");
+        message = message ? `${message} (${issueSummary})` : issueSummary;
+      }
+      return {
+        error: message,
+        code: structured.code,
+        detail: structured,
+      };
     }
-    if (isValidationDetailArray(detail) && detail.length > 0) {
-      const formatted = detail
+    if (isValidationDetailArray(rawDetail) && rawDetail.length > 0) {
+      const formatted = rawDetail
         .map((item) => {
           const field = item.loc[item.loc.length - 1];
           return field !== undefined ? `${String(field)}: ${item.msg}` : item.msg;
@@ -147,7 +213,22 @@ function extractErrorDetails(
       return {
         error: formatted,
         code: "validation_error",
-        validationErrors: detail,
+        validationErrors: rawDetail,
+      };
+    }
+  }
+
+  if (isPlainJsonRecord(payload)) {
+    if (typeof payload.message === "string" && payload.message.trim()) {
+      return {
+        error: payload.message.trim(),
+        code: typeof payload.code === "string" ? payload.code : undefined,
+      };
+    }
+    if (typeof payload.error === "string" && payload.error.trim()) {
+      return {
+        error: payload.error.trim(),
+        code: typeof payload.code === "string" ? payload.code : undefined,
       };
     }
   }
@@ -313,6 +394,7 @@ export async function requestApi<T>(
         status: response.status,
         error: extracted.error,
         code: extracted.code,
+        detail: extracted.detail,
         validationErrors: extracted.validationErrors,
         retryAfterSeconds,
         latencyMs,

@@ -16,6 +16,10 @@ export { missionClient } from "./missionClient";
 export { fleetClient } from "./fleetClient";
 export { coordinationClient } from "./coordinationClient";
 export { coverageClient } from "./coverageClient";
+export {
+  gisExtensionClient,
+  isGisTombstoneSnapshot,
+} from "./gisExtensionClient";
 export { simulationClient } from "./simulationClient";
 export {
   mediaClient,

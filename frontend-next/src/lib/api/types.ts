@@ -13,9 +13,19 @@ export interface ValidationErrorItem {
   type?: string;
 }
 
+export interface StructuredErrorIssue {
+  field: string;
+  message: string;
+}
+
 export interface StructuredErrorDetail {
   code: string;
   message: string;
+  current_revision?: number | null;
+  current_boundary_revision?: number | null;
+  item_id?: string | null;
+  assignment_id?: string | null;
+  issues?: StructuredErrorIssue[] | null;
 }
 
 export interface ApiSuccess<T> {
@@ -31,6 +41,7 @@ export interface ApiFailure {
   error: string;
   status?: number;
   code?: string;
+  detail?: StructuredErrorDetail;
   validationErrors?: ValidationErrorItem[];
   retryAfterSeconds?: number;
   aborted?: boolean;
@@ -1092,4 +1103,186 @@ export interface AnalysisEntry {
 export interface AnalysisPage {
   items: AnalysisSummary[];
   next_offset: number | null;
+}
+
+// ---------------------------------------------------------------------------
+// GIS Extension Contracts (`/api/missions/{mission_id}/...`, `/api/fictional-configuration-presets`)
+// ---------------------------------------------------------------------------
+
+export type GisResourceType = "area" | "task" | "proposal";
+
+export type GisTaskStatus = "draft" | "ready" | "completed" | "cancelled";
+
+export type GisProposalStatus = "draft" | "reviewed" | "approved" | "abandoned";
+
+export type GisProposalTransitionStatus = "reviewed" | "abandoned";
+
+export type GisLonLatPair = [number, number];
+
+export interface GisPolygonGeometry {
+  type: "Polygon";
+  coordinates: GisLonLatPair[][];
+}
+
+export interface GisPaginationParams {
+  limit?: number;
+  cursor?: string | null;
+}
+
+export interface GisPage<T> {
+  items: T[];
+  next_cursor: string | null;
+}
+
+export interface GisRecordBase {
+  id: string;
+  mission_id: string;
+  revision: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface GisSimulationMeta {
+  is_simulated: true;
+  label: "[SIM]";
+}
+
+export interface GisMissionBoundaryRevision {
+  current_boundary_revision: number;
+}
+
+export interface GisReviewArea
+  extends GisRecordBase,
+    GisMissionBoundaryRevision {
+  name: string;
+  notes: string | null;
+  geometry: GisPolygonGeometry;
+  boundary_revision: number;
+  boundary_stale: boolean;
+}
+
+export interface GisReviewAreaCreatePayload {
+  name: string;
+  notes?: string | null;
+  geometry: GisPolygonGeometry;
+  expected_boundary_revision: number;
+}
+
+export interface GisReviewAreaPatchPayload {
+  expected_revision: number;
+  expected_boundary_revision: number;
+  name?: string;
+  notes?: string | null;
+  geometry?: GisPolygonGeometry;
+}
+
+export interface GisTaskSelection {
+  uav_id: string;
+  assignment_id: string;
+}
+
+export interface GisTaskAssociation extends GisTaskSelection {
+  created_at: string;
+}
+
+export interface GisTask extends GisRecordBase, GisSimulationMeta {
+  title: string;
+  description: string | null;
+  status: GisTaskStatus;
+  associations: GisTaskAssociation[];
+  source_proposal_id: string | null;
+}
+
+export interface GisTaskCreatePayload {
+  title: string;
+  description?: string | null;
+}
+
+export interface GisTaskPatchPayload {
+  expected_revision: number;
+  title?: string;
+  description?: string | null;
+}
+
+export interface GisTaskStatusPayload {
+  expected_revision: number;
+  status: GisTaskStatus;
+}
+
+export interface GisTaskAssociationPutPayload {
+  expected_revision: number;
+  assignment_id: string;
+}
+
+export interface GisPreset extends GisSimulationMeta {
+  id: string;
+  version: number;
+  title: string;
+  items: GisTaskCreatePayload[];
+}
+
+export interface GisPresetCatalog {
+  items: GisPreset[];
+}
+
+export interface GisProposalItem extends GisTaskCreatePayload {
+  item_id: string;
+  selections: GisTaskSelection[];
+}
+
+export interface GisProposal extends GisRecordBase, GisSimulationMeta {
+  preset_id: string;
+  preset_version: number;
+  status: GisProposalStatus;
+  items: GisProposalItem[];
+  reviewed_at: string | null;
+  approved_at: string | null;
+}
+
+export interface GisProposalCreatePayload {
+  preset_id: string;
+  preset_version: number;
+}
+
+export interface GisProposalPatchPayload {
+  expected_revision: number;
+  items: GisProposalItem[];
+}
+
+export interface GisProposalStatusPayload {
+  expected_revision: number;
+  status: GisProposalTransitionStatus;
+}
+
+export interface GisProposalApprovePayload {
+  expected_revision: number;
+  confirm: true;
+}
+
+export interface GisProposalApprovalResult extends GisSimulationMeta {
+  proposal_id: string;
+  mission_id: string;
+  approved_from_revision: number;
+  revision: number;
+  approved_at: string;
+  tasks: GisTask[];
+}
+
+export interface GisTombstoneSnapshot {
+  deleted: true;
+}
+
+export type GisRevisionSnapshot =
+  | GisReviewArea
+  | GisTask
+  | GisProposal
+  | GisTombstoneSnapshot;
+
+export interface GisRevisionEntry {
+  resource_type: GisResourceType;
+  resource_id: string;
+  revision: number;
+  operation: string;
+  recorded_at: string;
+  snapshot: GisRevisionSnapshot;
 }

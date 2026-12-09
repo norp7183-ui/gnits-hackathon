@@ -206,6 +206,13 @@ describe("Module B (Phase 4) — Mission-UAV Coordination & Atlas Integration", 
           });
         }
 
+        if (url === `/api/simulation?mission_id=${MISSION_ID}` && method === "GET") {
+          return new Response(JSON.stringify([]), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+
         if (url === `/api/coverage/${MISSION_ID}` && method === "GET") {
           const assignedSet = new Set(assignmentsDb.map((a) => a.uav_id));
           const board: CoverageSnapshot = {
@@ -302,10 +309,45 @@ describe("Module B (Phase 4) — Mission-UAV Coordination & Atlas Integration", 
 
     // Render AtlasWorkspace and switch to Coverage tab -> sees updated eligibility immediately
     render(<AtlasWorkspace />);
-    fireEvent.click(screen.getByRole("tab", { name: /Coverage scenarios & boards/i }));
+    fireEvent.click(screen.getByRole("tab", { name: /Coverage Plans/i }));
     await waitFor(() => {
       expect(screen.getByText(/Alpha-1 \(no mission association\)/i)).toBeTruthy();
       expect(screen.getByText(/Bravo-2 \(eligible\)/i)).toBeTruthy();
+    });
+
+    // Coverage board reset also refreshes simulation sessions for MISSION_ID
+    const prevFetch = globalThis.fetch;
+    const simRefreshUrls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url === `/api/coverage/${MISSION_ID}/layout` && init?.method === "PUT") {
+          return new Response(
+            JSON.stringify({
+              label: "[SIM]",
+              coordinate_space: "fictional diagram units",
+              mission_id: MISSION_ID,
+              writable: true,
+              layout: "polygon",
+              scenario: null,
+              regions: [],
+              uavs: [],
+              summary: { total: 0, associated: 0, unassociated: 0, participating_uavs: 0, visited: 0, remaining: 0, coverage_percent: 0 },
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } }
+          );
+        }
+        if (url.startsWith("/api/simulation")) {
+          simRefreshUrls.push(url);
+        }
+        return (prevFetch as typeof fetch)(input, init);
+      })
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset polygon" }));
+    await waitFor(() => {
+      expect(simRefreshUrls).toContain(`/api/simulation?mission_id=${MISSION_ID}`);
     });
   });
 

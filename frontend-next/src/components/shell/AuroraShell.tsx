@@ -1,20 +1,17 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import {
-  useEffect,
-  useRef,
-  type KeyboardEvent as ReactKeyboardEvent,
-} from "react";
+import { useEffect, useRef } from "react";
 import { HybridCursor } from "@/components/cursor/HybridCursor";
 import { AuroraWordmark } from "@/components/landing/AuroraWordmark";
-import { OverviewCommandCenter } from "@/components/shell/OverviewCommandCenter";
-import { WorkspaceHost } from "@/components/workspaces/WorkspaceHost";
 import {
-  DRONE_BY_ID,
-  DRONE_DEFINITIONS,
-  OVERVIEW_DESCRIPTION,
-} from "@/lib/drones/droneCatalog";
+  CommandStatusBar,
+  CommandStatusPanel,
+} from "@/components/shell/CommandStatusBar";
+import { OverviewCommandCenter } from "@/components/shell/OverviewCommandCenter";
+import { SidebarNav } from "@/components/shell/SidebarNav";
+import { WorkspaceHost } from "@/components/workspaces/WorkspaceHost";
+import { DRONE_BY_ID } from "@/lib/drones/droneCatalog";
 import { cursorState } from "@/lib/three/cursorState";
 import { detectWebGLCapability } from "@/lib/webgl/detectWebGL";
 import { useAuroraStore } from "@/store/useAuroraStore";
@@ -40,8 +37,9 @@ export function AuroraShell() {
 
   const swarmPhase = useAuroraStore((s) => s.swarmPhase);
   const wordmarkVisible = useAuroraStore((s) => s.wordmarkVisible);
-  const hoveredDroneId = useAuroraStore((s) => s.hoveredDroneId);
   const selectedDroneId = useAuroraStore((s) => s.selectedDroneId);
+  const commandStatusOpen = useAuroraStore((s) => s.commandStatusOpen);
+  const mobileNavOpen = useAuroraStore((s) => s.mobileNavOpen);
   const soundEnabled = useAuroraStore((s) => s.soundEnabled);
   const qualityTier = useAuroraStore((s) => s.qualityTier);
 
@@ -49,14 +47,13 @@ export function AuroraShell() {
   const setReducedMotion = useAuroraStore((s) => s.setReducedMotion);
   const checkBackendHealth = useAuroraStore((s) => s.checkBackendHealth);
   const beginInitialization = useAuroraStore((s) => s.beginInitialization);
-  const selectDrone = useAuroraStore((s) => s.selectDrone);
-  const returnToSwarm = useAuroraStore((s) => s.returnToSwarm);
-  const setHoveredDrone = useAuroraStore((s) => s.setHoveredDrone);
+  const setMobileNavOpen = useAuroraStore((s) => s.setMobileNavOpen);
   const setHoveredControl = useAuroraStore((s) => s.setHoveredControl);
   const toggleSound = useAuroraStore((s) => s.toggleSound);
   const refreshWorkspaceData = useAuroraStore((s) => s.refreshWorkspaceData);
+  const returnToSwarmIntro = useAuroraStore((s) => s.returnToSwarmIntro);
 
-  const navRef = useRef<HTMLElement>(null);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setWebGL(detectWebGLCapability());
@@ -109,30 +106,17 @@ export function AuroraShell() {
     void refreshWorkspaceData();
   }, [refreshWorkspaceData, swarmPhase]);
 
-  const handleNavKeyDown = (e: ReactKeyboardEvent<HTMLElement>) => {
-    if (!navRef.current) return;
-    const buttons = Array.from(
-      navRef.current.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")
-    );
-    if (buttons.length === 0) return;
-
-    const currentIdx = buttons.indexOf(
-      document.activeElement as HTMLButtonElement
-    );
-    if (currentIdx === -1) return;
-
-    let nextIdx: number | null = null;
-    if (e.key === "ArrowRight") nextIdx = (currentIdx + 1) % buttons.length;
-    else if (e.key === "ArrowLeft")
-      nextIdx = (currentIdx - 1 + buttons.length) % buttons.length;
-    else if (e.key === "Home") nextIdx = 0;
-    else if (e.key === "End") nextIdx = buttons.length - 1;
-
-    if (nextIdx !== null) {
-      e.preventDefault();
-      buttons[nextIdx].focus();
-    }
-  };
+  // Pressing ESC anywhere in the initialized workspace restores the Overview 3D swarm intro
+  useEffect(() => {
+    if (swarmPhase !== "active") return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (useAuroraStore.getState().mobileNavOpen) return;
+      returnToSwarmIntro();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [returnToSwarmIntro, swarmPhase]);
 
   const webglLabel = !webgl.checked
     ? "Probing"
@@ -142,20 +126,18 @@ export function AuroraShell() {
         ? `${webgl.version === "webgl2" ? "WebGL2" : "WebGL"} · ${qualityTier}`
         : "Fallback";
 
-  const previewDrone = hoveredDroneId
-    ? DRONE_BY_ID[hoveredDroneId]
-    : selectedDroneId
-      ? DRONE_BY_ID[selectedDroneId]
-      : null;
-
   const liveAnnouncement =
     swarmPhase === "active"
       ? selectedDroneId
         ? `${DRONE_BY_ID[selectedDroneId].label} workspace active: ${DRONE_BY_ID[selectedDroneId].designation}`
-        : "Swarm overview active. Select a UAV to open its workspace."
+        : commandStatusOpen
+          ? "Command operational status active."
+          : "Operational overview active. Select a workspace from the navigation sidebar."
       : swarmPhase === "assembled"
         ? "Swarm formation assembled. Select Initialize swarm to begin."
-        : "";
+        : swarmPhase === "returning"
+          ? "Restoring 3D swarm overview."
+          : "";
 
   return (
     <div
@@ -184,223 +166,180 @@ export function AuroraShell() {
         />
       )}
 
-      {/* Persistent 3D Swarm Canvas (transparent over void & landing monolith title) */}
-      <div className="absolute inset-0 z-[2]">
-        <WebGLStageScaffold />
-      </div>
-
-      {/* Product-First Functional Workspaces */}
-      <WorkspaceHost />
-
-      {/* Top Navigation / Telemetry Header */}
-      <header className="pointer-events-none relative z-10 flex items-center justify-between border-b border-[var(--aurora-border-hairline)] px-4 py-3 sm:px-6 md:px-10 md:py-3.5">
-        <div className="pointer-events-auto flex items-center gap-3.5">
-          <span className="text-sm font-semibold tracking-[0.12em] text-[var(--aurora-text-primary)]">
-            GUARDIAN GIS
-          </span>
-          <span className="hidden h-3.5 w-px bg-[var(--aurora-border-hairline)] sm:inline-block" />
-          <span className="hidden text-xs font-normal text-[var(--aurora-text-secondary)] sm:inline-block">
-            {swarmPhase === "active"
-              ? selectedDroneId
-                ? DRONE_BY_ID[selectedDroneId].designation
-                : "Swarm overview"
-              : swarmPhase === "initializing"
-                ? "Deploying swarm"
-                : swarmPhase === "assembled"
-                  ? "Formation ready"
-                  : "Assembling"}
-          </span>
+      {/* Overview-only 3D Swarm Canvas (unmounted once initialized) */}
+      {swarmPhase !== "active" && (
+        <div className="absolute inset-0 z-[2]">
+          <WebGLStageScaffold />
         </div>
+      )}
 
-        <div className="pointer-events-auto flex items-center gap-2">
-          <button
-            type="button"
-            aria-pressed={soundEnabled}
-            onClick={toggleSound}
-            onMouseEnter={() => setHoveredControl(true)}
-            onMouseLeave={() => setHoveredControl(false)}
-            className="aurora-glass hidden cursor-pointer border px-2.5 py-1.5 text-xs font-medium text-[var(--aurora-text-secondary)] transition-colors hover:border-white/25 hover:text-[var(--aurora-text-primary)] sm:inline-flex"
-            aria-label="Toggle minimal sound cues"
-          >
-            Audio {soundEnabled ? "on" : "off"}
-          </button>
-          <div
-            onMouseEnter={() => setHoveredControl(true)}
-            onMouseLeave={() => setHoveredControl(false)}
-          >
-            <BackendStatusIndicator />
+      {/* Top Navigation / Telemetry Header + Persistent Command Bar */}
+      <header className="pointer-events-none relative z-30 flex flex-col">
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--aurora-border-hairline)] px-3 py-2 sm:px-6 sm:py-2.5 md:px-10 md:py-3">
+          <div className="pointer-events-auto flex min-w-0 items-center gap-2 sm:gap-3">
+            {swarmPhase === "active" && (
+              <button
+                ref={menuTriggerRef}
+                type="button"
+                aria-expanded={mobileNavOpen}
+                aria-label="Open navigation menu"
+                onClick={() => setMobileNavOpen(!mobileNavOpen)}
+                onMouseEnter={() => setHoveredControl(true)}
+                onMouseLeave={() => setHoveredControl(false)}
+                className="aurora-glass inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium text-[var(--aurora-text-primary)] transition hover:border-white/25 sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:text-xs md:hidden"
+              >
+                <svg
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.6}
+                  strokeLinecap="round"
+                  className="h-3.5 w-3.5 sm:h-4 sm:w-4"
+                  aria-hidden="true"
+                >
+                  <path d="M3.5 5.5h13" />
+                  <path d="M3.5 10h13" />
+                  <path d="M3.5 14.5h13" />
+                </svg>
+                <span>Menu</span>
+              </button>
+            )}
+
+            <span className="truncate text-xs font-semibold tracking-[0.12em] whitespace-nowrap text-[var(--aurora-text-primary)] sm:text-sm">
+              GUARDIAN GIS
+            </span>
+            <span className="hidden h-3.5 w-px bg-[var(--aurora-border-hairline)] sm:inline-block" />
+            <span className="hidden text-xs font-normal text-[var(--aurora-text-secondary)] sm:inline-block">
+              {swarmPhase === "active"
+                ? selectedDroneId
+                  ? DRONE_BY_ID[selectedDroneId].designation
+                  : commandStatusOpen
+                    ? "Command operational status"
+                    : "Operational overview"
+                : swarmPhase === "initializing"
+                  ? "Deploying swarm"
+                  : swarmPhase === "returning"
+                    ? "Restoring overview"
+                    : swarmPhase === "assembled"
+                      ? "Formation ready"
+                      : "Assembling"}
+            </span>
           </div>
-        </div>
-      </header>
 
-      {/* Main Viewport Overlay (Landing Wordmark / Initialize / Overview Command Centre / 6-Destination Nav) */}
-      <main className="pointer-events-none relative z-10 flex flex-1 flex-col items-center justify-between px-3 py-2.5 sm:px-6 md:py-4">
-        {swarmPhase === "active" && !selectedDroneId ? (
-          <OverviewCommandCenter />
-        ) : (
-          <div className="min-h-[1px]" />
-        )}
-
-        {/* Stage 3 Entry Action (appears smoothly beneath drones & monumental title) */}
-        {swarmPhase !== "active" && (
-          <div
-            className={`mt-auto mb-8 flex flex-col items-center text-center transition-all duration-700 md:mb-12 ${
-              wordmarkVisible
-                ? swarmPhase === "initializing"
-                  ? "translate-y-0 opacity-100 delay-0"
-                  : "translate-y-0 opacity-100 delay-500"
-                : "translate-y-2 opacity-0"
-            }`}
-          >
+          <div className="pointer-events-auto flex items-center gap-2">
             <button
               type="button"
-              disabled={swarmPhase !== "assembled"}
-              onClick={beginInitialization}
+              aria-pressed={soundEnabled}
+              onClick={toggleSound}
               onMouseEnter={() => setHoveredControl(true)}
               onMouseLeave={() => setHoveredControl(false)}
-              className={`pointer-events-auto cursor-pointer border px-8 py-3 text-xs font-semibold tracking-[0.18em] uppercase transition-all duration-300 ${
-                swarmPhase === "assembled"
-                  ? "aurora-glass text-[var(--aurora-text-primary)] hover:border-white/40 hover:bg-white/[0.11]"
-                  : swarmPhase === "initializing"
-                    ? "aurora-glass-active text-[var(--aurora-text-primary)]"
-                    : "pointer-events-none border-transparent opacity-0"
-              }`}
+              className="aurora-glass hidden cursor-pointer border px-2.5 py-1.5 text-xs font-medium text-[var(--aurora-text-secondary)] transition-colors hover:border-white/25 hover:text-[var(--aurora-text-primary)] sm:inline-flex"
+              aria-label="Toggle minimal sound cues"
             >
-              {swarmPhase === "initializing"
-                ? "Initializing swarm..."
-                : "Initialize swarm"}
+              Audio {soundEnabled ? "on" : "off"}
             </button>
+            <div
+              onMouseEnter={() => setHoveredControl(true)}
+              onMouseLeave={() => setHoveredControl(false)}
+            >
+              <BackendStatusIndicator />
+            </div>
           </div>
+        </div>
+
+        <CommandStatusBar />
+      </header>
+
+      {/* Main Content Band: Persistent Sidebar + Full-Viewport Operational Workspace */}
+      <div
+        className={`pointer-events-none relative z-10 flex min-h-0 flex-1 overflow-hidden ${
+          swarmPhase === "active" && !reducedMotion
+            ? "aurora-workspace-enter"
+            : ""
+        }`}
+      >
+        {swarmPhase === "active" && (
+          <SidebarNav menuTriggerRef={menuTriggerRef} />
         )}
 
-        {/* Active 6-Destination Navigation Strip + Dynamic Hover/Selection Description */}
-        {swarmPhase === "active" ? (
-          <div
-            className={`pointer-events-auto flex w-full flex-col items-center gap-2 ${
-              selectedDroneId
-                ? "hidden md:flex md:flex-row md:items-center md:justify-between md:pl-[25%]"
-                : "flex"
+        <div className="pointer-events-none relative flex min-h-0 min-w-0 flex-1">
+          <main
+            className={`aurora-scroll pointer-events-none relative flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-2.5 sm:px-6 md:py-4 ${
+              swarmPhase === "active"
+                ? "items-stretch justify-start"
+                : "items-center justify-between"
             }`}
           >
-            {/* Dynamic Single-Line Station Cue & Selection Description */}
-            <div className="flex items-center gap-2 px-1 text-xs text-[var(--aurora-text-secondary)]">
-              <span
-                className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${
-                  previewDrone ? "bg-[var(--aurora-accent-blue)]" : "bg-white/45"
-                }`}
-              />
-              {previewDrone ? (
-                <span className="whitespace-nowrap">
-                  <span className="aurora-mono mr-1.5 text-[11px] text-[var(--aurora-text-muted)]">
-                    {previewDrone.code}
-                  </span>
-                  <span className="font-medium text-[var(--aurora-text-primary)]">
-                    {previewDrone.label}
-                  </span>
-                  <span className="font-normal text-[var(--aurora-text-secondary)]">
-                    {" — "}
-                    {previewDrone.designation}
-                  </span>
-                </span>
-              ) : (
-                <span className="whitespace-nowrap font-normal">
-                  Swarm overview · Select a UAV or destination below
-                </span>
-              )}
-            </div>
+          {swarmPhase === "active" && !selectedDroneId ? (
+            commandStatusOpen ? (
+              <div className="pointer-events-auto flex min-h-0 w-full flex-1 items-start justify-center overflow-hidden">
+                <CommandStatusPanel />
+              </div>
+            ) : (
+              <OverviewCommandCenter />
+            )
+          ) : (
+            <div className="min-h-[1px]" />
+          )}
 
-            <nav
-              ref={navRef}
-              onKeyDown={handleNavKeyDown}
-              aria-label="Primary drone navigation"
-              className={`flex flex-wrap items-center gap-1.5 sm:gap-2 ${
-                selectedDroneId ? "justify-end" : "justify-center"
+          {/* Stage 3 Entry Action (coordinated with monumental wordmark) */}
+          {swarmPhase !== "active" && (
+            <div
+              className={`mt-auto mb-8 flex flex-col items-center text-center ${
+                reducedMotion
+                  ? "transition-opacity duration-150 ease-out"
+                  : swarmPhase === "initializing"
+                    ? "transition-all duration-[520ms] ease-[cubic-bezier(0.4,0,0.2,1)]"
+                    : "transition-all duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
+              } ${
+                wordmarkVisible &&
+                swarmPhase !== "initializing" &&
+                swarmPhase !== "returning"
+                  ? "translate-y-0 opacity-100"
+                  : swarmPhase === "initializing"
+                    ? "-translate-y-1 opacity-0"
+                    : "translate-y-2 opacity-0"
               }`}
             >
               <button
                 type="button"
-                aria-pressed={selectedDroneId === null}
-                aria-label={`Overview — ${OVERVIEW_DESCRIPTION}`}
-                onClick={returnToSwarm}
-                onFocus={() => setHoveredDrone(null)}
-                onMouseEnter={() => {
-                  setHoveredDrone(null);
-                  setHoveredControl(true);
-                }}
+                disabled={swarmPhase !== "assembled"}
+                onClick={beginInitialization}
+                onMouseEnter={() => setHoveredControl(true)}
                 onMouseLeave={() => setHoveredControl(false)}
-                className={`inline-flex cursor-pointer items-center gap-2 border px-3.5 py-1.5 text-xs transition-all ${
-                  selectedDroneId === null
-                    ? "aurora-glass-active font-semibold text-[var(--aurora-text-primary)]"
-                    : "aurora-glass font-medium text-[var(--aurora-text-secondary)] hover:border-white/25 hover:text-[var(--aurora-text-primary)]"
+                className={`pointer-events-auto cursor-pointer border px-8 py-3 text-xs font-semibold tracking-[0.18em] uppercase transition-all duration-300 ${
+                  swarmPhase === "assembled"
+                    ? "aurora-glass text-[var(--aurora-text-primary)] hover:border-white/40 hover:bg-white/[0.11]"
+                    : swarmPhase === "initializing"
+                      ? "aurora-glass-active text-[var(--aurora-text-primary)]"
+                      : "pointer-events-none border-transparent opacity-0"
                 }`}
               >
-                {selectedDroneId === null && (
-                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--aurora-accent-blue)]" />
-                )}
-                <span>Overview</span>
+                {swarmPhase === "initializing"
+                  ? "Initializing swarm..."
+                  : "Initialize swarm"}
               </button>
+            </div>
+          )}
 
-              {DRONE_DEFINITIONS.map((drone) => {
-                const isSelected = selectedDroneId === drone.id;
-                const isHovered = hoveredDroneId === drone.id;
-                return (
-                  <button
-                    key={drone.id}
-                    type="button"
-                    aria-pressed={isSelected}
-                    aria-label={`${drone.label} — ${drone.designation}`}
-                    onClick={() => selectDrone(drone.id)}
-                    onFocus={() => setHoveredDrone(drone.id)}
-                    onBlur={() => {
-                      if (
-                        useAuroraStore.getState().hoveredDroneId === drone.id
-                      ) {
-                        setHoveredDrone(null);
-                      }
-                    }}
-                    onMouseEnter={() => {
-                      setHoveredDrone(drone.id);
-                      setHoveredControl(true);
-                    }}
-                    onMouseLeave={() => {
-                      setHoveredDrone(null);
-                      setHoveredControl(false);
-                    }}
-                    className={`inline-flex cursor-pointer items-center border px-3.5 py-1.5 text-xs transition-all ${
-                      isSelected
-                        ? "aurora-glass-active font-semibold text-[var(--aurora-text-primary)]"
-                        : isHovered
-                          ? "aurora-glass border-white/22 font-medium text-[var(--aurora-text-primary)]"
-                          : "aurora-glass font-medium text-[var(--aurora-text-secondary)] hover:border-white/25 hover:text-[var(--aurora-text-primary)]"
-                    }`}
-                  >
-                    {isSelected && (
-                      <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-[var(--aurora-accent-blue)]" />
-                    )}
-                    {!selectedDroneId && (
-                      <span className="aurora-mono mr-2 hidden text-[11px] font-normal text-[var(--aurora-text-muted)] sm:inline">
-                        {drone.code}
-                      </span>
-                    )}
-                    <span>{drone.label}</span>
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
-        ) : (
-          <div className="min-h-[30px]">
-            {connectionState === "offline" && backendError && (
-              <p
-                role="alert"
-                className="pointer-events-auto border border-[var(--aurora-border-hairline)] bg-[var(--aurora-bg-elevated)]/90 px-4 py-1.5 text-xs text-[var(--aurora-text-secondary)]"
-              >
-                {backendError}
-              </p>
-            )}
-          </div>
-        )}
-      </main>
+          {swarmPhase !== "active" && (
+            <div className="min-h-[30px]">
+              {connectionState === "offline" && backendError && (
+                <p
+                  role="alert"
+                  className="pointer-events-auto border border-[var(--aurora-border-hairline)] bg-[var(--aurora-bg-elevated)]/90 px-4 py-1.5 text-xs text-[var(--aurora-text-secondary)]"
+                >
+                  {backendError}
+                </p>
+              )}
+            </div>
+          )}
+        </main>
+
+        {/* Product-First Functional Workspaces positioned strictly inside remaining viewport height */}
+        <WorkspaceHost />
+        </div>
+      </div>
 
       {/* Bottom Factual System Strip */}
       <footer className="pointer-events-none relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--aurora-border-hairline)] px-4 py-2 text-xs text-[var(--aurora-text-secondary)] sm:px-6 md:px-10 md:py-2.5">

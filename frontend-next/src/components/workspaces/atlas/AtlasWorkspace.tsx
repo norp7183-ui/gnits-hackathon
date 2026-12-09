@@ -23,9 +23,14 @@ import {
   vertexCount,
   type LonLat,
 } from "@/lib/geo/geodesic";
-import { useAuroraStore } from "@/store/useAuroraStore";
+import {
+  selectGisBoundary,
+  selectGisReviewAreas,
+  useAuroraStore,
+} from "@/store/useAuroraStore";
 import { WorkspaceShell } from "../WorkspaceShell";
 import { CoverageBoardDiagram } from "./CoverageBoardDiagram";
+import { EnvironmentalReviewPanel } from "./EnvironmentalReviewPanel";
 
 const AtlasMap = dynamic(
   () => import("./AtlasMap").then((mod) => mod.AtlasMap),
@@ -84,15 +89,32 @@ export function AtlasWorkspace() {
   const setCoverageBoardSnapshot = useAuroraStore(
     (s) => s.setCoverageBoardSnapshot
   );
+  const fetchSimulationSessions = useAuroraStore(
+    (s) => s.fetchSimulationSessions
+  );
   const reconcileMissingResource = useAuroraStore(
     (s) => s.reconcileMissingResource
+  );
+  const syncMissionBoundaryGisState = useAuroraStore(
+    (s) => s.syncMissionBoundaryGisState
+  );
+  const gisBoundaryState = useAuroraStore((s) =>
+    selectGisBoundary(s, selectedMissionId)
+  );
+  const gisAreasState = useAuroraStore((s) =>
+    selectGisReviewAreas(s, selectedMissionId)
   );
 
   const [activeTab, setActiveTab] = useState<AtlasViewTab>("geo");
   const [drawingMode, setDrawingMode] = useState(false);
   const [showSectorLayer, setShowSectorLayer] = useState(true);
   const [showPolygonLayer, setShowPolygonLayer] = useState(true);
+  const [showReviewAreasLayer, setShowReviewAreasLayer] = useState(true);
+  const [selectedReviewAreaId, setSelectedReviewAreaId] = useState<
+    string | null
+  >(null);
   const [recenterSignal, setRecenterSignal] = useState(0);
+  const [fitBoundsSignal, setFitBoundsSignal] = useState(0);
   const [cursorCoord, setCursorCoord] = useState<LonLat | null>(null);
   const [copiedGeoJson, setCopiedGeoJson] = useState(false);
   const [validationWarning, setValidationWarning] = useState<string | null>(
@@ -124,10 +146,21 @@ export function AtlasWorkspace() {
   }, [fetchCoverageScenarios, fetchMissions]);
 
   useEffect(() => {
+    setSelectedReviewAreaId(null);
+  }, [selectedMissionId]);
+
+  useEffect(() => {
     if (selectedMissionId && activeTab === "coverage") {
       void fetchCoverageBoard(selectedMissionId);
+    } else if (selectedMissionId && activeTab === "geo") {
+      void syncMissionBoundaryGisState(selectedMissionId);
     }
-  }, [activeTab, fetchCoverageBoard, selectedMissionId]);
+  }, [
+    activeTab,
+    fetchCoverageBoard,
+    selectedMissionId,
+    syncMissionBoundaryGisState,
+  ]);
 
   const selectedMission = useMemo(
     () =>
@@ -252,6 +285,7 @@ export function AtlasWorkspace() {
     }
 
     upsertMissionRecord(res.data);
+    void syncMissionBoundaryGisState(res.data.mission_id);
     setGeoFeedback({
       kind: "ok",
       text: `Saved WGS-84 polygon (${res.data.search_area_summary?.area_km2.toFixed(3) ?? area.toFixed(3)} km²) to ${res.data.mission_id}.`,
@@ -277,6 +311,7 @@ export function AtlasWorkspace() {
     }
 
     upsertMissionRecord(res.data);
+    void syncMissionBoundaryGisState(res.data.mission_id);
     setGeoFeedback({
       kind: "ok",
       text: `Cleared persisted search area from ${res.data.mission_id}.`,
@@ -329,6 +364,7 @@ export function AtlasWorkspace() {
     }
 
     setCoverageBoardSnapshot(selectedMissionId, res.data);
+    void fetchSimulationSessions(selectedMissionId);
     setSelectedRegionId(res.data.regions[0]?.region_id ?? null);
     setBoardFeedback({
       kind: "ok",
@@ -354,6 +390,7 @@ export function AtlasWorkspace() {
     }
 
     setCoverageBoardSnapshot(selectedMissionId, res.data);
+    void fetchSimulationSessions(selectedMissionId);
     setBoardFeedback({
       kind: "ok",
       text: uavId
@@ -380,6 +417,7 @@ export function AtlasWorkspace() {
     }
 
     setCoverageBoardSnapshot(selectedMissionId, res.data);
+    void fetchSimulationSessions(selectedMissionId);
     setBoardFeedback({
       kind: "ok",
       text: `Applied [SIM] scenario ${scenarioToApply} to ${selectedMissionId}.`,
@@ -394,6 +432,9 @@ export function AtlasWorkspace() {
       }
     } else {
       void fetchMissions();
+      if (selectedMissionId) {
+        void syncMissionBoundaryGisState(selectedMissionId);
+      }
     }
   };
 
@@ -431,7 +472,7 @@ export function AtlasWorkspace() {
                   : "border-white/[0.08] text-[var(--aurora-text-secondary)] hover:text-[var(--aurora-text-primary)]"
               }`}
             >
-              Coverage scenarios &amp; boards ([SIM])
+              Coverage Plans ([SIM])
             </button>
           </div>
 
@@ -461,7 +502,8 @@ export function AtlasWorkspace() {
         </div>
 
         {activeTab === "geo" ? (
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             {/* Map-Dominant Main Workspace */}
             <div className="space-y-2.5 lg:col-span-8">
               <div className="flex flex-wrap items-center justify-between gap-2 border border-white/[0.08] bg-[var(--aurora-bg-elevated)] px-3 py-2 text-[11px]">
@@ -505,6 +547,19 @@ export function AtlasWorkspace() {
                   >
                     Recenter
                   </button>
+
+                  {(persistedMissionVertices.length >= 3 ||
+                    gisAreasState.items.length > 0) && (
+                    <button
+                      type="button"
+                      onClick={() => setFitBoundsSignal((n) => n + 1)}
+                      onMouseEnter={() => setHoveredControl(true)}
+                      onMouseLeave={() => setHoveredControl(false)}
+                      className="aurora-glass min-h-[32px] cursor-pointer border px-2.5 py-1 text-xs font-medium text-[var(--aurora-text-secondary)] hover:border-white/25 hover:text-[var(--aurora-text-primary)]"
+                    >
+                      Fit bounds
+                    </button>
+                  )}
 
                   {atlasPolygon.length > 0 && (
                     <>
@@ -571,16 +626,22 @@ export function AtlasWorkspace() {
                 drawingMode={drawingMode}
                 polygonCoords={atlasPolygon}
                 savedPolygonCoords={persistedMissionVertices}
+                reviewAreas={gisAreasState.items}
+                selectedReviewAreaId={selectedReviewAreaId}
                 drones={drones}
                 detections={detections}
                 showSectorLayer={showSectorLayer}
                 showPolygonLayer={showPolygonLayer}
+                showReviewAreasLayer={showReviewAreasLayer}
                 recenterSignal={recenterSignal}
+                fitBoundsSignal={fitBoundsSignal}
+                fitMissionKey={selectedMissionId}
                 onAddVertex={handleAddVertex}
+                onSelectReviewArea={setSelectedReviewAreaId}
                 onCursorMove={setCursorCoord}
               />
 
-              {/* Coordinate & Layer Bar + Precise Manual Coordinate Entry */}
+              {/* Coordinate, Legend & Layer Bar */}
               <div className="aurora-glass flex flex-wrap items-center justify-between gap-2 border px-3 py-2 text-[11px]">
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="text-[var(--aurora-text-muted)]">
@@ -597,7 +658,19 @@ export function AtlasWorkspace() {
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 text-[10px] text-[var(--aurora-text-secondary)]">
+                    <span className="inline-block h-2 w-2 border border-dashed border-[#d4d9e3]" />
+                    Boundary
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[10px] text-[var(--aurora-text-secondary)]">
+                    <span className="inline-block h-2 w-2 bg-[#d99b43]/70" />
+                    Review area
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[10px] text-[var(--aurora-text-secondary)]">
+                    <span className="inline-block h-2 w-2 bg-[#3894ff]" />
+                    Draft / Selected
+                  </span>
                   <button
                     type="button"
                     aria-pressed={showSectorLayer}
@@ -621,6 +694,18 @@ export function AtlasWorkspace() {
                     }`}
                   >
                     Polygon layers
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={showReviewAreasLayer}
+                    onClick={() => setShowReviewAreasLayer((v) => !v)}
+                    className={`cursor-pointer border px-2 py-0.5 text-[10px] font-medium transition-colors ${
+                      showReviewAreasLayer
+                        ? "aurora-glass-active text-[var(--aurora-text-primary)]"
+                        : "border-white/[0.08] text-[var(--aurora-text-muted)]"
+                    }`}
+                  >
+                    Review areas
                   </button>
                 </div>
               </div>
@@ -737,15 +822,15 @@ export function AtlasWorkspace() {
 
                   {bbox && (
                     <details className="mt-3 border-t border-[var(--aurora-border-hairline)] pt-2.5">
-                      <summary className="flex cursor-pointer items-center justify-between text-xs font-medium text-[var(--aurora-text-secondary)]">
-                        <span>GeoJSON feature &amp; bbox</span>
+                      <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 text-xs font-medium text-[var(--aurora-text-secondary)]">
+                        <span className="min-w-0">GeoJSON feature &amp; bbox</span>
                         <button
                           type="button"
                           onClick={(e) => {
                             e.preventDefault();
                             void handleCopyGeoJson();
                           }}
-                          className="aurora-glass cursor-pointer border px-2 py-0.5 text-[11px] font-medium text-[var(--aurora-text-secondary)] hover:border-white/25 hover:text-[var(--aurora-text-primary)]"
+                          className="aurora-glass shrink-0 cursor-pointer whitespace-nowrap border px-2 py-0.5 text-[11px] font-medium text-[var(--aurora-text-secondary)] hover:border-white/25 hover:text-[var(--aurora-text-primary)]"
                         >
                           {copiedGeoJson ? "Copied" : "Copy JSON"}
                         </button>
@@ -810,13 +895,28 @@ export function AtlasWorkspace() {
 
                 {selectedMission ? (
                   <div className="mt-2.5 space-y-2.5 text-xs">
-                    <div className="text-[var(--aurora-text-secondary)]">
-                      Mission:{" "}
-                      <span className="aurora-mono text-[var(--aurora-text-primary)]">
-                        {selectedMission.mission_id}
-                      </span>{" "}
-                      ({selectedMission.status})
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--aurora-text-secondary)]">
+                      <span>
+                        Mission:{" "}
+                        <span className="aurora-mono text-[var(--aurora-text-primary)]">
+                          {selectedMission.mission_id}
+                        </span>{" "}
+                        ({selectedMission.status})
+                      </span>
+                      <span className="aurora-mono text-[10px] text-[var(--aurora-text-muted)]">
+                        {gisBoundaryState.loading
+                          ? "Boundary rev: …"
+                          : gisBoundaryState.revision !== null
+                            ? `Boundary rev: ${gisBoundaryState.revision}`
+                            : "Boundary rev: —"}
+                      </span>
                     </div>
+
+                    {gisBoundaryState.stale && (
+                      <div className="border border-amber-400/35 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-200">
+                        Boundary updated — sync GIS or review stale environmental areas below.
+                      </div>
+                    )}
 
                     {selectedMission.search_area_summary ? (
                       <div className="border border-white/[0.08] bg-[#050609]/80 p-2.5 text-[11px]">
@@ -909,6 +1009,26 @@ export function AtlasWorkspace() {
                 </dl>
               </div>
             </div>
+            </div>
+
+            {/* Authoritative Environmental Review Areas & GIS Boundary Sync */}
+            <EnvironmentalReviewPanel
+              mission={selectedMission}
+              draftPolygonCoords={atlasPolygon}
+              hasValidDraftPolygon={hasValidPolygon}
+              selectedAreaId={selectedReviewAreaId}
+              onSelectArea={setSelectedReviewAreaId}
+              onLoadGeometryToDraft={(verts, label) => {
+                if (verts.length < 3) return;
+                setValidationWarning(null);
+                setGeoFeedback({
+                  kind: "ok",
+                  text: `Loaded ${verts.length} WGS-84 vertices from ${label} into local draft.`,
+                });
+                setAtlasPolygon(verts);
+              }}
+              onFitMapBounds={() => setFitBoundsSignal((n) => n + 1)}
+            />
           </div>
         ) : (
           /* TAB 2: [SIM] COVERAGE SCENARIOS & BOARDS */

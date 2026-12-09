@@ -43,10 +43,82 @@ import { auroraAudio } from "@/lib/audio/auroraAudio";
 import type { DroneId } from "@/lib/drones/droneCatalog";
 import type { LonLat } from "@/lib/geo/geodesic";
 import type { WebGLCapability } from "@/lib/webgl/detectWebGL";
+import {
+  createGisSlice,
+  EMPTY_GIS_AREAS_STATE,
+  EMPTY_GIS_BOUNDARY_STATE,
+  EMPTY_GIS_HISTORY_STATE,
+  EMPTY_GIS_MISSION_STATE,
+  EMPTY_GIS_PROPOSALS_STATE,
+  EMPTY_GIS_TASK_ASSOCIATIONS,
+  EMPTY_GIS_TASKS_STATE,
+  gisHistoryKey,
+  INITIAL_GIS_STATE,
+  resetGisSliceTrackingForTests,
+  selectGisBoundary,
+  selectGisHistory,
+  selectGisMissionState,
+  selectGisPresets,
+  selectGisPresetsError,
+  selectGisPresetsErrorDetail,
+  selectGisPresetsLastSyncedAt,
+  selectGisPresetsLoading,
+  selectGisProposals,
+  selectGisReviewAreas,
+  selectGisTaskAssociations,
+  selectGisTasks,
+  type GisBoundaryState,
+  type GisCollectionState,
+  type GisDomainState,
+  type GisHistoryState,
+  type GisListOptions,
+  type GisMissionState,
+  type GisProposalsState,
+  type GisSliceActions,
+} from "./gisSlice";
+
+export {
+  EMPTY_GIS_AREAS_STATE,
+  EMPTY_GIS_BOUNDARY_STATE,
+  EMPTY_GIS_HISTORY_STATE,
+  EMPTY_GIS_MISSION_STATE,
+  EMPTY_GIS_PROPOSALS_STATE,
+  EMPTY_GIS_TASK_ASSOCIATIONS,
+  EMPTY_GIS_TASKS_STATE,
+  gisHistoryKey,
+  INITIAL_GIS_STATE,
+  resetGisSliceTrackingForTests,
+  selectGisBoundary,
+  selectGisHistory,
+  selectGisMissionState,
+  selectGisPresets,
+  selectGisPresetsError,
+  selectGisPresetsErrorDetail,
+  selectGisPresetsLastSyncedAt,
+  selectGisPresetsLoading,
+  selectGisProposals,
+  selectGisReviewAreas,
+  selectGisTaskAssociations,
+  selectGisTasks,
+  type GisBoundaryState,
+  type GisCollectionState,
+  type GisDomainState,
+  type GisHistoryState,
+  type GisListOptions,
+  type GisMissionState,
+  type GisProposalsState,
+  type GisSliceActions,
+};
 
 export type BackendConnectionState = "connecting" | "online" | "offline";
-export type SwarmPhase = "emerging" | "assembled" | "initializing" | "active";
+export type SwarmPhase =
+  | "emerging"
+  | "assembled"
+  | "initializing"
+  | "active"
+  | "returning";
 export type QualityTier = "high" | "balanced" | "low";
+export type FleetTab = "fleet" | "coordination" | "simulation";
 
 export interface SystemEventRecord {
   id: string;
@@ -127,10 +199,12 @@ export interface StaleResourceState {
   missionId: string | null;
   uavId: string | null;
   simulationId: string | null;
+  simulationReason?: string | null;
   jobIds: string[];
 }
 
-interface AuroraState {
+interface AuroraState extends GisSliceActions {
+  gis: GisDomainState;
   connectionState: BackendConnectionState;
   health: HealthResponse | null;
   latencyMs: number | null;
@@ -144,6 +218,10 @@ interface AuroraState {
   wordmarkVisible: boolean;
   hoveredDroneId: DroneId | null;
   selectedDroneId: DroneId | null;
+  sidebarCollapsed: boolean;
+  mobileNavOpen: boolean;
+  commandStatusOpen: boolean;
+  activeFleetTab: FleetTab;
   hoveredControl: boolean;
   soundEnabled: boolean;
   qualityTier: QualityTier;
@@ -161,6 +239,7 @@ interface AuroraState {
   domainLoading: DomainLoadingState;
   domainErrors: DomainErrorsState;
   domainLastSyncedAt: string | null;
+  overviewLastSyncedAt: string | null;
   missionPersistence: "in-memory" | "sqlite" | null;
   missionFilters: MissionListFilters;
   drafts: DomainDraftState;
@@ -178,7 +257,15 @@ interface AuroraState {
   completeInitialization: () => void;
   setHoveredDrone: (id: DroneId | null) => void;
   selectDrone: (id: DroneId | null) => void;
+  navigateToWorkspace: (id: DroneId, opts?: { fleetTab?: FleetTab }) => void;
+  openCommandStatus: () => void;
+  setCommandStatusOpen: (open: boolean) => void;
+  setSidebarCollapsed: (collapsed: boolean) => void;
+  toggleSidebarCollapsed: () => void;
+  setMobileNavOpen: (open: boolean) => void;
+  setActiveFleetTab: (tab: FleetTab) => void;
   returnToSwarm: () => void;
+  returnToSwarmIntro: () => void;
   setHoveredControl: (hovered: boolean) => void;
   toggleSound: () => void;
   setQualityTier: (tier: QualityTier) => void;
@@ -239,6 +326,10 @@ interface AuroraState {
     kind: "mission" | "uav" | "simulation" | "job",
     id: string,
     status?: number
+  ) => void;
+  reconcileInvalidatedSimulation: (
+    sessionId: string,
+    reason?: string
   ) => void;
   reconcileActiveJob: (
     jobId: string,
@@ -325,6 +416,7 @@ const INITIAL_STALE_RESOURCES: StaleResourceState = {
   missionId: null,
   uavId: null,
   simulationId: null,
+  simulationReason: null,
   jobIds: [],
 };
 
@@ -346,6 +438,20 @@ let overviewAbortController: AbortController | null = null;
 let mediaMetaAbortController: AbortController | null = null;
 let historyAbortController: AbortController | null = null;
 let eventSeq = 0;
+let simStateEpoch = 0;
+let simListIssueSeq = 0;
+let committedSimListIssue = 0;
+let activeSimListRequestId = 0;
+
+export function isSimulationInvalidatedError(
+  status?: number,
+  errorMessage?: string | null
+): boolean {
+  if (status !== 409 || !errorMessage) return false;
+  return /coverage bindings changed|configure a new simulation session|simulationinvalidated|invalidated/i.test(
+    errorMessage
+  );
+}
 
 function appendEvent(
   existing: SystemEventRecord[],
@@ -364,7 +470,125 @@ function appendEvent(
   return [entry, ...existing].slice(0, 16);
 }
 
+function extractSearchAreaGeometryKey(
+  searchArea: MissionRecord["search_area"]
+): string | null {
+  if (!searchArea) return null;
+  const geom = "geometry" in searchArea ? searchArea.geometry : searchArea;
+  return JSON.stringify(geom);
+}
+
+function reconcileMissionGisChanges(
+  getState: () => AuroraState,
+  prevMissions: MissionRecord[],
+  nextMissions: MissionRecord[],
+  validFullMissionIds: Set<string> | null
+): void {
+  const state = getState();
+  if (validFullMissionIds) {
+    for (const cachedMid of Object.keys(state.gis.byMission)) {
+      if (!validFullMissionIds.has(cachedMid)) {
+        state.invalidateMissionGisState(cachedMid);
+      }
+    }
+  }
+
+  const prevById = new Map(prevMissions.map((m) => [m.mission_id, m]));
+  for (const m of nextMissions) {
+    const prev = prevById.get(m.mission_id);
+    if (!prev) continue;
+    if (
+      extractSearchAreaGeometryKey(prev.search_area) !==
+      extractSearchAreaGeometryKey(m.search_area)
+    ) {
+      state.markMissionGisBoundaryStale(m.mission_id);
+    }
+    if (
+      prev.status !== m.status &&
+      (m.status === "Completed" || m.status === "Cancelled")
+    ) {
+      state.markMissionGisDomainsStale(m.mission_id, [
+        "boundary",
+        "areas",
+        "tasks",
+        "proposals",
+      ]);
+    }
+  }
+}
+
+function reconcileCoordinationAndFleetGisChanges(
+  getState: () => AuroraState,
+  prevCoordination: CoordinationSnapshot | null,
+  nextCoordination: CoordinationSnapshot | null,
+  prevFleet: FleetOverview | null,
+  nextFleet: FleetOverview | null,
+  validMissionIds?: Set<string>
+): Promise<void> {
+  const state = getState();
+  const cachedIds = Object.keys(state.gis.byMission);
+  if (cachedIds.length === 0) return Promise.resolve();
+
+  const allowedIds =
+    validMissionIds ??
+    new Set(state.authoritative.missions.map((m) => m.mission_id));
+  const affectedMissionIds = new Set<string>();
+
+  if (prevCoordination && nextCoordination) {
+    const nextByUav = new Map(
+      nextCoordination.assignments.map((a) => [a.uav_id, a])
+    );
+    for (const prev of prevCoordination.assignments) {
+      const next = nextByUav.get(prev.uav_id);
+      if (
+        !next ||
+        next.assignment_id !== prev.assignment_id ||
+        next.mission_id !== prev.mission_id
+      ) {
+        affectedMissionIds.add(prev.mission_id);
+      }
+    }
+  }
+
+  const prevUavList = prevFleet?.uavs ?? prevCoordination?.fleet.uavs ?? [];
+  const nextUavList = nextFleet?.uavs ?? nextCoordination?.fleet.uavs;
+  if (prevUavList.length > 0 && Array.isArray(nextUavList)) {
+    const validUavIds = new Set(nextUavList.map((u) => u.uav_id));
+    const removedUavIds = new Set(
+      prevUavList.filter((u) => !validUavIds.has(u.uav_id)).map((u) => u.uav_id)
+    );
+    if (removedUavIds.size > 0) {
+      for (const mid of cachedIds) {
+        if (!allowedIds.has(mid)) continue;
+        const tasks = state.gis.byMission[mid]?.tasks.items ?? [];
+        const hasRemovedLink = tasks.some((t) =>
+          t.associations.some((a) => removedUavIds.has(a.uav_id))
+        );
+        const hadPrevAssign = Boolean(
+          prevCoordination?.assignments.some(
+            (a) => a.mission_id === mid && removedUavIds.has(a.uav_id)
+          )
+        );
+        if (hasRemovedLink || hadPrevAssign || !prevCoordination) {
+          affectedMissionIds.add(mid);
+        }
+      }
+    }
+  }
+
+  const refreshes: Array<Promise<unknown>> = [];
+  for (const mid of affectedMissionIds) {
+    if (!state.gis.byMission[mid] || !allowedIds.has(mid)) continue;
+    state.markMissionGisDomainsStale(mid, ["tasks", "proposals"]);
+    refreshes.push(state.fetchGisTasks(mid), state.fetchGisProposals(mid));
+  }
+  return Promise.all(refreshes).then(() => undefined);
+}
+
 export const useAuroraStore = create<AuroraState>((set, get) => ({
+  ...createGisSlice<AuroraState>(set, get, (missionId, status) =>
+    get().reconcileMissingResource("mission", missionId, status)
+  ),
   connectionState: "connecting",
   health: null,
   latencyMs: null,
@@ -378,6 +602,10 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
   wordmarkVisible: false,
   hoveredDroneId: null,
   selectedDroneId: null,
+  sidebarCollapsed: false,
+  mobileNavOpen: false,
+  commandStatusOpen: false,
+  activeFleetTab: "fleet",
   hoveredControl: false,
   soundEnabled: false,
   qualityTier: "high",
@@ -395,6 +623,7 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
   domainLoading: INITIAL_DOMAIN_LOADING,
   domainErrors: INITIAL_DOMAIN_ERRORS,
   domainLastSyncedAt: null,
+  overviewLastSyncedAt: null,
   missionPersistence: null,
   missionFilters: {},
   drafts: INITIAL_DRAFTS,
@@ -464,22 +693,26 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
     if (swarmPhase !== "assembled") return;
     auroraAudio.playSwarmInitialize();
     if (!webgl.supported || webglContextLost) {
-      set({ swarmPhase: "active" });
+      set({ swarmPhase: "active", wordmarkVisible: false });
       return;
     }
     set({ swarmPhase: "initializing" });
   },
 
   completeInitialization: () => {
-    set((s) => ({
-      swarmPhase: "active",
-      systemEvents: appendEvent(
-        s.systemEvents,
-        "SWARM",
-        "Formation active — 5 command destinations standing by",
-        "ok"
-      ),
-    }));
+    set((s) => {
+      if (s.swarmPhase !== "initializing") return s;
+      return {
+        swarmPhase: "active",
+        wordmarkVisible: false,
+        systemEvents: appendEvent(
+          s.systemEvents,
+          "SWARM",
+          "Swarm initialized — operational workspace active",
+          "ok"
+        ),
+      };
+    });
   },
 
   setHoveredDrone: (hoveredDroneId) => {
@@ -497,11 +730,68 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
     if (nextId) {
       auroraAudio.playSelectLock();
     }
-    set({ selectedDroneId: nextId });
+    set({
+      selectedDroneId: nextId,
+      commandStatusOpen: false,
+      mobileNavOpen: false,
+    });
   },
 
+  navigateToWorkspace: (id, opts) => {
+    const { swarmPhase, selectedDroneId } = get();
+    if (swarmPhase !== "active") return;
+    if (selectedDroneId !== id) {
+      auroraAudio.playSelectLock();
+    }
+    set((s) => ({
+      selectedDroneId: id,
+      commandStatusOpen: false,
+      mobileNavOpen: false,
+      activeFleetTab: opts?.fleetTab ?? s.activeFleetTab,
+    }));
+  },
+
+  openCommandStatus: () => {
+    const { swarmPhase } = get();
+    if (swarmPhase !== "active") return;
+    set({
+      selectedDroneId: null,
+      commandStatusOpen: true,
+      mobileNavOpen: false,
+    });
+  },
+
+  setCommandStatusOpen: (commandStatusOpen) => set({ commandStatusOpen }),
+
+  setSidebarCollapsed: (sidebarCollapsed) => set({ sidebarCollapsed }),
+
+  toggleSidebarCollapsed: () =>
+    set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
+
+  setMobileNavOpen: (mobileNavOpen) => set({ mobileNavOpen }),
+
+  setActiveFleetTab: (activeFleetTab) => set({ activeFleetTab }),
+
   returnToSwarm: () => {
-    set({ selectedDroneId: null });
+    set({
+      selectedDroneId: null,
+      commandStatusOpen: false,
+      mobileNavOpen: false,
+    });
+  },
+
+  returnToSwarmIntro: () => {
+    const { swarmPhase, webgl, webglContextLost } = get();
+    if (swarmPhase !== "active") return;
+    const useImmediate = !webgl.supported || webglContextLost;
+    set({
+      swarmPhase: useImmediate ? "assembled" : "returning",
+      wordmarkVisible: useImmediate,
+      selectedDroneId: null,
+      hoveredDroneId: null,
+      commandStatusOpen: false,
+      mobileNavOpen: false,
+    });
   },
 
   setHoveredControl: (hoveredControl) => set({ hoveredControl }),
@@ -669,6 +959,7 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
     coordinationAbortController = null;
     simSessionsAbortController?.abort("superseded");
     simSessionsAbortController = null;
+    activeSimListRequestId += 1;
     simPresetsAbortController?.abort("superseded");
     simPresetsAbortController = null;
     simSnapshotAbortController?.abort("superseded");
@@ -679,6 +970,7 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
     mediaMetaAbortController = null;
     historyAbortController?.abort("superseded");
     historyAbortController = null;
+    get().cancelGisRequests();
     set({ domainLoading: INITIAL_DOMAIN_LOADING });
   },
 
@@ -690,9 +982,13 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
     }
 
     domainAbortController?.abort("superseded");
+    simSessionsAbortController?.abort("superseded");
+    activeSimListRequestId += 1;
     const controller = new AbortController();
     domainAbortController = controller;
     const reqOpts = { signal: controller.signal };
+    const reqSimEpoch = simStateEpoch;
+    const reqSimListIssue = ++simListIssueSeq;
 
     set({
       domainLoading: {
@@ -748,8 +1044,19 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
       ? missionsRes.data.missions
       : prevAuth.missions;
     const nextFleet = fleetRes.ok ? fleetRes.data : prevAuth.fleet;
+    const simCommitAllowed =
+      reqSimEpoch === simStateEpoch && reqSimListIssue >= committedSimListIssue;
+    if (
+      simCommitAllowed &&
+      simulationsRes.ok &&
+      Array.isArray(simulationsRes.data)
+    ) {
+      committedSimListIssue = reqSimListIssue;
+    }
     const nextSimulations =
-      simulationsRes.ok && Array.isArray(simulationsRes.data)
+      simCommitAllowed &&
+      simulationsRes.ok &&
+      Array.isArray(simulationsRes.data)
         ? simulationsRes.data
         : prevAuth.simulationSessions;
 
@@ -795,6 +1102,7 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
     let staleSimulationId = prevState.staleResources.simulationId;
     let restartDetected = prevState.backendRestartDetected;
     if (
+      simCommitAllowed &&
       simulationsRes.ok &&
       prevDrafts.selectedSimulationId &&
       !validSimIds.has(prevDrafts.selectedSimulationId)
@@ -819,7 +1127,7 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
 
     const prunedSnapshots: Record<string, SimulationSnapshot> = {};
     for (const [simId, snap] of Object.entries(prevAuth.simulationSnapshots)) {
-      if (!simulationsRes.ok || validSimIds.has(simId)) {
+      if (!simCommitAllowed || !simulationsRes.ok || validSimIds.has(simId)) {
         prunedSnapshots[simId] = snap;
       }
     }
@@ -836,10 +1144,15 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
         : null;
 
     const syncedAt = new Date().toISOString();
+    const validOverview =
+      overviewRes.ok &&
+      overviewRes.data &&
+      typeof overviewRes.data.mission_count === "number";
 
     set({
       domainLoading: INITIAL_DOMAIN_LOADING,
       domainLastSyncedAt: syncedAt,
+      overviewLastSyncedAt: validOverview ? syncedAt : prevState.overviewLastSyncedAt,
       missionPersistence: missionsRes.ok
         ? missionsRes.data.persistence
         : prevState.missionPersistence,
@@ -899,6 +1212,25 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
       },
       backendRestartDetected: restartDetected,
     });
+
+    if (missionsOk) {
+      reconcileMissionGisChanges(
+        get,
+        prevAuth.missions,
+        nextMissions,
+        validMissionIds
+      );
+    }
+    if (coordinationRes.ok || fleetRes.ok) {
+      reconcileCoordinationAndFleetGisChanges(
+        get,
+        prevAuth.coordination,
+        coordinationRes.ok ? coordinationRes.data : prevAuth.coordination,
+        prevAuth.fleet,
+        fleetRes.ok ? fleetRes.data : prevAuth.fleet,
+        missionsOk ? validMissionIds : undefined
+      );
+    }
   },
 
   setMissionFilters: (missionFilters) => set({ missionFilters }),
@@ -958,6 +1290,8 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
       Boolean(currentSelectedId) &&
       !validIds.has(currentSelectedId as string);
 
+    const prevMissions = get().authoritative.missions;
+
     set((s) => {
       const boards = { ...s.authoritative.coverageBoards };
       if (shouldClearStaleSelected && currentSelectedId) {
@@ -989,6 +1323,13 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
           : s.systemEvents,
       };
     });
+
+    reconcileMissionGisChanges(
+      get,
+      prevMissions,
+      res.data.missions,
+      hasNarrowingFilter ? null : validIds
+    );
 
     return {
       ok: true,
@@ -1023,7 +1364,10 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
     return res;
   },
 
-  upsertMissionRecord: (mission) =>
+  upsertMissionRecord: (mission) => {
+    const prev = get().authoritative.missions.find(
+      (m) => m.mission_id === mission.mission_id
+    );
     set((s) => {
       const idx = s.authoritative.missions.findIndex(
         (m) => m.mission_id === mission.mission_id
@@ -1041,12 +1385,49 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
           missions: nextMissions,
         },
       };
-    }),
+    });
 
-  removeMissionRecord: (missionId) =>
+    if (prev) {
+      if (
+        extractSearchAreaGeometryKey(prev.search_area) !==
+        extractSearchAreaGeometryKey(mission.search_area)
+      ) {
+        get().markMissionGisBoundaryStale(mission.mission_id);
+      }
+      if (
+        prev.status !== mission.status &&
+        (mission.status === "Completed" || mission.status === "Cancelled")
+      ) {
+        get().markMissionGisDomainsStale(mission.mission_id, [
+          "boundary",
+          "areas",
+          "tasks",
+          "proposals",
+        ]);
+      }
+    }
+  },
+
+  removeMissionRecord: (missionId) => {
+    get().invalidateMissionGisState(missionId);
     set((s) => {
+      simStateEpoch += 1;
       const boards = { ...s.authoritative.coverageBoards };
       delete boards[missionId];
+      const removedSimIds = new Set(
+        s.authoritative.simulationSessions
+          .filter((sim) => sim.mission_id === missionId)
+          .map((sim) => sim.session_id)
+      );
+      const snaps = { ...s.authoritative.simulationSnapshots };
+      for (const sid of removedSimIds) {
+        delete snaps[sid];
+      }
+      const nextSelectedSimId =
+        s.drafts.selectedSimulationId &&
+        removedSimIds.has(s.drafts.selectedSimulationId)
+          ? null
+          : s.drafts.selectedSimulationId;
       return {
         authoritative: {
           ...s.authoritative,
@@ -1054,11 +1435,19 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
             (m) => m.mission_id !== missionId
           ),
           coverageBoards: boards,
+          simulationSessions: s.authoritative.simulationSessions.filter(
+            (sim) => sim.mission_id !== missionId
+          ),
+          simulationSnapshots: snaps,
         },
-        drafts:
-          s.drafts.selectedMissionId === missionId
-            ? { ...s.drafts, selectedMissionId: null }
-            : s.drafts,
+        drafts: {
+          ...s.drafts,
+          selectedMissionId:
+            s.drafts.selectedMissionId === missionId
+              ? null
+              : s.drafts.selectedMissionId,
+          selectedSimulationId: nextSelectedSimId,
+        },
         staleResources:
           s.staleResources.missionId === missionId
             ? { ...s.staleResources, missionId: null }
@@ -1070,7 +1459,8 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
           "info"
         ),
       };
-    }),
+    });
+  },
 
   fetchCoverageScenarios: async () => {
     coverageScenariosAbortController?.abort("superseded");
@@ -1200,6 +1590,8 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
       };
     }
 
+    const prevFleet = get().authoritative.fleet;
+    const prevCoordination = get().authoritative.coordination;
     const validUavIds = new Set(res.data.uavs.map((u) => u.uav_id));
     const currentUavId = get().drafts.selectedUavId;
     const staleUav = Boolean(currentUavId && !validUavIds.has(currentUavId));
@@ -1225,6 +1617,14 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
           )
         : s.systemEvents,
     }));
+
+    reconcileCoordinationAndFleetGisChanges(
+      get,
+      prevCoordination,
+      prevCoordination,
+      prevFleet,
+      res.data
+    );
 
     return res;
   },
@@ -1274,6 +1674,8 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
       };
     }
 
+    const prevCoordination = get().authoritative.coordination;
+    const prevFleet = get().authoritative.fleet;
     const validUavIds = new Set(res.data.fleet.uavs.map((u) => u.uav_id));
     const currentUavId = get().drafts.selectedUavId;
     const staleUav = Boolean(currentUavId && !validUavIds.has(currentUavId));
@@ -1292,6 +1694,14 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
         ? { ...s.staleResources, uavId: currentUavId }
         : s.staleResources,
     }));
+
+    await reconcileCoordinationAndFleetGisChanges(
+      get,
+      prevCoordination,
+      res.data,
+      prevFleet,
+      res.data.fleet
+    );
 
     return res;
   },
@@ -1315,9 +1725,34 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
       },
     }));
 
+    const simRefresh =
+      targets.length === 1
+        ? get().fetchSimulationSessions(targets[0])
+        : get().fetchSimulationSessions();
+
+    const cachedGisMissionIds = targets.filter((missionId) =>
+      Boolean(get().gis.byMission[missionId])
+    );
+    for (const missionId of cachedGisMissionIds) {
+      get().markMissionGisDomainsStale(missionId, ["tasks", "proposals"]);
+    }
+
     await Promise.all([
-      get().fetchCoordination(),
+      get().fetchCoordination().then(() => {
+        const toRefresh = cachedGisMissionIds.filter((missionId) => {
+          const ts = get().gis.byMission[missionId]?.tasks;
+          return Boolean(ts && !ts.loading && ts.stale);
+        });
+        if (toRefresh.length === 0) return;
+        return Promise.all(
+          toRefresh.flatMap((missionId) => [
+            get().fetchGisTasks(missionId),
+            get().fetchGisProposals(missionId),
+          ])
+        );
+      }),
       get().fetchMissions(),
+      simRefresh,
       ...targets.map((missionId) => get().fetchCoverageBoard(missionId)),
     ]);
   },
@@ -1326,6 +1761,9 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
     simSessionsAbortController?.abort("superseded");
     const controller = new AbortController();
     simSessionsAbortController = controller;
+    const requestId = ++activeSimListRequestId;
+    const reqEpoch = simStateEpoch;
+    const reqListIssue = ++simListIssueSeq;
 
     set((s) => ({
       domainLoading: { ...s.domainLoading, simulation: true },
@@ -1335,38 +1773,79 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
     const res = await simulationClient.listSessions(missionId, {
       signal: controller.signal,
     });
-    if (controller.signal.aborted) {
+    const isLatestRequest = requestId === activeSimListRequestId;
+    if (
+      controller.signal.aborted ||
+      reqEpoch !== simStateEpoch ||
+      reqListIssue < committedSimListIssue
+    ) {
+      if (isLatestRequest) {
+        set((s) => ({
+          domainLoading: { ...s.domainLoading, simulation: false },
+        }));
+      }
       return null;
     }
 
     if (!res.ok) {
       set((s) => ({
-        domainLoading: { ...s.domainLoading, simulation: false },
+        domainLoading: isLatestRequest
+          ? { ...s.domainLoading, simulation: false }
+          : s.domainLoading,
         domainErrors: { ...s.domainErrors, simulation: res.error },
       }));
       return res;
     }
 
+    committedSimListIssue = reqListIssue;
     const sessions = Array.isArray(res.data) ? res.data : [];
     const validIds = new Set(sessions.map((item) => item.session_id));
-    const currentSimId = get().drafts.selectedSimulationId;
-    const staleSim = Boolean(
-      !missionId && currentSimId && !validIds.has(currentSimId)
-    );
+    let abortedSnapshotForStale = false;
 
     set((s) => {
+      const currentSimId = s.drafts.selectedSimulationId;
+      const nextSessions = missionId
+        ? [
+            ...s.authoritative.simulationSessions.filter(
+              (item) => item.mission_id !== missionId
+            ),
+            ...sessions,
+          ]
+        : sessions;
+
+      const selectedWasInScope = Boolean(
+        currentSimId &&
+          (!missionId ||
+            s.authoritative.simulationSessions.some(
+              (item) =>
+                item.session_id === currentSimId &&
+                item.mission_id === missionId
+            ))
+      );
+      const staleSim = Boolean(
+        selectedWasInScope && currentSimId && !validIds.has(currentSimId)
+      );
+
+      const nextValidIds = new Set(nextSessions.map((item) => item.session_id));
       const snaps = { ...s.authoritative.simulationSnapshots };
       for (const sid of Object.keys(snaps)) {
-        if (!missionId && !validIds.has(sid)) {
+        if (!nextValidIds.has(sid)) {
           delete snaps[sid];
         }
       }
+
+      if (staleSim) {
+        abortedSnapshotForStale = true;
+      }
+
       return {
-        domainLoading: { ...s.domainLoading, simulation: false },
+        domainLoading: isLatestRequest
+          ? { ...s.domainLoading, simulation: false }
+          : s.domainLoading,
         domainErrors: { ...s.domainErrors, simulation: null },
         authoritative: {
           ...s.authoritative,
-          simulationSessions: sessions,
+          simulationSessions: nextSessions,
           simulationSnapshots: snaps,
         },
         drafts: staleSim
@@ -1375,9 +1854,14 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
         staleResources: staleSim
           ? { ...s.staleResources, simulationId: currentSimId }
           : s.staleResources,
-        backendRestartDetected: staleSim ? true : s.backendRestartDetected,
+        backendRestartDetected:
+          staleSim && !missionId ? true : s.backendRestartDetected,
       };
     });
+
+    if (abortedSnapshotForStale) {
+      simSnapshotAbortController?.abort("invalidated");
+    }
 
     return res;
   },
@@ -1407,17 +1891,20 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
     simSnapshotAbortController?.abort("superseded");
     const controller = new AbortController();
     simSnapshotAbortController = controller;
+    const reqEpoch = simStateEpoch;
 
     const res = await simulationClient.getSnapshot(sessionId, {
       signal: controller.signal,
     });
-    if (controller.signal.aborted) {
+    if (controller.signal.aborted || reqEpoch !== simStateEpoch) {
       return null;
     }
 
     if (!res.ok) {
       if (res.status === 404) {
         get().reconcileMissingResource("simulation", sessionId, 404);
+      } else if (res.status === 409) {
+        get().reconcileInvalidatedSimulation(sessionId, res.error);
       }
       return res;
     }
@@ -1443,6 +1930,7 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
 
   upsertSimulationSession: (session) =>
     set((s) => {
+      simStateEpoch += 1;
       const exists = s.authoritative.simulationSessions.some(
         (item) => item.session_id === session.session_id
       );
@@ -1458,7 +1946,9 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
       };
     }),
 
-  removeSimulationSession: (sessionId) =>
+  removeSimulationSession: (sessionId) => {
+    simStateEpoch += 1;
+    simSnapshotAbortController?.abort("removed");
     set((s) => {
       const snaps = { ...s.authoritative.simulationSnapshots };
       delete snaps[sessionId];
@@ -1475,7 +1965,8 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
             ? { ...s.drafts, selectedSimulationId: null }
             : s.drafts,
       };
-    }),
+    });
+  },
 
   setSelectedMissionId: (selectedMissionId) =>
     set((s) => ({
@@ -1492,7 +1983,11 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
   setSelectedSimulationId: (selectedSimulationId) =>
     set((s) => ({
       drafts: { ...s.drafts, selectedSimulationId },
-      staleResources: { ...s.staleResources, simulationId: null },
+      staleResources: {
+        ...s.staleResources,
+        simulationId: null,
+        simulationReason: null,
+      },
     })),
 
   setPendingMissionCreate: (pendingMissionCreate) =>
@@ -1505,7 +2000,15 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
       drafts: { ...s.drafts, pendingMissionCreate: null },
     })),
 
-  reconcileMissingResource: (kind, id, status) =>
+  reconcileMissingResource: (kind, id, status) => {
+    if (kind === "simulation") {
+      simStateEpoch += 1;
+      simSnapshotAbortController?.abort("missing");
+    } else if (kind === "mission") {
+      simStateEpoch += 1;
+    }
+
+    let abortedMissionSim = false;
     set((s) => {
       const nextDrafts = { ...s.drafts };
       const nextAuth = { ...s.authoritative };
@@ -1526,6 +2029,28 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
         const boards = { ...nextAuth.coverageBoards };
         delete boards[id];
         nextAuth.coverageBoards = boards;
+        const removedSimIds = new Set(
+          nextAuth.simulationSessions
+            .filter((sim) => sim.mission_id === id)
+            .map((sim) => sim.session_id)
+        );
+        nextAuth.simulationSessions = nextAuth.simulationSessions.filter(
+          (sim) => sim.mission_id !== id
+        );
+        if (removedSimIds.size > 0) {
+          const snaps = { ...nextAuth.simulationSnapshots };
+          for (const sid of removedSimIds) {
+            delete snaps[sid];
+          }
+          nextAuth.simulationSnapshots = snaps;
+          if (
+            nextDrafts.selectedSimulationId &&
+            removedSimIds.has(nextDrafts.selectedSimulationId)
+          ) {
+            nextDrafts.selectedSimulationId = null;
+            abortedMissionSim = true;
+          }
+        }
         nextStale.missionId = id;
         message = `Mission ${id} cleared (${status ? `HTTP ${status}` : "missing on backend"})`;
       } else if (kind === "uav") {
@@ -1571,7 +2096,56 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
         backendRestartDetected: restartDetected,
         systemEvents: appendEvent(s.systemEvents, "/api/reconcile", message, "warn"),
       };
-    }),
+    });
+
+    if (abortedMissionSim) {
+      simSnapshotAbortController?.abort("mission-removed");
+    }
+    if (kind === "mission") {
+      get().invalidateMissionGisState(id);
+    }
+  },
+
+  reconcileInvalidatedSimulation: (sessionId, reason) => {
+    simStateEpoch += 1;
+    simSnapshotAbortController?.abort("invalidated");
+
+    set((s) => {
+      const nextSnaps = { ...s.authoritative.simulationSnapshots };
+      delete nextSnaps[sessionId];
+
+      const detail =
+        reason?.trim() ||
+        "Coverage bindings changed. Configure a new simulation session.";
+      const wasSelected = s.drafts.selectedSimulationId === sessionId;
+
+      return {
+        authoritative: {
+          ...s.authoritative,
+          simulationSessions: s.authoritative.simulationSessions.filter(
+            (sim) => sim.session_id !== sessionId
+          ),
+          simulationSnapshots: nextSnaps,
+        },
+        drafts: wasSelected
+          ? { ...s.drafts, selectedSimulationId: null }
+          : s.drafts,
+        staleResources: wasSelected
+          ? {
+              ...s.staleResources,
+              simulationId: sessionId,
+              simulationReason: detail,
+            }
+          : s.staleResources,
+        systemEvents: appendEvent(
+          s.systemEvents,
+          "/api/simulation",
+          `Simulation ${sessionId} invalidated: ${detail}`,
+          "warn"
+        ),
+      };
+    });
+  },
 
   reconcileActiveJob: (jobId, statusResult) => {
     if (statusResult.ok) {
@@ -1621,6 +2195,7 @@ export const useAuroraStore = create<AuroraState>((set, get) => ({
     set((s) => ({
       domainLoading: { ...s.domainLoading, overview: false },
       domainLastSyncedAt: validOverview ? syncedAt : s.domainLastSyncedAt,
+      overviewLastSyncedAt: validOverview ? syncedAt : s.overviewLastSyncedAt,
       connectionState: healthRes.ok ? "online" : "offline",
       health: healthRes.ok ? healthRes.data : s.health,
       latencyMs: healthRes.ok ? healthRes.latencyMs : s.latencyMs,

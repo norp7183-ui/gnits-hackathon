@@ -70,24 +70,27 @@ export function SwarmRig() {
   const cursorLightRef = useRef<THREE.PointLight>(null);
   const landingDoneRef = useRef(false);
   const scatterStartedRef = useRef(false);
+  const returnStartedRef = useRef(false);
 
   // Timeline 1: Landing particle emergence -> formation -> GUARDIAN wordmark
   useGSAP(
     () => {
+      const currentPhase = useAuroraStore.getState().swarmPhase;
       if (
         landingDoneRef.current ||
-        useAuroraStore.getState().swarmPhase === "active"
+        currentPhase === "active" ||
+        currentPhase === "returning"
       ) {
         return;
       }
       const m = motionRef.current;
 
-      if (reducedMotion) {
+      if (currentPhase === "assembled") {
         m.assembleProgress = 1;
         m.particleDissolve = 1;
         m.meshReveal = 1;
         m.navIntensity = 1;
-        m.rotorSpeed = 0.25;
+        m.rotorSpeed = reducedMotion ? 0.25 : 1;
         m.riseY = 0;
         m.camX = 0;
         m.camY = 1.45;
@@ -97,16 +100,43 @@ export function SwarmRig() {
         m.lookZ = 0;
         landingDoneRef.current = true;
         setWordmarkVisible(true);
-        if (useAuroraStore.getState().swarmPhase !== "active") {
-          setSwarmPhase("assembled");
-        }
         return;
+      }
+
+      if (reducedMotion) {
+        const tl = gsap.timeline({
+          onComplete: () => {
+            landingDoneRef.current = true;
+            if (useAuroraStore.getState().swarmPhase === "emerging") {
+              setSwarmPhase("assembled");
+            }
+          },
+        });
+        tl.to(m, {
+          assembleProgress: 1,
+          particleDissolve: 1,
+          meshReveal: 1,
+          navIntensity: 1,
+          rotorSpeed: 0.25,
+          riseY: 0,
+          camX: 0,
+          camY: 1.45,
+          camZ: baseAssembledZ,
+          lookX: 0,
+          lookY: -0.45,
+          lookZ: 0,
+          duration: 0.24,
+          ease: "power2.out",
+        }).call(() => setWordmarkVisible(true), undefined, 0.08);
+        return () => {
+          tl.kill();
+        };
       }
 
       const tl = gsap.timeline({
         onComplete: () => {
           landingDoneRef.current = true;
-          if (useAuroraStore.getState().swarmPhase !== "active") {
+          if (useAuroraStore.getState().swarmPhase === "emerging") {
             setSwarmPhase("assembled");
           }
         },
@@ -116,7 +146,7 @@ export function SwarmRig() {
         m,
         {
           assembleProgress: 1,
-          duration: 2.35,
+          duration: 2.1,
           ease: "power2.inOut",
         },
         0.15
@@ -127,7 +157,7 @@ export function SwarmRig() {
             camY: 1.45,
             camZ: baseAssembledZ,
             lookY: -0.45,
-            duration: 3.1,
+            duration: 2.7,
             ease: "power2.inOut",
           },
           0.1
@@ -137,10 +167,10 @@ export function SwarmRig() {
           {
             meshReveal: 1,
             particleDissolve: 1,
-            duration: 1.05,
+            duration: 0.95,
             ease: "power2.out",
           },
-          1.75
+          1.5
         )
         .to(
           m,
@@ -149,32 +179,34 @@ export function SwarmRig() {
             duration: 0.65,
             ease: "power2.out",
           },
-          2.45
+          2.1
         )
         .to(
           m,
           {
             rotorSpeed: 1,
-            duration: 0.95,
+            duration: 0.85,
             ease: "power2.inOut",
           },
-          2.75
+          2.25
         )
         .to(
           m,
           {
             riseY: 0,
-            duration: 1.25,
+            duration: 1.05,
             ease: "power3.out",
           },
-          2.85
+          2.3
         )
         .call(
           () => {
-            setWordmarkVisible(true);
+            if (useAuroraStore.getState().swarmPhase === "emerging") {
+              setWordmarkVisible(true);
+            }
           },
           undefined,
-          3.35
+          2.55
         );
 
       return () => {
@@ -184,25 +216,16 @@ export function SwarmRig() {
     { dependencies: [reducedMotion] }
   );
 
-  // Timeline 2: INITIALIZE SWARM -> pulse -> coordinated scatter + camera pullback
+  // Timeline 2: INITIALIZE SWARM -> pulse -> coordinated outward departure + fade before unmount
   useGSAP(
     () => {
-      if (swarmPhase !== "initializing" || scatterStartedRef.current) return;
-      scatterStartedRef.current = true;
-      const m = motionRef.current;
-
-      if (reducedMotion) {
-        m.scatterProgress = 1;
-        m.pulseWave = 0;
-        m.camX = 0;
-        m.camY = 2.05;
-        m.camZ = baseActiveZ;
-        m.lookX = 0;
-        m.lookY = 0.12;
-        m.lookZ = 0;
-        completeInitialization();
+      if (swarmPhase !== "initializing") {
+        scatterStartedRef.current = false;
         return;
       }
+      if (scatterStartedRef.current) return;
+      scatterStartedRef.current = true;
+      const m = motionRef.current;
 
       const tl = gsap.timeline({
         onComplete: () => {
@@ -211,35 +234,178 @@ export function SwarmRig() {
         },
       });
 
-      // Brief tactical hold, then restrained electric-blue pulse & scatter
+      if (reducedMotion) {
+        tl.to(m, {
+          scatterProgress: 0.55,
+          meshReveal: 0,
+          navIntensity: 0,
+          pulseWave: 0,
+          camY: 1.85,
+          camZ: baseActiveZ,
+          lookY: 0.05,
+          duration: 0.22,
+          ease: "power2.out",
+        });
+        return () => {
+          tl.kill();
+        };
+      }
+
       tl.to(
         m,
         {
           pulseWave: 1,
-          duration: 0.85,
+          duration: 0.28,
           ease: "power2.out",
         },
-        0.22
+        0
       )
         .to(
           m,
           {
-            scatterProgress: 1,
-            duration: 1.85,
-            ease: "power3.inOut",
+            pulseWave: 0,
+            duration: 0.44,
+            ease: "power2.in",
           },
-          0.42
+          0.28
         )
         .to(
           m,
           {
-            camY: 2.05,
-            camZ: baseActiveZ,
-            lookY: 0.12,
-            duration: 1.95,
+            scatterProgress: 1,
+            duration: 0.98,
             ease: "power3.inOut",
           },
-          0.38
+          0.08
+        )
+        .to(
+          m,
+          {
+            meshReveal: 0,
+            navIntensity: 0,
+            duration: 0.62,
+            ease: "power2.in",
+          },
+          0.44
+        )
+        .to(
+          m,
+          {
+            camY: 1.85,
+            camZ: baseActiveZ,
+            lookY: 0.05,
+            duration: 0.98,
+            ease: "power2.inOut",
+          },
+          0.08
+        );
+
+      return () => {
+        tl.kill();
+      };
+    },
+    { dependencies: [swarmPhase, reducedMotion] }
+  );
+
+  // Timeline 3: ESC -> smooth return into Overview formation + coordinated wordmark/button
+  useGSAP(
+    () => {
+      if (swarmPhase !== "returning") {
+        returnStartedRef.current = false;
+        return;
+      }
+      if (returnStartedRef.current) return;
+      returnStartedRef.current = true;
+      landingDoneRef.current = true;
+
+      const m = motionRef.current;
+      m.assembleProgress = 1;
+      m.particleDissolve = 1;
+      m.scatterProgress = 1;
+      m.meshReveal = 0;
+      m.navIntensity = 0;
+      m.rotorSpeed = reducedMotion ? 0.25 : 0.7;
+      m.riseY = 0;
+      m.pulseWave = 0;
+      m.camX = 0;
+      m.camY = 1.85;
+      m.camZ = baseActiveZ;
+      m.lookX = 0;
+      m.lookY = 0.05;
+      m.lookZ = 0;
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          if (useAuroraStore.getState().swarmPhase === "returning") {
+            setSwarmPhase("assembled");
+          }
+        },
+      });
+
+      if (reducedMotion) {
+        tl.to(m, {
+          scatterProgress: 0,
+          meshReveal: 1,
+          navIntensity: 1,
+          rotorSpeed: 0.25,
+          camY: 1.45,
+          camZ: baseAssembledZ,
+          lookY: -0.45,
+          duration: 0.22,
+          ease: "power2.out",
+        }).call(
+          () => {
+            if (useAuroraStore.getState().swarmPhase === "returning") {
+              setWordmarkVisible(true);
+            }
+          },
+          undefined,
+          0.05
+        );
+        return () => {
+          tl.kill();
+        };
+      }
+
+      tl.to(
+        m,
+        {
+          scatterProgress: 0,
+          duration: 1.05,
+          ease: "power3.out",
+        },
+        0
+      )
+        .to(
+          m,
+          {
+            meshReveal: 1,
+            navIntensity: 1,
+            rotorSpeed: 1,
+            duration: 0.75,
+            ease: "power2.out",
+          },
+          0
+        )
+        .to(
+          m,
+          {
+            camY: 1.45,
+            camZ: baseAssembledZ,
+            lookY: -0.45,
+            duration: 1.05,
+            ease: "power3.out",
+          },
+          0
+        )
+        .call(
+          () => {
+            if (useAuroraStore.getState().swarmPhase === "returning") {
+              setWordmarkVisible(true);
+            }
+          },
+          undefined,
+          0.45
         );
 
       return () => {

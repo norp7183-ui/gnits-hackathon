@@ -216,7 +216,7 @@ export function CoordinationPanel() {
       <div className="flex flex-wrap items-center justify-between gap-2 border border-white/[0.08] bg-[var(--aurora-bg-elevated)] px-3.5 py-2.5 text-xs">
         <div>
           <span className="font-semibold text-[var(--aurora-text-primary)]">
-            [SIM] Mission–UAV Coordination
+            [SIM] Team &amp; Assignments
           </span>
           <span className="ml-2 text-[11px] text-[var(--aurora-text-muted)]">
             Sequential per-UAV association (POST /api/coordination/assignments)

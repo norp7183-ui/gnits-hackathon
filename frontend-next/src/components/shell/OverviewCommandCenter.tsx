@@ -83,7 +83,7 @@ export function OverviewCommandCenter() {
     : null;
 
   return (
-    <div className="pointer-events-none relative w-full max-w-[1280px] self-center">
+    <div className="pointer-events-none relative w-full">
       <div className="aurora-glass pointer-events-auto border">
         <div className="grid grid-cols-2 divide-y divide-white/[0.08] sm:grid-cols-3 lg:grid-cols-5 lg:divide-x lg:divide-y-0">
           {/* 1. System / Analysis History -> INTEL */}

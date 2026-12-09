@@ -36,8 +36,10 @@ export function AuroraWordmark({
       aria-hidden={!visible || exiting}
       className={`pointer-events-none absolute inset-0 z-[1] flex items-center justify-center px-5 pb-12 sm:px-10 md:pb-16 ${
         reducedMotion
-          ? "transition-opacity duration-75"
-          : "transition-all duration-[1150ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
+          ? "transition-opacity duration-150 ease-out"
+          : exiting
+            ? "transition-all duration-[520ms] ease-[cubic-bezier(0.4,0,0.2,1)]"
+            : "transition-all duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
       } ${
         visible && !exiting
           ? "translate-y-0 scale-100 opacity-100"

@@ -26,25 +26,27 @@ export function BackendStatusIndicator() {
 
   return (
     <div
-      className="flex shrink-0 items-center gap-2 text-xs sm:gap-2.5"
+      className="flex shrink-0 items-center gap-1.5 text-xs sm:gap-2.5"
       title={backendError ?? "FastAPI backend link via Next.js proxy"}
     >
       <div
         role="status"
         aria-live="polite"
-        className="aurora-glass flex shrink-0 items-center gap-2 whitespace-nowrap border px-2.5 py-1.5 sm:px-3"
+        className="aurora-glass flex shrink-0 items-center gap-1.5 whitespace-nowrap border px-2 py-1 sm:gap-2 sm:px-3 sm:py-1.5"
       >
         <span
           className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${dotColor}`}
         />
-        <span className="text-xs font-medium whitespace-nowrap text-[var(--aurora-text-primary)]">
+        <span className="text-[11px] font-medium whitespace-nowrap text-[var(--aurora-text-primary)] sm:text-xs">
           {label}
         </span>
 
         {isOnline && health && (
           <>
-            <span className="text-[var(--aurora-text-muted)]">·</span>
-            <span className="text-xs whitespace-nowrap text-[var(--aurora-text-secondary)]">
+            <span className="hidden text-[var(--aurora-text-muted)] sm:inline">
+              ·
+            </span>
+            <span className="hidden text-xs whitespace-nowrap text-[var(--aurora-text-secondary)] sm:inline">
               {health.is_simulated ? "Simulated" : "Live"}
             </span>
             {latencyMs !== null && (
@@ -64,7 +66,7 @@ export function BackendStatusIndicator() {
       <button
         type="button"
         onClick={() => void checkBackendHealth()}
-        className="aurora-glass shrink-0 cursor-pointer border px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-[var(--aurora-text-secondary)] transition-colors hover:border-white/25 hover:text-[var(--aurora-text-primary)]"
+        className="aurora-glass shrink-0 cursor-pointer border px-2 py-1 text-[11px] font-medium whitespace-nowrap text-[var(--aurora-text-secondary)] transition-colors hover:border-white/25 hover:text-[var(--aurora-text-primary)] sm:px-2.5 sm:py-1.5 sm:text-xs"
         aria-label="Refresh backend connection"
       >
         Sync

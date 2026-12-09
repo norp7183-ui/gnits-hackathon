@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { UavPlanformSvg } from "@/components/fleet/UavPlanformSvg";
 import { fleetClient } from "@/lib/api";
 import type { VirtualUAV } from "@/lib/api/types";
-import { useAuroraStore } from "@/store/useAuroraStore";
+import { selectGisTasks, useAuroraStore } from "@/store/useAuroraStore";
 
 interface FleetRegistryPanelProps {
   onOpenCoordination: () => void;
@@ -56,6 +56,9 @@ export function FleetRegistryPanel({
   const clearStaleResourceFlags = useAuroraStore(
     (s) => s.clearStaleResourceFlags
   );
+  const fetchGisTasks = useAuroraStore((s) => s.fetchGisTasks);
+  const setSelectedMissionId = useAuroraStore((s) => s.setSelectedMissionId);
+  const navigateToWorkspace = useAuroraStore((s) => s.navigateToWorkspace);
   const setHoveredControl = useAuroraStore((s) => s.setHoveredControl);
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -109,6 +112,35 @@ export function FleetRegistryPanel({
         : null,
     [coordination, selectedUav]
   );
+
+  const assignedMissionId = selectedAssignment?.mission_id ?? null;
+  const assignedMissionTasksState = useAuroraStore((s) =>
+    selectGisTasks(s, assignedMissionId)
+  );
+
+  useEffect(() => {
+    if (
+      assignedMissionId &&
+      assignedMissionTasksState.lastSyncedAt === null &&
+      !assignedMissionTasksState.loading &&
+      !assignedMissionTasksState.error
+    ) {
+      void fetchGisTasks(assignedMissionId);
+    }
+  }, [
+    assignedMissionId,
+    assignedMissionTasksState.error,
+    assignedMissionTasksState.lastSyncedAt,
+    assignedMissionTasksState.loading,
+    fetchGisTasks,
+  ]);
+
+  const linkedFictionalTasks = useMemo(() => {
+    if (!selectedUav || !assignedMissionId) return [];
+    return assignedMissionTasksState.items.filter((task) =>
+      task.associations.some((assoc) => assoc.uav_id === selectedUav.uav_id)
+    );
+  }, [assignedMissionId, assignedMissionTasksState.items, selectedUav]);
 
   const parsedTargetSize =
     targetSizeInput.trim() === "" ? null : Number(targetSizeInput);
@@ -807,6 +839,98 @@ export function FleetRegistryPanel({
                 >
                   Open Mission Coordination →
                 </button>
+              </div>
+
+              {/* Read-Only Fictional GIS Task Associations (Scoped to Assigned Mission) */}
+              <div
+                aria-label="Linked work items"
+                className="space-y-2 border-t border-white/[0.08] pt-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] font-medium uppercase tracking-wide text-[var(--aurora-text-muted)]">
+                      [SIM] Linked Work Items
+                    </span>
+                    {assignedMissionTasksState.stale && (
+                      <span className="aurora-mono rounded border border-amber-400/40 bg-amber-500/12 px-1.5 py-0.5 text-[10px] text-amber-200">
+                        {assignedMissionTasksState.loading
+                          ? "Refreshing links…"
+                          : assignedMissionTasksState.error
+                            ? "Refresh failed — stale"
+                            : "Stale — awaiting sync"}
+                      </span>
+                    )}
+                  </div>
+                  {assignedMissionId && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={assignedMissionTasksState.loading}
+                        onClick={() => void fetchGisTasks(assignedMissionId)}
+                        className="aurora-mono cursor-pointer border border-white/12 px-2 py-0.5 text-[10px] text-[var(--aurora-text-secondary)] hover:text-white disabled:opacity-45"
+                      >
+                        {assignedMissionTasksState.loading
+                          ? "Syncing..."
+                          : "Sync tasks"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedMissionId(assignedMissionId);
+                          navigateToWorkspace("COMMAND");
+                        }}
+                        className="cursor-pointer text-[11px] font-medium text-[var(--aurora-text-secondary)] hover:text-[var(--aurora-text-primary)] hover:underline"
+                      >
+                        Manage in Mission Management →
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {!assignedMissionId ? (
+                  <p className="text-[11px] text-[var(--aurora-text-muted)]">
+                    Unassigned at mission level. Assign this UAV to a mission first, then manage linked work items in Mission Management.
+                  </p>
+                ) : assignedMissionTasksState.error ? (
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#ffb8bf]">
+                    <span>
+                      Unable to load tasks for {assignedMissionId}:{" "}
+                      {assignedMissionTasksState.error}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void fetchGisTasks(assignedMissionId)}
+                      className="aurora-mono cursor-pointer border border-white/20 px-2 py-0.5 text-[10px] uppercase text-white"
+                    >
+                      Retry sync
+                    </button>
+                  </div>
+                ) : assignedMissionTasksState.loading &&
+                  assignedMissionTasksState.items.length === 0 ? (
+                  <p className="text-[11px] text-[var(--aurora-text-muted)]">
+                    Loading work items for {assignedMissionId}...
+                  </p>
+                ) : linkedFictionalTasks.length === 0 ? (
+                  <p className="text-[11px] text-[var(--aurora-text-muted)]">
+                    No work items on {assignedMissionId} are currently linked to {selectedUav.display_name}.
+                  </p>
+                ) : (
+                  <ul className="space-y-1">
+                    {linkedFictionalTasks.map((task) => (
+                      <li
+                        key={task.id}
+                        className="flex flex-wrap items-center justify-between gap-2 border border-white/[0.08] bg-[#050609]/80 px-2.5 py-1.5 text-[11px]"
+                      >
+                        <span className="font-medium text-[var(--aurora-text-primary)]">
+                          {task.title}
+                        </span>
+                        <span className="aurora-mono text-[10px] text-[var(--aurora-text-muted)]">
+                          {task.label} {task.status} · rev {task.revision}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </div>
           ) : (
