@@ -1,5 +1,23 @@
 # Current Status — AURORA UAV Intelligence Platform
 
+## Local GUARDIAN integration, 16 December 2026 at 12:17 IST
+
+Branch codex/veda16 merged origin/main 1de227c8ac72c41e86a3e4f75766ae3359f1cd4b and origin/frontend/veda-integration 41f7ca6e9a972c4ff5f827fb9795f3bbd6df18e7 as 7901783e574ef7f2faa9418c25eda66951224c7b without conflicts. Local team testing only. No deployment.
+
+Completed focused GIS checks (7 Python and 9 Vitest), 90 frontend tests, TypeScript and production build. Backend pytest reported 202 passes, two opt-in skips and one disposable backup fixture timeout. The unchanged oversized-file case passed alone in 27.34 seconds. Automated tests include mocks. Edge checked eight destinations, mobile Atlas navigation and a live saved polygon. Live API checks covered tasks, explicit approval, fictional playback controls, image and WebM classification, both water mask modes, archive retrieval and invalid input. Next.js proxied a real WebM and rejected malformed media through the job API. Fresh SQLite and restart persistence passed. A copied v3 database upgraded to v4 with its archive intact.
+
+Start in separate PowerShell terminals from the repository root with ports free.
+
+    $env:AURORA_DB_PATH = "$PWD\.tmp\veda16\team.db"
+    .\.venv\Scripts\python.exe -m uvicorn src.app:app --host 127.0.0.1 --port 8000
+
+    $env:GUARDIAN_API_URL = "http://127.0.0.1:8000"
+    Set-Location frontend-next
+    node node_modules/next/dist/bin/next dev --hostname localhost --port 3000
+
+Local logs and five integrity-checked snapshots are under .tmp/veda16. See backups.log for mapping. Preserve team.db before clearing temporary files. Stop only these dev services before switching to main. Recovery branches recovery/veda16-main and recovery/veda16-ui pin the parents. Pending owner review and manual end-to-end form testing. Existing qualification gates remain open.
+
+
 ## GUARDIAN GIS backend extension
 
 The GIS extension adds independent review polygons, fictional task records and explicit configuration approval. [API contract and scope](GIS_EXTENSION_API.md)

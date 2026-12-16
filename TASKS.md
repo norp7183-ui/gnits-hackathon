@@ -1,5 +1,8 @@
 # Task Tracker — AURORA UAV Intelligence Platform
 
+16 December 2026 — Local integration 7901783 completed. See [verification and pending owner checks](HANDOVER.md) for AUR-13 and AUR-16 evidence and limitations.
+
+
 ## GUARDIAN GIS backend extension
 
 Backend implementation and the [API handover](GIS_EXTENSION_API.md) are ready for owner review. Frontend integration and deployment remain pending.

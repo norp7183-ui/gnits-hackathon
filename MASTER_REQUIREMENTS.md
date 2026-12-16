@@ -1,5 +1,8 @@
 # AURORA master requirements and traceability
 
+16 December 2026 — Local integration 7901783 completed. See [verification and pending owner checks](HANDOVER.md) for AUR-13 and AUR-16 evidence and limitations.
+
+
 Consult this register before starting or closing significant work. IDs are permanent. Update the applicable row and evidence when a requirement is implemented, verified, revised or deferred with approval. Record original scope and later clarifications together.
 
 ## Source and evidence keys

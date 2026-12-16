@@ -1,5 +1,8 @@
 # Changelog — GNITS Hackathon Project
 
+16 December 2026 — Local integration 7901783 completed. See [verification and pending owner checks](HANDOVER.md) for AUR-13 and AUR-16 evidence and limitations.
+
+
 ## GUARDIAN GIS backend extension
 
 Added the mission-scoped [GIS extension API](GIS_EXTENSION_API.md), additive SQLite migration 4, and revisioned fictional task and proposal workflows.
