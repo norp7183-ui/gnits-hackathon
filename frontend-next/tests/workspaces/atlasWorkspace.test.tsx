@@ -343,7 +343,7 @@ describe("Module B — AtlasWorkspace Geospatial Intelligence", () => {
 
     // Switch to Coverage Scenarios & Boards ([SIM]) tab
     fireEvent.click(
-      screen.getByRole("tab", { name: /Coverage scenarios & boards/i })
+      screen.getByRole("tab", { name: /Coverage Plans/i })
     );
 
     expect(

@@ -1,11 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import {
-  DRONE_BY_ID,
-  DRONE_DEFINITIONS,
-  type DroneId,
-} from "@/lib/drones/droneCatalog";
+import { DRONE_BY_ID, type DroneId } from "@/lib/drones/droneCatalog";
 import { useAuroraStore } from "@/store/useAuroraStore";
 
 interface WorkspaceShellProps {
@@ -22,6 +18,7 @@ export function WorkspaceShell({
   children,
 }: WorkspaceShellProps) {
   const drone = DRONE_BY_ID[droneId];
+  const activeFleetTab = useAuroraStore((s) => s.activeFleetTab);
   const connectionState = useAuroraStore((s) => s.connectionState);
   const backendError = useAuroraStore((s) => s.backendError);
   const health = useAuroraStore((s) => s.health);
@@ -29,8 +26,21 @@ export function WorkspaceShell({
   const workspaceLastSyncedAt = useAuroraStore((s) => s.workspaceLastSyncedAt);
   const refreshWorkspaceData = useAuroraStore((s) => s.refreshWorkspaceData);
   const returnToSwarm = useAuroraStore((s) => s.returnToSwarm);
-  const selectDrone = useAuroraStore((s) => s.selectDrone);
   const setHoveredControl = useAuroraStore((s) => s.setHoveredControl);
+
+  const titleLabel =
+    droneId === "COMMAND"
+      ? "Mission Management"
+      : droneId === "FLEET"
+        ? activeFleetTab === "simulation"
+          ? "Simulation"
+          : "Fleet & Coordination"
+        : drone.label;
+
+  const designationLabel =
+    droneId === "FLEET" && activeFleetTab === "simulation"
+      ? "Playback, incidents & safety [SIM]"
+      : drone.designation;
 
   const syncedLabel = workspaceLastSyncedAt
     ? new Date(workspaceLastSyncedAt).toLocaleTimeString([], {
@@ -43,7 +53,7 @@ export function WorkspaceShell({
 
   return (
     <section
-      aria-label={`${drone.label} — ${drone.designation}`}
+      aria-label={`${titleLabel} — ${designationLabel}`}
       className="pointer-events-auto flex h-full w-full flex-col overflow-hidden border border-white/[0.09] bg-[#07080c]"
     >
       {/* Workspace Header */}
@@ -60,10 +70,10 @@ export function WorkspaceShell({
               }`}
             />
             <h2 className="text-lg font-semibold tracking-tight text-[var(--aurora-text-primary)] sm:text-xl">
-              {drone.label}
+              {titleLabel}
             </h2>
             <span className="text-xs font-normal text-[var(--aurora-text-secondary)] sm:text-sm">
-              {drone.designation}
+              {designationLabel}
             </span>
           </div>
           <div className="mt-1 flex items-center gap-2 text-xs text-[var(--aurora-text-muted)]">
@@ -107,40 +117,6 @@ export function WorkspaceShell({
           </button>
         </div>
       </div>
-
-      {/* Compact Mobile 3x2 Destination Switcher (< md): All 6 destinations visible with zero horizontal clipping */}
-      <nav
-        aria-label="Workspace quick switcher"
-        className="grid shrink-0 grid-cols-3 gap-1.5 border-b border-white/[0.08] bg-[#050609] px-3 py-2 md:hidden"
-      >
-        <button
-          type="button"
-          onClick={returnToSwarm}
-          className="cursor-pointer border border-white/[0.08] px-2 py-1.5 text-center text-xs font-medium text-[var(--aurora-text-secondary)] hover:border-white/25"
-        >
-          Overview
-        </button>
-        {DRONE_DEFINITIONS.map((item) => {
-          const active = item.id === droneId;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => {
-                if (!active) selectDrone(item.id);
-              }}
-              className={`cursor-pointer border px-2 py-1.5 text-center text-xs font-medium transition-colors ${
-                active
-                  ? "border-white/30 bg-white/[0.07] text-[var(--aurora-text-primary)]"
-                  : "border-white/[0.08] text-[var(--aurora-text-secondary)]"
-              }`}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </nav>
 
       {/* Offline Notice if Backend Unavailable */}
       {connectionState === "offline" && (
@@ -191,7 +167,7 @@ export function WorkspaceShell({
           <kbd className="aurora-mono text-[11px] text-[var(--aurora-text-secondary)]">
             Esc
           </kbd>{" "}
-          for swarm overview
+          for 3D swarm intro
         </span>
       </div>
     </section>

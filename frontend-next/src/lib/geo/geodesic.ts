@@ -272,35 +272,73 @@ export function toGeoJsonPolygon(coords: readonly LonLat[]) {
 }
 
 /**
+ * Build a GeoJSON Polygon geometry (unwrapped, closed WGS-84 ring) matching
+ * GIS extension `AreaCreate` / `AreaPatch` contracts.
+ */
+export function toGisPolygonGeometry(coords: readonly LonLat[]) {
+  return {
+    type: "Polygon" as const,
+    coordinates: [closeLoop(coords)],
+  };
+}
+
+/**
+ * Explicit adapter converting GeoJSON `[lon, lat]` vertices to Leaflet `[lat, lon]` order.
+ */
+export function toLeafletLatLngs(
+  coords: readonly LonLat[]
+): Array<[number, number]> {
+  return coords.filter(isValidCoordinate).map(([lon, lat]) => [lat, lon]);
+}
+
+/**
  * Extract open `[lon, lat][]` vertices from a GeoJSON Polygon Feature or Geometry.
- * Strips the repeated closing point when present so vertices can be edited directly.
+ * Rejects unsupported geometry types or invalid coordinates without mutating input.
  */
 export function extractPolygonVertices(
   searchArea:
     | {
         type?: string;
-        geometry?: { type?: string; coordinates?: number[][][] };
-        coordinates?: number[][][];
+        geometry?: { type?: string; coordinates?: unknown };
+        coordinates?: unknown;
       }
     | null
     | undefined
 ): LonLat[] {
-  if (!searchArea) return [];
-  const ring =
-    searchArea.type === "Feature"
-      ? searchArea.geometry?.coordinates?.[0]
-      : searchArea.coordinates?.[0];
+  if (!searchArea || typeof searchArea !== "object") return [];
+
+  let ring: unknown;
+  if (searchArea.type === "Feature") {
+    if (searchArea.geometry?.type !== "Polygon") return [];
+    ring = Array.isArray(searchArea.geometry.coordinates)
+      ? searchArea.geometry.coordinates[0]
+      : undefined;
+  } else if (searchArea.type === "Polygon") {
+    ring = Array.isArray(searchArea.coordinates)
+      ? searchArea.coordinates[0]
+      : undefined;
+  } else {
+    return [];
+  }
+
   if (!Array.isArray(ring) || ring.length === 0) return [];
 
-  const parsed: LonLat[] = ring
-    .filter(
-      (pt): pt is [number, number] =>
-        Array.isArray(pt) &&
-        pt.length >= 2 &&
-        typeof pt[0] === "number" &&
-        typeof pt[1] === "number"
-    )
-    .map(([lon, lat]) => [lon, lat]);
+  const parsed: LonLat[] = [];
+  for (const pt of ring) {
+    if (
+      !Array.isArray(pt) ||
+      pt.length < 2 ||
+      typeof pt[0] !== "number" ||
+      typeof pt[1] !== "number"
+    ) {
+      return [];
+    }
+    const candidate: LonLat = [pt[0], pt[1]];
+    if (!isValidCoordinate(candidate)) {
+      return [];
+    }
+    parsed.push(candidate);
+  }
 
   if (parsed.length >= 2) {
     const first = parsed[0];

@@ -10,7 +10,10 @@ import type {
   SafetyReview,
   SimulationState,
 } from "@/lib/api/types";
-import { useAuroraStore } from "@/store/useAuroraStore";
+import {
+  isSimulationInvalidatedError,
+  useAuroraStore,
+} from "@/store/useAuroraStore";
 
 const INCIDENT_CATEGORIES: readonly IncidentCategory[] = [
   "low_battery",
@@ -32,6 +35,27 @@ export function SafetyIncidentPanel({ session }: SafetyIncidentPanelProps) {
   const fetchSafetyPresets = useAuroraStore((s) => s.fetchSafetyPresets);
   const fetchSimulationSnapshot = useAuroraStore(
     (s) => s.fetchSimulationSnapshot
+  );
+  const reconcileInvalidatedSimulation = useAuroraStore(
+    (s) => s.reconcileInvalidatedSimulation
+  );
+  const reconcileMissingResource = useAuroraStore(
+    (s) => s.reconcileMissingResource
+  );
+
+  const handleSessionError = useCallback(
+    (status?: number, errorMessage?: string) => {
+      if (status === 404) {
+        reconcileMissingResource("simulation", session.session_id, 404);
+      } else if (isSimulationInvalidatedError(status, errorMessage)) {
+        reconcileInvalidatedSimulation(session.session_id, errorMessage);
+      }
+    },
+    [
+      reconcileInvalidatedSimulation,
+      reconcileMissingResource,
+      session.session_id,
+    ]
   );
 
   const [incidentsData, setIncidentsData] = useState<IncidentList | null>(null);
@@ -59,16 +83,18 @@ export function SafetyIncidentPanel({ session }: SafetyIncidentPanelProps) {
     setLoading(false);
 
     if (!incRes.ok) {
+      handleSessionError(incRes.status, incRes.error);
       setError(incRes.error);
       return;
     }
     if (!safRes.ok) {
+      handleSessionError(safRes.status, safRes.error);
       setError(safRes.error);
       return;
     }
     setIncidentsData(incRes.data);
     setSafetyData(safRes.data);
-  }, [session.session_id]);
+  }, [handleSessionError, session.session_id]);
 
   useEffect(() => {
     void fetchSafetyPresets();
@@ -93,6 +119,7 @@ export function SafetyIncidentPanel({ session }: SafetyIncidentPanelProps) {
     setBusyAction(null);
 
     if (!res.ok) {
+      handleSessionError(res.status, res.error);
       setError(res.error);
       return;
     }
@@ -125,6 +152,7 @@ export function SafetyIncidentPanel({ session }: SafetyIncidentPanelProps) {
     setBusyAction(null);
 
     if (!res.ok) {
+      handleSessionError(res.status, res.error);
       setError(res.error);
       return;
     }
@@ -148,6 +176,7 @@ export function SafetyIncidentPanel({ session }: SafetyIncidentPanelProps) {
     setBusyAction(null);
 
     if (!res.ok) {
+      handleSessionError(res.status, res.error);
       setError(res.error);
       return;
     }
@@ -171,6 +200,7 @@ export function SafetyIncidentPanel({ session }: SafetyIncidentPanelProps) {
     setBusyAction(null);
 
     if (!res.ok) {
+      handleSessionError(res.status, res.error);
       setError(res.error);
       return;
     }

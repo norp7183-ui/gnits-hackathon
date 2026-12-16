@@ -375,4 +375,129 @@ describe("httpTransport", () => {
       }
     }
   });
+
+  it("preserves GIS structured error detail fields (issues, revisions, item_id, assignment_id)", async () => {
+    makeFetchSpy(async () =>
+      new Response(
+        JSON.stringify({
+          detail: {
+            code: "validation_error",
+            message: "Invalid request.",
+            issues: [
+              {
+                field: "body.geometry",
+                message: "Value error, Antimeridian-crossing edges are unsupported.",
+              },
+            ],
+          },
+        }),
+        { status: 422, headers: { "Content-Type": "application/json" } }
+      )
+    );
+
+    const valRes = await requestApi("/api/missions/MSN-1/environmental-review-areas", {
+      method: "POST",
+      body: {},
+    });
+    expect(valRes.ok).toBe(false);
+    if (!valRes.ok) {
+      expect(valRes.status).toBe(422);
+      expect(valRes.code).toBe("validation_error");
+      expect(valRes.error).toContain("body.geometry");
+      expect(valRes.detail).toEqual({
+        code: "validation_error",
+        message: "Invalid request.",
+        issues: [
+          {
+            field: "body.geometry",
+            message: "Value error, Antimeridian-crossing edges are unsupported.",
+          },
+        ],
+      });
+    }
+
+    makeFetchSpy(async () =>
+      new Response(
+        JSON.stringify({
+          detail: {
+            code: "boundary_conflict",
+            message: "Reload the mission boundary.",
+            current_boundary_revision: 4,
+          },
+        }),
+        { status: 409, headers: { "Content-Type": "application/json" } }
+      )
+    );
+
+    const boundaryErr = await requestApi("/api/missions/MSN-1/environmental-review-areas/a1", {
+      method: "PATCH",
+      body: {},
+    });
+    expect(boundaryErr.ok).toBe(false);
+    if (!boundaryErr.ok) {
+      expect(boundaryErr.status).toBe(409);
+      expect(boundaryErr.code).toBe("boundary_conflict");
+      expect(boundaryErr.detail?.current_boundary_revision).toBe(4);
+    }
+
+    makeFetchSpy(async () =>
+      new Response(
+        JSON.stringify({
+          detail: {
+            code: "stale_assignment",
+            message: "Select a current mission-level virtual UAV assignment.",
+            current_revision: 3,
+            item_id: "11111111-1111-4111-8111-111111111111",
+            assignment_id: "22222222-2222-4222-8222-222222222222",
+          },
+        }),
+        { status: 409, headers: { "Content-Type": "application/json" } }
+      )
+    );
+
+    const staleErr = await requestApi(
+      "/api/missions/MSN-1/fictional-configuration-proposals/p1/approve",
+      { method: "POST", body: { expected_revision: 2, confirm: true } }
+    );
+    expect(staleErr.ok).toBe(false);
+    if (!staleErr.ok) {
+      expect(staleErr.detail).toEqual({
+        code: "stale_assignment",
+        message: "Select a current mission-level virtual UAV assignment.",
+        current_revision: 3,
+        item_id: "11111111-1111-4111-8111-111111111111",
+        assignment_id: "22222222-2222-4222-8222-222222222222",
+      });
+    }
+  });
+
+  it("preserves plain-text and non-detail JSON error responses", async () => {
+    makeFetchSpy(async () =>
+      new Response("SQLite workspace locked", {
+        status: 503,
+        headers: { "Content-Type": "text/plain" },
+      })
+    );
+
+    const textErr = await requestApi("/api/missions/MSN-1/boundary-revision");
+    expect(textErr.ok).toBe(false);
+    if (!textErr.ok) {
+      expect(textErr.status).toBe(503);
+      expect(textErr.error).toBe("SQLite workspace locked");
+    }
+
+    makeFetchSpy(async () =>
+      new Response(JSON.stringify({ code: "busy", message: "Worker busy" }), {
+        status: 503,
+        headers: { "Content-Type": "application/json" },
+      })
+    );
+
+    const objErr = await requestApi("/api/missions/MSN-1/boundary-revision");
+    expect(objErr.ok).toBe(false);
+    if (!objErr.ok) {
+      expect(objErr.code).toBe("busy");
+      expect(objErr.error).toBe("Worker busy");
+    }
+  });
 });

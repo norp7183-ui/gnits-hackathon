@@ -3,7 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { simulationClient } from "@/lib/api";
 import type { SimulationAction, SimulationSnapshot } from "@/lib/api/types";
-import { useAuroraStore } from "@/store/useAuroraStore";
+import {
+  isSimulationInvalidatedError,
+  useAuroraStore,
+} from "@/store/useAuroraStore";
 import { SafetyIncidentPanel } from "./SafetyIncidentPanel";
 
 const SPEED_OPTIONS = [0.5, 1, 2, 4] as const;
@@ -17,6 +20,9 @@ export function SimulationPanel() {
   const selectedMissionId = useAuroraStore((s) => s.drafts.selectedMissionId);
   const selectedSimId = useAuroraStore((s) => s.drafts.selectedSimulationId);
   const staleSimId = useAuroraStore((s) => s.staleResources.simulationId);
+  const staleSimReason = useAuroraStore(
+    (s) => s.staleResources.simulationReason
+  );
 
   const fetchSimulationSessions = useAuroraStore(
     (s) => s.fetchSimulationSessions
@@ -36,6 +42,12 @@ export function SimulationPanel() {
   const setSelectedMissionId = useAuroraStore((s) => s.setSelectedMissionId);
   const clearStaleResourceFlags = useAuroraStore(
     (s) => s.clearStaleResourceFlags
+  );
+  const reconcileInvalidatedSimulation = useAuroraStore(
+    (s) => s.reconcileInvalidatedSimulation
+  );
+  const reconcileMissingResource = useAuroraStore(
+    (s) => s.reconcileMissingResource
   );
 
   const [selectedUavIds, setSelectedUavIds] = useState<string[]>([]);
@@ -141,6 +153,11 @@ export function SimulationPanel() {
     setActionBusy(null);
 
     if (!res.ok) {
+      if (res.status === 404) {
+        reconcileMissingResource("simulation", selectedSession.session_id, 404);
+      } else if (isSimulationInvalidatedError(res.status, res.error)) {
+        reconcileInvalidatedSimulation(selectedSession.session_id, res.error);
+      }
       setFeedback({ kind: "error", text: res.error });
       return;
     }
@@ -165,6 +182,11 @@ export function SimulationPanel() {
     setActionBusy(null);
 
     if (!res.ok) {
+      if (res.status === 404) {
+        reconcileMissingResource("simulation", selectedSession.session_id, 404);
+      } else if (isSimulationInvalidatedError(res.status, res.error)) {
+        reconcileInvalidatedSimulation(selectedSession.session_id, res.error);
+      }
       setFeedback({ kind: "error", text: res.error });
       return;
     }
@@ -182,6 +204,11 @@ export function SimulationPanel() {
     setActionBusy(null);
 
     if (!res.ok) {
+      if (res.status === 404) {
+        reconcileMissingResource("simulation", sessionId, 404);
+      } else if (isSimulationInvalidatedError(res.status, res.error)) {
+        reconcileInvalidatedSimulation(sessionId, res.error);
+      }
       setFeedback({ kind: "error", text: res.error });
       return;
     }
@@ -217,7 +244,10 @@ export function SimulationPanel() {
         >
           <span>
             Previously selected [SIM] session{" "}
-            <span className="aurora-mono">{staleSimId}</span> expired or backend restarted.
+            <span className="aurora-mono">{staleSimId}</span>{" "}
+            {staleSimReason
+              ? `was invalidated (${staleSimReason}).`
+              : "was invalidated by coordination or coverage changes, or expired on backend restart."}
           </span>
           <button
             type="button"
@@ -520,7 +550,7 @@ export function SimulationPanel() {
                   <div className="space-y-3 border-t border-white/[0.08] pt-3">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                       <span className="font-medium text-[var(--aurora-text-secondary)]">
-                        [SIM] Diagram telemetry &amp; coverage
+                        [SIM] Drone Status &amp; Coverage
                       </span>
                       <span className="aurora-mono text-[var(--aurora-text-primary)]">
                         Visited {activeSnapshot.coverage.visited}/
@@ -565,7 +595,7 @@ export function SimulationPanel() {
             </>
           ) : (
             <div className="aurora-glass border p-5 text-xs text-[var(--aurora-text-muted)]">
-              Create or select a [SIM] session on the left to control playback, view fictional diagram telemetry, inject [SIM] incidents, and run backend-authored safety demonstrations.
+              Create or select a [SIM] session on the left to control playback, view [SIM] drone status, inject [SIM] incidents, and run backend-authored safety demonstrations.
             </div>
           )}
         </div>

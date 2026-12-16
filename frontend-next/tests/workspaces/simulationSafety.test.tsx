@@ -420,4 +420,187 @@ describe("Modules C & D (Phase 4) — Simulation [SIM] Playback, Incidents & Saf
       expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
     });
   });
+
+  it("stops polling and reconciles selected session on 409 SimulationInvalidated without clearing other missions", async () => {
+    const runningSession = makeSessionState("running", ["pause", "stop"]);
+    const otherSession: SimulationState = {
+      ...runningSession,
+      session_id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      mission_id: "MSN-OTHER",
+      status: "ready",
+      allowed_actions: ["start", "reset"],
+    };
+
+    useAuroraStore.setState({
+      authoritative: {
+        ...useAuroraStore.getState().authoritative,
+        simulationSessions: [runningSession, otherSession],
+      },
+      drafts: {
+        selectedMissionId: MISSION_ID,
+        selectedUavId: null,
+        selectedSimulationId: SESSION_ID,
+        pendingMissionCreate: null,
+      },
+    });
+
+    let snapshotPolls = 0;
+    let return409 = true;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url === "/api/simulation") {
+          return new Response(JSON.stringify([runningSession, otherSession]), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        if (url === `/api/simulation/${SESSION_ID}/snapshot`) {
+          snapshotPolls += 1;
+          if (return409) {
+            return new Response(
+              JSON.stringify({ detail: "Coverage bindings changed. Configure a new simulation session." }),
+              { status: 409, headers: { "Content-Type": "application/json" } }
+            );
+          }
+          return new Response(JSON.stringify(makeSnapshot(runningSession)), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        return new Response(JSON.stringify([]), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      })
+    );
+
+    render(<SimulationPanel />);
+
+    await waitFor(() => {
+      expect(useAuroraStore.getState().drafts.selectedSimulationId).toBeNull();
+      expect(screen.getByText(/Coverage bindings changed\. Configure a new simulation session\./i)).toBeTruthy();
+    });
+
+    expect(snapshotPolls).toBe(1);
+    expect(useAuroraStore.getState().authoritative.simulationSessions.map((s) => s.session_id)).toEqual([
+      otherSession.session_id,
+    ]);
+
+    // Verify no subsequent snapshot polling runs against the invalidated session
+    return409 = false;
+    await new Promise((r) => setTimeout(r, 2200));
+    expect(snapshotPolls).toBe(1);
+  });
+
+  it("preserves selected session on ordinary 409 transition conflict and reconciles when SafetyIncidentPanel hits 409 SimulationInvalidated", async () => {
+    const runningSession = makeSessionState("running", ["pause", "stop"]);
+    const otherSession: SimulationState = {
+      ...runningSession,
+      session_id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      mission_id: "MSN-OTHER-2",
+      status: "ready",
+      allowed_actions: ["start", "reset"],
+    };
+
+    useAuroraStore.setState({
+      authoritative: {
+        ...useAuroraStore.getState().authoritative,
+        safetyPresets: PRESETS,
+        simulationSessions: [runningSession, otherSession],
+      },
+      drafts: {
+        selectedMissionId: MISSION_ID,
+        selectedUavId: null,
+        selectedSimulationId: SESSION_ID,
+        pendingMissionCreate: null,
+      },
+    });
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        const method = init?.method ?? "GET";
+
+        if (url === "/api/simulation") {
+          return new Response(JSON.stringify([runningSession, otherSession]), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        if (url === `/api/simulation/${SESSION_ID}/snapshot`) {
+          return new Response(JSON.stringify(makeSnapshot(runningSession)), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        if (url === `/api/simulation/${SESSION_ID}/controls` && method === "POST") {
+          return new Response(
+            JSON.stringify({ detail: "Cannot pause a finished simulation." }),
+            { status: 409, headers: { "Content-Type": "application/json" } }
+          );
+        }
+        if (url === `/api/simulation/${SESSION_ID}/incidents` && method === "GET") {
+          return new Response(
+            JSON.stringify({
+              ...runningSession,
+              counts: { total: 0, active: 0, acknowledged: 0, resolved: 0 },
+              incidents: [],
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } }
+          );
+        }
+        if (url === `/api/simulation/${SESSION_ID}/incidents` && method === "POST") {
+          return new Response(
+            JSON.stringify({ detail: "Coverage bindings changed. Configure a new simulation session." }),
+            { status: 409, headers: { "Content-Type": "application/json" } }
+          );
+        }
+        if (url === `/api/simulation/${SESSION_ID}/safety` && method === "GET") {
+          return new Response(
+            JSON.stringify({
+              ...runningSession,
+              total: 0,
+              running: 0,
+              completed: 0,
+              interrupted: 0,
+              demonstrations: [],
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } }
+          );
+        }
+        return new Response(JSON.stringify([]), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      })
+    );
+
+    render(<SimulationPanel />);
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "pause" })).toBeTruthy();
+    });
+
+    // 1. Ordinary 409 state-transition conflict preserves selected session
+    fireEvent.click(screen.getByRole("button", { name: "pause" }));
+    await waitFor(() => {
+      expect(screen.getByText("Cannot pause a finished simulation.")).toBeTruthy();
+    });
+    expect(useAuroraStore.getState().drafts.selectedSimulationId).toBe(SESSION_ID);
+
+    // 2. SafetyIncidentPanel 409 SimulationInvalidated reconciles only SESSION_ID and preserves MSN-OTHER-2
+    fireEvent.click(screen.getByRole("button", { name: /Inject \[SIM\] incident/i }));
+    await waitFor(() => {
+      expect(useAuroraStore.getState().drafts.selectedSimulationId).toBeNull();
+      expect(
+        screen.getByText(/was invalidated \(Coverage bindings changed\. Configure a new simulation session\.\)/i)
+      ).toBeTruthy();
+    });
+    expect(useAuroraStore.getState().authoritative.simulationSessions.map((s) => s.session_id)).toEqual([
+      otherSession.session_id,
+    ]);
+  });
 });

@@ -3,8 +3,16 @@
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef } from "react";
 import L from "leaflet";
-import type { DetectionRecord, SimulatedDrone } from "@/lib/api/types";
-import type { LonLat } from "@/lib/geo/geodesic";
+import type {
+  DetectionRecord,
+  GisReviewArea,
+  SimulatedDrone,
+} from "@/lib/api/types";
+import {
+  extractPolygonVertices,
+  toLeafletLatLngs,
+  type LonLat,
+} from "@/lib/geo/geodesic";
 
 interface AtlasMapProps {
   centerLat: number;
@@ -12,12 +20,18 @@ interface AtlasMapProps {
   drawingMode: boolean;
   polygonCoords: LonLat[];
   savedPolygonCoords?: LonLat[];
+  reviewAreas?: GisReviewArea[];
+  selectedReviewAreaId?: string | null;
   drones: SimulatedDrone[];
   detections: DetectionRecord[];
   showSectorLayer?: boolean;
   showPolygonLayer?: boolean;
+  showReviewAreasLayer?: boolean;
   recenterSignal?: number;
+  fitBoundsSignal?: number;
+  fitMissionKey?: string | null;
   onAddVertex: (coord: LonLat) => void;
+  onSelectReviewArea?: (areaId: string) => void;
   onCursorMove?: (coord: LonLat | null) => void;
 }
 
@@ -27,12 +41,18 @@ export function AtlasMap({
   drawingMode,
   polygonCoords,
   savedPolygonCoords = [],
+  reviewAreas = [],
+  selectedReviewAreaId = null,
   drones,
   detections,
   showSectorLayer = true,
   showPolygonLayer = true,
+  showReviewAreasLayer = true,
   recenterSignal = 0,
+  fitBoundsSignal = 0,
+  fitMissionKey = null,
   onAddVertex,
+  onSelectReviewArea,
   onCursorMove,
 }: AtlasMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -40,10 +60,12 @@ export function AtlasMap({
   const overlayLayerRef = useRef<L.LayerGroup | null>(null);
   const drawingModeRef = useRef(drawingMode);
   const onAddVertexRef = useRef(onAddVertex);
+  const onSelectReviewAreaRef = useRef(onSelectReviewArea);
   const onCursorMoveRef = useRef(onCursorMove);
 
   drawingModeRef.current = drawingMode;
   onAddVertexRef.current = onAddVertex;
+  onSelectReviewAreaRef.current = onSelectReviewArea;
   onCursorMoveRef.current = onCursorMove;
 
   // Initialize Leaflet map once
@@ -92,7 +114,7 @@ export function AtlasMap({
     };
   }, [centerLat, centerLon]);
 
-  // Update center when backend map_center changes or Recenter requested
+  // Update center when backend map_center changes or explicit Recenter requested
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -101,6 +123,31 @@ export function AtlasMap({
     });
   }, [centerLat, centerLon, recenterSignal]);
 
+  // Fit bounds when mission changes or explicit Fit action is triggered (when valid geo geometry exists)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    if (!fitMissionKey && fitBoundsSignal === 0) return;
+
+    const latLngPoints: Array<[number, number]> = [];
+    if (savedPolygonCoords.length >= 3) {
+      latLngPoints.push(...toLeafletLatLngs(savedPolygonCoords));
+    }
+    for (const area of reviewAreas) {
+      const verts = extractPolygonVertices(area.geometry);
+      if (verts.length >= 3) {
+        latLngPoints.push(...toLeafletLatLngs(verts));
+      }
+    }
+
+    if (latLngPoints.length >= 3) {
+      const bounds = L.latLngBounds(latLngPoints);
+      if (bounds.isValid()) {
+        map.fitBounds(bounds, { padding: [28, 28], maxZoom: 15, animate: false });
+      }
+    }
+  }, [fitMissionKey, fitBoundsSignal, savedPolygonCoords, reviewAreas]);
+
   // Update cursor hint while drawing
   useEffect(() => {
     const el = containerRef.current;
@@ -108,7 +155,7 @@ export function AtlasMap({
     el.style.cursor = drawingMode ? "crosshair" : "";
   }, [drawingMode]);
 
-  // Re-render markers and polygon overlay from real state & layer visibility
+  // Re-render markers, mission boundary, draft polygon, and environmental review areas
   useEffect(() => {
     const overlay = overlayLayerRef.current;
     if (!overlay) return;
@@ -160,27 +207,63 @@ export function AtlasMap({
       }
     }
 
-    if (showPolygonLayer) {
-      if (savedPolygonCoords.length >= 3) {
-        const savedLatLngs: L.LatLngExpression[] = savedPolygonCoords.map(
-          ([lon, lat]) => [lat, lon]
-        );
+    // Persisted Mission Geographic Boundary (WGS-84)
+    if (showPolygonLayer && savedPolygonCoords.length >= 3) {
+      const savedLatLngs = toLeafletLatLngs(savedPolygonCoords);
+      if (savedLatLngs.length >= 3) {
         L.polygon(savedLatLngs, {
           color: "#d4d9e3",
           weight: 2,
           dashArray: "6 4",
           fillColor: "#9aa4b5",
-          fillOpacity: 0.1,
+          fillOpacity: 0.08,
         })
-          .bindTooltip("Persisted Mission Search Area (WGS-84)")
+          .bindTooltip("Persisted Mission Boundary (WGS-84)")
           .addTo(overlay);
       }
+    }
 
+    // Environmental Review Areas (backend GIS resources, WGS-84)
+    if (showReviewAreasLayer) {
+      for (const area of reviewAreas) {
+        const verts = extractPolygonVertices(area.geometry);
+        const areaLatLngs = toLeafletLatLngs(verts);
+        if (areaLatLngs.length < 3) continue;
+
+        const isSelected = area.id === selectedReviewAreaId;
+        const color = isSelected
+          ? "#3894ff"
+          : area.boundary_stale
+            ? "#e5a93c"
+            : "#d99b43";
+
+        const poly = L.polygon(areaLatLngs, {
+          color,
+          weight: isSelected ? 3 : 2,
+          dashArray: area.boundary_stale && !isSelected ? "4 4" : undefined,
+          fillColor: color,
+          fillOpacity: isSelected ? 0.24 : 0.13,
+        });
+
+        poly.bindTooltip(
+          `${area.name} · rev ${area.revision}${area.boundary_stale ? " (stale)" : ""}`,
+          { sticky: true }
+        );
+
+        poly.on("click", (ev) => {
+          if (drawingModeRef.current) return;
+          L.DomEvent.stopPropagation(ev);
+          onSelectReviewAreaRef.current?.(area.id);
+        });
+
+        poly.addTo(overlay);
+      }
+    }
+
+    // Local Draft Polygon
+    if (showPolygonLayer) {
       if (polygonCoords.length >= 3) {
-        const latLngs: L.LatLngExpression[] = polygonCoords.map(([lon, lat]) => [
-          lat,
-          lon,
-        ]);
+        const latLngs = toLeafletLatLngs(polygonCoords);
         L.polygon(latLngs, {
           color: "#3894ff",
           weight: 2,
@@ -188,10 +271,7 @@ export function AtlasMap({
           fillOpacity: 0.16,
         }).addTo(overlay);
       } else if (polygonCoords.length === 2) {
-        const latLngs: L.LatLngExpression[] = polygonCoords.map(([lon, lat]) => [
-          lat,
-          lon,
-        ]);
+        const latLngs = toLeafletLatLngs(polygonCoords);
         L.polyline(latLngs, {
           color: "#3894ff",
           weight: 2,
@@ -217,8 +297,11 @@ export function AtlasMap({
     detections,
     drones,
     polygonCoords,
+    reviewAreas,
     savedPolygonCoords,
+    selectedReviewAreaId,
     showPolygonLayer,
+    showReviewAreasLayer,
     showSectorLayer,
   ]);
 

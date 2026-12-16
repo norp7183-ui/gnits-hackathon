@@ -71,7 +71,7 @@ body {
 }
 
 .aurora-workspace-enter {
-  animation: aurora-workspace-fade 380ms 90ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: aurora-workspace-fade 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .aurora-glass {
