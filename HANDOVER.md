@@ -1,5 +1,12 @@
 # 🔄 Project Handover — Single Source of Truth
 
+## Private hosted release, 16 December 2026
+
+Remote main and hosted production both verified at c42e678b18cf8f23d041fc4b42622b81ec8972b7, including Veda 41f7ca6 and backend 1de227c. Full backend run 203 passed with two opt-in skips. Reused unchanged frontend results (90 passed and TypeScript clean). Hosted production build passed. The controller flagged persistence changes. A local release helper verified staged files against the pinned archive, qualified v3 to v4 on copies including the final backup, then used controller build, backup and activation with maintenance and resume. Controller and task definitions unchanged.
+
+The existing mission and analysis record survived byte-for-byte. Workspace revision advanced from 15 to 17 across two starts. Health, GIS reads, models, archive and build identity passed on loopback 3001/8001 as applicable and the existing private HTTPS endpoint. Edge verified all eight destinations and mobile Atlas over HTTPS from the host. Four unarchived hosted media jobs completed. Fictional playback controls used the staged app with an isolated database. Health and backup checks passed after release. Monitor earlier intermittent process-query timeouts and confirm teammate access separately. Development remains on 3000/8000. Evidence in checkout .tmp/release16.
+
+
 ## Local GUARDIAN integration, 16 December 2026 at 12:17 IST
 
 Branch codex/veda16 merged origin/main 1de227c8ac72c41e86a3e4f75766ae3359f1cd4b and origin/frontend/veda-integration 41f7ca6e9a972c4ff5f827fb9795f3bbd6df18e7 as 7901783e574ef7f2faa9418c25eda66951224c7b without conflicts. Local team testing only. No deployment.
