@@ -4,6 +4,10 @@ import argparse
 import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
+if __package__:
+    from .studio_schema import STUDIO_SCHEMA
+else:  # Preserve direct invocation of the backup CLI.
+    from studio_schema import STUDIO_SCHEMA
 
 DEFAULT_PATH = Path(__file__).resolve().parent.parent / "data" / "aurora.db"
 
@@ -94,6 +98,7 @@ MIGRATIONS = (
         "CREATE INDEX fictional_associations_assignment ON fictional_task_associations(assignment_id, mission_id, uav_id)",
         "CREATE INDEX gis_revisions_mission ON gis_extension_revisions(mission_id)",
     ),
+    STUDIO_SCHEMA,
 )
 
 KEYS = {

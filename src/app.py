@@ -127,6 +127,8 @@ def create_app(mission_manager: MissionManager | None = None, *, database_path: 
         workspace = Workspace(SQLiteWorkspace(database_path), app.state.simulation)
         app.state.workspace = workspace
         app.state.analysis_archive = AnalysisArchive(workspace.database)
+        from src.api.studio import install
+        install(app, workspace.database)
         app.state.coordination.lock = workspace
         app.state.simulation.on_archive = workspace.archive
 

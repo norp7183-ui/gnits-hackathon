@@ -1,5 +1,7 @@
 # Changelog — GNITS Hackathon Project
 
+16 December 2026, 13:15 IST — [Local Studio foundations](STUDIO.md) on codex/guardian-studio (AUR-16, AUR-20). SQLite v5 verified on a copy. Studio authentication, storage catalog and UI implemented. Pending owner provisioning and real Drive checks after consent timeout. Hosted v4 unchanged.
+
 16 December 2026 — Local integration 7901783 completed. See [verification and pending owner checks](HANDOVER.md) for AUR-13 and AUR-16 evidence and limitations.
 
 

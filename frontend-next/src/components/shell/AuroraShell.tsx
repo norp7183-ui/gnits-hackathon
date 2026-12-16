@@ -208,6 +208,7 @@ export function AuroraShell() {
             <span className="truncate text-xs font-semibold tracking-[0.12em] whitespace-nowrap text-[var(--aurora-text-primary)] sm:text-sm">
               GUARDIAN GIS
             </span>
+              <a href="/studio" className="aurora-glass shrink-0 rounded-lg border px-2 py-1 text-xs hover:border-white/30" aria-label="AI Development Studio">AI Studio</a>
             <span className="hidden h-3.5 w-px bg-[var(--aurora-border-hairline)] sm:inline-block" />
             <span className="hidden text-xs font-normal text-[var(--aurora-text-secondary)] sm:inline-block">
               {swarmPhase === "active"

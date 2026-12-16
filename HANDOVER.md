@@ -1,5 +1,7 @@
 # 🔄 Project Handover — Single Source of Truth
 
+16 December 2026, 13:15 IST — [Local Studio foundations](STUDIO.md) on codex/guardian-studio (AUR-16, AUR-20). SQLite v5 verified on a copy. Studio authentication, storage catalog and UI implemented. Pending owner provisioning and real Drive checks after consent timeout. Hosted v4 unchanged.
+
 ## Private hosted release, 16 December 2026
 
 Remote main and hosted production both verified at c42e678b18cf8f23d041fc4b42622b81ec8972b7, including Veda 41f7ca6 and backend 1de227c. Full backend run 203 passed with two opt-in skips. Reused unchanged frontend results (90 passed and TypeScript clean). Hosted production build passed. The controller flagged persistence changes. A local release helper verified staged files against the pinned archive, qualified v3 to v4 on copies including the final backup, then used controller build, backup and activation with maintenance and resume. Controller and task definitions unchanged.
