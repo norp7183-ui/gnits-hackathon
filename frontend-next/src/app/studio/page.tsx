@@ -186,12 +186,9 @@ export default function StudioPage() {
                     >
                       Prepare folders & reconcile
                     </button>
-                    <button
-                      className={button}
-                      onClick={() => run("/backup", "POST")}
-                    >
-                      Back up SQLite
-                    </button>
+                      <a className={button} href="/studio/management">
+                        Database & storage
+                      </a>
                   </div>
                 )}
               </section>

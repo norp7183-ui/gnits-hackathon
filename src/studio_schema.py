@@ -34,3 +34,20 @@ STUDIO_SCHEMA = (
     """CREATE TABLE audit_events(id INTEGER PRIMARY KEY, actor TEXT, action TEXT NOT NULL,
         subject TEXT, created INTEGER DEFAULT(unixepoch()))""",
 )
+
+# SQLite treats NULL as passing a CHECK. Install these guards on existing
+# v5 catalogs too, without rebuilding tables or altering historical records.
+V5_GUARDS = tuple(
+    f"""CREATE TRIGGER IF NOT EXISTS guard_{table}_{event}
+        BEFORE {event} ON {table} WHEN {condition}
+        BEGIN SELECT RAISE(ABORT, 'Invalid Studio record'); END"""
+    for table, condition in (
+        ("storage_limits", "typeof(NEW.cap)!='integer' OR typeof(NEW.warning)!='integer'"),
+        ("stored_files", "NEW.state IS NULL OR NEW.id IS NULL OR typeof(NEW.size)!='integer'"),
+        ("users", "NEW.enabled NOT IN (0,1) OR (NEW.enabled=1 AND NEW.password_hash IS NULL)"),
+    )
+    for event in ("INSERT", "UPDATE")
+) + (
+    "CREATE INDEX IF NOT EXISTS audit_by_action ON audit_events(action,id)",
+    "CREATE INDEX IF NOT EXISTS sessions_by_user ON sessions(user)",
+)

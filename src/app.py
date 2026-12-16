@@ -70,9 +70,16 @@ def create_app(mission_manager: MissionManager | None = None, *, database_path: 
     @asynccontextmanager
     async def lifespan(_app):
         media_jobs.start()
+        maintenance = None
+        if database_path is not None and os.getenv("GUARDIAN_DAILY_BACKUP") == "1":
+            from src.studio_maintenance import schedule
+            maintenance = asyncio.create_task(schedule(_app.state.workspace.database))
         try:
             yield
         finally:
+            if maintenance:
+                maintenance.cancel()
+                await asyncio.gather(maintenance, return_exceptions=True)
             await asyncio.to_thread(media_jobs.close)
 
     app = FastAPI(

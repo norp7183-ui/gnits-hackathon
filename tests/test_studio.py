@@ -42,7 +42,10 @@ def test_sessions(db):
     login["name"] = "Veda"
     assert client.post(PATH + "/login", json=login).is_success
     assert client.get(PATH).json()["users"] == []
+    assert client.get(PATH + "/management").status_code == 403
     for path in (
+        "/management/backups",
+        "/management/backups/invalid",
         "/backup",
         "/reconcile",
         "/models/1/approve",
@@ -157,3 +160,98 @@ def test_folder_reuse_and_scope(monkeypatch):
     api.get.return_value.execute.return_value = {"appProperties": {"guardianId": "other"}}
     with pytest.raises(s.Conflict):
         drive.inspect({"drive_id": "x", "id": "expected"}, "parent")
+
+
+def test_maintenance(db, monkeypatch):
+    from src import studio_maintenance as m
+    from src.database import DatabaseError
+
+    for sql in ("UPDATE storage_limits SET cap=NULL", "UPDATE users SET enabled=1"):
+        with pytest.raises(DatabaseError), db.transaction() as c:
+            c.execute("UPDATE storage_limits SET warning=100")
+            c.execute(sql)
+    with db.transaction(write=False) as c:
+        assert s.usage(c)["warning"] == 8_000_000_000
+    assert m.scheduled(db)
+    assert m.scheduled(db) is None
+    for _ in range(5):
+        m.create(db, "Vamsi")
+    db = SQLiteWorkspace(db.path)
+    status = m.status(db)
+    assert status["integrity"] and status["version"] == 5
+    assert len(status["backups"]) == 5
+    assert status["cache"] == sum(r["size"] for r in status["backups"])
+    monkeypatch.setattr(s, "Drive", FakeDrive)
+    key = status["backups"][0]["key"]
+    assert m.send(db, "Vamsi", key)["id"]
+    assert m.history(db)[0]["uploaded"]
+    with pytest.raises(s.Conflict):
+        m.send(db, "Vamsi", "../dev")
+    with pytest.raises(s.Conflict):
+        m.send(db, "Vamsi", key)
+    monkeypatch.setattr(s, "CACHE", status["cache"])
+    with pytest.raises(s.Conflict):
+        m.create(db, "Vamsi")
+
+
+def test_reserve_free_disk(tmp_path, monkeypatch):
+    from src import studio_maintenance as m
+    db = SQLiteWorkspace(tmp_path / "disk.db")
+    monkeypatch.setattr(s.shutil, "disk_usage", lambda _: MagicMock(free=20_000_000_000))
+    with pytest.raises(s.Conflict):
+        m.create(db, "scheduler")
+
+
+def test_admin_controls(db, monkeypatch):
+    password = secrets.token_urlsafe()
+    provision(db, "Vamsi", password)
+    client = TestClient(create_app(database_path=db.path))
+    client.headers.update({"Origin": "http://localhost:3000", "X-Guardian": "studio"})
+    path = PATH + "/management"
+    assert client.get(path).status_code == 401
+    assert client.post(PATH + "/login", json=dict(name="Vamsi", password=password)).is_success
+    assert client.get(path).json()["connected"] is False
+    backup = client.post(path + "/backups").json()
+    monkeypatch.setattr(s, "Drive", FakeDrive)
+    assert client.post(path + "/backups/" + backup["key"]).is_success
+    assert client.post(PATH + "/reconcile").is_success
+    assert client.get(path).json()["synced"]
+
+
+def test_synthetic_verifier_never_uploads_active_db(db, monkeypatch):
+    import sqlite3
+    from src import studio_verify as verify
+
+    drive = FakeDrive()
+    drive.data = {}
+    monkeypatch.setattr(verify, "Drive", lambda: drive)
+    monkeypatch.setattr(verify, "space", lambda db: None)
+    verify.verify(db.path)
+    restored, = db.path.parent.glob("restore-*.db")
+    with sqlite3.connect(restored) as c:
+        assert c.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall() == [
+            ("verification",)
+        ]
+    assert len(drive.data) == 2
+
+
+def test_refresh_and_revocation(tmp_path, monkeypatch):
+    import json
+    from google.auth.exceptions import RefreshError
+    from src import studio_google as google
+    from src import studio_maintenance as maintenance
+
+    token = tmp_path / "fake.json"
+    token.write_text(json.dumps(dict(scopes=[google.SCOPE],
+                                    token_uri="https://oauth2.googleapis.com/token")))
+    monkeypatch.setattr(google, "TOKEN", token)
+    creds = MagicMock(valid=False, granted_scopes=[google.SCOPE])
+    creds.to_json.return_value = token.read_text()
+    monkeypatch.setattr(google.Credentials, "from_authorized_user_info", lambda info: creds)
+    monkeypatch.setattr(google, "build", MagicMock())
+    google.service()
+    creds.refresh.assert_called_once()
+    creds.refresh.side_effect = RefreshError("revoked")
+    db = SQLiteWorkspace(tmp_path / "revoked.db")
+    assert not maintenance.status(db)["connected"]
+    assert token.read_text() == creds.to_json.return_value

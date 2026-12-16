@@ -7,6 +7,7 @@ const apiOrigin = (
 ).replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
+  distDir: process.env.NODE_ENV === "development" ? ".next-dev" : ".next",
   reactStrictMode: true,
   experimental: {
     middlewareClientMaxBodySize: 100 * 1024 * 1024,

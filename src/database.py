@@ -5,9 +5,9 @@ import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
 if __package__:
-    from .studio_schema import STUDIO_SCHEMA
+    from .studio_schema import STUDIO_SCHEMA, V5_GUARDS
 else:  # Preserve direct invocation of the backup CLI.
-    from studio_schema import STUDIO_SCHEMA
+    from studio_schema import STUDIO_SCHEMA, V5_GUARDS
 
 DEFAULT_PATH = Path(__file__).resolve().parent.parent / "data" / "aurora.db"
 
@@ -126,6 +126,9 @@ class SQLiteWorkspace:
                     for statement in statements:
                         connection.execute(statement)
                     connection.execute(f"PRAGMA user_version = {number}")
+                if len(MIGRATIONS) >= 5:
+                    for statement in V5_GUARDS:
+                        connection.execute(statement)
         except (OSError, DatabaseError) as exc:
             raise DatabaseError(f"Cannot initialize AURORA database at {self.path}: {exc}") from exc
 

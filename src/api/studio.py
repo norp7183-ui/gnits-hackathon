@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field, SecretStr
 from argon2.exceptions import VerificationError
 from src.studio_accounts import audit, hasher, DUMMY, provision
 from src import studio_storage as store
+from src import studio_maintenance as maintenance
 
 COOKIE = "guardian_studio"
 PATH = "/api/studio"
@@ -213,9 +214,30 @@ def install(app, db):
             audit(c, actor, "approve", str(model))
         return {"ok": True}
 
+    def operation(actor, fn, *args):
+        try:
+            return remote(fn, *args)
+        except HTTPException as exc:
+            maintenance.record(db, "storage-error", actor, exc.detail)
+            raise
+
+    @router.get("/management")
+    def management(actor=Depends(admin)):
+        return maintenance.status(db)
+
+    @router.post("/management/backups")
+    def local_backup(actor=Depends(admin)):
+        return operation(actor, maintenance.create, db, actor)
+
+    @router.post("/management/backups/{key}")
+    def upload_backup(key: str, actor=Depends(admin)):
+        return operation(actor, maintenance.send, db, actor, key)
+
     @router.post("/reconcile")
     def sync(actor=Depends(admin)):
-        return remote(store.reconcile, db, remote(store.Drive))
+        result = operation(actor, lambda: store.reconcile(db, store.Drive()))
+        maintenance.record(db, "reconciled", actor)
+        return result
 
     @router.post("/backup")
     def backup(actor=Depends(admin)):
