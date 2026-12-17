@@ -36,11 +36,45 @@ def test_anonymous_tracks_expire_and_reset():
     assert [item.track_id for item in tracker.update([d, d], .5)] == [1, 2]
     assert tracker.update([], 1) == []
     assert tracker.started == 2
-    assert tracker.update([d], 3)[0].track_id == 3
+    assert tracker.update([d], 3.6)[0].track_id == 3
     first = ContinuousVideo(None, None, 1, detector=object())
     second = ContinuousVideo(None, None, 1, detector=object())
     assert first.tracker.update([d, d], 0)[-1].track_id == 2
     assert second.tracker.update([d], 3)[0].track_id == 1
+
+
+def _truck(x):
+    return Detection(label="truck", confidence=.78, xyxy=(x, 10, x + 30, 30))
+
+
+def test_motion_keeps_identity_across_gap_without_fabricating_detection():
+    tracker = TrackSession()
+    assert tracker.update([_truck(0)], 0)[0].track_id == 1
+    assert tracker.update([_truck(12)], .5)[0].track_id == 1
+    assert tracker.update([], 1) == []
+    assert tracker.retained[0].model_dump() == {
+        "track_id": 1, "label": "truck", "last_seen_age_seconds": .5,
+    }
+    raw = _truck(48)
+    matched, = tracker.update([raw], 2)
+    assert matched.track_id == 1
+    assert matched.xyxy == raw.xyxy and matched.confidence == raw.confidence
+    assert tracker.retained == []
+    assert tracker.update([], 5.01) == []
+    assert tracker.retained == []
+    assert tracker.update([raw], 5.02)[0].track_id == 2
+
+
+def test_matching_is_one_to_one_class_aware_and_bounded():
+    tracker = TrackSession()
+    assert [d.track_id for d in tracker.update([_truck(0), _truck(80)], 0)] == [1, 2]
+    car = _truck(80).model_copy(update={"label": "car"})
+    values = tracker.update([_truck(81), _truck(2), car], .25)
+    assert [d.track_id for d in values] == [2, 1, 3]
+    for index in range(4):
+        tracker.update([_truck(200 + 50 * (50 * index + i)) for i in range(50)], .5 + .5 * index)
+    assert len(tracker.live) <= 150
+    assert len(tracker.retained) <= TrackSession.MAX_RETAINED
 
 
 @pytest.mark.skipif(not os.getenv("GUARDIAN_H3_TEST_VIDEO"), reason="requires staged model and authorized H3 media")

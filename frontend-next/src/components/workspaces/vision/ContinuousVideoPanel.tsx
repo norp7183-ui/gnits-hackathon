@@ -11,6 +11,7 @@ type UrbanResult = {
   detections: { label: string; confidence: number; xyxy: [number, number, number, number]; track_id: number }[];
   visible_counts: Record<string, number>;
   tracks_started: number;
+  retained_tracks?: { track_id: number; label: string; last_seen_age_seconds: number }[];
 };
 
 type WaterResult = {
@@ -239,6 +240,7 @@ export function ContinuousVideoPanel() {
         </svg>
         <p>Visible in sampled frame · {Object.entries(urban.visible_counts).map(([label, count]) => `${label} ${count}`).join(" · ")}</p>
         <p>Session tracks started · {urban.tracks_started} · An object may receive another ID after a gap.</p>
+        {!!urban.retained_tracks?.length && <p>Retained from earlier samples · {urban.retained_tracks.length} tracks</p>}
         <ul>{urban.detections.map(item => <li key={item.track_id}>{item.label} #{item.track_id} · {(100 * item.confidence).toFixed(1)}%</li>)}</ul>
       </div>}
       {result?.result.kind === "image_classification" && <div>

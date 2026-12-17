@@ -1,5 +1,7 @@
 # 🔄 Project Handover — Single Source of Truth
 
+H5.1 improves per-session motion and box-overlap matching. Vision keeps current detections separate from up to 100 recently lost tracks. A parked vehicle in the authorized park clip retained its ID across five detector misses in a seven-sample spot check. YOLOX scores and current-frame counts are unchanged. See the [tracking contract and replay evidence](VIDEO_ANALYSIS_API.md#h51-detection-and-tracking-reliability). User-reported truck footage and independent tracking labels remain unavailable.
+
 For H5, select Combined intelligence in continuous Vision and use an authorized recorded clip or loopback emulator. Stage the existing pinned YOLOX-Nano and SkyWater artifacts. Check each model panel's frame timestamp before comparing results. [API and evidence](VIDEO_ANALYSIS_API.md#h5-combined-intelligence).
 
 For H4, select Visible water (experimental) in continuous Vision to get aligned masks and pixel coverage from the staged SkyWater model. Recorded and emulator verification use Blackfoot River. H4 webcam inference and independent aerial validation remain pending. Smoke integration is awaiting license review and a grouped validation set. Stop at H4.

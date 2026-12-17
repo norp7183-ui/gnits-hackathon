@@ -1,5 +1,7 @@
 """Local YOLOX-Nano detection and anonymous per-session association."""
+from dataclasses import dataclass
 from hashlib import sha256
+from math import hypot
 from pathlib import Path
 from threading import Lock
 from time import perf_counter
@@ -25,6 +27,12 @@ class Detection(BaseModel):
     track_id: int | None = None
 
 
+class RetainedTrack(BaseModel):
+    track_id: int
+    label: UrbanClass
+    last_seen_age_seconds: float
+
+
 class UrbanResult(BaseModel):
     kind: Literal["urban_detection"] = "urban_detection"
     is_simulated: Literal[False] = False
@@ -37,6 +45,7 @@ class UrbanResult(BaseModel):
     detections: list[Detection]
     visible_counts: dict[UrbanClass, int]
     tracks_started: int
+    retained_tracks: list[RetainedTrack]
 
 
 def intersection_over_union(a: Box, b: Box) -> float:
@@ -95,28 +104,100 @@ def decode_detections(raw, width, height, scales):
     return kept
 
 
+@dataclass
+class Track:
+    seen: float
+    detection: Detection
+    velocity: tuple[float, float] | None = None
+
+    def predicted_box(self, now):
+        if self.velocity is None:
+            return self.detection.xyxy
+        dt = min(now - self.seen, 2)
+        dx, dy = (v * dt for v in self.velocity)
+        x, y, right, bottom = self.detection.xyxy
+        return x + dx, y + dy, right + dx, bottom + dy
+
+
+def _geometry(box):
+    x, y, right, bottom = box
+    return (x + right) / 2, (y + bottom) / 2, right - x, bottom - y
+
+
+def _association(track, detection, now):
+    predicted = track.predicted_box(now)
+    overlap = intersection_over_union(predicted, detection.xyxy)
+    if overlap >= .3:
+        return overlap
+    px, py, pw, ph = _geometry(predicted)
+    x, y, w, h = _geometry(detection.xyxy)
+    distance = hypot(px - x, py - y) / max(1, hypot(pw, ph))
+    moving = track.velocity is not None
+    # A track without motion history needs some box overlap to bridge a longer gap.
+    gate = .65 if moving else .45
+    age = now - track.seen
+    close_enough = moving or age <= .75 or (age <= 1.75 and overlap >= .12)
+    if close_enough and distance <= gate and .5 <= w * h / (pw * ph) <= 2:
+        return .29 * (1 - distance / gate)
+    return None
+
+
 class TrackSession:
+    RETENTION_SECONDS = 3
+    MAX_RETAINED = 100
+
     def __init__(self):
         self.live = {}
         self.started = 0
+        self.retained = []
 
     def update(self, detections, timestamp):
-        self.live = {key: item for key, item in self.live.items() if timestamp - item[0] <= 2}
+        self.live = {key: track for key, track in self.live.items()
+                     if 0 <= timestamp - track.seen <= self.RETENTION_SECONDS}
         available = set(self.live)
-        tracked = []
-        for detection in detections:
-            matches = [(intersection_over_union(detection.xyxy, self.live[key][1].xyxy), -key)
-                       for key in available if self.live[key][1].label == detection.label]
-            overlap, negative_key = max(matches, default=(0, 0))
-            if overlap >= .3:
-                key = -negative_key
+        candidates = []
+        for index, detection in enumerate(detections):
+            for key, track in self.live.items():
+                if track.detection.label != detection.label:
+                    continue
+                score = _association(track, detection, timestamp)
+                if score is not None:
+                    candidates.append((-score, timestamp - track.seen, key, index))
+        assigned = {}
+        for _, _, key, index in sorted(candidates):
+            if key in available and index not in assigned:
+                assigned[index] = key
                 available.remove(key)
-            else:
+
+        tracked = []
+        for index, detection in enumerate(detections):
+            key = assigned.get(index)
+            velocity = None
+            if key is None:
                 self.started += 1
                 key = self.started
+            else:
+                previous = self.live[key]
+                velocity = previous.velocity
+                dt = timestamp - previous.seen
+                if dt >= .05:
+                    x, y, _, _ = _geometry(detection.xyxy)
+                    px, py, _, _ = _geometry(previous.detection.xyxy)
+                    measured = ((x - px) / dt, (y - py) / dt)
+                    velocity = (tuple(.65 * new + .35 * old for new, old in zip(measured, velocity))
+                                if velocity is not None else measured)
             found = detection.model_copy(update={"track_id": key})
-            self.live[key] = timestamp, found
+            self.live[key] = Track(timestamp, found, velocity)
             tracked.append(found)
+
+        retained = sorted(available, key=lambda key: (-self.live[key].seen, key))
+        for key in retained[self.MAX_RETAINED:]:
+            del self.live[key]
+        self.retained = [
+            RetainedTrack(track_id=key, label=self.live[key].detection.label,
+                          last_seen_age_seconds=timestamp - self.live[key].seen)
+            for key in retained[:self.MAX_RETAINED]
+        ]
         return tracked
 
 
@@ -164,4 +245,5 @@ class UrbanDetector:
         for detection in detections:
             counts[detection.label] += 1
         return UrbanResult(width=image.width, height=image.height, inference_ms=elapsed,
-                           detections=detections, visible_counts=counts, tracks_started=tracker.started)
+                           detections=detections, visible_counts=counts, tracks_started=tracker.started,
+                           retained_tracks=tracker.retained)

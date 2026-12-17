@@ -15,6 +15,7 @@ test("requests urban mode and renders the exact sampled frame with anonymous cou
           kind: "urban_detection", model: "YOLOX-Nano", inference_ms: 18, width: 100, height: 100,
           detections: [{ label: "car", confidence: 0.8, xyxy: [1, 2, 10, 20], track_id: 1 }],
           visible_counts: { car: 1 }, tracks_started: 2,
+          retained_tracks: [{ track_id: 2, label: "car", last_seen_age_seconds: .5 }],
         },
       },
     }))
@@ -31,5 +32,7 @@ test("requests urban mode and renders the exact sampled frame with anonymous cou
   expect(svg.querySelector("rect")?.getAttribute("width")).toBe("9");
   expect(screen.getByText(/Visible in sampled frame · car 1/)).toBeTruthy();
   expect(screen.getByText(/Session tracks started · 2/)).toBeTruthy();
+  expect(screen.getByText(/Retained from earlier samples · 1 tracks/)).toBeTruthy();
+  expect(svg.querySelectorAll("rect")).toHaveLength(1);
   expect(fetcher.mock.calls[0][0]).toContain("mode=urban");
 });
