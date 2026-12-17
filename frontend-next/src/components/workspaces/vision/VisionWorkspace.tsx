@@ -6,8 +6,9 @@ import { WorkspaceShell } from "../WorkspaceShell";
 import { SkyWaterViewer } from "./SkyWaterViewer";
 import { VisionImageTab } from "./VisionImageTab";
 import { VisionVideoTab } from "./VisionVideoTab";
+import { ContinuousVideoPanel } from "./ContinuousVideoPanel";
 
-type VisionTab = "image" | "video" | "water";
+type VisionTab = "image" | "video" | "water" | "continuous";
 
 export function VisionWorkspace() {
   const modelCatalog = useAuroraStore((s) => s.authoritative.modelCatalog);
@@ -134,6 +135,12 @@ export function VisionWorkspace() {
           </div>
         )}
 
+        <button type="button" aria-pressed={activeTab === "continuous"}
+          className="aurora-glass rounded border border-white/20 px-3 py-2 text-sm"
+          onClick={() => setActiveTab(activeTab === "continuous" ? "video" : "continuous")}>
+          Continuous video
+        </button>
+        {activeTab === "continuous" && <ContinuousVideoPanel />}
         {activeTab === "image" && (
           <VisionImageTab
             modelCatalog={modelCatalog}

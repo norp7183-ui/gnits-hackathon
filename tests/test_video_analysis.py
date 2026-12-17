@@ -60,7 +60,9 @@ class FakeDecoder:
 
     def decode(self, stream):
         if self.gate is not None:
-            self.gate.wait(3)
+            # The caller releases the gate in finally. Allow for slow HTTP dispatch
+            # so the second request actually observes the occupied worker slot.
+            self.gate.wait(30)
         if self.fail:
             raise FakeDecodeError("broken stream")
         for timestamp in self.timestamps:

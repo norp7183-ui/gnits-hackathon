@@ -1,5 +1,16 @@
 # Phase 8C prerecorded video classification
 
+## H1 continuous video
+
+In the local Vision workspace select Continuous video. Upload an H.264 MP4 or VP8/VP9 WebM for paced playback. The existing upload size, scratch reserve and duration limits apply. The preview is sampled by the browser independently of configurable inference sampling (0.2–5 FPS). Inference uses the existing CPU classifier, weights and shared capacity. Generic ImageNet predictions are unreviewed. Webcam capture requires launching the local backend with `GUARDIAN_LOCAL_WEBCAM=1` and explicitly selecting Start laptop webcam. Webcam JPEGs pass through memory and are not recorded.
+
+The loopback API accepts `POST /api/video/continuous?source=recorded|webcam&sample_fps=1`, with a raw upload for recorded video. Use the `X-Guardian: continuous-video` header for each request. Poll GET on the returned session ID path and use DELETE on that path to stop. Only one session runs at a time and polling inactivity stops capture. Preview metrics include source FPS, source sequence, frame age, and inference queue drops. Prediction latency starts at host frame receipt and excludes browser rendering. Source, real model origin and review state are separate.
+
+On 17 December 2026, two Blackfoot WebM start/stop checks measured 17.9 and 19.9 source FPS, 19.3 and 21.4 ms model time, and 32.3 and 137.8 ms host receipt to result at a 2 FPS inference cap. These are short local samples. The Windows webcam timed out at 0 FPS and the isolated capture worker exited. No live-frame inference was observed. See ignored .tmp/h1 for the local logs.
+
+A source adapter owns open/read/close, supports cancellation, and supplies timestamped JPEG frames. For an emulator, first implement a loopback-only adapter replaying existing JPEGs as EMULATED with deterministic delay, drops and failures. Keep parent recording provenance. Add protocol fragmentation fixtures only after the intended camera profile is verified. H1 has no physical drone compatibility evidence.
+
+
 The [background job API](BACKGROUND_ANALYSIS_API.md#progressive-video-samples) exposes genuine sampled predictions as they finish using the same decoder and inference pass. The synchronous and archive routes keep their result contracts with an additive model ID field. Both use source-relative presentation timestamps in seconds.
 
 The [summary endpoints](FRONTEND_INTEGRATION.md#model-discovery-and-video-summaries) derive statistics from observed frames on demand. They report first-ranked counts, shares of samples with a first-ranked prediction, and mean scores for the subset where each label ranked first. They also report up to five highest-scoring first-ranked samples with source-relative timestamps. Count ties sort by class ID then label. Score ties sort by earliest timestamp then sample number. Missing predictions are excluded from the ranking denominator. Partial or incomplete jobs carry null duration and classifier total until a completed result exists. `Complete` describes the job outcome. Its statistics still cover only sampled frames. The summary does not change archived payloads or re-run inference.

@@ -1,5 +1,7 @@
 # Current Status — AURORA UAV Intelligence Platform
 
+17 December 2026 — H1 adds [continuous recorded video and local webcam capture](VIDEO_ANALYSIS_API.md#h1-continuous-video) in Vision with CPU model inference. Recorded playback verified. The physical webcam timed out and the capture process exited. Physical drone validation remains pending.
+
 17 December 2026 — [P1.1 dataset readiness](AI_DRONE_ROADMAP.md#p11-dataset-readiness--17-december-2026) is PARTIAL. AI development precedes live video and drone integration. Owner adjudication and grouped aerial data are pending. EuroSAT supports an exploratory satellite experiment. P1.2 awaits approval.
 
 17 December 2026, 19:12 IST — [P0 foundation recovery](ADVANCED_ENVIRONMENTAL_AI.md#p0-runtime-recovery) completed locally on codex/guardian-studio (AUR-06, AUR-08). Reused staged ONNX Runtime and PyAV, added isolated headless OpenCV. Verified three CPU models and isolated SkyWater DirectML. Focused 48 passed, full backend 217 passed including both real inference cases. Smoke remains experimental. Await P1 approval.

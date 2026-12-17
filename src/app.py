@@ -80,6 +80,8 @@ def create_app(mission_manager: MissionManager | None = None, *, database_path: 
         try:
             yield
         finally:
+            if _app.state.continuous is not None:
+                await asyncio.to_thread(_app.state.continuous.close)
             if maintenance:
                 maintenance.cancel()
                 await asyncio.gather(maintenance, return_exceptions=True)
@@ -178,6 +180,10 @@ def create_app(mission_manager: MissionManager | None = None, *, database_path: 
     app.state.water_segmentation = WaterSegmentation(MODEL_DIR / ASSET)
     app.state.model_registry = ModelRegistry(app.state.image_analysis, water=app.state.water_segmentation)
     app.include_router(media_jobs_router)
+    from src.api.routes_continuous_video import router as continuous_video_router
+    app.state.continuous = None
+    app.state.continuous_start = asyncio.Lock()
+    app.include_router(continuous_video_router)
 
     return app
 
