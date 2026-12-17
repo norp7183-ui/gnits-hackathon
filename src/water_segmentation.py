@@ -10,7 +10,7 @@ from time import perf_counter
 from typing import Literal
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from src.image_analysis import AnalysisError, ImageLimits, ImageMetadata, ModelInfo, decode_image
 from src.video_analysis import VideoMetadata
@@ -62,6 +62,18 @@ class WaterVideoFrame(BaseModel):
     timestamp_seconds: float
     mask: BinaryMask
     preview: MaskPreview | None = None
+
+
+class ContinuousWaterResult(BaseModel):
+    kind: Literal["continuous_water_segmentation"] = "continuous_water_segmentation"
+    is_simulated: Literal[False] = False
+    validation: Literal["experimental"] = "experimental"
+    model: ModelInfo
+    mask: BinaryMask
+    preview: MaskPreview
+    visible_water_percent: float = Field(ge=0, le=100)
+    inference_ms: float
+    limitations: tuple[str, ...] = LIMITATIONS
 
 
 class WaterVideoResult(BaseModel):
@@ -212,6 +224,17 @@ class WaterSegmentation:
                                 inference_ms=batch.inference_ms, total_ms=batch.total_ms)
 
     def encode_mask(self, image, max_side: int):
+        mask, inference_ms, _ = self._encode_mask_with_coverage(image, max_side)
+        return mask, inference_ms
+
+    def segment_continuous(self, payload: bytearray, limits: ImageLimits) -> ContinuousWaterResult:
+        image, _ = decode_image(payload, limits)
+        model = self.ready()
+        mask, inference_ms, coverage = self._encode_mask_with_coverage(image, 512)
+        return ContinuousWaterResult(model=model, mask=mask, preview=encode_preview(image, mask),
+                                     visible_water_percent=coverage, inference_ms=inference_ms)
+
+    def _encode_mask_with_coverage(self, image, max_side: int):
         from PIL import Image
         import numpy as np
 
@@ -220,4 +243,5 @@ class WaterSegmentation:
         mask, inference_ms = self.mask(np.asarray(image), width, height)
         png = BytesIO()
         Image.fromarray(mask.astype(np.uint8) * 255).save(png, format="PNG")
-        return BinaryMask(width=width, height=height, data=base64.b64encode(png.getvalue()).decode("ascii")), inference_ms
+        encoded = BinaryMask(width=width, height=height, data=base64.b64encode(png.getvalue()).decode("ascii"))
+        return encoded, inference_ms, 100 * np.count_nonzero(mask) / mask.size

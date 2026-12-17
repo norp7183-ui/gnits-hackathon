@@ -1,5 +1,7 @@
 # 🔄 Project Handover — Single Source of Truth
 
+For H4, select Visible water (experimental) in continuous Vision to get aligned masks and pixel coverage from the staged SkyWater model. Recorded and emulator verification use Blackfoot River. H4 webcam inference and independent aerial validation remain pending. Smoke integration is awaiting license review and a grouped validation set. Stop at H4.
+
 H3 adds [people and vehicle detection](VIDEO_ANALYSIS_API.md#h3-urban-detection) in continuous Vision. Stage the pinned YOLOX-Nano artifact locally. Select People and vehicles and run an authorized recording or camera. H3 uses CPU and temporary track counts. Continue only after approval. Fatha datasets, physical E88 verification and manual fault checks remain pending.
 
 For H2, select a local MP4 or WebM in Vision continuous video, open Loopback emulator and start playback. Zero disables each fault. A configured disconnect ends the session. Restart explicitly to replay. The emulator uses generic JPEG transport. Physical integration awaits the confirmed drone profile.

@@ -1,5 +1,7 @@
 # Task Tracker — AURORA UAV Intelligence Platform
 
+H4 implements experimental continuous visible-water mode. Smoke qualification and licensing review remain pending.
+
 H3 local urban mode and focused engineering verification complete. Independent labeled aerial evaluation, Fatha datasets, and E88 hardware integration remain pending.
 
 17 December 2026, 19:12 IST — [P0 foundation recovery](ADVANCED_ENVIRONMENTAL_AI.md#p0-runtime-recovery) completed locally on codex/guardian-studio (AUR-06, AUR-08). Reused staged ONNX Runtime and PyAV, added isolated headless OpenCV. Verified three CPU models and isolated SkyWater DirectML. Focused 48 passed, full backend 217 passed including both real inference cases. Smoke remains experimental. Await P1 approval.

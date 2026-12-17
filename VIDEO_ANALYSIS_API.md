@@ -1,5 +1,18 @@
 # Phase 8C prerecorded video classification
 
+## H4 continuous visible water
+
+Pass `mode=water` on the existing local `POST /api/video/continuous` route for recorded, webcam or emulated sources. Vision exposes this as Visible water (experimental). The worker uses the app-owned, lazy SkyWater CPU session and shared inference slot. Classification and urban modes retain their existing contracts. Continuous water selects one model per session.
+
+The existing prediction envelope carries REAL MODEL, UNREVIEWED, sequence, UTC receipt, optional media seconds, and host-frame-to-result latency. The water result has `kind=continuous_water_segmentation`, `validation=experimental`, `is_simulated=false`, model identity, ONNX forward milliseconds, aligned preview and binary mask, and `visible_water_percent`. Width and height match between preview and mask and the longest side is at most 512 pixels. The PNG uses white for predicted water and black for other pixels. Coverage is 100 times the white pixel count divided by all mask pixels. Zero and full masks are valid. Coverage is an image estimate with no field validation. Water depth, physical area and flood severity require other evidence.
+
+SkyWater SegFormer B2 uses the existing pinned FP32 ONNX graph at revision dac255883ec5faf508561a47172096bfd8708db0. Runtime checks the 99,310,780-byte asset against SHA-256 e4e9a6927c2d910c3243f86e392b18da715b41c03e6e6f41672f8f6b8eaa71b5. Input is normalized RGB float32 1 × 3 × 384 × 384. Four output logits per pixel map to visible water when class 2 wins. The publisher lists MIT. [SkyWater model and license](https://huggingface.co/Realcat/skywater_seg)
+
+Smoke remains an isolated engineering probe. The staged FireSmockDetect v6A hash matches the existing provenance record. Its RGB float32 1 × 3 × 1280 × 1280 graph emits a 1 × 5 × 33600 array with boxes and one smoke score and requires NMS for multiple candidates. It has no flame class. Fog can score high. A grouped aerial validation and AGPL integration decision remain pending. Smoke is unavailable as a Vision mode and no smoke or fire alerts are emitted. [Smoke model and license](https://huggingface.co/TianchenGuan/FireSmockDetect-models) · [Private probe findings](ADVANCED_ENVIRONMENTAL_AI.md#p0-runtime-recovery)
+
+Local Blackfoot River benchmark on Python 3.14 and ONNX Runtime 1.32 CPU observed 16 samples at 0.82 effective inference FPS with a 2 FPS cap. Median inference was 873 ms, median host-frame-to-result latency was 1,261 ms, and peak application process working set was 537 MiB. The predicted water fraction ranged from 19.8% to 30.2% of frame pixels. The separate smoke rerun reproduced a 0.731 raw score on prescribed-burn footage's companion still and 0.588 on the fog control. Neither score establishes operational accuracy. Verification logs are under ignored `.tmp/h4`.
+
+
 ## H3 urban detection
 
 Pass `mode=urban` to `POST /api/video/continuous` with any existing source. Omit mode or pass `classification` for SqueezeNet. The Vision mode selector uses the same contract. Capture state, source timestamps and emulator recording SHA-256 remain part of the H1/H2 response.

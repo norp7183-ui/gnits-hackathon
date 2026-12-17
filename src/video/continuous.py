@@ -16,10 +16,11 @@ WEBCAM_STALL_SECONDS = 10
 
 
 class ContinuousVideo:
-    def __init__(self, source, images, sample_fps, *, detector=None):
+    def __init__(self, source, images, sample_fps, *, detector=None, water=None):
         self.source = source
         self.images = images
         self.detector = detector
+        self.water = water
         self.tracker = TrackSession() if detector is not None else None
         self.interval = 1 / sample_fps
         self.frames = Queue(maxsize=2)
@@ -142,10 +143,12 @@ class ContinuousVideo:
                     continue
                 next_sample = now + self.interval
                 try:
-                    if self.detector is None:
-                        result = self.images.classify(bytearray(frame.jpeg), 3)
-                    else:
+                    if self.water is not None:
+                        result = self.water.segment_continuous(bytearray(frame.jpeg), self.images.limits)
+                    elif self.detector is not None:
                         result = self.detector.detect(frame, self.tracker, self.images.limits)
+                    else:
+                        result = self.images.classify(bytearray(frame.jpeg), 3)
                     completed = monotonic()
                     with self.lock:
                         if self.stop.is_set():
@@ -155,7 +158,7 @@ class ContinuousVideo:
                                                sequence=frame.sequence, received_utc=frame.received_utc.isoformat(),
                                                media_seconds=frame.media_seconds,
                                                latency_ms=(completed - frame.received_monotonic) * 1000,
-                                               result=result.model_dump(mode="json", exclude={"limitations"}))
+                                               result=result.model_dump(mode="json", exclude=None if self.water is not None else {"limitations"}))
                         if self.detector is not None:
                             self.prediction["jpeg"] = base64.b64encode(frame.jpeg).decode("ascii")
                         self.inference_error = None

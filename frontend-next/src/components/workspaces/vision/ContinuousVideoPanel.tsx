@@ -13,6 +13,16 @@ type UrbanResult = {
   tracks_started: number;
 };
 
+type WaterResult = {
+  kind: "continuous_water_segmentation";
+  validation: "experimental";
+  inference_ms: number;
+  model: { name: string };
+  mask: { width: number; height: number; data: string };
+  preview: { width: number; height: number; data: string };
+  visible_water_percent: number;
+};
+
 type Snapshot = {
   source: string;
   status: string;
@@ -30,8 +40,9 @@ type Snapshot = {
     review_status: string;
     sequence: number;
     latency_ms: number;
+    media_seconds?: number | null;
     jpeg?: string;
-    result: UrbanResult | {
+    result: UrbanResult | WaterResult | {
       kind: "image_classification";
       inference_ms: number;
       model: { name: string };
@@ -121,6 +132,7 @@ export function ContinuousVideoPanel() {
   const active = !!id && (!data || data.active || !terminal.has(data.status));
   const result = data?.prediction;
   const urban = result?.result.kind === "urban_detection" ? result.result : null;
+  const water = result?.result.kind === "continuous_water_segmentation" ? result.result : null;
   return (
     <section className="aurora-glass space-y-3 rounded-lg border border-white/10 p-4 text-sm">
       <div className="flex flex-wrap items-center gap-3">
@@ -128,6 +140,7 @@ export function ContinuousVideoPanel() {
           onChange={e => setMode(e.target.value)}>
           <option value="classification">Scene classification</option>
           <option value="urban">People and vehicles</option>
+          <option value="water">Visible water (experimental)</option>
         </select></label>
         <label>Sample FPS <input aria-label="Inference sample FPS" className="w-16 rounded bg-black/40 p-1" type="number"
           min={0.2} max={5} step={0.1} value={fps} onChange={e => setFps(Number(e.target.value))} /></label>
@@ -164,10 +177,22 @@ export function ContinuousVideoPanel() {
         <p role="alert">{error || data?.error || data?.inference_error}</p>}
       {data && <p role="status">{data.source} · {data.status} · {data.fps.toFixed(1)} source FPS · {(data.inference_fps ?? 0).toFixed(1)} inference FPS · {data.dropped} inference queue drops</p>}
       {data?.recording_sha256 && <p className="break-all">Recording SHA-256 {data.recording_sha256} · {data.transport_drops} emulated drops</p>}
-      {data?.frame && !urban && <div>
+      {data?.frame && !urban && !water && <div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img alt={data.source + " preview"} className="max-h-96 w-full object-contain" src={"data:image/jpeg;base64," + data.frame.jpeg} />
         <p>Frame {data.frame.sequence}{data.frame.media_seconds !== null && " · " + data.frame.media_seconds.toFixed(2) + " s"}</p>
+      </div>}
+      {water && <div className="space-y-2">
+        <p>EXPERIMENTAL · Visible water {water.visible_water_percent.toFixed(1)}% of the sampled frame</p>
+        <div className="grid grid-cols-2 gap-2">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img alt="Sampled water source frame" className="w-full object-contain"
+            src={"data:image/jpeg;base64," + water.preview.data} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img alt="Experimental visible water mask" className="w-full object-contain"
+            src={"data:image/png;base64," + water.mask.data} />
+        </div>
+        <p>White indicates predicted visible water. Coverage is an image-pixel percentage.</p>
       </div>}
       {urban && result?.jpeg && <div>
         <svg className="h-auto max-h-96 w-full" viewBox={`0 0 ${urban.width} ${urban.height}`} role="img" aria-label="Sampled frame with detection boxes">
@@ -184,7 +209,8 @@ export function ContinuousVideoPanel() {
         <ul>{urban.detections.map(item => <li key={item.track_id}>{item.label} #{item.track_id} · {(100 * item.confidence).toFixed(1)}%</li>)}</ul>
       </div>}
       {result && <div>
-        <p>{result.origin} · {result.review_status} · {result.result.kind === "urban_detection" ? result.result.model : result.result.model.name} · Frame {result.sequence}</p>
+        <p>{result.origin} · {result.review_status} · {result.result.kind === "urban_detection" ? result.result.model : result.result.model.name} · Frame {result.sequence}
+          {water && typeof result.media_seconds === "number" && " · " + result.media_seconds.toFixed(2) + " s"}</p>
         <p>{result.result.inference_ms.toFixed(1)} ms model · {result.latency_ms.toFixed(1)} ms capture to result</p>
         {result.result.kind === "image_classification" &&
           <ul>{result.result.predictions.map(item => <li key={item.class_id}>{item.label} · {(100 * item.score).toFixed(1)}%</li>)}</ul>}
