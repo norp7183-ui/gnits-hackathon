@@ -54,9 +54,12 @@ def model_directory(default: Path, staging: Path, override: str | None) -> Path:
 def configure_staged_media_runtimes(project_root: Path) -> None:
     """Reuse this checkout's optional runtimes behind normal Python imports."""
     for package, stable, legacy in (("onnxruntime", "vision", ".tmp/phase8a/runtime"),
-                                    ("av", "video", ".tmp/phase8c/decoder")):
+                                    ("av", "video", ".tmp/phase8c/decoder"),
+                                    ("cv2", "opencv", None)):
         directory = project_root / "data/local/runtime" / stable
         if not (directory / ".aurora-ready").is_file():
+            if legacy is None:
+                continue
             directory = project_root / legacy
         if (directory / package / "__init__.py").is_file() and find_spec(package) is None:
             sys.path.append(str(directory))

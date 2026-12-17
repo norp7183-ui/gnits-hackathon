@@ -1,5 +1,7 @@
 # Decisions Log — GNITS Hackathon Project
 
+17 December 2026 — P0 retains the project Python 3.14 environment and staged CPU ONNX Runtime and PyAV. Load headless OpenCV from an optional marked stage after checking installed packages. Keep the separate DirectML probe experimental and smoke outside the production registry. No training stack or live inputs added. [Evidence](ADVANCED_ENVIRONMENTAL_AI.md#p0-runtime-recovery).
+
 ## Independent integration checkpoint — 5 December 2026
 
 Maintain Stitch on a separately published branch. Keep main authoritative, keep Streamlit available, and integrate Veda’s client after availability and verification. External staging requires owner approval.

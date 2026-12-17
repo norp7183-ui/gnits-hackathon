@@ -44,6 +44,30 @@ If the earlier assets and optional runtime stages already exist on the project v
 
 For prerecorded video, install the optional decoder and keep the same model assets. See the [video API setup and scratch limits](VIDEO_ANALYSIS_API.md).
 
+### P0 runtime check and optional headless OpenCV
+
+Run from the checkout root. The backend adds ready stages during app initialization. A bare Python package inventory can miss them. Use memory mode in a disposable shell for this check.
+
+```powershell
+$env:DATA_STORE = "memory"
+.\.venv\Scripts\python.exe -B -c "from src.app import app; import av, onnxruntime as ort; print(av.__version__, ort.__version__, ort.get_available_providers())"
+```
+
+On Windows x64 with Python 3.14 and the existing NumPy 2.5.5, use the following only when OpenCV is missing. This stages the pinned wheel outside the backend environment. Do not install multiple OpenCV distributions in the same environment.
+
+```powershell
+$stage = "data/local/runtime/opencv"
+if (Test-Path $stage) { throw "Check the existing OpenCV stage first" }
+if ((Get-PSDrive C).Free -lt 20500000000) { throw "Keep the 20 GB reserve" }
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: --no-deps --no-cache-dir --require-hashes --target $stage -r requirements-opencv-windows.txt
+if ($LASTEXITCODE) { throw "OpenCV staging failed" }
+.\.venv\Scripts\python.exe -B -c "import sys; sys.path.insert(0, '$stage'); import cv2; print(cv2.__version__)"
+if ($LASTEXITCODE) { throw "OpenCV import failed" }
+New-Item -ItemType File "$stage/.aurora-ready"
+```
+
+After staging, verify with `from src.app import app; import cv2` in memory mode. The loader preserves installed-package precedence. Headless OpenCV supports decoding without GUI windows. See [P0 evidence](ADVANCED_ENVIRONMENTAL_AI.md#p0-runtime-recovery) for local fixtures.
+
 ## Authorized contributors
 
 Write access requires repository permission and GitHub authentication. Configure a commit identity in the clone. Use your GitHub noreply address if you want to keep a personal email out of public commit metadata. With GitHub CLI installed, authorized HTTPS contributors can use:

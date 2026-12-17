@@ -79,3 +79,20 @@ def test_media_runtime_staging_uses_installed_precedence(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "path", paths.copy())
     app_module.configure_staged_media_runtimes(tmp_path)
     assert sys.path == paths + [str(stable)]
+
+
+def test_optional_opencv_requires_ready_stage_and_preserves_installed(tmp_path, monkeypatch):
+    stage = tmp_path / "data/local/runtime/opencv"
+    (stage / "cv2").mkdir(parents=True)
+    (stage / "cv2/__init__.py").touch()
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    monkeypatch.setattr(app_module, "find_spec", lambda name: None)
+    app_module.configure_staged_media_runtimes(tmp_path)
+    assert str(stage) not in sys.path
+    (stage / ".aurora-ready").touch()
+    monkeypatch.setattr(app_module, "find_spec", lambda name: object())
+    app_module.configure_staged_media_runtimes(tmp_path)
+    assert str(stage) not in sys.path
+    monkeypatch.setattr(app_module, "find_spec", lambda name: None)
+    app_module.configure_staged_media_runtimes(tmp_path)
+    assert sys.path[-1] == str(stage)

@@ -1,5 +1,18 @@
 # Advanced environmental AI and performance optimization
 
+## P0 runtime recovery
+
+17 December 2026, local checkout based on a7cfe81. The previous plain interpreter inventory missed GUARDIAN's optional runtime stages. The existing Python 3.14.0 x64 venv loaded ONNX Runtime 1.32.0 and PyAV 17.1.0 through the app. Added headless OpenCV 5.1.0.95 in a separate ignored stage. No model downloads or training. [Setup](SETUP.md#p0-runtime-check-and-optional-headless-opencv).
+
+| Local fixture and operation | Measured result |
+| --- | --- |
+| CAID img_11117, three CPU runs | SqueezeNet returned cardigan 0.1433, an unsuitable aerial label. Median forward 14.18 ms. SkyWater predicted 6.1384% of the 500 × 500 mask as visible water, median inference 480.15 ms. No accuracy claim. |
+| Blackfoot WebM and Tall Timbers MP4 at two-second intervals | SqueezeNet classified six and four frames respectively. Cumulative CPU inference 72.30 and 43.73 ms. Total worker times 1336.28 and 218.41 ms. |
+| Blackfoot SkyWater, six frames per run | CPU inference 2179 and 2277 ms. The isolated ONNX Runtime DirectML 1.24.4 probe selected RTX 3050 adapter 0. Cold inference 3571 ms, warm 507 and 507 ms. Warm worker times 2276 and 2233 ms. Profile shows DirectML and CPU operations. All six mask hashes and timestamps matched CPU on every run. |
+| Experimental FireSmockDetect, three stills and 16 recorded frames | Median CPU forward 417.91 ms. Tall Timbers still raw smoke score 0.7310 at 281.18 ms, fog 0.5879 and Kīlauea 0.6411. Scores are candidates only. |
+
+Both PyAV and OpenCV decoded the first frame with matching dimensions for Blackfoot, Tall Timbers and all three drone-pilot WebMs. The CUDA driver reported one device and API 13.3. The default ONNX build exposes CPU and Azure providers, with no CUDA provider. Production remains CPU. Local logs under ignored `.tmp/p0` include cpu.log, frames.log, smoke.jsonl, water.jsonl and gpu.jsonl. These are short feasibility runs and do not establish live throughput or field accuracy.
+
 The owner subsequently reported that overlay rendering, opacity adjustment, timestamp selection and video preview passed after checkpoint `361cdac`. These are owner-reported observations. [System integration acceptance record](SYSTEM_INTEGRATION.md)
 
 Starting checkpoint `51f7af6dbe73c9e2196e0c39a3daf39b59055853`. The starting checkout and live GitHub main matched. Work used prerecorded civilian environmental media and kept the owner's existing backend and database isolated. The independent Phase 8E.2B review and accuracy qualification remain open.
