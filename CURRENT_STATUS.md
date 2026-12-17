@@ -1,5 +1,7 @@
 # Current Status — AURORA UAV Intelligence Platform
 
+H5 adds [Combined Intelligence](VIDEO_ANALYSIS_API.md#h5-combined-intelligence) to local Vision. Urban and water use separate samples and one shared CPU slot. Studio remains Under Development.
+
 H4 adds [experimental continuous visible-water masks](VIDEO_ANALYSIS_API.md#h4-continuous-visible-water) to local Vision. Smoke remains a separate engineering probe. Studio remains Under Development.
 
 H3 adds [optional urban detection](VIDEO_ANALYSIS_API.md#h3-urban-detection) to continuous Vision. The owner previously confirmed live webcam capture and H2 recording inference manually. Emulator fault handling is covered by focused automated tests. Manual fault checks remain pending. AI Development Studio remains Under Development.

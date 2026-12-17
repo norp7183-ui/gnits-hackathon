@@ -1,5 +1,7 @@
 # 🔄 Project Handover — Single Source of Truth
 
+For H5, select Combined intelligence in continuous Vision and use an authorized recorded clip or loopback emulator. Stage the existing pinned YOLOX-Nano and SkyWater artifacts. Check each model panel's frame timestamp before comparing results. [API and evidence](VIDEO_ANALYSIS_API.md#h5-combined-intelligence).
+
 For H4, select Visible water (experimental) in continuous Vision to get aligned masks and pixel coverage from the staged SkyWater model. Recorded and emulator verification use Blackfoot River. H4 webcam inference and independent aerial validation remain pending. Smoke integration is awaiting license review and a grouped validation set. Stop at H4.
 
 H3 adds [people and vehicle detection](VIDEO_ANALYSIS_API.md#h3-urban-detection) in continuous Vision. Stage the pinned YOLOX-Nano artifact locally. Select People and vehicles and run an authorized recording or camera. H3 uses CPU and temporary track counts. Continue only after approval. Fatha datasets, physical E88 verification and manual fault checks remain pending.

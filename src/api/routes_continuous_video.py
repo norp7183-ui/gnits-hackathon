@@ -27,7 +27,9 @@ async def start(request: Request, source: Literal["recorded", "webcam", "emulate
                 sample_fps: float = Query(1, ge=.2, le=5), delay_ms: int = Query(0, ge=0, le=2000),
                 drop_every: int = Query(0, ge=0, le=1000),
                 disconnect_after: int = Query(0, ge=0, le=10000),
-                mode: Literal["classification", "urban", "water"] = "classification"):
+                mode: Literal["classification", "urban", "water", "combined"] = "classification",
+                urban_fps: float = Query(2, ge=.2, le=5),
+                water_fps: float = Query(.5, ge=.2, le=5)):
     local_only(request)
     state = request.app.state
     async with state.continuous_start:
@@ -67,9 +69,10 @@ async def start(request: Request, source: Literal["recorded", "webcam", "emulate
             except BaseException:
                 upload.close()
                 raise
-        detector = state.urban_detector if mode == "urban" else None
-        water = state.water_segmentation if mode == "water" else None
-        session = ContinuousVideo(adapter, state.image_analysis, sample_fps, detector=detector, water=water)
+        detector = state.urban_detector if mode in {"urban", "combined"} else None
+        water = state.water_segmentation if mode in {"water", "combined"} else None
+        session = ContinuousVideo(adapter, state.image_analysis, sample_fps, detector=detector, water=water,
+                                  urban_fps=urban_fps, water_fps=water_fps)
         state.continuous = session
         session.start()
         return {"id": adapter.source_id}

@@ -1,5 +1,7 @@
 # Task Tracker — AURORA UAV Intelligence Platform
 
+H5 combined urban and experimental water mode implemented. Independent aerial qualification and physical drone integration remain pending.
+
 H4 implements experimental continuous visible-water mode. Smoke qualification and licensing review remain pending.
 
 H3 local urban mode and focused engineering verification complete. Independent labeled aerial evaluation, Fatha datasets, and E88 hardware integration remain pending.

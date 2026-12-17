@@ -41,6 +41,7 @@ type Snapshot = {
     sequence: number;
     latency_ms: number;
     media_seconds?: number | null;
+    received_utc?: string;
     jpeg?: string;
     result: UrbanResult | WaterResult | {
       kind: "image_classification";
@@ -49,12 +50,29 @@ type Snapshot = {
       predictions: { class_id: string; label: string; score: number }[];
     };
   } | null;
+  models?: Record<"urban" | "water", {
+    target_fps: number;
+    inference_fps: number;
+    completed: number;
+    prediction: Snapshot["prediction"];
+    error: string | null;
+  }> | null;
 };
 
 const endpoint = "/api/video/continuous";
 const headers = { "X-Guardian": "continuous-video" };
 const terminal = new Set(["ended", "stopped", "unavailable", "failed"]);
 const button = "aurora-glass rounded border border-white/20 px-3 py-2 disabled:opacity-50";
+
+function SampleDetails({ sample }: { sample: NonNullable<Snapshot["prediction"]> }) {
+  const { result } = sample;
+  return <div>
+    <p>{sample.origin} · {sample.review_status} · {result.kind === "urban_detection" ? result.model : result.model.name} · Frame {sample.sequence}
+      {typeof sample.media_seconds === "number" && " · " + sample.media_seconds.toFixed(2) + " s"}
+      {sample.received_utc && <> · <time dateTime={sample.received_utc}>{new Date(sample.received_utc).toLocaleTimeString()}</time></>}</p>
+    <p>{result.inference_ms.toFixed(1)} ms model · {sample.latency_ms.toFixed(1)} ms capture to result</p>
+  </div>;
+}
 
 async function send(url: string, init?: RequestInit) {
   const response = await fetch(url, { ...init, headers, cache: "no-store" });
@@ -112,7 +130,8 @@ export function ContinuousVideoPanel() {
     setData(null);
     setId(null);
     try {
-      const query = new URLSearchParams({ source, mode, sample_fps: String(fps) });
+      const query = new URLSearchParams({ source, mode });
+      if (mode !== "combined") query.set("sample_fps", String(fps));
       if (source === "emulated") {
         for (const [key, value] of Object.entries(faults)) query.set(key, String(value));
       }
@@ -131,8 +150,11 @@ export function ContinuousVideoPanel() {
 
   const active = !!id && (!data || data.active || !terminal.has(data.status));
   const result = data?.prediction;
-  const urban = result?.result.kind === "urban_detection" ? result.result : null;
-  const water = result?.result.kind === "continuous_water_segmentation" ? result.result : null;
+  const urbanSample = data?.models?.urban.prediction ?? result;
+  const waterSample = data?.models?.water.prediction ?? result;
+  const urban = urbanSample?.result.kind === "urban_detection" ? urbanSample.result : null;
+  const water = waterSample?.result.kind === "continuous_water_segmentation" ? waterSample.result : null;
+  const validRate = mode === "combined" || (fps >= .2 && fps <= 5);
   return (
     <section className="aurora-glass space-y-3 rounded-lg border border-white/10 p-4 text-sm">
       <div className="flex flex-wrap items-center gap-3">
@@ -141,14 +163,16 @@ export function ContinuousVideoPanel() {
           <option value="classification">Scene classification</option>
           <option value="urban">People and vehicles</option>
           <option value="water">Visible water (experimental)</option>
+          <option value="combined">Combined intelligence</option>
         </select></label>
-        <label>Sample FPS <input aria-label="Inference sample FPS" className="w-16 rounded bg-black/40 p-1" type="number"
-          min={0.2} max={5} step={0.1} value={fps} onChange={e => setFps(Number(e.target.value))} /></label>
+        {mode === "combined" ? <span>Targets · Urban 2 FPS · Water 0.5 FPS</span> :
+          <label>Sample FPS <input aria-label="Inference sample FPS" className="w-16 rounded bg-black/40 p-1" type="number"
+            min={0.2} max={5} step={0.1} value={fps} onChange={e => setFps(Number(e.target.value))} /></label>}
         <input aria-label="Recorded video" type="file" accept="video/mp4,video/webm" disabled={busy || active}
           onChange={e => setFile(e.target.files?.[0] ?? null)} />
-        <button className={button} disabled={busy || active || !file || fps < .2 || fps > 5}
+        <button className={button} disabled={busy || active || !file || !validRate}
           onClick={() => start("recorded")}>Play recorded video</button>
-        <button className={button} disabled={busy || active || fps < .2 || fps > 5}
+        <button className={button} disabled={busy || active || !validRate}
           onClick={() => start("webcam")}>Start laptop webcam</button>
         <button className={button} disabled={!active} onClick={() => {
           setId(null);
@@ -167,7 +191,7 @@ export function ContinuousVideoPanel() {
               min={0} max={max} step={1} value={faults[key]} disabled={busy || active}
               onChange={e => setFaults({ ...faults, [key]: Math.min(max, Math.max(0, Math.trunc(Number(e.target.value)))) })} /></label>
           ))}
-          <button className={button} disabled={busy || active || !file || fps < .2 || fps > 5}
+          <button className={button} disabled={busy || active || !file || !validRate}
             onClick={() => start("emulated")}>Start emulator</button>
         </div>
         <p className="mt-2">Zero disables each fault. The emulator uses the selected recording.</p>
@@ -175,15 +199,23 @@ export function ContinuousVideoPanel() {
       {busy && <p role="status">Starting source…</p>}
       {(error || data?.error || data?.inference_error) &&
         <p role="alert">{error || data?.error || data?.inference_error}</p>}
-      {data && <p role="status">{data.source} · {data.status} · {data.fps.toFixed(1)} source FPS · {(data.inference_fps ?? 0).toFixed(1)} inference FPS · {data.dropped} inference queue drops</p>}
+      {data && <p role="status">{data.source} · {data.status} · {data.fps.toFixed(1)} source FPS
+        {!data.models && <> · {(data.inference_fps ?? 0).toFixed(1)} inference FPS</>} · {data.dropped} inference queue drops</p>}
+      {data?.models && (["urban", "water"] as const).map(name => {
+        const model = data.models![name];
+        const label = name === "urban" ? "Urban" : "Water";
+        return model.error ? <p key={name} role="alert">{label} · {model.error}</p> :
+          <p key={name}>{label} · {model.inference_fps.toFixed(1)} achieved FPS · {model.prediction ? "Latest sample below" : "Awaiting sample"}</p>;
+      })}
       {data?.recording_sha256 && <p className="break-all">Recording SHA-256 {data.recording_sha256} · {data.transport_drops} emulated drops</p>}
       {data?.frame && !urban && !water && <div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img alt={data.source + " preview"} className="max-h-96 w-full object-contain" src={"data:image/jpeg;base64," + data.frame.jpeg} />
         <p>Frame {data.frame.sequence}{data.frame.media_seconds !== null && " · " + data.frame.media_seconds.toFixed(2) + " s"}</p>
       </div>}
-      {water && <div className="space-y-2">
+      {water && waterSample && <div className="space-y-2">
         <p>EXPERIMENTAL · Visible water {water.visible_water_percent.toFixed(1)}% of the sampled frame</p>
+        <SampleDetails sample={waterSample} />
         <div className="grid grid-cols-2 gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img alt="Sampled water source frame" className="w-full object-contain"
@@ -194,9 +226,10 @@ export function ContinuousVideoPanel() {
         </div>
         <p>White indicates predicted visible water. Coverage is an image-pixel percentage.</p>
       </div>}
-      {urban && result?.jpeg && <div>
+      {urban && urbanSample?.jpeg && <div>
+        <SampleDetails sample={urbanSample} />
         <svg className="h-auto max-h-96 w-full" viewBox={`0 0 ${urban.width} ${urban.height}`} role="img" aria-label="Sampled frame with detection boxes">
-          <image href={"data:image/jpeg;base64," + result.jpeg} width={urban.width} height={urban.height} />
+          <image href={"data:image/jpeg;base64," + urbanSample.jpeg} width={urban.width} height={urban.height} />
           {urban.detections.map(({ track_id, xyxy: [x, y, right, bottom], label }) => (
             <g key={track_id}>
               <rect x={x} y={y} width={right - x} height={bottom - y} fill="none" stroke="#38bdf8" strokeWidth={2} />
@@ -208,12 +241,9 @@ export function ContinuousVideoPanel() {
         <p>Session tracks started · {urban.tracks_started} · An object may receive another ID after a gap.</p>
         <ul>{urban.detections.map(item => <li key={item.track_id}>{item.label} #{item.track_id} · {(100 * item.confidence).toFixed(1)}%</li>)}</ul>
       </div>}
-      {result && <div>
-        <p>{result.origin} · {result.review_status} · {result.result.kind === "urban_detection" ? result.result.model : result.result.model.name} · Frame {result.sequence}
-          {water && typeof result.media_seconds === "number" && " · " + result.media_seconds.toFixed(2) + " s"}</p>
-        <p>{result.result.inference_ms.toFixed(1)} ms model · {result.latency_ms.toFixed(1)} ms capture to result</p>
-        {result.result.kind === "image_classification" &&
-          <ul>{result.result.predictions.map(item => <li key={item.class_id}>{item.label} · {(100 * item.score).toFixed(1)}%</li>)}</ul>}
+      {result?.result.kind === "image_classification" && <div>
+        <SampleDetails sample={result} />
+        <ul>{result.result.predictions.map(item => <li key={item.class_id}>{item.label} · {(100 * item.score).toFixed(1)}%</li>)}</ul>
       </div>}
     </section>
   );

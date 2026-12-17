@@ -1,5 +1,7 @@
 # Decisions Log — GNITS Hackathon Project
 
+H5 uses one bounded frame queue and serial CPU inference with independent urban and water targets. Retain per-model results and failures so a late water mask cannot be attached to a newer urban frame. [Contract](VIDEO_ANALYSIS_API.md#h5-combined-intelligence).
+
 H4 reuses the app-owned SkyWater CPU session and shared inference slot. Expose pixel coverage only. Keep the AGPL FireSmockDetect experiment separate from the application pending a licensing decision and qualified aerial evaluation. [Contract](VIDEO_ANALYSIS_API.md#h4-continuous-visible-water).
 
 H3 selects the official Apache-2.0 YOLOX-Nano ONNX CPU export. Reuse the shared inference slot and retain SqueezeNet classification. Temporary box-overlap tracks remain within the session. Defer Studio login coordination and independent aerial evaluation. [Contract](VIDEO_ANALYSIS_API.md#h3-urban-detection).

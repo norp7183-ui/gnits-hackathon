@@ -1,5 +1,7 @@
 # Changelog — GNITS Hackathon Project
 
+Added Combined Intelligence with independent urban and water samples, per-model rates and failure reporting.
+
 Added experimental SkyWater masks and sampled-frame water coverage to continuous Vision.
 
 Added optional YOLOX-Nano people and vehicle detection with session-scoped anonymous tracks to continuous Vision.

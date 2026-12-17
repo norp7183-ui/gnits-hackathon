@@ -2,6 +2,7 @@
 import base64
 import logging
 from collections import deque
+from dataclasses import dataclass, field
 from queue import Empty, Full, Queue
 from threading import Event, Lock, Thread
 from time import monotonic
@@ -15,14 +16,57 @@ IDLE_SECONDS = 20
 WEBCAM_STALL_SECONDS = 10
 
 
+@dataclass
+class ModelRun:
+    target_fps: float
+    due: float = 0.0
+    completed: int = 0
+    receipts: deque = field(default_factory=lambda: deque(maxlen=120))
+    prediction: dict | None = None
+    error: str | None = None
+
+
+class FrameSchedule:
+    """Round-robin among due models. Each input frame is dispatched at most once."""
+
+    def __init__(self, targets):
+        self.runs = {name: ModelRun(target) for name, target in targets.items()}
+        self.order = deque(targets)
+        self.last_sequence = 0
+
+    def select(self, sequence, now):
+        if sequence <= self.last_sequence:
+            return None
+        return next((name for name in self.order if now >= self.runs[name].due), None)
+
+    def started(self, name, sequence, now):
+        self.last_sequence = sequence
+        run = self.runs[name]
+        run.due = now + 1 / run.target_fps
+        self.order.remove(name)
+        self.order.append(name)
+        return run
+
+
+def recent_fps(receipts, now, window):
+    recent = [timestamp for timestamp in receipts if now - timestamp <= window]
+    if len(recent) < 2 or recent[-1] <= recent[0]:
+        return 0.0
+    return (len(recent) - 1) / (recent[-1] - recent[0])
+
+
 class ContinuousVideo:
-    def __init__(self, source, images, sample_fps, *, detector=None, water=None):
+    def __init__(self, source, images, sample_fps, *, detector=None, water=None,
+                 urban_fps=2.0, water_fps=0.5):
         self.source = source
         self.images = images
         self.detector = detector
         self.water = water
         self.tracker = TrackSession() if detector is not None else None
-        self.interval = 1 / sample_fps
+        self.combined = detector is not None and water is not None
+        targets = ({"urban": urban_fps, "water": water_fps} if self.combined else
+                   {"water" if water is not None else "urban" if detector is not None else "classification": sample_fps})
+        self.schedule = FrameSchedule(targets)
         self.frames = Queue(maxsize=2)
         self.stop = Event()
         self.capture_done = Event()
@@ -30,13 +74,10 @@ class ContinuousVideo:
         self.last_poll = monotonic()
         self.started = self.last_poll
         self.latest = None
-        self.prediction = None
         self.receipts = deque(maxlen=120)
-        self.completed_inferences = deque(maxlen=120)
         self.dropped = 0
         self.status = "starting"
         self.error = None
-        self.inference_error = None
         self.capture = Thread(target=self._capture, daemon=True)
         self.inference = Thread(target=self._infer, daemon=True)
 
@@ -52,8 +93,12 @@ class ContinuousVideo:
         self.source.interrupt()
         with self.lock:
             self.latest = None
-            self.prediction = None
+            self._clear_predictions()
             self._drain_frames()
+
+    def _clear_predictions(self):
+        for run in self.schedule.runs.values():
+            run.prediction = None
 
     def _drain_frames(self):
         while True:
@@ -114,7 +159,6 @@ class ContinuousVideo:
                 self.capture_done.set()
 
     def _infer(self):
-        next_sample = 0.0
         try:
             while not self.stop.is_set():
                 with self.lock:
@@ -138,37 +182,21 @@ class ContinuousVideo:
                     if self.capture_done.is_set():
                         break
                     continue
+                if self.combined:
+                    # Consume only the newest available frame without delaying a busy worker.
+                    with self.lock:
+                        while not self.frames.empty():
+                            frame = self.frames.get_nowait()
+                            self.dropped += 1
                 now = monotonic()
-                if now < next_sample or not self.images.slots.acquire(blocking=False):
+                name = self.schedule.select(frame.sequence, now)
+                if name is None or not self.images.slots.acquire(blocking=False):
                     continue
-                next_sample = now + self.interval
                 try:
-                    if self.water is not None:
-                        result = self.water.segment_continuous(bytearray(frame.jpeg), self.images.limits)
-                    elif self.detector is not None:
-                        result = self.detector.detect(frame, self.tracker, self.images.limits)
-                    else:
-                        result = self.images.classify(bytearray(frame.jpeg), 3)
-                    completed = monotonic()
-                    with self.lock:
-                        if self.stop.is_set():
-                            break
-                        self.completed_inferences.append(completed)
-                        self.prediction = dict(origin="REAL MODEL", review_status="UNREVIEWED",
-                                               sequence=frame.sequence, received_utc=frame.received_utc.isoformat(),
-                                               media_seconds=frame.media_seconds,
-                                               latency_ms=(completed - frame.received_monotonic) * 1000,
-                                               result=result.model_dump(mode="json", exclude=None if self.water is not None else {"limitations"}))
-                        if self.detector is not None:
-                            self.prediction["jpeg"] = base64.b64encode(frame.jpeg).decode("ascii")
-                        self.inference_error = None
-                except AnalysisError as exc:
-                    with self.lock:
-                        self.inference_error = str(exc)
-                except Exception:
-                    log.exception("Continuous video inference failed")
-                    with self.lock:
-                        self.inference_error = "Inference failed"
+                    if self.stop.is_set():
+                        break
+                    run = self.schedule.started(name, frame.sequence, now)
+                    self._predict(name, run, frame)
                 finally:
                     self.images.slots.release()
         finally:
@@ -177,17 +205,51 @@ class ContinuousVideo:
                     self.status = "stopped" if self.stop.is_set() else "ended"
                 if self.stop.is_set() or self.source.source == "LIVE WEBCAM":
                     self.latest = None
-                    self.prediction = None
+                    self._clear_predictions()
+
+    def _predict(self, name, run, frame):
+        try:
+            if name == "water":
+                result = self.water.segment_continuous(bytearray(frame.jpeg), self.images.limits)
+            elif name == "urban":
+                result = self.detector.detect(frame, self.tracker, self.images.limits)
+            else:
+                result = self.images.classify(bytearray(frame.jpeg), 3)
+            completed = monotonic()
+            prediction = dict(origin="REAL MODEL", review_status="UNREVIEWED", source=frame.source,
+                              source_id=frame.source_id, sequence=frame.sequence,
+                              received_utc=frame.received_utc.isoformat(), media_seconds=frame.media_seconds,
+                              latency_ms=(completed - frame.received_monotonic) * 1000,
+                              result=result.model_dump(mode="json", exclude=None if name == "water" else {"limitations"}))
+            if name == "urban":
+                prediction["jpeg"] = base64.b64encode(frame.jpeg).decode("ascii")
+            with self.lock:
+                if not self.stop.is_set():
+                    run.completed += 1
+                    run.receipts.append(completed)
+                    run.prediction, run.error = prediction, None
+        except AnalysisError as exc:
+            self._model_failed(run, str(exc))
+        except Exception:
+            log.exception("Continuous video %s inference failed", name)
+            self._model_failed(run, "Inference failed")
+
+    def _model_failed(self, run, message):
+        if self.combined:
+            run.due = max(run.due, monotonic() + 5)
+        with self.lock:
+            run.error = message
+            if self.combined:
+                run.prediction = None
 
     def snapshot(self):
         with self.lock:
             now = self.last_poll = monotonic()
             frame = self.latest
-            recent = [t for t in self.receipts if now - t <= 2]
-            inferred = [t for t in self.completed_inferences if now - t <= 2]
-            fps = (len(recent) - 1) / (recent[-1] - recent[0]) if len(recent) > 1 and recent[-1] > recent[0] else 0
-            inference_fps = ((len(inferred) - 1) / (inferred[-1] - inferred[0])
-                             if len(inferred) > 1 and inferred[-1] > inferred[0] else 0)
+            single = None if self.combined else next(iter(self.schedule.runs.values()))
+            models = {name: dict(target_fps=run.target_fps, inference_fps=recent_fps(run.receipts, now, 6),
+                                 completed=run.completed, prediction=run.prediction, error=run.error)
+                      for name, run in self.schedule.runs.items()} if self.combined else None
             status = self.status
             if status not in {"unavailable", "failed"} and self.stop.is_set() and self.active():
                 status = "stopping"
@@ -195,9 +257,11 @@ class ContinuousVideo:
                         active=self.active(),
                         recording_sha256=getattr(self.source, "recording_sha256", None),
                         transport_drops=getattr(self.source, "dropped", 0),
-                        fps=fps, inference_fps=inference_fps, dropped=self.dropped,
-                        error=self.error, inference_error=self.inference_error,
-                        prediction=self.prediction,
+                        fps=recent_fps(self.receipts, now, 2),
+                        inference_fps=recent_fps(single.receipts, now, 2) if single else 0,
+                        dropped=self.dropped, error=self.error,
+                        inference_error=single.error if single else None,
+                        prediction=single.prediction if single else None, models=models,
                         frame=None if frame is None else dict(
                             sequence=frame.sequence, received_utc=frame.received_utc.isoformat(),
                             media_seconds=frame.media_seconds, age_ms=(now-frame.received_monotonic)*1000,

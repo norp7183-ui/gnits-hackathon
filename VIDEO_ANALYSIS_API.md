@@ -1,5 +1,20 @@
 # Phase 8C prerecorded video classification
 
+## H5 combined intelligence
+
+Pass `mode=combined` to the existing local `POST /api/video/continuous` for recorded or loopback emulator footage. The same adapter path permits webcam with the existing opt-in. `urban_fps` defaults to 2 and `water_fps` to 0.5. Both accept 0.2–5 as scheduling targets. `sample_fps` applies to single-model modes. Source identity, status and emulator recording SHA-256 remain in the session snapshot.
+
+In combined mode the top-level `prediction` and `inference_error` are null. Read `models.urban` and `models.water`. Each has `target_fps`, `inference_fps` (recent six-second completion rate), `completed` (successful samples this session), `prediction` and `error`. A prediction keeps the H3/H4 envelope and includes the source label and ID, frame sequence, UTC receipt, source-relative media seconds when present, capture-to-result latency and REAL MODEL / UNREVIEWED provenance. The urban JPEG and water preview belong to their respective results. Render each with its own sequence and timestamp. An emulated transport retains the EMULATED label while inference is genuine. Existing single-model fields retain their previous meanings.
+
+One worker samples the newest queued frame, assigns it to one due model and runs that model under the shared CPU inference slot. The two-frame queue drops stale inputs. Round-robin selection among due models limits starvation and missed targets do not accumulate work. A model failure clears only that model's prediction and retries on subsequent eligible frames after at least five seconds. Stop clears both predictions and pending frames. An in-flight inference may finish before its slot is released. A disconnect closes the input and retains only the final completed results for review until Stop or replacement.
+
+Visible-water coverage measures predicted pixels in the water sample. It provides no estimate of depth, severity or geographic extent. Smoke remains outside this mode. Models remain unqualified for independent aerial accuracy claims.
+
+CPU benchmark on the authorized Blackfoot River WebM used both default targets. Recorded playback completed 14 urban and 6 water samples. Observed completion rates were 1.14 and 0.56 FPS, median forward times were 30 and 725 ms, median capture-to-result times were 62 and 967 ms and peak process memory was 566 MiB. Loopback completed 11 urban and 5 water samples before the configured disconnect. Its respective rates were 1.10 and 0.57 FPS, forward times 29 and 800 ms, capture-to-result times 49 and 966 ms and peak process memory 562 MiB. Completion rates on short runs can vary around the scheduling targets. Both Blackfoot trials had empty urban predictions and nonempty water masks. H5 webcam inference was not exercised. Logs are under ignored `.tmp/h5`.
+
+The authorized park clip produced 25 car and 7 truck predictions summed across 28 urban samples, alongside 10 water samples. The totals include repeated observations across frames. Peak process memory was 569 MiB. Focused verification passed 17 backend and 3 frontend tests plus TypeScript.
+
+
 ## H4 continuous visible water
 
 Pass `mode=water` on the existing local `POST /api/video/continuous` route for recorded, webcam or emulated sources. Vision exposes this as Visible water (experimental). The worker uses the app-owned, lazy SkyWater CPU session and shared inference slot. Classification and urban modes retain their existing contracts. Continuous water selects one model per session.
