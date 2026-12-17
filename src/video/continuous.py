@@ -7,6 +7,7 @@ from threading import Event, Lock, Thread
 from time import monotonic
 
 from src.image_analysis import AnalysisError
+from src.video.emulator import EmulatedDisconnect
 
 log = logging.getLogger(__name__)
 IDLE_SECONDS = 20
@@ -97,6 +98,8 @@ class ContinuousVideo:
                 with self.lock:
                     self.status = "unavailable" if self.latest is None else "failed"
                     self.error = "Source could not be opened" if self.latest is None else "Source stopped delivering valid frames"
+                    if isinstance(exc, EmulatedDisconnect):
+                        self.error = str(exc)
         finally:
             try:
                 self.source.close()
@@ -170,6 +173,8 @@ class ContinuousVideo:
             if status not in {"unavailable", "failed"} and self.stop.is_set() and self.active():
                 status = "stopping"
             return dict(source=self.source.source, source_id=self.source.source_id, status=status,
+                        recording_sha256=getattr(self.source, "recording_sha256", None),
+                        transport_drops=getattr(self.source, "dropped", 0),
                         fps=fps, dropped=self.dropped, error=self.error, inference_error=self.inference_error,
                         prediction=self.prediction,
                         frame=None if frame is None else dict(

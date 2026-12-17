@@ -1,5 +1,7 @@
 # 🔄 Project Handover — Single Source of Truth
 
+For H2, select a local MP4 or WebM in Vision continuous video, open Loopback emulator and start playback. Zero disables each fault. A configured disconnect ends the session. Restart explicitly to replay. The emulator uses generic JPEG transport. Physical integration awaits the confirmed drone profile.
+
 17 December 2026 — [H1 continuous video](VIDEO_ANALYSIS_API.md#h1-continuous-video) is ready for recorded sources. The webcam open stalled in this environment. The watchdog reported unavailable and reaped the capture process. Continue after approval with physical webcam access and the confirmed E88 camera profile. Logs are under ignored .tmp/h1.
 
 17 December 2026 — [P1.1 dataset readiness](AI_DRONE_ROADMAP.md#p11-dataset-readiness--17-december-2026) is PARTIAL. AI development precedes live video and drone integration. Owner adjudication and grouped aerial data are pending. EuroSAT supports an exploratory satellite experiment. P1.2 awaits approval.

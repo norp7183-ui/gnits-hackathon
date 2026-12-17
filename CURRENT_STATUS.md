@@ -1,5 +1,7 @@
 # Current Status — AURORA UAV Intelligence Platform
 
+H2 adds an EMULATED source to Vision continuous video. It replays the selected recording over private TCP loopback and keeps the original SHA-256. Delay, frame drops and disconnects are configurable. Predictions use the existing CPU model.
+
 17 December 2026 — H1 adds [continuous recorded video and local webcam capture](VIDEO_ANALYSIS_API.md#h1-continuous-video) in Vision with CPU model inference. Recorded playback verified. The physical webcam timed out and the capture process exited. Physical drone validation remains pending.
 
 17 December 2026 — [P1.1 dataset readiness](AI_DRONE_ROADMAP.md#p11-dataset-readiness--17-december-2026) is PARTIAL. AI development precedes live video and drone integration. Owner adjudication and grouped aerial data are pending. EuroSAT supports an exploratory satellite experiment. P1.2 awaits approval.

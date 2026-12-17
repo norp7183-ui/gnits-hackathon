@@ -1,3 +1,4 @@
+import hashlib
 import os
 import time
 from io import BytesIO
@@ -112,3 +113,34 @@ def test_recorded_inference_and_repeated_start_stop():
             session.inference.join(2)
             assert not session.active()
             assert session.snapshot()["frame"] is None
+
+
+@pytest.mark.skipif(not os.getenv("AURORA_VISION_TEST_VIDEO"), reason="requires staged real video and weights")
+def test_emulated_loopback_faults_and_genuine_inference():
+    media = Path(os.environ["AURORA_VISION_TEST_VIDEO"]).read_bytes()
+    with TestClient(create_app(), base_url="http://localhost", client=("127.0.0.1", 12345),
+                    headers=HEADERS) as client:
+        reply = client.post(PATH + "?source=emulated&delay_ms=80&drop_every=2&disconnect_after=4",
+                            content=media)
+        assert reply.status_code == 200, reply.text
+        url = PATH + "/" + reply.json()["id"]
+        session = client.app.state.continuous
+        session.capture.join(5)
+        session.inference.join(15)
+        snapshot = client.get(url).json()
+        assert snapshot["source"] == "EMULATED"
+        assert snapshot["recording_sha256"] == hashlib.sha256(media).hexdigest()
+        assert snapshot["transport_drops"] == 3
+        assert snapshot["frame"]["sequence"] == 7
+        assert snapshot["frame"]["media_seconds"] > 0
+        assert session.latest.received_monotonic - session.started >= .32
+        assert session.latest.jpeg.startswith(b"\xff\xd8")
+        assert snapshot["status"] == "failed"
+        assert snapshot["error"] == "Configured emulator disconnect"
+        inference = snapshot["prediction"]
+        assert inference["origin"] == "REAL MODEL"
+        assert inference["result"]["is_simulated"] is False
+        assert inference["result"]["predictions"]
+        assert not session.active()
+        assert session.source.upload.closed
+        assert session.source.sender.fileno() == session.source.receiver.fileno() == -1

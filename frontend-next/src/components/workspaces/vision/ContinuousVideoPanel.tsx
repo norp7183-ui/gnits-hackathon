@@ -7,6 +7,8 @@ type Snapshot = {
   status: string;
   fps: number;
   dropped: number;
+  transport_drops: number;
+  recording_sha256: string | null;
   error: string | null;
   inference_error: string | null;
   frame: { jpeg: string; sequence: number; media_seconds: number | null } | null;
@@ -40,6 +42,7 @@ async function send(url: string, init?: RequestInit) {
 export function ContinuousVideoPanel() {
   const [file, setFile] = useState<File | null>(null);
   const [fps, setFps] = useState(1);
+  const [faults, setFaults] = useState({ delay_ms: 0, drop_every: 0, disconnect_after: 0 });
   const [id, setId] = useState<string | null>(null);
   const [data, setData] = useState<Snapshot | null>(null);
   const [error, setError] = useState("");
@@ -76,14 +79,18 @@ export function ContinuousVideoPanel() {
     };
   }, [id]);
 
-  async function start(source: "recorded" | "webcam") {
+  async function start(source: "recorded" | "webcam" | "emulated") {
     setBusy(true);
     setError("");
     setData(null);
     setId(null);
     try {
-      const response = await send(endpoint + "?source=" + source + "&sample_fps=" + fps, {
-        method: "POST", body: source === "recorded" ? file : undefined,
+      const query = new URLSearchParams({ source, sample_fps: String(fps) });
+      if (source === "emulated") {
+        for (const [key, value] of Object.entries(faults)) query.set(key, String(value));
+      }
+      const response = await send(endpoint + "?" + query, {
+        method: "POST", body: source !== "webcam" ? file : undefined,
       });
       const session = (await response.json()).id;
       if (mounted.current) setId(session);
@@ -113,10 +120,28 @@ export function ContinuousVideoPanel() {
           setData(null);
         }}>Stop</button>
       </div>
+      <details>
+        <summary className="cursor-pointer">Loopback emulator</summary>
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          {([
+            ["delay_ms", "Delay per frame (ms)", 2000],
+            ["drop_every", "Drop every Nth frame", 1000],
+            ["disconnect_after", "Disconnect after N delivered frames", 10000],
+          ] as const).map(([key, label, max]) => (
+            <label key={key}>{label} <input className="w-20 rounded bg-black/40 p-1" type="number"
+              min={0} max={max} step={1} value={faults[key]} disabled={busy || active}
+              onChange={e => setFaults({ ...faults, [key]: Math.min(max, Math.max(0, Math.trunc(Number(e.target.value)))) })} /></label>
+          ))}
+          <button className={button} disabled={busy || active || !file || fps < .2 || fps > 5}
+            onClick={() => start("emulated")}>Start emulator</button>
+        </div>
+        <p className="mt-2">Zero disables each fault. The emulator uses the selected recording.</p>
+      </details>
       {busy && <p role="status">Starting source…</p>}
       {(error || data?.error || data?.inference_error) &&
         <p role="alert">{error || data?.error || data?.inference_error}</p>}
       {data && <p role="status">{data.source} · {data.status} · {data.fps.toFixed(1)} source FPS · {data.dropped} inference queue drops</p>}
+      {data?.recording_sha256 && <p className="break-all">Recording SHA-256 {data.recording_sha256} · {data.transport_drops} emulated drops</p>}
       {data?.frame && <div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img alt={data.source + " preview"} className="max-h-96 w-full object-contain" src={"data:image/jpeg;base64," + data.frame.jpeg} />

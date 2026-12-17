@@ -1,12 +1,14 @@
 """Local development controls for one ephemeral continuous video session."""
 import asyncio
 import importlib
+import hashlib
 import os
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 
 from src.video.continuous import ContinuousVideo
+from src.video.emulator import EmulatedSource
 from src.video.sources import RecordedSource, WebcamSource
 
 router = APIRouter(prefix="/api/video/continuous", tags=["continuous video"])
@@ -21,7 +23,10 @@ def local_only(request: Request):
 
 
 @router.post("")
-async def start(request: Request, source: Literal["recorded", "webcam"], sample_fps: float = Query(1, ge=.2, le=5)):
+async def start(request: Request, source: Literal["recorded", "webcam", "emulated"],
+                sample_fps: float = Query(1, ge=.2, le=5), delay_ms: int = Query(0, ge=0, le=2000),
+                drop_every: int = Query(0, ge=0, le=1000),
+                disconnect_after: int = Query(0, ge=0, le=10000)):
     local_only(request)
     state = request.app.state
     async with state.continuous_start:
@@ -37,6 +42,7 @@ async def start(request: Request, source: Literal["recorded", "webcam"], sample_
         else:
             video = state.video_analysis
             upload = video.open_upload()
+            digest = hashlib.sha256() if source == "emulated" else None
             try:
                 size = 0
                 async with asyncio.timeout(30):
@@ -44,10 +50,16 @@ async def start(request: Request, source: Literal["recorded", "webcam"], sample_
                         size += len(chunk)
                         if size > video.limits.input_limit:
                             raise HTTPException(413, "Recorded video exceeds the upload limit")
+                        if digest is not None:
+                            digest.update(chunk)
                         await asyncio.to_thread(upload.write, chunk)
                 if not size:
                     raise HTTPException(400, "Select a recorded video")
-                adapter = RecordedSource(upload, video.decoder, video.limits)
+                if digest is None:
+                    adapter = RecordedSource(upload, video.decoder, video.limits)
+                else:
+                    adapter = EmulatedSource(upload, video.decoder, video.limits, digest.hexdigest(),
+                                             delay_ms, drop_every, disconnect_after)
             except TimeoutError:
                 upload.close()
                 raise HTTPException(408, "Recorded upload timed out") from None
