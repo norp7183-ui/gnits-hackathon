@@ -1,5 +1,47 @@
 # Phase 8E.2 drone-first visual intelligence plan
 
+## P1.1 dataset readiness — 17 December 2026
+
+Result **PARTIAL**. P0 is accepted at `7ff848b`. The sequence below governs new work. Original Phase 8E requirements, existing milestones, approval gates and separate image/video holdouts still apply. Fatha's collection is independent and contributes zero qualified items to this checkpoint.
+
+| Phase | Scope |
+| --- | --- |
+| P0 | Foundation recovery, complete |
+| P1 | Dataset readiness |
+| P2 | General aerial AI |
+| P3 | Specialised Environmental AI |
+| P4 | Specialised Urban AI |
+| P5 | Combined intelligence engine |
+| P6 | Live video foundations |
+| P7 | Universal drone integration |
+| P8 | Final product development and qualification |
+
+### Eligibility from existing manifests
+
+| Task | Engineering and exploratory use | Training and validation | Independent evaluation |
+| --- | --- | --- | --- |
+| Environmental scene classification | Drone pilot has 13 stills and 3 clips in 15 groups. Use development-side media for exploration. Keep the 4 image and 3 video holdout candidates away from development. | EuroSAT has 300 exploratory training and 100 exploratory validation images, 75 and 25 per class. Satellite-domain feasibility only. Drone pilot has zero accepted labels or splits. | Zero qualified. |
+| Visible-water segmentation | 12 annotated CAID test pairs for frozen engineering checks and Blackfoot for recorded-video demonstration. | Zero qualified. Preserve publisher test provenance. Site IDs, grouped training/validation masks and dry controls are missing. | Zero qualified for GUARDIAN. CAID site independence is unresolved. |
+| Experimental smoke detection | P0 ran 3 stills and 16 frame samples from 4 clips. Feasibility observations lack independently reviewed box and event truth. | Zero qualified. Need event-grouped plume boxes and hard negatives. | Zero qualified. |
+| People and vehicle detection | Zero verified box or track annotations. Existing clips can exercise decoding. | Zero qualified. Need licensed aerial boxes by class, scale and view angle. | Zero qualified. Need independent sequences and track IDs if tracking is evaluated. |
+
+### Annotation and split decisions
+
+Review the existing private three-reviewer adjudication page. The two-reviewer baseline was 7/16 agreement. The three-reviewer record has 5 unanimous and 11 disputed originals. The owner must confirm or resolve each disputed label under one guide, record confidence and rationale, and select a dominant class, mixed/uncertain, exclusion or further review as supported. For clips, review the full sequence and decide whether scene-level or timestamp-level labels are defensible. Confirm, assign or withhold eligibility for all 16 items, including the five unanimous ones, and approve groups and split roles separately. Preserve the original reviewer votes. The private report already lists each disputed item and all three votes.
+
+Drone reservations are 5 training stills, 4 development stills, 4 independent stills and 3 independent clips. All actual assignments are exploratory. The two Mexico City companions remain in one candidate split. Keep every frame and derivative with its original clip and keep stills from the same site or event together. Tall Timbers still and MP4 are one event. Keep paired Kilauea material together. Blackfoot has already been inspected and used in benchmarking. For CAID, distinct hashes cannot establish site independence.
+
+EuroSAT has no equal SHA-256 or dHash across the selected partitions. SeaLake_822 (train) and SeaLake_304 (validation) differ by four dHash bits, warranting visual and geographic review before model selection. Location groups are unavailable across the split. Preserve the manifest and treat validation as exploratory even if the pair is cleared.
+
+### First experiment and missing resources
+
+The smallest currently supportable supervised experiment is a frozen lightweight feature extractor with a four-class linear head on the existing EuroSAT 300/100 split, compared with the agreed SqueezeNet baseline. Manually review the flagged pair before relying on validation. Limit the claim to satellite-domain feasibility and keep aerial holdouts excluded. No specialised aerial trainer currently has qualified local training and validation data. The first specialised candidate after qualification is lightweight binary water segmentation using separately grouped aerial masks. Keep the 12 CAID test pairs frozen for engineering.
+
+Acquire or qualify aerial scene labels by group, water masks and dry controls, smoke event boxes and hard negatives, and aerial people/vehicle annotations. Preserve the existing target of 120 independent eligible aerial test crops plus 30 mixed/unsupported crops, with at least three independent groups per class and separate development validation. Record licensing, provenance, parent imagery and geographic/event groups for each acquisition.
+
+C: had 26.95 GB free at the checkpoint, leaving about 6.95 GB above the 20 GB reserve. The EuroSAT summary records 91.84 MB of expanded members. Any future staging budget must cover simultaneous archives, extraction, labels, scratch, runtime and checkpoints. Incoming dataset sizes remain unknown. This checkpoint changed documentation only.
+
+
 The [advanced environmental milestone](ADVANCED_ENVIRONMENTAL_AI.md) adds aligned water overlays and records separate smoke model feasibility. Continue to qualify visible fire, smoke, tree-crown and land-cover use cases independently. Require event or site disjoint evaluation and appropriate hard negatives for each task. The blind reviewer pilot remains separate.
 
 An independent [experimental visible-water milestone](ENVIRONMENTAL_MODEL_QUALIFICATION.md) integrates a CPU SegFormer mask adapter for stills and sampled prerecorded UAV footage and stages a bounded CAID test subset. Capture-group qualification, flood interpretation, and specialized video accuracy remain open. The original drone pilot and its separate review gate still apply.
