@@ -1,5 +1,7 @@
 # Current Status — AURORA UAV Intelligence Platform
 
+H3 adds [optional urban detection](VIDEO_ANALYSIS_API.md#h3-urban-detection) to continuous Vision. The owner previously confirmed live webcam capture and H2 recording inference manually. Emulator fault handling is covered by focused automated tests. Manual fault checks remain pending. AI Development Studio remains Under Development.
+
 H2 adds an EMULATED source to Vision continuous video. It replays the selected recording over private TCP loopback and keeps the original SHA-256. Delay, frame drops and disconnects are configurable. Predictions use the existing CPU model.
 
 17 December 2026 — H1 adds [continuous recorded video and local webcam capture](VIDEO_ANALYSIS_API.md#h1-continuous-video) in Vision with CPU model inference. Recorded playback verified. The physical webcam timed out and the capture process exited. Physical drone validation remains pending.

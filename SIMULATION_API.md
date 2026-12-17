@@ -1,5 +1,7 @@
 # Frontend API integration guide
 
+H3 urban detection is a local continuous-video mode with real-model provenance and session-local boxes and counts. See [the Vision adapter contract](VIDEO_ANALYSIS_API.md#h3-urban-detection).
+
 Administrator-only [storage maintenance](STUDIO.md) adds GET /api/studio/management and POST /api/studio/management/backups with an optional /{key} for upload. Authentication and write protection are unchanged. Restoration remains offline.
 
 The [local Studio](STUDIO.md) adds /api/studio on SQLite. See FastAPI /docs for request schemas. POST /api/studio/login sets the session cookie. Send X-Guardian with value studio and the development Origin on writes. GET /api/studio returns identity, quota, visible files and connection state. POST /api/studio/logout revokes access. Existing simulation routes are unchanged.

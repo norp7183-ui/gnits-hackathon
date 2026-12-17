@@ -181,6 +181,8 @@ def create_app(mission_manager: MissionManager | None = None, *, database_path: 
     app.state.model_registry = ModelRegistry(app.state.image_analysis, water=app.state.water_segmentation)
     app.include_router(media_jobs_router)
     from src.api.routes_continuous_video import router as continuous_video_router
+    from src.video.urban import UrbanDetector
+    app.state.urban_detector = UrbanDetector(MODEL_DIR)
     app.state.continuous = None
     app.state.continuous_start = asyncio.Lock()
     app.include_router(continuous_video_router)

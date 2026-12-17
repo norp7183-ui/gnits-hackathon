@@ -26,7 +26,8 @@ def local_only(request: Request):
 async def start(request: Request, source: Literal["recorded", "webcam", "emulated"],
                 sample_fps: float = Query(1, ge=.2, le=5), delay_ms: int = Query(0, ge=0, le=2000),
                 drop_every: int = Query(0, ge=0, le=1000),
-                disconnect_after: int = Query(0, ge=0, le=10000)):
+                disconnect_after: int = Query(0, ge=0, le=10000),
+                mode: Literal["classification", "urban"] = "classification"):
     local_only(request)
     state = request.app.state
     async with state.continuous_start:
@@ -66,7 +67,8 @@ async def start(request: Request, source: Literal["recorded", "webcam", "emulate
             except BaseException:
                 upload.close()
                 raise
-        session = ContinuousVideo(adapter, state.image_analysis, sample_fps)
+        detector = state.urban_detector if mode == "urban" else None
+        session = ContinuousVideo(adapter, state.image_analysis, sample_fps, detector=detector)
         state.continuous = session
         session.start()
         return {"id": adapter.source_id}

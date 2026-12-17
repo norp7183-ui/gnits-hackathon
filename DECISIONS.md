@@ -1,5 +1,7 @@
 # Decisions Log — GNITS Hackathon Project
 
+H3 selects the official Apache-2.0 YOLOX-Nano ONNX CPU export. Reuse the shared inference slot and retain SqueezeNet classification. Temporary box-overlap tracks remain within the session. Defer Studio login coordination and independent aerial evaluation. [Contract](VIDEO_ANALYSIS_API.md#h3-urban-detection).
+
 17 December 2026 — P0 retains the project Python 3.14 environment and staged CPU ONNX Runtime and PyAV. Load headless OpenCV from an optional marked stage after checking installed packages. Keep the separate DirectML probe experimental and smoke outside the production registry. No training stack or live inputs added. [Evidence](ADVANCED_ENVIRONMENTAL_AI.md#p0-runtime-recovery).
 
 ## Independent integration checkpoint — 5 December 2026

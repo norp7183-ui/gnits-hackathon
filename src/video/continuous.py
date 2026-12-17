@@ -8,6 +8,7 @@ from time import monotonic
 
 from src.image_analysis import AnalysisError
 from src.video.emulator import EmulatedDisconnect
+from src.video.urban import TrackSession
 
 log = logging.getLogger(__name__)
 IDLE_SECONDS = 20
@@ -15,9 +16,11 @@ WEBCAM_STALL_SECONDS = 10
 
 
 class ContinuousVideo:
-    def __init__(self, source, images, sample_fps):
+    def __init__(self, source, images, sample_fps, *, detector=None):
         self.source = source
         self.images = images
+        self.detector = detector
+        self.tracker = TrackSession() if detector is not None else None
         self.interval = 1 / sample_fps
         self.frames = Queue(maxsize=2)
         self.stop = Event()
@@ -28,6 +31,7 @@ class ContinuousVideo:
         self.latest = None
         self.prediction = None
         self.receipts = deque(maxlen=120)
+        self.completed_inferences = deque(maxlen=120)
         self.dropped = 0
         self.status = "starting"
         self.error = None
@@ -138,13 +142,22 @@ class ContinuousVideo:
                     continue
                 next_sample = now + self.interval
                 try:
-                    result = self.images.classify(bytearray(frame.jpeg), 3)
+                    if self.detector is None:
+                        result = self.images.classify(bytearray(frame.jpeg), 3)
+                    else:
+                        result = self.detector.detect(frame, self.tracker, self.images.limits)
+                    completed = monotonic()
                     with self.lock:
                         if self.stop.is_set():
                             break
+                        self.completed_inferences.append(completed)
                         self.prediction = dict(origin="REAL MODEL", review_status="UNREVIEWED",
-                                               sequence=frame.sequence, latency_ms=(monotonic() - frame.received_monotonic) * 1000,
+                                               sequence=frame.sequence, received_utc=frame.received_utc.isoformat(),
+                                               media_seconds=frame.media_seconds,
+                                               latency_ms=(completed - frame.received_monotonic) * 1000,
                                                result=result.model_dump(mode="json", exclude={"limitations"}))
+                        if self.detector is not None:
+                            self.prediction["jpeg"] = base64.b64encode(frame.jpeg).decode("ascii")
                         self.inference_error = None
                 except AnalysisError as exc:
                     with self.lock:
@@ -168,14 +181,19 @@ class ContinuousVideo:
             now = self.last_poll = monotonic()
             frame = self.latest
             recent = [t for t in self.receipts if now - t <= 2]
+            inferred = [t for t in self.completed_inferences if now - t <= 2]
             fps = (len(recent) - 1) / (recent[-1] - recent[0]) if len(recent) > 1 and recent[-1] > recent[0] else 0
+            inference_fps = ((len(inferred) - 1) / (inferred[-1] - inferred[0])
+                             if len(inferred) > 1 and inferred[-1] > inferred[0] else 0)
             status = self.status
             if status not in {"unavailable", "failed"} and self.stop.is_set() and self.active():
                 status = "stopping"
             return dict(source=self.source.source, source_id=self.source.source_id, status=status,
+                        active=self.active(),
                         recording_sha256=getattr(self.source, "recording_sha256", None),
                         transport_drops=getattr(self.source, "dropped", 0),
-                        fps=fps, dropped=self.dropped, error=self.error, inference_error=self.inference_error,
+                        fps=fps, inference_fps=inference_fps, dropped=self.dropped,
+                        error=self.error, inference_error=self.inference_error,
                         prediction=self.prediction,
                         frame=None if frame is None else dict(
                             sequence=frame.sequence, received_utc=frame.received_utc.isoformat(),

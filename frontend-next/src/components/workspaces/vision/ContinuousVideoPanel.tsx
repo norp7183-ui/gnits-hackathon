@@ -2,10 +2,23 @@
 
 import { useEffect, useRef, useState } from "react";
 
+type UrbanResult = {
+  kind: "urban_detection";
+  inference_ms: number;
+  model: string;
+  width: number;
+  height: number;
+  detections: { label: string; confidence: number; xyxy: [number, number, number, number]; track_id: number }[];
+  visible_counts: Record<string, number>;
+  tracks_started: number;
+};
+
 type Snapshot = {
   source: string;
   status: string;
   fps: number;
+  inference_fps?: number;
+  active?: boolean;
   dropped: number;
   transport_drops: number;
   recording_sha256: string | null;
@@ -17,7 +30,9 @@ type Snapshot = {
     review_status: string;
     sequence: number;
     latency_ms: number;
-    result: {
+    jpeg?: string;
+    result: UrbanResult | {
+      kind: "image_classification";
       inference_ms: number;
       model: { name: string };
       predictions: { class_id: string; label: string; score: number }[];
@@ -42,6 +57,7 @@ async function send(url: string, init?: RequestInit) {
 export function ContinuousVideoPanel() {
   const [file, setFile] = useState<File | null>(null);
   const [fps, setFps] = useState(1);
+  const [mode, setMode] = useState("classification");
   const [faults, setFaults] = useState({ delay_ms: 0, drop_every: 0, disconnect_after: 0 });
   const [id, setId] = useState<string | null>(null);
   const [data, setData] = useState<Snapshot | null>(null);
@@ -64,7 +80,7 @@ export function ContinuousVideoPanel() {
         const snapshot: Snapshot = await response.json();
         if (controller.signal.aborted) return;
         setData(snapshot);
-        if (!terminal.has(snapshot.status)) timer = setTimeout(poll, 240);
+        if (snapshot.active || !terminal.has(snapshot.status)) timer = setTimeout(poll, 240);
       } catch (err) {
         if (controller.signal.aborted) return;
         setError(err instanceof Error ? err.message : "Video status unavailable");
@@ -85,7 +101,7 @@ export function ContinuousVideoPanel() {
     setData(null);
     setId(null);
     try {
-      const query = new URLSearchParams({ source, sample_fps: String(fps) });
+      const query = new URLSearchParams({ source, mode, sample_fps: String(fps) });
       if (source === "emulated") {
         for (const [key, value] of Object.entries(faults)) query.set(key, String(value));
       }
@@ -102,11 +118,17 @@ export function ContinuousVideoPanel() {
     }
   }
 
-  const active = !!id && (!data || !terminal.has(data.status));
+  const active = !!id && (!data || data.active || !terminal.has(data.status));
   const result = data?.prediction;
+  const urban = result?.result.kind === "urban_detection" ? result.result : null;
   return (
     <section className="aurora-glass space-y-3 rounded-lg border border-white/10 p-4 text-sm">
       <div className="flex flex-wrap items-center gap-3">
+        <label>Inference mode <select className="rounded bg-black/40 p-1" value={mode} disabled={busy || active}
+          onChange={e => setMode(e.target.value)}>
+          <option value="classification">Scene classification</option>
+          <option value="urban">People and vehicles</option>
+        </select></label>
         <label>Sample FPS <input aria-label="Inference sample FPS" className="w-16 rounded bg-black/40 p-1" type="number"
           min={0.2} max={5} step={0.1} value={fps} onChange={e => setFps(Number(e.target.value))} /></label>
         <input aria-label="Recorded video" type="file" accept="video/mp4,video/webm" disabled={busy || active}
@@ -140,17 +162,32 @@ export function ContinuousVideoPanel() {
       {busy && <p role="status">Starting source…</p>}
       {(error || data?.error || data?.inference_error) &&
         <p role="alert">{error || data?.error || data?.inference_error}</p>}
-      {data && <p role="status">{data.source} · {data.status} · {data.fps.toFixed(1)} source FPS · {data.dropped} inference queue drops</p>}
+      {data && <p role="status">{data.source} · {data.status} · {data.fps.toFixed(1)} source FPS · {(data.inference_fps ?? 0).toFixed(1)} inference FPS · {data.dropped} inference queue drops</p>}
       {data?.recording_sha256 && <p className="break-all">Recording SHA-256 {data.recording_sha256} · {data.transport_drops} emulated drops</p>}
-      {data?.frame && <div>
+      {data?.frame && !urban && <div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img alt={data.source + " preview"} className="max-h-96 w-full object-contain" src={"data:image/jpeg;base64," + data.frame.jpeg} />
         <p>Frame {data.frame.sequence}{data.frame.media_seconds !== null && " · " + data.frame.media_seconds.toFixed(2) + " s"}</p>
       </div>}
+      {urban && result?.jpeg && <div>
+        <svg className="h-auto max-h-96 w-full" viewBox={`0 0 ${urban.width} ${urban.height}`} role="img" aria-label="Sampled frame with detection boxes">
+          <image href={"data:image/jpeg;base64," + result.jpeg} width={urban.width} height={urban.height} />
+          {urban.detections.map(({ track_id, xyxy: [x, y, right, bottom], label }) => (
+            <g key={track_id}>
+              <rect x={x} y={y} width={right - x} height={bottom - y} fill="none" stroke="#38bdf8" strokeWidth={2} />
+              <text x={x} y={Math.max(y + 13, 13)} fill="white" stroke="#111" strokeWidth={.6}>{label} #{track_id}</text>
+            </g>
+          ))}
+        </svg>
+        <p>Visible in sampled frame · {Object.entries(urban.visible_counts).map(([label, count]) => `${label} ${count}`).join(" · ")}</p>
+        <p>Session tracks started · {urban.tracks_started} · An object may receive another ID after a gap.</p>
+        <ul>{urban.detections.map(item => <li key={item.track_id}>{item.label} #{item.track_id} · {(100 * item.confidence).toFixed(1)}%</li>)}</ul>
+      </div>}
       {result && <div>
-        <p>{result.origin} · {result.review_status} · {result.result.model.name} · Frame {result.sequence}</p>
+        <p>{result.origin} · {result.review_status} · {result.result.kind === "urban_detection" ? result.result.model : result.result.model.name} · Frame {result.sequence}</p>
         <p>{result.result.inference_ms.toFixed(1)} ms model · {result.latency_ms.toFixed(1)} ms capture to result</p>
-        <ul>{result.result.predictions.map(item => <li key={item.class_id}>{item.label} · {(100 * item.score).toFixed(1)}%</li>)}</ul>
+        {result.result.kind === "image_classification" &&
+          <ul>{result.result.predictions.map(item => <li key={item.class_id}>{item.label} · {(100 * item.score).toFixed(1)}%</li>)}</ul>}
       </div>}
     </section>
   );

@@ -1,5 +1,7 @@
 # 🔄 Project Handover — Single Source of Truth
 
+H3 adds [people and vehicle detection](VIDEO_ANALYSIS_API.md#h3-urban-detection) in continuous Vision. Stage the pinned YOLOX-Nano artifact locally. Select People and vehicles and run an authorized recording or camera. H3 uses CPU and temporary track counts. Continue only after approval. Fatha datasets, physical E88 verification and manual fault checks remain pending.
+
 For H2, select a local MP4 or WebM in Vision continuous video, open Loopback emulator and start playback. Zero disables each fault. A configured disconnect ends the session. Restart explicitly to replay. The emulator uses generic JPEG transport. Physical integration awaits the confirmed drone profile.
 
 17 December 2026 — [H1 continuous video](VIDEO_ANALYSIS_API.md#h1-continuous-video) is ready for recorded sources. The webcam open stalled in this environment. The watchdog reported unavailable and reaped the capture process. Continue after approval with physical webcam access and the confirmed E88 camera profile. Logs are under ignored .tmp/h1.
