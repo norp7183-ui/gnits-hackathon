@@ -2,6 +2,9 @@
 
 ## H6 milestone — 18 December 2026
 
+- [x] H6.2 dataset inventory, read-only historical-session review, frame extraction and repeatable demonstration smoke workflow ([verification](H62_DATASET_VERIFICATION.md)).
+- [ ] Reconcile missing attribution and codec metadata, acquire independent labels under approval, and preserve evaluation split isolation.
+
 - [x] Implement unified continuous ingestion sessions and bounded intelligence logging.
 - [x] Implement Session Only and Save Permanently with SQLite migration 6, filtering, export, deletion and retention.
 - [x] Provide [API integration contract](INTELLIGENCE_LEDGER_API.md) and focused backend tests.

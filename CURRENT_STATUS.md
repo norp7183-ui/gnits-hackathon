@@ -1,5 +1,11 @@
 # Current Status — AURORA UAV Intelligence Platform
 
+## H6.2 dataset review — 18 December 2026
+
+The supplied incremental dataset passed 17/17 local SHA-256 and size checks. Existing PyAV decodes demonstration footage without additional dependencies. The held-out evaluation video received integrity checks only. The [H6.2 dataset review](H62_DATASET_VERIFICATION.md) documents the historical flood-session observations, reconstructed annotations, licensing and metadata gaps, and repeatable isolated H6 smoke workflow. AI Development Studio remains **Under Development**.
+
+H6.2 verification: 21 passed, 9 opt-in skipped; the Aqqala host smoke exported both combined-model observations with no processing error or ledger loss. All three historical target frames reproduced within comparison tolerances. The initial sandbox timeout was resolved by bounded model-completion and shutdown waits.
+
 ## H6 backend — 18 December 2026
 
 Unified recorded, webcam and emulator ingestion uses the H5.1 pipeline with a separate intelligence session ID, source lifecycle events and independent analysis control. Session Only and Save Permanently use bounded in-memory events and optional asynchronous SQLite migration-6 persistence respectively. Evidence is optional and capped. Veda's [API contract and local verification](INTELLIGENCE_LEDGER_API.md) are ready for frontend integration. Genuine recorded and emulator tests reused the authorized Blackfoot River clip and staged CPU models. AI Development Studio remains **Under Development**. Tailscale deployment is untouched. Physical webcam integration and E88 checks remain pending.

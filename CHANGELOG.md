@@ -1,5 +1,9 @@
 # Changelog — GNITS Hackathon Project
 
+## H6.2 — 18 December 2026
+
+- Add a demonstration-only dataset smoke and historical frame-review tool with hash checks, isolated SQLite, annotated predictions and reconstructed water overlays. Document actual observations and data gaps.
+
 ## H6 — 18 December 2026
 
 - Extend H5.1 continuous video with unified sessions, bounded event ledger, optional persistent evidence, migration 6, filtering, export and deletion. Add focused tests and Veda's API contract. Studio remains Under Development.

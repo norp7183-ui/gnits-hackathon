@@ -1,5 +1,11 @@
 # 🔄 Project Handover — Single Source of Truth
 
+## H6.2 dataset integration — 18 December 2026
+
+Starting checkpoint `ce973bf` on `codex/guardian-studio`. Use [H6.2 dataset verification](H62_DATASET_VERIFICATION.md) for manifest integrity, the read-only flood-session analysis, local review artifacts, and the exact repeatable smoke command. Keep evaluation media held out, retain source attribution, and avoid treating replay predictions as labels. The owner's untracked `guardian-h6-export.json` remains local. Studio remains **Under Development**.
+
+Verification: 21 passed, 9 opt-in skipped. Successful Aqqala run in `.tmp/h62/3578bdab39d5` matched all three historical observations and saved both model event types with no ledger loss. Next, reconcile manifest attribution/codec fields and obtain independent annotations under the approved evaluation protocol. Existing H6 backend contracts remain intact.
+
 ## H6 handover — 18 December 2026
 
 Development branch `codex/guardian-studio`, starting checkpoint `82ca4d1`. H6 extends the continuous video lifecycle and adds a bounded intelligence ledger, additive SQLite migration 6, storage settings, search, JSON export and deletion. Existing H5.1 endpoints remain compatible. See [Veda integration contract and verification commands](INTELLIGENCE_LEDGER_API.md). Genuine CPU checks reused the authorized Blackfoot River clip, so resume with frontend integration, manual webcam checks and independent model accuracy assessment. AI Development Studio remains **Under Development**. Physical E88 connectivity is unverified. Tailscale deployment remains untouched.
