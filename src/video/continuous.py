@@ -9,6 +9,7 @@ from time import monotonic
 
 from src.image_analysis import AnalysisError
 from src.video.emulator import EmulatedDisconnect
+from src.video.performance import measure
 from src.video.urban import TrackSession
 
 log = logging.getLogger(__name__)
@@ -57,9 +58,10 @@ def recent_fps(receipts, now, window):
 
 class ContinuousVideo:
     def __init__(self, source, images, sample_fps, *, detector=None, water=None,
-                 urban_fps=2.0, water_fps=0.5, ledger_session=None, analysis_enabled=True):
+                 urban_fps=2.0, water_fps=0.5, ledger_session=None, analysis_enabled=True, performance=None):
         self.source = source
         self.ledger_session = ledger_session
+        self.performance = performance
         self.analysis_enabled = analysis_enabled
         self.analysis_generation = 0
         self.images = images
@@ -81,10 +83,16 @@ class ContinuousVideo:
         self.dropped = 0
         self.status = "starting"
         self.error = None
-        self.capture = Thread(target=self._capture, daemon=True)
-        self.inference = Thread(target=self._infer, daemon=True)
+        if performance is None:
+            self.capture = Thread(target=self._capture, daemon=True)
+            self.inference = Thread(target=self._infer, daemon=True)
+        else:
+            self.capture = Thread(target=performance.run_worker, args=('capture', self._capture), daemon=True)
+            self.inference = Thread(target=performance.run_worker, args=('inference', self._infer), daemon=True)
 
     def start(self):
+        if self.performance is not None:
+            self.performance.start()
         self.capture.start()
         self.inference.start()
 
@@ -101,6 +109,8 @@ class ContinuousVideo:
                     self.ledger_session.emit('analysis_started' if enabled else 'analysis_stopped')
 
     def request_stop(self):
+        if self.performance is not None:
+            self.performance.request_stop()
         self.stop.set()
         self.source.interrupt()
         with self.lock:
@@ -115,9 +125,12 @@ class ContinuousVideo:
     def _drain_frames(self):
         while True:
             try:
-                self.frames.get_nowait()
+                frame = self.frames.get_nowait()
             except Empty:
                 return
+            if self.performance is not None:
+                self.performance.dequeue(frame, 'queue.shutdown_discard_wait')
+                self.performance.count('shutdown_discard')
 
     def close(self):
         self.request_stop()
@@ -129,25 +142,33 @@ class ContinuousVideo:
             if self.stop.is_set():
                 return
             self.latest = frame
+            if self.performance is not None:
+                self.performance.capture_frame(frame)
             if self.ledger_session:
                 self.ledger_session.report_drops(frame, (self.dropped, getattr(self.source, 'dropped', 0)))
             self.receipts.append(frame.received_monotonic)
+            if self.performance is not None:
+                self.performance.enqueue(frame)
             try:
                 self.frames.put_nowait(frame)
             except Full:
                 try:
-                    self.frames.get_nowait()
+                    discarded = self.frames.get_nowait()
                 except Empty:
                     pass
                 else:
                     self.dropped += 1
+                    if self.performance is not None:
+                        self.performance.dequeue(discarded, 'queue.overflow_wait')
+                        self.performance.count('queue_overflow')
                 self.frames.put_nowait(frame)
 
     def _capture(self):
         try:
             if self.stop.is_set():
                 return
-            self.source.open()
+            with measure('capture.open'):
+                self.source.open()
             with self.lock:
                 if not self.stop.is_set():
                     self.status = "running"
@@ -171,7 +192,8 @@ class ContinuousVideo:
                         self.ledger_session.emit('source_disconnect', self.latest, data={'message': self.error})
         finally:
             try:
-                self.source.close()
+                with measure('capture.close'):
+                    self.source.close()
             except Exception:
                 log.exception("Continuous video source cleanup failed")
             finally:
@@ -203,23 +225,47 @@ class ContinuousVideo:
                     if self.capture_done.is_set():
                         break
                     continue
+                queue_wait = self.performance.dequeue(frame) if self.performance is not None else None
                 if self.combined:
                     # Consume only the newest available frame without delaying a busy worker.
                     with self.lock:
                         while not self.frames.empty():
                             frame = self.frames.get_nowait()
                             self.dropped += 1
+                            if self.performance is not None:
+                                self.performance.count('queue_superseded')
+                                queue_wait = self.performance.dequeue(frame)
                 now = monotonic()
                 if not self.analysis_enabled:
+                    if self.performance is not None:
+                        self.performance.count('analysis_disabled')
                     continue
                 name = self.schedule.select(frame.sequence, now)
-                if name is None or not self.images.slots.acquire(blocking=False):
+                if name is None:
+                    if self.performance is not None:
+                        self.performance.count('schedule_not_due')
+                    continue
+                if not self.images.slots.acquire(blocking=False):
+                    if self.performance is not None:
+                        self.performance.count('capacity_busy')
                     continue
                 try:
                     if self.stop.is_set():
+                        if self.performance is not None:
+                            self.performance.count('shutdown_discard')
                         break
                     run = self.schedule.started(name, frame.sequence, now)
-                    self._predict(name, run, frame)
+                    if self.performance is not None:
+                        if queue_wait is not None:
+                            self.performance.record(f'{name}.queue_wait', queue_wait)
+                        self.performance.model_frame(name, 'dispatched', frame)
+                        try:
+                            with self.performance.span(f'{name}.dispatch_total'):
+                                self._predict(name, run, frame)
+                        finally:
+                            self.performance.model_frame(name, 'returned', frame)
+                    else:
+                        self._predict(name, run, frame)
                 finally:
                     self.images.slots.release()
         finally:

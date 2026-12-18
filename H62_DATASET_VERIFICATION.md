@@ -48,3 +48,28 @@ AI Development Studio remains **Under Development**. No physical drone connectiv
 - Initial sandbox run stopped before SkyWater finished and timed out draining the source. The workflow now waits for both models within a bounded grace interval and gives source/ledger shutdown a bounded 60-second grace interval.
 - Successful host retry: local output `.tmp/h62/3578bdab39d5`. Historical comparison matched 3/3. The fresh recorded session `e59e9c23feaa43e3bccf9fc02bc93db6` stopped cleanly and exported 8 events: session start, source open, one detections event, three cumulative drop events, one water coverage event and session end. Terminal buffer drops were 15. The new API samples occurred at 0.000 s and 0.033 s (empty detections and 0% mask), so this run verifies ingestion/export and both model paths on early frames. The separately reconstructed historical frames provide the later, meaningful review evidence. No processing error or source disconnect was recorded, and no ledger loss or pending writes remained.
 - The input and previous database were opened read-only, generated artifacts remain in ignored scratch, and free disk space was approximately 28.4 GiB after integrity verification. No packages, weights, dataset files or frontend/deployment changes were necessary.
+
+## Phase 2B.1 and 2B.2 — completion criteria and performance instrumentation
+
+The smoke harness now requires saved observations from both model types on frames at or beyond 15 seconds. It reports success, timeout, partial completion or processing failure, along with wall-clock duration and media timestamps. The opt-in `--performance` flag creates a session-local timing collector for the capture and inference workers. No public API field, model output, ledger schema, concurrency setting or scheduling rule changes. The metrics are written separately to `performance.json` in the ignored run directory. Normal application sessions do not record timing aggregates.
+
+```powershell
+$dataset = 'C:\Users\vamsi\Downloads\GUARDIAN_DATASET_REVIEW\PROJECT_GUARDIAN_INCREMENTAL_UPDATE_V2'
+.\.venv\Scripts\python.exe scripts/h62_dataset_smoke.py --dataset $dataset --media PGV-DEMO-FLD-001 --seconds 5 --performance
+```
+
+Durations use a monotonic clock. Aggregates contain counts, total, mean, maximum and the median of the most recent 256 samples. Source progression and last model dispatch/return use separate media timestamps and wall-clock offsets. Queue wait measures enqueue to dequeue, and the original buffer-drop count is the sum of overflow and superseded-frame counters. Scheduling skips, capacity misses and shutdown discards are separate. Decode includes the final read even when cancellation or EOF prevents publication. Capture and inference execute concurrently, so their stage totals overlap. Model-return timings include attempted processing even if a result is canceled before publication.
+
+One authorized Aqqala recorded run on 18 December 2026, `.tmp/h62/97aa7cab4897`, completed successfully in 22.188s overall. Capture reached 18.919s (568 frames, 26.20 observed FPS, 0.874 media seconds per wall second). Latest saved YOLOX and SkyWater observations were at 18.819s and 18.252s. There were 201 overflow and 13 superseded drops, matching the terminal ledger count of 214, plus 316 scheduler skips and zero capacity misses. Queue pending, ledger pending and lost events were zero. Capture and inference shutdown took 13.52ms and 80.54ms respectively.
+
+| Stage | Count | Mean ms | Total ms |
+| --- | ---: | ---: | ---: |
+| Capture decode | 569 | 5.33 | 3033.45 |
+| Capture frame conversion/resize | 569 | 29.24 | 16635.61 |
+| Capture JPEG encoding | 569 | 1.38 | 788.03 |
+| YOLOX preprocessing / ONNX / postprocessing | 27 each | 12.40 / 27.91 / 5.32 | 334.91 / 753.69 / 143.74 |
+| SkyWater image decode / tensor preparation | 11 each | 2.91 / 52.33 | 32.06 / 575.62 |
+| SkyWater ONNX / postprocessing | 11 each | 668.60 / 55.87 | 7354.62 / 614.59 |
+| YOLOX / SkyWater dispatched queue wait | 27 / 11 | 6.18 / 1.02 | 166.95 / 11.26 |
+
+Capture conversion was the largest measured capture-thread stage, and SkyWater ONNX was the largest inference-thread stage. The water readiness maximum was 979.49ms. The diagnostic demonstrates that later observations and prompt teardown are feasible on the measured host run. It does not explain the earlier severe slowdown or establish repeatability, nor did this run reach the proposed 20-second media target. Relevant regression: 62 passed, 11 opt-in skipped, 0 failed. No additional models or runtime dependencies were installed.

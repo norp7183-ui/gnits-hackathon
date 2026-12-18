@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from src.image_analysis import AnalysisError, ImageLimits, ImageMetadata, ModelInfo, decode_image
 from src.video_analysis import VideoMetadata
+from src.video.performance import measure
 
 ASSET = "skywater_segformer_b2_fp32.onnx"
 ASSET_BYTES = 99_310_780
@@ -187,17 +188,21 @@ class WaterSegmentation:
     def mask(self, rgb, width: int, height: int):
         import numpy as np
 
-        tensor = self.prepare(rgb)
+        with measure('water.preprocessing'):
+            tensor = self.prepare(rgb)
         then = perf_counter()
         try:
-            logits, = self.session.run(["output"], {"input": tensor})
-            if logits.shape != (1, 4, 384, 384) or not np.isfinite(logits).all():
-                raise ValueError("Unexpected output")
+            with measure('water.onnx'):
+                logits, = self.session.run(["output"], {"input": tensor})
+            with measure('water.output_validation'):
+                if logits.shape != (1, 4, 384, 384) or not np.isfinite(logits).all():
+                    raise ValueError("Unexpected output")
         except Exception as exc:
             logger.warning("Experimental water inference failed (%s)", type(exc).__name__)
             raise AnalysisError(503, "inference_failed", "The experimental water model could not produce a mask.") from exc
         inference_ms = (perf_counter() - then) * 1000
-        return self.postprocess(logits, width, height), inference_ms
+        with measure('water.postprocessing'):
+            return self.postprocess(logits, width, height), inference_ms
 
     def classify(self, payload: bytearray, limits: ImageLimits) -> WaterResult:
         started = perf_counter()
@@ -228,11 +233,14 @@ class WaterSegmentation:
         return mask, inference_ms
 
     def segment_continuous(self, payload: bytearray, limits: ImageLimits) -> ContinuousWaterResult:
-        image, _ = decode_image(payload, limits)
-        model = self.ready()
+        with measure('water.image_decode'):
+            image, _ = decode_image(payload, limits)
+        with measure('water.ready'):
+            model = self.ready()
         mask, inference_ms, coverage = self._encode_mask_with_coverage(image, 512)
-        return ContinuousWaterResult(model=model, mask=mask, preview=encode_preview(image, mask),
-                                     visible_water_percent=coverage, inference_ms=inference_ms)
+        with measure('water.preview_encoding'):
+            return ContinuousWaterResult(model=model, mask=mask, preview=encode_preview(image, mask),
+                                         visible_water_percent=coverage, inference_ms=inference_ms)
 
     def _encode_mask_with_coverage(self, image, max_side: int):
         from PIL import Image
@@ -241,7 +249,8 @@ class WaterSegmentation:
         scale = min(1, max_side / max(image.size))
         width, height = (max(1, round(side * scale)) for side in image.size)
         mask, inference_ms = self.mask(np.asarray(image), width, height)
-        png = BytesIO()
-        Image.fromarray(mask.astype(np.uint8) * 255).save(png, format="PNG")
-        encoded = BinaryMask(width=width, height=height, data=base64.b64encode(png.getvalue()).decode("ascii"))
-        return encoded, inference_ms, 100 * np.count_nonzero(mask) / mask.size
+        with measure('water.mask_encoding'):
+            png = BytesIO()
+            Image.fromarray(mask.astype(np.uint8) * 255).save(png, format="PNG")
+            encoded = BinaryMask(width=width, height=height, data=base64.b64encode(png.getvalue()).decode("ascii"))
+            return encoded, inference_ms, 100 * np.count_nonzero(mask) / mask.size

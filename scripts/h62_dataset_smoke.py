@@ -321,6 +321,7 @@ def main():
     parser.add_argument('--review-db', type=Path)
     parser.add_argument('--review-session')
     parser.add_argument('--review-sequences', nargs='+', type=int)
+    parser.add_argument('--performance', action='store_true', help='Write separate development-only worker timing aggregates')
     args = parser.parse_args()
     if bool(args.review_db) != bool(args.review_session):
         parser.error('Review database and session must be supplied together')
@@ -349,7 +350,15 @@ def main():
             if events:
                 record['historical_review'] = review_candidate(app.state, path, events, media_dir)
                 (media_dir / 'review.json').write_text(json.dumps(record['historical_review'], indent=2), encoding='utf-8')
+            if args.performance:
+                from src.video.performance import VideoPerformance
+                app.state.continuous_performance = VideoPerformance()
             exported, result = smoke(client, path, args.seconds)
+            if args.performance:
+                performance_path = media_dir / 'performance.json'
+                performance_path.write_text(json.dumps(app.state.continuous_performance.snapshot(), indent=2), encoding='utf-8')
+                record['performance_file'] = str(performance_path.relative_to(directory))
+                app.state.continuous_performance = None
             if exported is not None:
                 (media_dir / 'export.json').write_text(json.dumps(exported, indent=2), encoding='utf-8')
             record.update(result)

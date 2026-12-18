@@ -2,6 +2,9 @@
 
 ## H6 milestone — 18 December 2026
 
+- [x] Phase 2B.1 later-observation smoke acceptance and Phase 2B.2 separate development-only per-stage timing.
+- [ ] Repeatability and 20-second media-progression acceptance after operator approval.
+
 - [x] H6.2 dataset inventory, read-only historical-session review, frame extraction and repeatable demonstration smoke workflow ([verification](H62_DATASET_VERIFICATION.md)).
 - [ ] Reconcile missing attribution and codec metadata, acquire independent labels under approval, and preserve evaluation split isolation.
 

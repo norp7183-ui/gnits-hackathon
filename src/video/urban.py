@@ -10,6 +10,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from src.image_analysis import AnalysisError, decode_image
+from src.video.performance import measure
 
 ASSET = "yolox_nano.onnx"
 ASSET_BYTES = 3659407
@@ -233,17 +234,21 @@ class UrbanDetector:
             return session
 
     def detect(self, frame, tracker, limits):
-        session = self.ready()
-        image, _ = decode_image(bytearray(frame.jpeg), limits)
-        tensor, scales = preprocess(image)
-        started = perf_counter()
-        raw, = session.run(["output"], {"images": tensor})
-        elapsed = (perf_counter() - started) * 1000
-        timestamp = frame.media_seconds if frame.media_seconds is not None else frame.received_monotonic
-        detections = tracker.update(decode_detections(raw, *image.size, scales), timestamp)
-        counts = dict.fromkeys(LABELS.values(), 0)
-        for detection in detections:
-            counts[detection.label] += 1
-        return UrbanResult(width=image.width, height=image.height, inference_ms=elapsed,
-                           detections=detections, visible_counts=counts, tracks_started=tracker.started,
-                           retained_tracks=tracker.retained)
+        with measure('urban.ready'):
+            session = self.ready()
+        with measure('urban.preprocessing'):
+            image, _ = decode_image(bytearray(frame.jpeg), limits)
+            tensor, scales = preprocess(image)
+        with measure('urban.onnx'):
+            started = perf_counter()
+            raw, = session.run(["output"], {"images": tensor})
+            elapsed = (perf_counter() - started) * 1000
+        with measure('urban.postprocessing'):
+            timestamp = frame.media_seconds if frame.media_seconds is not None else frame.received_monotonic
+            detections = tracker.update(decode_detections(raw, *image.size, scales), timestamp)
+            counts = dict.fromkeys(LABELS.values(), 0)
+            for detection in detections:
+                counts[detection.label] += 1
+            return UrbanResult(width=image.width, height=image.height, inference_ms=elapsed,
+                               detections=detections, visible_counts=counts, tracks_started=tracker.started,
+                               retained_tracks=tracker.retained)

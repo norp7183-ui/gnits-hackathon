@@ -11,6 +11,7 @@ from time import monotonic
 from uuid import uuid4
 
 from src.video.adapter import VideoFrame, VideoInputAdapter
+from src.video.performance import measure
 
 
 class JpegSource(VideoInputAdapter):
@@ -60,7 +61,8 @@ class RecordedSource(JpegSource):
         self.started = monotonic()
 
     def get_next_frame(self, stop):
-        raw = next(self.frames, None)
+        with measure('capture.decode'):
+            raw = next(self.frames, None)
         if raw is None or stop.is_set():
             return None
         if (raw.time is None or not math.isfinite(raw.time) or
@@ -73,13 +75,17 @@ class RecordedSource(JpegSource):
         if not self.previous_pts <= pts <= self.limits.duration:
             raise ValueError("Recorded timestamp exceeds playback limits")
         self.previous_pts = pts
-        if stop.wait(max(0, self.started + pts - monotonic())):
-            return None
-        image = raw.to_image()
-        image.thumbnail((640, 480))
-        with BytesIO() as output:
-            image.save(output, "JPEG", quality=78)
-            return self.frame(output.getvalue(), pts)
+        with measure('capture.pacing_wait'):
+            if stop.wait(max(0, self.started + pts - monotonic())):
+                return None
+        with measure('capture.frame_preprocessing'):
+            image = raw.to_image()
+            image.thumbnail((640, 480))
+        with measure('capture.jpeg_encoding'):
+            with BytesIO() as output:
+                image.save(output, "JPEG", quality=78)
+                jpeg = output.getvalue()
+        return self.frame(jpeg, pts)
 
     def close(self):
         try:

@@ -15,6 +15,7 @@ from typing import Literal, Protocol
 from uuid import UUID, uuid4
 
 from pydantic import BaseModel, Field
+from src.video.performance import measure
 
 MODEL_DIR = Path(__file__).resolve().parent.parent / "data" / "local" / "models"
 MODEL_HASH = "1eeff551a67ae8d565ca33b572fc4b66e3ef357b0eb2863bb9ff47a918cc4088"
@@ -160,15 +161,17 @@ class SqueezeNet:
     def predict(self, tensor, top_k: int) -> list[Prediction]:
         import numpy as np
 
-        output = self.session.run(None, {self.session.get_inputs()[0].name: tensor})[0].ravel()
-        if output.size != len(self.labels) or not np.isfinite(output).all():
-            raise ValueError("Unexpected model scores.")
-        scores = np.exp(output.astype(np.float64) - float(output.max()))
-        scores /= scores.sum()
-        return [
-            Prediction(class_id=self.labels[i][0], label=self.labels[i][1].strip(), score=float(scores[i]))
-            for i in np.argsort(-scores, kind="stable")[:top_k]
-        ]
+        with measure('classification.onnx'):
+            output = self.session.run(None, {self.session.get_inputs()[0].name: tensor})[0].ravel()
+        with measure('classification.postprocessing'):
+            if output.size != len(self.labels) or not np.isfinite(output).all():
+                raise ValueError("Unexpected model scores.")
+            scores = np.exp(output.astype(np.float64) - float(output.max()))
+            scores /= scores.sum()
+            return [
+                Prediction(class_id=self.labels[i][0], label=self.labels[i][1].strip(), score=float(scores[i]))
+                for i in np.argsort(-scores, kind="stable")[:top_k]
+            ]
 
 
     def prepare(self, image, limits: ImageLimits):
@@ -246,10 +249,12 @@ class ImageAnalysis:
 
     def classify(self, payload: bytearray, top_k: int) -> ImageResult:
         started = perf_counter()
-        image, metadata = decode_image(payload, self.limits)
-        tensor = self.prepare(image)
+        with measure('classification.preprocessing'):
+            image, metadata = decode_image(payload, self.limits)
+            tensor = self.prepare(image)
         decoded = perf_counter()
-        model = self.model.ready()
+        with measure('classification.ready'):
+            model = self.model.ready()
         inference_start = perf_counter()
         predictions = self.predict(tensor, top_k)
         done = perf_counter()

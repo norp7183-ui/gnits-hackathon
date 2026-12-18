@@ -1,5 +1,7 @@
 # AURORA master requirements and traceability
 
+18 December 2026 — Phase 2B.2 [continuous-video timing evidence](H62_DATASET_VERIFICATION.md#phase-2b1-and-2b2--completion-criteria-and-performance-instrumentation) supports local runtime diagnosis for AUR-02 and AUR-08. A single recorded run met the 15-second smoke criteria. Repeatability and independent accuracy remain pending.
+
 18 December 2026 — [H6.2 dataset verification](H62_DATASET_VERIFICATION.md) records 17 verified video artifacts, a separated evaluation media group, and a local demonstration-only H6 review workflow for AUR-02, AUR-08 and AUR-17. Annotation absence prevents independent accuracy claims.
 
 18 December 2026 — [H6 unified ingestion and Intelligence Ledger](INTELLIGENCE_LEDGER_API.md) adds continuous session lifecycle, bounded model observations and persistent event records to AUR-02, AUR-16 and AUR-17. Authorized recorded and emulator CPU model checks passed. Full regression: 244 passed, 1 skipped. Frontend, manual webcam and physical drone checks remain pending.

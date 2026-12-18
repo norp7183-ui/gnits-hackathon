@@ -2,6 +2,8 @@
 
 ## H6.2 — 18 December 2026
 
+- Phase 2B.2 adds opt-in capture, model-stage, queue and shutdown timing; a single instrumented Aqqala run met the later-observation smoke criteria.
+
 - Add a demonstration-only dataset smoke and historical frame-review tool with hash checks, isolated SQLite, annotated predictions and reconstructed water overlays. Document actual observations and data gaps.
 
 ## H6 — 18 December 2026

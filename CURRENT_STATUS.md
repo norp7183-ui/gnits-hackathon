@@ -2,6 +2,8 @@
 
 ## H6.2 dataset review — 18 December 2026
 
+Phase 2B.2 adds [opt-in continuous-video timing](H62_DATASET_VERIFICATION.md#phase-2b1-and-2b2--completion-criteria-and-performance-instrumentation). One Aqqala host run met the 15-second later-observation smoke criteria, reaching 18.919s media in 22.188s overall with both workers stopped within 80.54ms and zero ledger loss. Regression: 62 passed, 11 opt-in skipped. Capture conversion and SkyWater ONNX dominate their respective worker-stage timings. Repeatability remains pending.
+
 The supplied incremental dataset passed 17/17 local SHA-256 and size checks. Existing PyAV decodes demonstration footage without additional dependencies. The held-out evaluation video received integrity checks only. The [H6.2 dataset review](H62_DATASET_VERIFICATION.md) documents the historical flood-session observations, reconstructed annotations, licensing and metadata gaps, and repeatable isolated H6 smoke workflow. AI Development Studio remains **Under Development**.
 
 H6.2 verification: 21 passed, 9 opt-in skipped; the Aqqala host smoke exported both combined-model observations with no processing error or ledger loss. All three historical target frames reproduced within comparison tolerances. The initial sandbox timeout was resolved by bounded model-completion and shutdown waits.

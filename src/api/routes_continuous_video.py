@@ -85,7 +85,8 @@ async def start(request: Request, source: Literal["recorded", "webcam", "emulate
         ledger_session = state.intelligence_ledger.create(adapter, storage, mode, evidence)
         session = ContinuousVideo(adapter, state.image_analysis, sample_fps, detector=detector, water=water,
                                   urban_fps=urban_fps, water_fps=water_fps, ledger_session=ledger_session,
-                                  analysis_enabled=analysis_enabled)
+                                  analysis_enabled=analysis_enabled,
+                                  performance=getattr(state, 'continuous_performance', None))
         state.continuous = session
         session.start()
         return {"id": adapter.source_id, "session_id": ledger_session.id, "storage": storage}

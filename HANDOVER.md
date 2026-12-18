@@ -2,6 +2,8 @@
 
 ## H6.2 dataset integration — 18 December 2026
 
+Phase 2B.2: `scripts/h62_dataset_smoke.py --performance` writes separate, bounded timing aggregates. The measured Aqqala run `.tmp/h62/97aa7cab4897` passed the Phase 2B.1 15-second evidence condition. See [timing and regression evidence](H62_DATASET_VERIFICATION.md#phase-2b1-and-2b2--completion-criteria-and-performance-instrumentation). Next, obtain approval for repeatability checks and target any performance remediation using measured capture conversion and SkyWater inference costs. Production APIs and deployment remain unchanged.
+
 Starting checkpoint `ce973bf` on `codex/guardian-studio`. Use [H6.2 dataset verification](H62_DATASET_VERIFICATION.md) for manifest integrity, the read-only flood-session analysis, local review artifacts, and the exact repeatable smoke command. Keep evaluation media held out, retain source attribution, and avoid treating replay predictions as labels. The owner's untracked `guardian-h6-export.json` remains local. Studio remains **Under Development**.
 
 Verification: 21 passed, 9 opt-in skipped. Successful Aqqala run in `.tmp/h62/3578bdab39d5` matched all three historical observations and saved both model event types with no ledger loss. Next, reconcile manifest attribution/codec fields and obtain independent annotations under the approved evaluation protocol. Existing H6 backend contracts remain intact.

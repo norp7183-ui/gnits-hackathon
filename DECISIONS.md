@@ -2,6 +2,8 @@
 
 ## H6 intelligence ledger (18 December 2026)
 
+Phase 2B.2 uses explicitly enabled, session-local monotonic timing aggregates in the development smoke harness. It keeps metrics outside predictions and the ledger, preserves model scheduling and CPU concurrency, and retains separate capture, model, queue-disposition and shutdown measurements. [Measured evidence](H62_DATASET_VERIFICATION.md#phase-2b1-and-2b2--completion-criteria-and-performance-instrumentation).
+
 H6.2 keeps the external dataset read-only and uses the existing staged PyAV, Pillow and CPU model runtime. The demonstration smoke runner verifies manifest hashes and uses a fresh isolated SQLite database through the H6 API. Historical observations are compared against reconstructed exact frame sequences, with the original ledger preserved and evaluation media held out. See [H6.2 verification](H62_DATASET_VERIFICATION.md).
 
 Extend H5.1 continuous video with separate source/session IDs, explicit storage mode, five-second model sampling and track-transition events. Store durable metadata in the existing SQLite workspace via additive migration 6. Keep bounded memory, writer queue and opt-in evidence, drain writes outside the inference loop, and surface lost events on failure. Retain prior analysis history. Reconnection creates a new session, and no physical drone source is exposed until verified. See [API and retention design](INTELLIGENCE_LEDGER_API.md).
