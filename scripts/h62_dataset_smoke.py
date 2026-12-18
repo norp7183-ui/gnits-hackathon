@@ -4,6 +4,7 @@ import base64
 import csv
 import hashlib
 import json
+import math
 import os
 import re
 from collections import Counter
@@ -16,9 +17,12 @@ from time import monotonic, sleep
 from uuid import uuid4
 
 from PIL import Image, ImageDraw
+from httpx import HTTPError, TimeoutException
 
 ROOT = Path(__file__).resolve().parents[1]
 API = '/api/video/continuous'
+MIN_MEDIA_SECONDS = 15.0
+OBSERVATION_TYPES = {'detections': 'urban', 'water_coverage': 'water'}
 
 
 def select_media(root, ids):
@@ -151,48 +155,162 @@ def review_candidate(state, path, events, directory):
     return observations
 
 
+def media_time(frame):
+    value = (frame or {}).get('media_seconds')
+    return value if isinstance(value, (float, int)) and math.isfinite(value) and value >= 0 else None
+
+
+def observation_times(events):
+    times = {name: [] for name in OBSERVATION_TYPES.values()}
+    for event in events:
+        name = OBSERVATION_TYPES.get(event['type'])
+        timestamp = media_time(event)
+        if name and timestamp is not None and event.get('frame_id'):
+            times[name].append(timestamp)
+    return {name: sorted(set(values)) for name, values in times.items()}
+
+
+def has_later_observations(times):
+    return all(values and max(values) >= MIN_MEDIA_SECONDS for values in times.values())
+
+
+def live_events(client, ledger_url):
+    # Filter out track/drop events so the polling page stays small. Read all
+    # pages for each model; the final saved export independently verifies them.
+    events = []
+    for kind in OBSERVATION_TYPES:
+        offset = 0
+        while offset is not None:
+            reply = client.get(ledger_url + '/events', params={'event_type': kind, 'limit': 200, 'offset': offset})
+            reply.raise_for_status()
+            page = reply.json()
+            events.extend(page['items'])
+            offset = page['next_offset']
+    return events
+
+
 def smoke(client, path, seconds):
-    with path.open('rb') as file:
-        reply = client.post(API + '?source=recorded&mode=combined&storage=permanent', content=file.read())
-    reply.raise_for_status()
-    session = reply.json()
-    source = API + '/' + session['id']
-    deadline = monotonic() + seconds
+    started = monotonic()
+    session = None
+    exported = None
+    status = {'status': 'unknown', 'active': False}
+    settings = {}
+    capture_times = []
+    live_times = {name: set() for name in OBSERVATION_TYPES.values()}
+    events = []
+    failure = None
+    timed_out = None
+
+    def poll(source):
+        reply = client.get(source)
+        reply.raise_for_status()
+        current = reply.json()
+        timestamp = media_time(current.get('frame'))
+        if timestamp is not None:
+            capture_times.append(timestamp)
+        for name, model in (current.get('models') or {}).items():
+            timestamp = media_time(model.get('prediction'))
+            if name in live_times and timestamp is not None:
+                live_times[name].add(timestamp)
+        return current
+
     try:
-        # Real CPU initialization and decode rates vary by host. Allow both
-        # scheduled models a bounded opportunity to publish before stopping.
-        while monotonic() < deadline + 90:
-            status = client.get(source).json()
-            if not status['active']:
+        with path.open('rb') as file:
+            reply = client.post(API + '?source=recorded&mode=combined&storage=permanent', content=file.read())
+        reply.raise_for_status()
+        session = reply.json()
+        source = API + '/' + session['id']
+        ledger_url = API + '/ledger/sessions/' + session['session_id']
+        deadline = monotonic() + seconds
+        hard_deadline = deadline + 90
+        try:
+            while monotonic() < hard_deadline:
+                status = poll(source)
+                if monotonic() >= hard_deadline:
+                    timed_out = 'Media progression or later model observations did not complete before the deadline'
+                    break
+                if status['status'] in {'failed', 'unavailable'} or any(
+                        run.get('error') for run in (status.get('models') or {}).values()):
+                    failure = 'Source or model reported a processing error'
+                    break
+                if not status['active']:
+                    break
+                if (monotonic() >= deadline and max(capture_times, default=-1) >= MIN_MEDIA_SECONDS
+                        and has_later_observations(live_times)):
+                    events = live_events(client, ledger_url)
+                    if has_later_observations(observation_times(events)) and monotonic() < hard_deadline:
+                        break
+                sleep(.15)
+            else:
+                timed_out = 'Media progression or later model observations did not complete before the deadline'
+        except TimeoutException as exc:
+            timed_out = f'API polling timed out: {exc}'
+        except HTTPError as exc:
+            failure = f'API polling failed: {exc}'
+        finally:
+            try:
+                client.delete(source).raise_for_status()
+            except TimeoutException as exc:
+                timed_out = f'API stop timed out: {exc}'
+            except HTTPError as exc:
+                failure = failure or f'API stop failed: {exc}'
+
+        deadline = monotonic() + 60
+        while monotonic() < deadline:
+            status = poll(source)
+            reply = client.get(API + '/ledger/settings')
+            reply.raise_for_status()
+            settings = reply.json()
+            if not status['active'] and not settings['pending']:
                 break
-            if monotonic() >= deadline and all(model['completed'] for model in status['models'].values()):
-                break
-            sleep(.15)
-    finally:
-        client.delete(source).raise_for_status()
-    deadline = monotonic() + 60
-    while monotonic() < deadline:
-        status = client.get(source).json()
-        settings = client.get(API + '/ledger/settings').json()
-        if not status['active'] and not settings['pending']:
-            break
-        sleep(.1)
-    if status['active'] or settings['pending'] or settings['lost_events'] or settings['storage_error']:
-        raise RuntimeError(f'Source or ledger did not complete cleanly: status={status["status"]}, '
-                           f'active={status["active"]}, pending={settings["pending"]}, '
-                           f'lost={settings["lost_events"]}, storage_error={settings["storage_error"]}')
-    reply = client.get(API + '/ledger/sessions/' + session['session_id'] + '/export')
-    reply.raise_for_status()
-    exported = reply.json()
-    counts = Counter(event['type'] for event in exported['events'])
-    if (status['status'] not in {'ended', 'stopped'} or not counts['detections'] or not counts['water_coverage']
-            or counts['processing_error'] or counts['source_disconnect']):
-        raise RuntimeError(f'Combined smoke failed: {status["status"]}, {dict(counts)}')
-    if exported['session']['id'] != session['session_id'] or any(
-            event['session_id'] != session['session_id'] or event['source'] != 'RECORDED'
-            for event in exported['events']):
-        raise RuntimeError('Ledger session provenance mismatch')
-    return exported, dict(event_counts=dict(counts), status=status['status'], pending=settings['pending'], lost=settings['lost_events'])
+            sleep(.1)
+        else:
+            timed_out = 'Source or ledger did not drain before the shutdown deadline'
+
+        if settings.get('lost_events') or settings.get('storage_error'):
+            failure = 'Ledger reported lost events or a storage error'
+        if not status['active'] and not settings.get('pending'):
+            reply = client.get(ledger_url + '/export')
+            reply.raise_for_status()
+            exported = reply.json()
+            events = exported['events']
+            if exported['session']['id'] != session['session_id'] or any(
+                    event['session_id'] != session['session_id'] or event['source'] != 'RECORDED'
+                    for event in events):
+                failure = 'Ledger session provenance mismatch'
+    except TimeoutException as exc:
+        timed_out = f'API request timed out: {exc}'
+    except HTTPError as exc:
+        failure = f'API request failed: {exc}'
+
+    counts = Counter(event['type'] for event in events)
+    times = observation_times(events)
+    if status['status'] in {'failed', 'unavailable'} or counts['processing_error'] or counts['source_disconnect']:
+        failure = failure or 'Source or ledger reported a processing error'
+    processed_times = [timestamp for values in live_times.values() for timestamp in values]
+    processed_times.extend(timestamp for values in times.values() for timestamp in values)
+    # A recorded model observation also proves capture reached its frame,
+    # even when the final source snapshot has already cleared the preview.
+    latest_capture = max(capture_times + processed_times, default=None)
+    if failure:
+        outcome, reason = 'processing_failure', failure
+    elif timed_out:
+        outcome, reason = 'timeout', timed_out
+    elif (exported is not None and status['status'] in {'ended', 'stopped'} and
+          latest_capture is not None and latest_capture >= MIN_MEDIA_SECONDS and has_later_observations(times)):
+        outcome, reason = 'success', 'Both models have saved observations at or beyond 15 seconds'
+    else:
+        outcome, reason = 'partial_completion', 'Source ended without saved observations from both models at or beyond 15 seconds'
+    return exported, dict(outcome=outcome, reason=reason, status=status['status'],
+                          session_id=session['session_id'] if session else None,
+                          wall_clock_seconds=round(monotonic() - started, 3),
+                          required_media_seconds=MIN_MEDIA_SECONDS,
+                          latest_capture_media_seconds=latest_capture,
+                          latest_processed_media_seconds=max(processed_times, default=None),
+                          model_observation_media_seconds=times,
+                          live_model_prediction_media_seconds={name: sorted(values) for name, values in live_times.items()},
+                          event_counts=dict(counts),
+                          pending=settings.get('pending'), lost=settings.get('lost_events'))
 
 
 def main():
@@ -232,16 +350,20 @@ def main():
                 record['historical_review'] = review_candidate(app.state, path, events, media_dir)
                 (media_dir / 'review.json').write_text(json.dumps(record['historical_review'], indent=2), encoding='utf-8')
             exported, result = smoke(client, path, args.seconds)
-            (media_dir / 'export.json').write_text(json.dumps(exported, indent=2), encoding='utf-8')
-            record.update(result, session_id=exported['session']['id'])
+            if exported is not None:
+                (media_dir / 'export.json').write_text(json.dumps(exported, indent=2), encoding='utf-8')
+            record.update(result)
             summary.append(record)
             (directory / 'summary.json').write_text(json.dumps(summary, indent=2), encoding='utf-8')
     print(directory)
     for record in summary:
         review = record.get('historical_review', [])
-        print(record['media_id'], record['status'], record['event_counts'],
+        print(record['media_id'], record['outcome'], record['reason'],
+              'wall seconds', record['wall_clock_seconds'], 'processed media seconds', record['latest_processed_media_seconds'],
+              'model observation seconds', record['model_observation_media_seconds'],
               'historical matches', sum(item.get('model_output_match', False) for item in review), '/', len(review))
+    return 0 if all(record['outcome'] == 'success' for record in summary) else 1
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())
