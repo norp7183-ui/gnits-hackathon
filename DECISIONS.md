@@ -1,5 +1,9 @@
 # Decisions Log — GNITS Hackathon Project
 
+## H6 intelligence ledger (18 December 2026)
+
+Extend H5.1 continuous video with separate source/session IDs, explicit storage mode, five-second model sampling and track-transition events. Store durable metadata in the existing SQLite workspace via additive migration 6. Keep bounded memory, writer queue and opt-in evidence, drain writes outside the inference loop, and surface lost events on failure. Retain prior analysis history. Reconnection creates a new session, and no physical drone source is exposed until verified. See [API and retention design](INTELLIGENCE_LEDGER_API.md).
+
 H5 uses one bounded frame queue and serial CPU inference with independent urban and water targets. Retain per-model results and failures so a late water mask cannot be attached to a newer urban frame. [Contract](VIDEO_ANALYSIS_API.md#h5-combined-intelligence).
 
 H4 reuses the app-owned SkyWater CPU session and shared inference slot. Expose pixel coverage only. Keep the AGPL FireSmockDetect experiment separate from the application pending a licensing decision and qualified aerial evaluation. [Contract](VIDEO_ANALYSIS_API.md#h4-continuous-visible-water).

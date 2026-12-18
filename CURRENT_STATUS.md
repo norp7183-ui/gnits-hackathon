@@ -1,5 +1,11 @@
 # Current Status — AURORA UAV Intelligence Platform
 
+## H6 backend — 18 December 2026
+
+Unified recorded, webcam and emulator ingestion uses the H5.1 pipeline with a separate intelligence session ID, source lifecycle events and independent analysis control. Session Only and Save Permanently use bounded in-memory events and optional asynchronous SQLite migration-6 persistence respectively. Evidence is optional and capped. Veda's [API contract and local verification](INTELLIGENCE_LEDGER_API.md) are ready for frontend integration. Genuine recorded and emulator tests reused the authorized Blackfoot River clip and staged CPU models. AI Development Studio remains **Under Development**. Tailscale deployment is untouched. Physical webcam integration and E88 checks remain pending.
+
+Final full regression with staged video and model directory configured passed 244 tests, with one opt-in image test skipped and one existing TestClient deprecation warning. The preceding asset-enabled run had one missing model-directory environment variable, corrected in the final verification command. Local free space measured approximately 29.5 GiB before the final regression; no new models or datasets were downloaded.
+
 H5 adds [Combined Intelligence](VIDEO_ANALYSIS_API.md#h5-combined-intelligence) to local Vision. Urban and water use separate samples and one shared CPU slot. Studio remains Under Development.
 
 H4 adds [experimental continuous visible-water masks](VIDEO_ANALYSIS_API.md#h4-continuous-visible-water) to local Vision. Smoke remains a separate engineering probe. Studio remains Under Development.

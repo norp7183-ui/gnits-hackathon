@@ -1,5 +1,13 @@
 # Task Tracker — AURORA UAV Intelligence Platform
 
+## H6 milestone — 18 December 2026
+
+- [x] Implement unified continuous ingestion sessions and bounded intelligence logging.
+- [x] Implement Session Only and Save Permanently with SQLite migration 6, filtering, export, deletion and retention.
+- [x] Provide [API integration contract](INTELLIGENCE_LEDGER_API.md) and focused backend tests.
+- [x] Run authorized recorded and emulator CPU model checks using the staged Blackfoot River clip.
+- [ ] Veda frontend integration, manual webcam checks, independent aerial accuracy assessment and physical drone verification. AI Development Studio remains Under Development.
+
 H5 combined urban and experimental water mode implemented. Independent aerial qualification and physical drone integration remain pending.
 
 H4 implements experimental continuous visible-water mode. Smoke qualification and licensing review remain pending.

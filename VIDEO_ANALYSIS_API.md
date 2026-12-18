@@ -1,5 +1,9 @@
 # Phase 8C prerecorded video classification
 
+## H6 continuous Intelligence Ledger
+
+The [unified ingestion and Intelligence Ledger contract](INTELLIGENCE_LEDGER_API.md) extends H5.1 endpoints with session identifiers, capture-only startup, independent analysis control, both storage modes and saved event APIs. Existing continuous clients retain their original defaults and source IDs.
+
 ## H5.1 detection and tracking reliability
 
 Urban results keep `detections` and `visible_counts` limited to actual current-frame model predictions. The additive `retained_tracks` list exposes ID, last detected class and seconds since last detection for up to 100 recently missed tracks. It contains no confidence or translated bounding box. IDs stay session-local. The matching pass uses same-class IoU, relative center distance and short constant-velocity projection. It can reconnect a nearby detection across a short gap and does not correct YOLOX classes, false positives or misses. Camera motion and long sampling gaps can still cause fragmentation or erroneous matches.

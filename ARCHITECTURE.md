@@ -1,5 +1,9 @@
 # Architecture — SkyMind UAV Intelligence Platform
 
+## H6 unified ingestion and Intelligence Ledger
+
+H6 keeps the H5.1 source adapters, two-frame queue, independent capture/inference workers, model scheduling, and shared CPU semaphore. A source ID and a separate ledger session ID bind frame sequence and UTC receipt time to predicted observations. The app-owned `Ledger` batches permanent events in workspace SQLite migration 6; Session Only uses an expiring bounded memory buffer. Existing analysis-history records retain their schema. Local endpoints extend the continuous route without changing existing UI behavior. The [H6 API contract](INTELLIGENCE_LEDGER_API.md) describes lifecycle, storage, filters, deletion, export and Veda's integration steps. AI Development Studio remains **Under Development**. Physical drone transport remains a future verified adapter.
+
 ## Independent integration checkpoint — 5 December 2026
 
 All three clients consume shared FastAPI contracts. The [backup launcher](BACKUP_FRONTEND_GUIDE.md) uses an isolated local SQLite workspace and exact loopback CORS without a frontend-owned database or AI engine.

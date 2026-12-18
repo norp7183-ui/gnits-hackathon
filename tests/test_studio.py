@@ -178,7 +178,8 @@ def test_maintenance(db, monkeypatch):
         m.create(db, "Vamsi")
     db = SQLiteWorkspace(db.path)
     status = m.status(db)
-    assert status["integrity"] and status["version"] == 5
+    from src.database import MIGRATIONS
+    assert status["integrity"] and status["version"] == len(MIGRATIONS)
     assert len(status["backups"]) == 5
     assert status["cache"] == sum(r["size"] for r in status["backups"])
     monkeypatch.setattr(s, "Drive", FakeDrive)

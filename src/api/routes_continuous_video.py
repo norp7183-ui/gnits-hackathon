@@ -1,14 +1,19 @@
 """Local development controls for one ephemeral continuous video session."""
 import asyncio
+import json
 import importlib
 import hashlib
 import os
 from typing import Literal
+from datetime import timezone
+from uuid import UUID
+from pydantic import AwareDatetime
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 
 from src.video.continuous import ContinuousVideo
 from src.video.emulator import EmulatedSource
+from src.video.ledger import MAX_EVENTS, TTL
 from src.video.sources import RecordedSource, WebcamSource
 
 router = APIRouter(prefix="/api/video/continuous", tags=["continuous video"])
@@ -29,9 +34,15 @@ async def start(request: Request, source: Literal["recorded", "webcam", "emulate
                 disconnect_after: int = Query(0, ge=0, le=10000),
                 mode: Literal["classification", "urban", "water", "combined"] = "classification",
                 urban_fps: float = Query(2, ge=.2, le=5),
-                water_fps: float = Query(.5, ge=.2, le=5)):
+                water_fps: float = Query(.5, ge=.2, le=5),
+                storage: Literal['session', 'permanent'] = 'session', evidence: bool = False,
+                analysis_enabled: bool = True):
     local_only(request)
     state = request.app.state
+    if evidence and storage != 'permanent':
+        raise HTTPException(422, 'Evidence requires permanent storage')
+    if storage == 'permanent' and state.intelligence_ledger.database is None:
+        raise HTTPException(503, 'Permanent storage requires a workspace database')
     async with state.continuous_start:
         if state.continuous and state.continuous.active():
             raise HTTPException(409, "A source is already running or closing")
@@ -71,11 +82,13 @@ async def start(request: Request, source: Literal["recorded", "webcam", "emulate
                 raise
         detector = state.urban_detector if mode in {"urban", "combined"} else None
         water = state.water_segmentation if mode in {"water", "combined"} else None
+        ledger_session = state.intelligence_ledger.create(adapter, storage, mode, evidence)
         session = ContinuousVideo(adapter, state.image_analysis, sample_fps, detector=detector, water=water,
-                                  urban_fps=urban_fps, water_fps=water_fps)
+                                  urban_fps=urban_fps, water_fps=water_fps, ledger_session=ledger_session,
+                                  analysis_enabled=analysis_enabled)
         state.continuous = session
         session.start()
-        return {"id": adapter.source_id}
+        return {"id": adapter.source_id, "session_id": ledger_session.id, "storage": storage}
 
 
 def session_for(request, source_id):
@@ -95,4 +108,130 @@ def status(request: Request, response: Response, source_id: str):
 @router.delete("/{source_id}", status_code=204)
 def stop(request: Request, source_id: str):
     session_for(request, source_id).request_stop()
+    return Response(status_code=204)
+
+
+@router.put('/{source_id}/analysis')
+def toggle_analysis(request: Request, source_id: str, enabled: bool):
+    session = session_for(request, source_id)
+    if not session.active() or session.stop.is_set():
+        raise HTTPException(409, 'Source is no longer running')
+    session.set_analysis(enabled)
+    return {'analysis_enabled': enabled}
+
+
+def ledger_for(request):
+    local_only(request)
+    ledger = request.app.state.intelligence_ledger
+    ledger.prune()
+    return ledger
+
+
+def database_for(ledger):
+    if ledger.database is None:
+        raise HTTPException(503, 'Permanent storage requires a workspace database')
+    return ledger.database
+
+
+@router.get('/ledger/settings')
+def settings(request: Request):
+    ledger = ledger_for(request)
+    return dict(default_storage='session', permanent_available=ledger.database is not None,
+                retention_days=ledger.retention, session_expiry_seconds=TTL, memory_events=MAX_EVENTS,
+                saved_events_per_session=10000, evidence_enabled=True, evidence_max_snapshots=20,
+                evidence_max_bytes=65536, pending=ledger.queue.unfinished_tasks,
+                lost_events=ledger.lost, storage_error=ledger.error)
+
+
+@router.get('/ledger/sessions')
+def saved_sessions(request: Request, source: str | None = None, limit: int = Query(50, ge=1, le=200),
+                   offset: int = Query(0, ge=0)):
+    ledger = ledger_for(request)
+    with database_for(ledger).transaction(write=False) as db:
+        rows = db.execute('SELECT * FROM intelligence_sessions WHERE (? IS NULL OR source=?) ORDER BY started_at DESC,id DESC LIMIT ? OFFSET ?',
+                          (source, source, limit + 1, offset)).fetchall()
+    return dict(items=[dict(row) for row in rows[:limit]], next_offset=offset + limit if len(rows) > limit else None)
+
+
+@router.get('/ledger/events')
+def saved_events(request: Request, source: str | None = None, model: str | None = None,
+                 event_type: str | None = None, since: AwareDatetime | None = None, until: AwareDatetime | None = None,
+                 limit: int = Query(100, ge=1, le=200), offset: int = Query(0, ge=0)):
+    ledger = ledger_for(request)
+    since = since.astimezone(timezone.utc).isoformat() if since else None
+    until = until.astimezone(timezone.utc).isoformat() if until else None
+    with database_for(ledger).transaction(write=False) as db:
+        rows = db.execute('''SELECT e.payload FROM intelligence_events e JOIN intelligence_sessions s ON s.id=e.session_id
+             WHERE (? IS NULL OR s.source=?) AND (? IS NULL OR e.model=?) AND (? IS NULL OR e.type=?)
+             AND (? IS NULL OR e.timestamp>=?) AND (? IS NULL OR e.timestamp<=?)
+             ORDER BY e.timestamp,e.id LIMIT ? OFFSET ?''',
+             (source, source, model, model, event_type, event_type, since, since, until, until, limit + 1, offset)).fetchall()
+    return dict(items=[json.loads(row[0]) for row in rows[:limit]], next_offset=offset + limit if len(rows) > limit else None)
+
+
+def lookup(ledger, session_id):
+    with ledger.lock:
+        session = ledger.sessions.get(session_id)
+    if session:
+        return session.metadata(), session
+    if ledger.database:
+        with ledger.database.transaction(write=False) as db:
+            row = db.execute('SELECT * FROM intelligence_sessions WHERE id=?', (session_id,)).fetchone()
+        if row:
+            return {**dict(row), 'storage': 'permanent'}, None
+    raise HTTPException(404, 'Intelligence session unavailable')
+
+
+@router.get('/ledger/sessions/{session_id}')
+def inspect_session(request: Request, session_id: UUID):
+    meta, _ = lookup(ledger_for(request), session_id.hex)
+    return meta
+
+
+def query_events(ledger, key, model, event_type, since, until, limit, offset):
+    meta, session = lookup(ledger, key)
+    since = since.astimezone(timezone.utc).isoformat() if since else None
+    until = until.astimezone(timezone.utc).isoformat() if until else None
+    if session and (meta['storage'] == 'session' or session.ended is None or ledger.queue.unfinished_tasks):
+        with session.lock:
+            items = [event for event in session.events if (model is None or event['model'] == model)
+                     and (event_type is None or event['type'] == event_type)
+                     and (since is None or event['timestamp'] >= since) and (until is None or event['timestamp'] <= until)]
+        return items[offset:offset + limit]
+    with database_for(ledger).transaction(write=False) as db:
+        rows = db.execute('''SELECT payload FROM intelligence_events WHERE session_id=?
+            AND (? IS NULL OR model=?) AND (? IS NULL OR type=?) AND (? IS NULL OR timestamp>=?)
+            AND (? IS NULL OR timestamp<=?) ORDER BY timestamp,id LIMIT ? OFFSET ?''',
+            (key, model, model, event_type, event_type, since, since, until, until, limit, offset)).fetchall()
+    return [json.loads(row[0]) for row in rows]
+
+
+@router.get('/ledger/sessions/{session_id}/events')
+def session_events(request: Request, session_id: UUID, model: str | None = None, event_type: str | None = None,
+                   since: AwareDatetime | None = None, until: AwareDatetime | None = None,
+                   limit: int = Query(100, ge=1, le=200), offset: int = Query(0, ge=0)):
+    items = query_events(ledger_for(request), session_id.hex, model, event_type, since, until, limit + 1, offset)
+    return dict(items=items[:limit], next_offset=offset + limit if len(items) > limit else None)
+
+
+@router.get('/ledger/sessions/{session_id}/export')
+def export_session(request: Request, session_id: UUID):
+    ledger = ledger_for(request)
+    meta, session = lookup(ledger, session_id.hex)
+    if meta['storage'] != 'permanent' or not meta['ended_at'] or ledger.queue.unfinished_tasks:
+        raise HTTPException(409, 'Stop the saved session and wait for pending writes')
+    return dict(schema_version=1, session=meta, events=query_events(ledger, session_id.hex, None, None, None, None, 10000, 0))
+
+
+@router.delete('/ledger/sessions/{session_id}', status_code=204)
+def delete_saved(request: Request, session_id: UUID):
+    ledger = ledger_for(request)
+    meta, _ = lookup(ledger, session_id.hex)
+    if not meta['ended_at'] or ledger.queue.unfinished_tasks:
+        raise HTTPException(409, 'Stop the session and wait for pending writes')
+    if meta['storage'] == 'permanent':
+        with database_for(ledger).transaction() as db:
+            db.execute('DELETE FROM intelligence_sessions WHERE id=?', (session_id.hex,))
+    with ledger.lock:
+        ledger.sessions.pop(session_id.hex, None)
     return Response(status_code=204)

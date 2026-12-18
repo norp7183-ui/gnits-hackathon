@@ -1,5 +1,11 @@
 # 🔄 Project Handover — Single Source of Truth
 
+## H6 handover — 18 December 2026
+
+Development branch `codex/guardian-studio`, starting checkpoint `82ca4d1`. H6 extends the continuous video lifecycle and adds a bounded intelligence ledger, additive SQLite migration 6, storage settings, search, JSON export and deletion. Existing H5.1 endpoints remain compatible. See [Veda integration contract and verification commands](INTELLIGENCE_LEDGER_API.md). Genuine CPU checks reused the authorized Blackfoot River clip, so resume with frontend integration, manual webcam checks and independent model accuracy assessment. AI Development Studio remains **Under Development**. Physical E88 connectivity is unverified. Tailscale deployment remains untouched.
+
+Verification checkpoint: 244 passed, 1 skipped (opt-in image fixture) in the final full suite with all video/model environment variables configured. The genuine H6 ledger check confirmed distinct urban and water frame IDs, recorded model hashes and water metadata in saved export. Previous sandbox Git/CIM failures and the missing model-directory fixture variable were resolved by host execution and the documented environment setup.
+
 H5.1 improves per-session motion and box-overlap matching. Vision keeps current detections separate from up to 100 recently lost tracks. A parked vehicle in the authorized park clip retained its ID across five detector misses in a seven-sample spot check. YOLOX scores and current-frame counts are unchanged. See the [tracking contract and replay evidence](VIDEO_ANALYSIS_API.md#h51-detection-and-tracking-reliability). User-reported truck footage and independent tracking labels remain unavailable.
 
 For H5, select Combined intelligence in continuous Vision and use an authorized recorded clip or loopback emulator. Stage the existing pinned YOLOX-Nano and SkyWater artifacts. Check each model panel's frame timestamp before comparing results. [API and evidence](VIDEO_ANALYSIS_API.md#h5-combined-intelligence).

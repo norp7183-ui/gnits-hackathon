@@ -44,3 +44,11 @@ class VideoInputAdapter(ABC):
 
     def interrupt(self) -> None:
         """Optionally interrupt a blocked native read from another thread."""
+
+
+class DroneSourceAdapter(VideoInputAdapter):
+    """Future hardware adapter. Implement transport and verify hardware before exposing LIVE DRONE."""
+
+    @abstractmethod
+    def verify_transport(self) -> bool:
+        """Confirm a real drone stream through hardware-specific validation."""

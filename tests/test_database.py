@@ -32,7 +32,7 @@ def prepare(client):
     return mission, uav, assignment, response.json()["session_id"]
 
 
-@pytest.mark.parametrize("legacy_version", [0, 1, 2, 3, 4])
+@pytest.mark.parametrize("legacy_version", [0, 1, 2, 3, 4, 5])
 def test_initialization_and_migration(tmp_path, legacy_version):
     path = tmp_path / "migration.db"
     if legacy_version:

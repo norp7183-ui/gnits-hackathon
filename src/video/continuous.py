@@ -57,8 +57,11 @@ def recent_fps(receipts, now, window):
 
 class ContinuousVideo:
     def __init__(self, source, images, sample_fps, *, detector=None, water=None,
-                 urban_fps=2.0, water_fps=0.5):
+                 urban_fps=2.0, water_fps=0.5, ledger_session=None, analysis_enabled=True):
         self.source = source
+        self.ledger_session = ledger_session
+        self.analysis_enabled = analysis_enabled
+        self.analysis_generation = 0
         self.images = images
         self.detector = detector
         self.water = water
@@ -87,6 +90,15 @@ class ContinuousVideo:
 
     def active(self):
         return self.capture.is_alive() or self.inference.is_alive()
+
+    def set_analysis(self, enabled):
+        with self.lock:
+            if self.analysis_enabled != enabled:
+                self.analysis_enabled = enabled
+                self.analysis_generation += 1
+                self._clear_predictions()
+                if self.ledger_session:
+                    self.ledger_session.emit('analysis_started' if enabled else 'analysis_stopped')
 
     def request_stop(self):
         self.stop.set()
@@ -117,6 +129,8 @@ class ContinuousVideo:
             if self.stop.is_set():
                 return
             self.latest = frame
+            if self.ledger_session:
+                self.ledger_session.report_drops(frame, (self.dropped, getattr(self.source, 'dropped', 0)))
             self.receipts.append(frame.received_monotonic)
             try:
                 self.frames.put_nowait(frame)
@@ -137,6 +151,9 @@ class ContinuousVideo:
             with self.lock:
                 if not self.stop.is_set():
                     self.status = "running"
+                    if self.ledger_session:
+                        self.ledger_session.status = 'running'
+                        self.ledger_session.emit('source_opened')
             while not self.stop.is_set():
                 frame = self.source.get_next_frame(self.stop)
                 if frame is None:
@@ -150,6 +167,8 @@ class ContinuousVideo:
                     self.error = "Source could not be opened" if self.latest is None else "Source stopped delivering valid frames"
                     if isinstance(exc, EmulatedDisconnect):
                         self.error = str(exc)
+                    if self.ledger_session:
+                        self.ledger_session.emit('source_disconnect', self.latest, data={'message': self.error})
         finally:
             try:
                 self.source.close()
@@ -171,6 +190,8 @@ class ContinuousVideo:
                         self.status = "unavailable" if self.latest is None else "failed"
                         self.error = "Webcam timed out. Check camera access or close other camera apps."
                 if stalled:
+                    if self.ledger_session:
+                        self.ledger_session.emit('source_disconnect', self.latest, data={'message': self.error})
                     self.request_stop()
                     break
                 if expired:
@@ -189,6 +210,8 @@ class ContinuousVideo:
                             frame = self.frames.get_nowait()
                             self.dropped += 1
                 now = monotonic()
+                if not self.analysis_enabled:
+                    continue
                 name = self.schedule.select(frame.sequence, now)
                 if name is None or not self.images.slots.acquire(blocking=False):
                     continue
@@ -203,11 +226,14 @@ class ContinuousVideo:
             with self.lock:
                 if self.status not in {"unavailable", "failed"}:
                     self.status = "stopped" if self.stop.is_set() else "ended"
+                if self.ledger_session:
+                    self.ledger_session.finish(self.status, self.latest, (self.dropped, getattr(self.source, 'dropped', 0)))
                 if self.stop.is_set() or self.source.source == "LIVE WEBCAM":
                     self.latest = None
                     self._clear_predictions()
 
     def _predict(self, name, run, frame):
+        generation = self.analysis_generation
         try:
             if name == "water":
                 result = self.water.segment_continuous(bytearray(frame.jpeg), self.images.limits)
@@ -218,20 +244,27 @@ class ContinuousVideo:
             completed = monotonic()
             prediction = dict(origin="REAL MODEL", review_status="UNREVIEWED", source=frame.source,
                               source_id=frame.source_id, sequence=frame.sequence,
+                              frame_id=f'{frame.source_id}:{frame.sequence}',
                               received_utc=frame.received_utc.isoformat(), media_seconds=frame.media_seconds,
                               latency_ms=(completed - frame.received_monotonic) * 1000,
                               result=result.model_dump(mode="json", exclude=None if name == "water" else {"limitations"}))
             if name == "urban":
                 prediction["jpeg"] = base64.b64encode(frame.jpeg).decode("ascii")
             with self.lock:
-                if not self.stop.is_set():
+                if not self.stop.is_set() and self.analysis_enabled and generation == self.analysis_generation:
+                    if self.ledger_session:
+                        self.ledger_session.prediction(name, frame, prediction['result'])
                     run.completed += 1
                     run.receipts.append(completed)
                     run.prediction, run.error = prediction, None
         except AnalysisError as exc:
+            if self.ledger_session and self.ledger_session.sampled('error:' + name):
+                self.ledger_session.emit('processing_error', frame, name, {'message': str(exc)})
             self._model_failed(run, str(exc))
         except Exception:
             log.exception("Continuous video %s inference failed", name)
+            if self.ledger_session and self.ledger_session.sampled('error:' + name):
+                self.ledger_session.emit('processing_error', frame, name, {'message': 'Inference failed'})
             self._model_failed(run, "Inference failed")
 
     def _model_failed(self, run, message):
@@ -254,6 +287,8 @@ class ContinuousVideo:
             if status not in {"unavailable", "failed"} and self.stop.is_set() and self.active():
                 status = "stopping"
             return dict(source=self.source.source, source_id=self.source.source_id, status=status,
+                        session_id=self.ledger_session.id if self.ledger_session else None,
+                        analysis_enabled=self.analysis_enabled,
                         active=self.active(),
                         recording_sha256=getattr(self.source, "recording_sha256", None),
                         transport_drops=getattr(self.source, "dropped", 0),
@@ -264,5 +299,6 @@ class ContinuousVideo:
                         prediction=single.prediction if single else None, models=models,
                         frame=None if frame is None else dict(
                             sequence=frame.sequence, received_utc=frame.received_utc.isoformat(),
+                            frame_id=f'{frame.source_id}:{frame.sequence}',
                             media_seconds=frame.media_seconds, age_ms=(now-frame.received_monotonic)*1000,
                             jpeg=base64.b64encode(frame.jpeg).decode("ascii")))

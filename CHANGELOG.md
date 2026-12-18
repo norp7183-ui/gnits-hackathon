@@ -1,5 +1,9 @@
 # Changelog — GNITS Hackathon Project
 
+## H6 — 18 December 2026
+
+- Extend H5.1 continuous video with unified sessions, bounded event ledger, optional persistent evidence, migration 6, filtering, export and deletion. Add focused tests and Veda's API contract. Studio remains Under Development.
+
 Added Combined Intelligence with independent urban and water samples, per-model rates and failure reporting.
 
 Added experimental SkyWater masks and sampled-frame water coverage to continuous Vision.

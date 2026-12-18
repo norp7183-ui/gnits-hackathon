@@ -99,6 +99,12 @@ MIGRATIONS = (
         "CREATE INDEX gis_revisions_mission ON gis_extension_revisions(mission_id)",
     ),
     STUDIO_SCHEMA,
+    (
+        "CREATE TABLE intelligence_sessions (id TEXT PRIMARY KEY, source_id TEXT NOT NULL, source TEXT NOT NULL, mode TEXT NOT NULL, started_at TEXT NOT NULL, ended_at TEXT, status TEXT NOT NULL)",
+        "CREATE TABLE intelligence_events (id TEXT PRIMARY KEY, session_id TEXT NOT NULL REFERENCES intelligence_sessions(id) ON DELETE CASCADE, timestamp TEXT NOT NULL, type TEXT NOT NULL, model TEXT, payload TEXT NOT NULL)",
+        "CREATE INDEX intelligence_events_order ON intelligence_events(session_id, timestamp, id)",
+        "CREATE INDEX intelligence_events_time ON intelligence_events(timestamp, id)",
+    ),
 )
 
 KEYS = {
