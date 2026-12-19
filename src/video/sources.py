@@ -95,42 +95,26 @@ class RecordedSource(JpegSource):
             self.upload.close()
 
 
-class WebcamSource(JpegSource):
-    source = "LIVE WEBCAM"
+class ProcessJpegSource(JpegSource):
+    """Own a cancellable capture subprocess without altering the source device."""
 
-    def __init__(self, cv2):
+    def __init__(self, command):
         super().__init__()
-        self.module_path = str(Path(cv2.__file__).resolve().parents[1])
+        self.command = command
         self.process = None
         self.cancelled = False
         self.process_lock = Lock()
 
-    def open(self):
+    def start_process(self):
         with self.process_lock:
             if self.cancelled:
-                return
+                return None
             self.process = subprocess.Popen(
-                [sys.executable, "-B", "-m", "src.video.webcam_worker", self.module_path],
+                self.command,
                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
-        if self.process.stdout.read(1) != b"1":
-            raise OSError("Laptop webcam unavailable")
-
-    def get_next_frame(self, stop):
-        if stop.is_set():
-            return None
-        pipe = self.process.stdout
-        header = pipe.read(4)
-        if len(header) != 4:
-            raise OSError("Webcam pipe ended")
-        size, = struct.unpack("!I", header)
-        if not 0 < size <= 1_000_000:
-            raise OSError("Invalid webcam frame size")
-        jpeg = pipe.read(size)
-        if len(jpeg) != size:
-            raise OSError("Incomplete webcam frame")
-        return self.frame(jpeg)
+        return self.process.stdout
 
     def interrupt(self):
         with self.process_lock:
@@ -150,3 +134,31 @@ class WebcamSource(JpegSource):
             except subprocess.TimeoutExpired:
                 self.process.kill()
                 self.process.wait(timeout=2)
+
+
+class WebcamSource(ProcessJpegSource):
+    source = "LIVE WEBCAM"
+
+    def __init__(self, cv2):
+        self.module_path = str(Path(cv2.__file__).resolve().parents[1])
+        super().__init__([sys.executable, "-B", "-m", "src.video.webcam_worker", self.module_path])
+
+    def open(self):
+        pipe = self.start_process()
+        if pipe is not None and pipe.read(1) != b"1":
+            raise OSError("Laptop webcam unavailable")
+
+    def get_next_frame(self, stop):
+        if stop.is_set():
+            return None
+        pipe = self.process.stdout
+        header = pipe.read(4)
+        if len(header) != 4:
+            raise OSError("Webcam pipe ended")
+        size, = struct.unpack("!I", header)
+        if not 0 < size <= 1_000_000:
+            raise OSError("Invalid webcam frame size")
+        jpeg = pipe.read(size)
+        if len(jpeg) != size:
+            raise OSError("Incomplete webcam frame")
+        return self.frame(jpeg)

@@ -7,7 +7,7 @@ from threading import Event
 from typing import Literal
 
 
-SourceKind = Literal["RECORDED", "LIVE WEBCAM", "LIVE DRONE", "LIVE STREAM", "EMULATED", "LIVE PHONE", "SIMULATED"]
+SourceKind = Literal["RECORDED", "LIVE WEBCAM", "LIVE DRONE", "LIVE STREAM", "EMULATED", "LIVE PHONE", "SIMULATED", "REAL_E88_USB_MIRROR"]
 
 
 @dataclass(frozen=True)
@@ -40,7 +40,7 @@ class VideoInputAdapter(ABC):
         """Release resources on the capture thread, including after a failed open."""
 
     def is_live(self) -> bool:
-        return self.source in {"LIVE WEBCAM", "LIVE DRONE", "LIVE STREAM", "LIVE PHONE"}
+        return self.source in {"LIVE WEBCAM", "LIVE DRONE", "LIVE STREAM", "LIVE PHONE", "REAL_E88_USB_MIRROR"}
 
     def interrupt(self) -> None:
         """Optionally interrupt a blocked native read from another thread."""

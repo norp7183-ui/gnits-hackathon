@@ -8,6 +8,7 @@ from threading import Event, Lock, Thread
 from time import monotonic
 
 from src.image_analysis import AnalysisError
+from src.video.e88 import E88_SOURCE, MirrorCaptureError
 from src.video.emulator import EmulatedDisconnect
 from src.video.performance import measure
 from src.video.urban import TrackSession
@@ -186,10 +187,19 @@ class ContinuousVideo:
                 with self.lock:
                     self.status = "unavailable" if self.latest is None else "failed"
                     self.error = "Source could not be opened" if self.latest is None else "Source stopped delivering valid frames"
-                    if isinstance(exc, EmulatedDisconnect):
+                    if isinstance(exc, (EmulatedDisconnect, MirrorCaptureError)):
                         self.error = str(exc)
                     if self.ledger_session:
                         self.ledger_session.emit('source_disconnect', self.latest, data={'message': self.error})
+                    if self.source.source == E88_SOURCE:
+                        # Discard any pending mirror images before another poll
+                        # can expose them after a visibility failure.
+                        self.stop.set()
+                        self.latest = None
+                        self._clear_predictions()
+                        self._drain_frames()
+                if self.source.source == E88_SOURCE:
+                    self.request_stop()
         finally:
             try:
                 with measure('capture.close'):
@@ -206,11 +216,13 @@ class ContinuousVideo:
                     now = monotonic()
                     expired = now - self.last_poll > IDLE_SECONDS
                     last_frame = self.latest.received_monotonic if self.latest else self.started
-                    stalled = (self.source.source == "LIVE WEBCAM" and not self.capture_done.is_set()
+                    stalled = (self.source.source in {"LIVE WEBCAM", E88_SOURCE} and not self.capture_done.is_set()
                                and now - last_frame > WEBCAM_STALL_SECONDS)
                     if stalled:
                         self.status = "unavailable" if self.latest is None else "failed"
-                        self.error = "Webcam timed out. Check camera access or close other camera apps."
+                        self.error = ("E88 USB mirror timed out. Check the restored scrcpy camera view."
+                                      if self.source.source == E88_SOURCE else
+                                      "Webcam timed out. Check camera access or close other camera apps.")
                 if stalled:
                     if self.ledger_session:
                         self.ledger_session.emit('source_disconnect', self.latest, data={'message': self.error})
@@ -274,7 +286,7 @@ class ContinuousVideo:
                     self.status = "stopped" if self.stop.is_set() else "ended"
                 if self.ledger_session:
                     self.ledger_session.finish(self.status, self.latest, (self.dropped, getattr(self.source, 'dropped', 0)))
-                if self.stop.is_set() or self.source.source == "LIVE WEBCAM":
+                if self.stop.is_set() or self.source.source in {"LIVE WEBCAM", E88_SOURCE}:
                     self.latest = None
                     self._clear_predictions()
 
@@ -318,7 +330,7 @@ class ContinuousVideo:
             run.due = max(run.due, monotonic() + 5)
         with self.lock:
             run.error = message
-            if self.combined:
+            if self.combined or self.source.source == E88_SOURCE:
                 run.prediction = None
 
     def snapshot(self):

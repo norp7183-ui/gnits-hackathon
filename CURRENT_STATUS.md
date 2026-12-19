@@ -1,5 +1,21 @@
 # Current Status — AURORA UAV Intelligence Platform
 
+## E88 checkpoint verification — 19 December 2026
+
+The local E88 source, window-specific capture, Live Drone Monitor and tracker recovery are included in this checkpoint. The real-device evidence is the earlier Phase 4C.2 ten-second capture with GUARDIAN in the foreground, including annotated JPEGs and genuine YOLOX predictions. The Phase 4C.2.1 tracker change is verified by deterministic and recorded/emulated regression tests only. The mirror window was absent when live tracking was attempted, and no real-E88 ID-switch rate was measured. The local export, model weights, camera media and databases are excluded from Git. No hosted release was performed.
+
+Checkpoint regression: the full backend collection resolved to 263 passed and 9 skipped across the initial sandbox run and host fixture reruns. The initial run had 245 passes, 4 failures and 14 setup errors; the startup/Studio rerun passed 16 tests and the backup fixture rerun passed 14. The frontend suite passed 95 tests, and the production build including type validation passed. The host reruns used isolated temporary test databases and repositories.
+
+## Phase 4C.2.1 — 19 December 2026
+
+Anonymous session tracking recovers a strong recent last-observed box after a failed motion association, resetting stale velocity on recovery. Tests cover missed detections, crossings, expiration and session resets. The E88 monitor distinguishes sample detections, active tracks and cumulative estimated unique session tracks. Live E88 tracking evaluation remains pending because the scrcpy window was absent during the real-device attempt. Recorded and emulated YOLOX checks passed with an empty urban detection result; they provide no person association accuracy evidence.
+
+## Phase 4C.2 — 19 December 2026
+
+Reliability follow-up verified window-specific E88 capture with the GUARDIAN browser foreground. The worker uses the isolated scrcpy client bitmap; ordinary desktop capture is excluded. The real-device session reached frame 85, measured approximately 10 capture FPS and 3.5–4.5 inference FPS with 35.8–101.9 ms capture-to-result latency, returned two annotated JPEGs, and stopped cleanly. Focused regression: 25 Python passed, 8 skipped; 4 frontend passed and TypeScript passed. Keep the mirror restored. Extended device sessions and browser control interaction remain pending.
+
+The local Vision Live Drone Monitor consumes the E88 continuous API and shows measured rates, latency, annotated samples, detections, and capture errors. Initial verification included 95 frontend tests, a TypeScript check, a production build, and 15 focused backend tests (4 opt-in skips). Hardware API verification from Phase 4C.1 established real frames and approximately 10 FPS capture, with intermittent focus and occlusion failures in the original method.
+
 ## H6.2 dataset review — 18 December 2026
 
 Phase 2B.2 adds [opt-in continuous-video timing](H62_DATASET_VERIFICATION.md#phase-2b1-and-2b2--completion-criteria-and-performance-instrumentation). One Aqqala host run met the 15-second later-observation smoke criteria, reaching 18.919s media in 22.188s overall with both workers stopped within 80.54ms and zero ledger loss. Regression: 62 passed, 11 opt-in skipped. Capture conversion and SkyWater ONNX dominate their respective worker-stage timings. Repeatability remains pending.

@@ -7,8 +7,9 @@ import { SkyWaterViewer } from "./SkyWaterViewer";
 import { VisionImageTab } from "./VisionImageTab";
 import { VisionVideoTab } from "./VisionVideoTab";
 import { ContinuousVideoPanel } from "./ContinuousVideoPanel";
+import { LiveDroneMonitor } from "./LiveDroneMonitor";
 
-type VisionTab = "image" | "video" | "water" | "continuous";
+type VisionTab = "image" | "video" | "water" | "continuous" | "live-e88";
 
 export function VisionWorkspace() {
   const modelCatalog = useAuroraStore((s) => s.authoritative.modelCatalog);
@@ -140,6 +141,10 @@ export function VisionWorkspace() {
           onClick={() => setActiveTab(activeTab === "continuous" ? "video" : "continuous")}>
           Continuous video
         </button>
+        <button type="button" aria-pressed={activeTab === "live-e88"}
+          className="aurora-glass rounded border border-white/20 px-3 py-2 text-sm"
+          onClick={() => setActiveTab("live-e88")}>Live Drone Monitor</button>
+        {activeTab === "live-e88" && <LiveDroneMonitor />}
         {activeTab === "continuous" && <ContinuousVideoPanel />}
         {activeTab === "image" && (
           <VisionImageTab

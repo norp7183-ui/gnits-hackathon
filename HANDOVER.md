@@ -1,5 +1,21 @@
 # 🔄 Project Handover — Single Source of Truth
 
+## E88 checkpoint — 19 December 2026
+
+The checkpoint is prepared on `codex/guardian-studio` for the owner-approved existing public GitHub origin. Review covered the E88 API and worker, shared cancellable capture source, Vision monitor, anonymous association recovery and tests. The untracked `guardian-h6-export.json` remains local. The previous real-device background capture evidence remains valid for the capture method, but the updated tracker requires a fresh local backend load and real E88 verification with the mirror open. Record independently reviewed ID-switch observations before advancing the Mission Logging Register. GUARDIAN_HOST remains on its existing deployment.
+
+Checkpoint verification covered the entire backend collection with 263 passes and 9 skips across the initial run and targeted host reruns. The sandbox's backup fixture setup errors and startup/Studio failures were resolved on host with disposable test repositories and short temporary test paths. The frontend passed 95 tests and the production build/type validation. No real E88 session was attempted during this checkpoint.
+
+## Phase 4C.2.1 — 19 December 2026
+
+The existing anonymous session tracker now has a second-pass recovery for a strong last-observed box match when motion extrapolation fails. Motion-based matches retain priority, recovered tracks reset stale velocity, and expiration and monotonically assigned IDs remain unchanged. Live Drone Monitor displays detections in the annotated sample, active visible plus retained tracks, and estimated unique session tracks separately. A deterministic stop-and-miss sequence previously created ID 2 and now retains ID 1; a two-person crossing sequence also passes. Focused backend 28 passed, 7 skipped; staged recorded and emulated YOLOX suite 8 passed; focused frontend 3 passed. Physical E88 comparison could not start because `GUARDIAN-USB-Mirror` was not found. Reload the local backend before testing the updated tracker, and record live ID switches against independently reviewed observations. GUARDIAN_HOST is untouched.
+
+## Phase 4C.2 — 19 December 2026
+
+Reliability follow-up: the local E88 worker now renders the verified scrcpy HWND into a private client bitmap with `PrintWindow` full-content and client-only flags. The ordinary Pillow HWND probe returned overlapping browser content, so it is excluded. A ten-second real-device API session on Windows build 26300 with the PROJECT GUARDIAN Edge window foreground reached frame 85 at approximately 10 capture FPS and 3.5–4.5 inference FPS. Both annotated requests returned HTTP 200. DELETE returned 204 and polling confirmed stopped. No capture or inference errors. Keep scrcpy restored; minimized windows are rejected. Focused checks: 25 backend tests passed, 8 skipped, 4 frontend tests and TypeScript passed. Browser foreground capture is verified on this machine; longer runs and browser UI interaction remain pending.
+
+Local Next.js Vision includes a dedicated Live Drone Monitor using the pre-existing E88 session-only API. Start allows ten seconds to check scrcpy. The panel polls twice per second at most and displays backend-annotated frames and matched detections. Phase 4C.1 verified changing real frames, YOLOX inference and an annotated JPEG, with foreground loss and occlusion interrupting the original capture method. GUARDIAN_HOST is untouched.
+
 ## H6.2 dataset integration — 18 December 2026
 
 Phase 2B.2: `scripts/h62_dataset_smoke.py --performance` writes separate, bounded timing aggregates. The measured Aqqala run `.tmp/h62/97aa7cab4897` passed the Phase 2B.1 15-second evidence condition. See [timing and regression evidence](H62_DATASET_VERIFICATION.md#phase-2b1-and-2b2--completion-criteria-and-performance-instrumentation). Next, obtain approval for repeatability checks and target any performance remediation using measured capture conversion and SkyWater inference costs. Production APIs and deployment remain unchanged.

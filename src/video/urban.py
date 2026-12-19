@@ -146,6 +146,8 @@ def _association(track, detection, now):
 class TrackSession:
     RETENTION_SECONDS = 3
     MAX_RETAINED = 100
+    LAST_BOX_RECOVERY_SECONDS = 1.75
+    LAST_BOX_RECOVERY_IOU = .5
 
     def __init__(self):
         self.live = {}
@@ -157,6 +159,7 @@ class TrackSession:
                      if 0 <= timestamp - track.seen <= self.RETENTION_SECONDS}
         available = set(self.live)
         candidates = []
+        recovery_candidates = []
         for index, detection in enumerate(detections):
             for key, track in self.live.items():
                 if track.detection.label != detection.label:
@@ -164,11 +167,24 @@ class TrackSession:
                 score = _association(track, detection, timestamp)
                 if score is not None:
                     candidates.append((-score, timestamp - track.seen, key, index))
+                elif timestamp - track.seen <= self.LAST_BOX_RECOVERY_SECONDS:
+                    # A person can stop or reverse while temporarily out of view.
+                    # Recover a strong last-observed match only after motion-based
+                    # associations, so it cannot displace an established crossing.
+                    overlap = intersection_over_union(track.detection.xyxy, detection.xyxy)
+                    if overlap >= self.LAST_BOX_RECOVERY_IOU:
+                        recovery_candidates.append((-overlap, timestamp - track.seen, key, index))
         assigned = {}
+        recovered = set()
         for _, _, key, index in sorted(candidates):
             if key in available and index not in assigned:
                 assigned[index] = key
                 available.remove(key)
+        for _, _, key, index in sorted(recovery_candidates):
+            if key in available and index not in assigned:
+                assigned[index] = key
+                available.remove(key)
+                recovered.add(index)
 
         tracked = []
         for index, detection in enumerate(detections):
@@ -177,7 +193,7 @@ class TrackSession:
             if key is None:
                 self.started += 1
                 key = self.started
-            else:
+            elif index not in recovered:
                 previous = self.live[key]
                 velocity = previous.velocity
                 dt = timestamp - previous.seen

@@ -1,5 +1,14 @@
 # Changelog — GNITS Hackathon Project
 
+## Phase 4C.2.1 — 19 December 2026
+
+- Recover strongly overlapping recent anonymous tracks when motion prediction overshoots, preserve one-to-one association and distinguish sample detections from active and cumulative track estimates in the E88 monitor.
+
+## Phase 4C.2 — 19 December 2026
+
+- Add the local Vision Live Drone Monitor with delayed start, backend annotations, measured performance, provenance and interruption handling.
+- Render E88 frames from the verified scrcpy client HWND independently of foreground focus; reject minimized windows and retain frame validation.
+
 ## H6.2 — 18 December 2026
 
 - Phase 2B.2 adds opt-in capture, model-stage, queue and shutdown timing; a single instrumented Aqqala run met the later-observation smoke criteria.

@@ -47,6 +47,36 @@ def _truck(x):
     return Detection(label="truck", confidence=.78, xyxy=(x, 10, x + 30, 30))
 
 
+def _person(x):
+    return Detection(label="person", confidence=.7, xyxy=(x, 10, x + 30, 70))
+
+
+def test_person_stops_during_missed_detections_and_recovers_last_box():
+    tracker = TrackSession()
+    assert tracker.update([_person(0)], 0)[0].track_id == 1
+    assert tracker.update([_person(30)], .25)[0].track_id == 1
+    assert tracker.update([], .5) == []
+    assert tracker.update([], .75) == []
+    assert [track.track_id for track in tracker.retained] == [1]
+    # The old extrapolation expects x=120; the real box remains at x=30.
+    assert tracker.update([_person(30)], 1)[0].track_id == 1
+    assert tracker.live[1].velocity is None
+    assert tracker.update([_person(31)], 1.25)[0].track_id == 1
+    assert tracker.started == 1 and tracker.retained == []
+    assert tracker.update([_person(31)], 4.26)[0].track_id == 2
+
+
+def test_crossing_people_follow_motion_and_ids_survive_reordered_detections():
+    tracker = TrackSession()
+    assert [d.track_id for d in tracker.update([_person(0), _person(100)], 0)] == [1, 2]
+    assert [d.track_id for d in tracker.update([_person(20), _person(80)], .25)] == [1, 2]
+    assert [d.track_id for d in tracker.update([_person(60), _person(40)], .5)] == [2, 1]
+    assert [d.track_id for d in tracker.update([_person(40), _person(60)], .75)] == [2, 1]
+    assert [d.track_id for d in tracker.update([_person(20), _person(80)], 1)] == [2, 1]
+    assert tracker.started == 2
+    assert TrackSession().update([_person(80)], 1)[0].track_id == 1
+
+
 def test_motion_keeps_identity_across_gap_without_fabricating_detection():
     tracker = TrackSession()
     assert tracker.update([_truck(0)], 0)[0].track_id == 1

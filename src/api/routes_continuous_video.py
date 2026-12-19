@@ -1,9 +1,12 @@
 """Local development controls for one ephemeral continuous video session."""
 import asyncio
+import base64
 import json
 import importlib
 import hashlib
 import os
+import sys
+from io import BytesIO
 from typing import Literal
 from datetime import timezone
 from uuid import UUID
@@ -12,6 +15,7 @@ from pydantic import AwareDatetime
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 
 from src.video.continuous import ContinuousVideo
+from src.video.e88 import E88MirrorSource, E88_SOURCE
 from src.video.emulator import EmulatedSource
 from src.video.ledger import MAX_EVENTS, TTL
 from src.video.sources import RecordedSource, WebcamSource
@@ -25,6 +29,20 @@ def local_only(request: Request):
             request.headers.get("X-Guardian") != "continuous-video" or
             request.headers.get("origin") not in {None, "http://localhost:3000", "http://127.0.0.1:3000"}):
         raise HTTPException(403, "Use the local development Vision workspace")
+
+
+def begin_session(state, adapter, sample_fps, mode, *, storage='session', evidence=False,
+                  urban_fps=2.0, water_fps=.5, analysis_enabled=True):
+    detector = state.urban_detector if mode in {"urban", "combined"} else None
+    water = state.water_segmentation if mode in {"water", "combined"} else None
+    ledger_session = state.intelligence_ledger.create(adapter, storage, mode, evidence)
+    session = ContinuousVideo(adapter, state.image_analysis, sample_fps, detector=detector, water=water,
+                              urban_fps=urban_fps, water_fps=water_fps, ledger_session=ledger_session,
+                              analysis_enabled=analysis_enabled,
+                              performance=getattr(state, 'continuous_performance', None))
+    state.continuous = session
+    session.start()
+    return {"id": adapter.source_id, "session_id": ledger_session.id, "storage": storage}
 
 
 @router.post("")
@@ -80,16 +98,24 @@ async def start(request: Request, source: Literal["recorded", "webcam", "emulate
             except BaseException:
                 upload.close()
                 raise
-        detector = state.urban_detector if mode in {"urban", "combined"} else None
-        water = state.water_segmentation if mode in {"water", "combined"} else None
-        ledger_session = state.intelligence_ledger.create(adapter, storage, mode, evidence)
-        session = ContinuousVideo(adapter, state.image_analysis, sample_fps, detector=detector, water=water,
-                                  urban_fps=urban_fps, water_fps=water_fps, ledger_session=ledger_session,
-                                  analysis_enabled=analysis_enabled,
-                                  performance=getattr(state, 'continuous_performance', None))
-        state.continuous = session
-        session.start()
-        return {"id": adapter.source_id, "session_id": ledger_session.id, "storage": storage}
+        return begin_session(state, adapter, sample_fps, mode, storage=storage, evidence=evidence,
+                             urban_fps=urban_fps, water_fps=water_fps, analysis_enabled=analysis_enabled)
+
+
+@router.post('/e88')
+async def start_e88(request: Request, capture_fps: float = Query(10, ge=1, le=10),
+                    sample_fps: float = Query(5, ge=.2, le=5)):
+    """Start the local, operator-confirmed USB mirror in Session Only urban mode."""
+    local_only(request)
+    if request.client is None:
+        raise HTTPException(403, 'E88 capture requires a local connection')
+    if os.environ.get('GUARDIAN_LOCAL_E88') != '1' or sys.platform != 'win32':
+        raise HTTPException(503, 'E88 USB mirror disabled. Enable GUARDIAN_LOCAL_E88=1 on the local Windows backend.')
+    state = request.app.state
+    async with state.continuous_start:
+        if state.continuous and state.continuous.active():
+            raise HTTPException(409, 'A source is already running or closing')
+        return begin_session(state, E88MirrorSource(capture_fps), sample_fps, 'urban')
 
 
 def session_for(request, source_id):
@@ -104,6 +130,42 @@ def session_for(request, source_id):
 def status(request: Request, response: Response, source_id: str):
     response.headers["Cache-Control"] = "no-store"
     return session_for(request, source_id).snapshot()
+
+
+@router.get('/{source_id}/annotated')
+def latest_e88_annotation(request: Request, response: Response, source_id: str):
+    session = session_for(request, source_id)
+    if session.source.source != E88_SOURCE:
+        raise HTTPException(404, 'E88 USB mirror session unavailable')
+    response.headers['Cache-Control'] = 'no-store'
+    snapshot = session.snapshot()
+    if (snapshot['status'] != 'running' or not snapshot['active'] or not snapshot['analysis_enabled'] or
+            snapshot['frame'] is None or snapshot['frame']['age_ms'] > 10_000):
+        raise HTTPException(409, snapshot['error'] or 'E88 USB mirror unavailable, stopped or stale')
+    prediction = snapshot['prediction']
+    if snapshot['inference_error'] or prediction is None:
+        raise HTTPException(409, snapshot['inference_error'] or 'Awaiting an E88 YOLOX sample')
+    from PIL import Image, ImageDraw
+
+    # Decode the exact analyzed sample, never the independently updated preview.
+    with Image.open(BytesIO(base64.b64decode(prediction['jpeg']))) as raw:
+        image = raw.convert('RGB')
+    draw = ImageDraw.Draw(image)
+    for detection in prediction['result']['detections']:
+        x, y, right, bottom = detection['xyxy']
+        draw.rectangle((x, y, right, bottom), outline='#53ec7c', width=3)
+        label = f"{detection['label']} {detection['confidence'] * 100:.1f}%"
+        left, top, label_right, label_bottom = draw.textbbox((0, 0), label)
+        width, height = min(image.width, label_right - left + 8), label_bottom - top + 6
+        label_x = max(0, min(int(x), image.width - width))
+        label_y = max(0, int(y) - height)
+        draw.rectangle((label_x, label_y, label_x + width, label_y + height), fill='black')
+        draw.text((label_x + 4, label_y + 3 - top), label, fill='#53ec7c')
+    with BytesIO() as output:
+        image.save(output, 'JPEG', quality=85)
+        annotated = base64.b64encode(output.getvalue()).decode('ascii')
+    return {**{key: value for key, value in prediction.items() if key != 'jpeg'},
+            'session_id': snapshot['session_id'], 'annotated_jpeg': annotated}
 
 
 @router.delete("/{source_id}", status_code=204)

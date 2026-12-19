@@ -1,5 +1,17 @@
 # Task Tracker — AURORA UAV Intelligence Platform
 
+## Phase 4C.2.1 — 19 December 2026
+
+- [x] Reproduce and repair stale velocity track fragmentation with deterministic association tests.
+- [x] Show detection, active-track and estimated unique-session-track counts separately.
+- [ ] Evaluate ID switches on real E88 footage after restoring the mirror and reloading the local backend.
+
+## Phase 4C.2 — 19 December 2026
+
+- [x] Add the local Live Drone Monitor to Vision and reuse the E88 session API.
+- [x] Verify real E88 API capture with the GUARDIAN browser in the foreground using an isolated scrcpy client bitmap.
+- [ ] Verify extended live E88 monitoring and browser control interaction.
+
 ## H6 milestone — 18 December 2026
 
 - [x] Phase 2B.1 later-observation smoke acceptance and Phase 2B.2 separate development-only per-stage timing.
